@@ -1,6 +1,7 @@
 /* battle_work_alloc.c -- translation unit battle_work_alloc (battle), 0x8C02C1D4-0x8C03C480, 128 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
+/* link: battle_st_turn_start */
 
 #include "types.h"
 #include "task.h"
@@ -82,6 +83,10 @@ void sound_06f1fc(int a, int b);
 void bgm_volume_fade(int a, int b, int c);
 void battle_st_load(Task *task);
 void battle_st_intro(Task *task);
+void battle_st_round_start(Task *task);
+void battle_st_turn_start(Task *task);
+void battle_st_first_turn(Task *task);
+void battle_st_next_turn(Task *task);
 int tex_slot_load_afs(int dir, int file, int slot);
 int model_slot_load0(int model, int slot);
 int file_load_done(int handle);
@@ -394,11 +399,42 @@ void battle_st_load(Task *task)
         }
     }
 }
-void battle_st_intro(Task *task) { } /* STUB 0x8C02CD54 32 bytes */
-void battle_st_round_start(void * p0) { } /* STUB 0x8C02CD74 22 bytes */
-void battle_st_turn_start(void * p0) { } /* STUB 0x8C02CD8A 170 bytes */
-void battle_st_first_turn(void * p0) { } /* STUB 0x8C02CE34 740 bytes */
-void battle_st_next_turn(void * p0) { } /* STUB 0x8C02D118 712 bytes */
+void battle_st_intro(Task *task)
+{
+    task->update = battle_st_round_start;
+}
+void battle_st_round_start(Task *task)
+{
+    B_8C2EC768 = 0;
+    task->update = battle_st_turn_start;
+}
+void battle_st_turn_start(Task *task)
+{
+    BattleUnit *u;
+    s32 i;
+
+    if (g_battle_units[3].state == 5) {
+        return;
+    }
+    u = g_battle_units;
+    for (i = 0; i < 6; i++, u++) {
+        if (u->hp > 0) {
+            u->state = 0;
+            u->phase = 0;
+        }
+    }
+    g_battle_units[0].f_000 = 0;
+    g_battle_units[1].f_000 = 0;
+    g_battle_units[2].f_000 = 0;
+    if (B_8C2EC768 == 0) {
+        task->update = battle_st_first_turn;
+        B_8C2EC768 = 1;
+    } else {
+        task->update = battle_st_next_turn;
+    }
+}
+void battle_st_first_turn(Task *task) { } /* STUB 0x8C02CE34 740 bytes */
+void battle_st_next_turn(Task *task) { } /* STUB 0x8C02D118 712 bytes */
 void battle_st_main(void * p0) { } /* STUB 0x8C02D3E0 904 bytes */
 void battle_02d768(void) { } /* STUB 0x8C02D768 184 bytes */
 void battle_swap_failed_msg(s32 p0) { } /* STUB 0x8C02D820 178 bytes */
