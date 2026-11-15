@@ -3,6 +3,7 @@
  * Workflow: docs/WORKFLOW.md. */
 
 #include "types.h"
+#include "task.h"
 
 /* the message-window descriptor (0x48 bytes), templates at D_8C08BE30 */
 typedef struct MsgWinDesc {
@@ -39,14 +40,32 @@ typedef struct PopupText {
 } PopupText;
 
 extern MsgWinDesc D_8C08BE30[];
+extern char D_8C08BFC0[];
+extern char D_8C08BFCB[];
+extern Task *B_8C386560;         /* item message icon task */
+extern int B_8C386564;           /* item message box: x, y, w, h */
+extern int B_8C386568;
+extern int B_8C38656C;
+extern int B_8C386570;
+extern int B_8C386574;           /* icon texture load mask */
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
 
-typedef struct Task {
-    char pad00[0x40];
-    void *work;                  /* 0x40 */
-} Task;
+typedef struct Rgba8 {
+    char r, g, b, a;
+} Rgba8;
+
+/* a model object (Task.obj) */
+typedef struct ObjWork {
+    char pad00[0x5C];
+    int f5c;                     /* 0x5C */
+    int pad60;
+    Rgba8 col;                   /* 0x64 */
+    float sx;                    /* 0x68 */
+    float sy;                    /* 0x6C */
+    float f70;                   /* 0x70 */
+} ObjWork;
 
 typedef struct ChoiceWork {
     short sel;                   /* 0x00 */
@@ -71,10 +90,13 @@ typedef struct Script {
     int argc;                    /* 0x160 */
     int flags;                   /* 0x164: bit0 wait, bit1 yield */
     char pad168[0x374 - 0x168];
-    int cmd_step;                /* 0x374 */
+    unsigned int cmd_step;       /* 0x374 */
     int pad378;
     int wait;                    /* 0x37C */
-    char pad380[0x3AC - 0x380];
+    int f380;                    /* 0x380 */
+    int f384;                    /* 0x384 */
+    int f388;                    /* 0x388 */
+    char pad38c[0x3AC - 0x38C];
     MsgWin msgwin[8];            /* 0x3AC */
     Task *choice;                /* 0x3F0 */
 } Script;
@@ -100,6 +122,16 @@ void text_measure(void *text, int *w, int *h);
 void *msgwin_create(MsgWinDesc *desc);
 int msgwin_is_done(void *win);
 void script_06cbcc(MsgWin *win);
+char *util_074088(int id);
+int script_06ccca(char *s);
+void script_06cc3c(int len, int a, short *pos);
+int tex_slot_load_afs(int afs, int entry, int slot);
+int file_load_done(int mask);
+int se_play(short id);
+void gd_item_add(int item, int n);
+void print_text_c(char *s, int x, int y, int a, int col);
+void menu_0593d4(int *rect, int a, u32 c0, u32 c1, u32 c2, u32 c3);
+void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
 
@@ -108,6 +140,8 @@ void *script_get_string(Script *sc, int i)
     return sc->str_data + sc->str_index[i];
 }
 
+/* NEAR 1: case 2 `sc->wait--`: the original loads sc into r0 once and stores through
+ * `add r0,r1` (tried --, -= 1, += -1, = wait - 1, = wait + -1) */
 void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
 {
     MsgWinDesc desc;
@@ -261,10 +295,110 @@ void sc_label_box(Script *sc)
 void sc_nop42(Script *sc)
 {
 }
-void func_8c06871a(void) { } /* STUB 0x8C06871A 218 bytes */
-void script_item_message(s32 p0, s32 p1) { } /* STUB 0x8C0687F4 780 bytes */
-void sc_item_get_msg(void * p0) { } /* STUB 0x8C068B00 22 bytes */
-void sc_item_used_msg(void * p0) { } /* STUB 0x8C068B16 22 bytes */
+Task *func_8c06871a(int *pos, int src)
+{
+    Task *t;
+    ObjWork *w;
+    Rgba8 col;
+
+    movie_072e7e(src, &col);
+    t = task_create(0, 116, 0, 0, 7, 0, 3, 0);
+    ((ObjWork *)t->obj)->f5c = 1;
+    w = t->obj;
+    w->col.r = col.r;
+    w->col.g = col.g;
+    w->col.b = col.b;
+    w->col.a = col.a;
+    t->pos.x = pos[0];
+    t->pos.y = pos[1];
+    t->pos.z = -5.0f;
+    w->sx = pos[2];
+    w->sy = pos[3];
+    w->f70 = 0.0f;
+    return t;
+}
+/* NEAR: register rotation off by one from `sc->f384 = pos[0]` on (r1/r2 swapped through the
+ * rest of the function); tried a Pos16 struct, *pos, separate len/f380 assignment, len forms */
+void script_item_message(Script *sc, int used)
+{
+    u32 col;
+    int item;
+    char *text;
+    int se;
+    short pos[2];
+    int len;
+
+    item = sc->args[0];
+    if (used == 0) {
+        text = D_8C08BFC0;
+        se = 3;
+    } else {
+        text = D_8C08BFCB;
+        se = 24;
+    }
+    switch (sc->cmd_step) {
+    case 0:
+        sc->wait = 30;
+        sc->flags = 1;
+        len = sc->f380 = script_06ccca(util_074088(item));
+        len += script_06ccca(text);
+        script_06cc3c(len, 1, pos);
+        sc->f384 = pos[0];
+        sc->f380 = pos[0] + sc->f380 * 24;
+        sc->f388 = 346;
+        B_8C386574 = tex_slot_load_afs(2, item, 28);
+        B_8C386564 = pos[0] - 4;
+        B_8C386568 = sc->f388 - 4;
+        B_8C38656C = len * 24 + 8;
+        B_8C386570 = 32;
+        sc->cmd_step = 1;
+        break;
+    case 1:
+        if (file_load_done(B_8C386574) == 1) {
+            B_8C386560 = task_create(0, 0, 0, 0, 1, 28, 3, 0);
+            B_8C386560->pos.x = 192.0f;
+            B_8C386560->pos.y = 88.0f;
+            B_8C386560->pos.z = 0.0f;
+            B_8C386560->scale.x = 2.0f;
+            B_8C386560->scale.y = 2.0f;
+            B_8C386560->scale.z = 0.0f;
+            ((ObjWork *)B_8C386560->obj)->f5c = 1;
+            se_play(se);
+            if (sc->argc == 2) {
+                gd_item_add(item, sc->args[1]);
+            }
+            sc->cmd_step = 2;
+        }
+        break;
+    case 2:
+        if (--sc->wait == 0) {
+            sc->cmd_step = 3;
+        }
+        break;
+    case 3:
+        if (B_8C2EF608.cur->buttons & 6) {
+            sc->flags ^= 1;
+            task_kill(B_8C386560);
+        }
+    }
+    if (sc->cmd_step >= 2) {
+        print_text_c(util_074088(item), sc->f384, sc->f388, 1, 0xFFFF8080);
+        print_text_c(text, sc->f380, sc->f388, 1, -1);
+        col = 0xB0010101;
+        menu_0593d4(&B_8C386564, 1, col, col, col, col);
+    }
+    sc->flags |= 2;
+}
+
+void sc_item_get_msg(Script *sc)
+{
+    script_item_message(sc, 0);
+}
+
+void sc_item_used_msg(Script *sc)
+{
+    script_item_message(sc, 1);
+}
 void sc_msg_close(void * p0) { } /* STUB 0x8C068B2C 338 bytes */
 void sc_nop44(void * p0) { } /* STUB 0x8C068C7E 18 bytes */
 void sc_nop45(void * p0) { } /* STUB 0x8C068C90 10 bytes */
@@ -398,9 +532,9 @@ void script_06cb16(void) { } /* STUB 0x8C06CB16 68 bytes */
 void script_06cb5a(void) { } /* STUB 0x8C06CB5A 114 bytes */
 void script_06cbcc(MsgWin *p0) { } /* STUB 0x8C06CBCC 68 bytes */
 void script_06cc10(void) { } /* STUB 0x8C06CC10 44 bytes */
-void script_06cc3c(void) { } /* STUB 0x8C06CC3C 84 bytes */
+void script_06cc3c(int len, int a, short *pos) { } /* STUB 0x8C06CC3C 84 bytes */
 void script_06cc90(void) { } /* STUB 0x8C06CC90 58 bytes */
-void script_06ccca(void) { } /* STUB 0x8C06CCCA 54 bytes */
+int script_06ccca(char *s) { return 0; } /* STUB 0x8C06CCCA 54 bytes */
 void script_06cd00(void) { } /* STUB 0x8C06CD00 30 bytes */
 void script_06cd1e(void) { } /* STUB 0x8C06CD1E 22 bytes */
 void script_06cd34(void) { } /* STUB 0x8C06CD34 20 bytes */
