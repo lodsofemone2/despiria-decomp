@@ -46,9 +46,12 @@ typedef struct BattleUnit {
     /* 0x044 */ s16 heal_amount;                 /* (a) asm 2 */
     /* 0x046 */ s16 f_046;                       /* (b) ld 5, st 5 */
     /* 0x048 */ s16 hit_damage;                  /* (a) asm 2 */
-    /* 0x04A */ s16 stat_delta[3];               /* (a) asm 2 */
-    /* 0x050 */ s16 crit_rate;                   /* (a) no asm access seen */
-    /* 0x052 */ u8 unk_052[4];                   /* (-) */
+    /* 0x04A */ s16 delta_atk;
+    /* 0x04C */ s16 delta_def;
+    /* 0x04E */ s16 delta_spd;
+    /* 0x050 */ s16 crit_rate;
+    /* 0x052 */ s16 delta_052;
+    /* 0x054 */ s16 delta_054;
     /* 0x056 */ s16 action_id;                   /* (a) asm 2 */
     /* 0x058 */ f32 hit_timer;                   /* (a) asm 4 */
     /* 0x05C */ f32 hit_step;                    /* (a) asm 4 */
@@ -83,7 +86,10 @@ typedef struct BattleUnit {
     /* 0x0C8 */ s16 f_0C8;                       /* (b) ld 1, st 9 */
     /* 0x0CA */ s16 f_0CA;                       /* (b) ld 3, st 13 */
     /* 0x0CC */ u8 unk_0CC[2];                   /* (-) */
-    /* 0x0CE */ s16 action_param[4];             /* (a) asm 2 */
+    /* 0x0CE */ s16 swap_slot;
+    /* 0x0D0 */ s16 f_0D0;
+    /* 0x0D2 */ s16 swap_mind;
+    /* 0x0D4 */ s16 f_0D4;
     /* 0x0D6 */ u8 unk_0D6[2];                   /* (-) */
     /* 0x0D8 */ s32 exp;                         /* (a) asm 4 */
     /* 0x0DC */ s32 money;                       /* (a) asm 4 */
