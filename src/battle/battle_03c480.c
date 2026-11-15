@@ -183,7 +183,24 @@ typedef struct BtlItemData {
 
 extern BattleUnit g_battle_units[6];
 extern BattleUnit g_battle_reserve_party[6];
-extern BattleUnit B_8C2EC1A8[];          /* g_battle_units[3]: first enemy */
+extern BattleUnit B_8C2EC1A8[];
+extern BattleUnit g_battle_reserve_enemy[6];
+
+/* effect object hung on Task.obj (alpha at 0x4C) */
+typedef struct BtlFx {
+    u8  unk_00[0x4C];
+    f32 alpha;                   /* 0x4C */
+} BtlFx;
+
+/* battle HUD task work (escape/victory teardown) */
+typedef struct BtlEscWork {
+    u8    unk_00[0x0C];
+    Task *panel;                 /* 0x0C */
+    Task *gauge[2];              /* 0x10 */
+    u8    unk_18[4];
+    Task *f_1C;                  /* 0x1C */
+    Task *f_20[2];               /* 0x20 */
+} BtlEscWork;          /* g_battle_units[3]: first enemy */
 extern BtlMindDef *util_b_8C6F4884;
 extern BtlAbiData *g_abidata;
 extern BtlItemData *g_itemdata;
@@ -228,6 +245,12 @@ extern s16 battle_b_8C2EC7AE;
 extern s16 B_8C2EC7AC;
 extern s16 battle_b_8C2EB9B0[];
 extern s16 battle_b_8C2EB9C0;
+extern s16 battle_b_8C2EB9BC;
+/* 8C2EBA54: a battle-globals member (the ROM re-fetches its address at every access) */
+typedef struct BtlGlobA54 {
+    Task *fx;                    /* 8C2EBA54 */
+} BtlGlobA54;
+extern BtlGlobA54 battle_b_8C2EBA54;
 extern s8 B_8C2EBA5C;
 extern s16 battle_b_8C2EBA50;
 extern s8 battle_b_8C2EBA5C[];
@@ -366,6 +389,12 @@ s32 battle_02e41c(s32 a, s32 b);
 s32 battle_02f122(s32 a, s32 b);
 s16 text_center_x(char *s, s32 a, s32 w, s32 size);
 void battle_0419b2(Task *t);
+void battle_st_end(Task *t);
+s32 file_065d5c(void);
+void task_kill(Task *t);
+void gamedata_04b61a(s32 hp, u32 status, s32 exp);
+void battle_044404(BattleUnit *a, BattleUnit *b, s32 slot, s32 reserve);
+u32 battle_044560(BattleUnit *u);
 s32 battle_rand_percent(s32 lo, s32 hi);
 s32 sprite_create(s32 id, s32 frame, f32 x, f32 y, f32 z);
 
@@ -2133,7 +2162,51 @@ s32 battle_menu_item_target(s32 idx, s8 cur, s8 sel, s8 confirm)
     }
     return 0;
 }
-void battle_0419b2(Task *t) { } /* STUB 0x8C0419B2 786 bytes */
+/* NEAR: instructions match; battle_044404 is a bsr while stubs sit between. */
+void battle_0419b2(Task *t)
+{
+    BtlEscWork *work;
+    BattleUnit *u;
+    s32 i;
+    s32 unused_04;
+    s32 unused_00;
+
+    work = t->work;
+    battle_b_8C2EB9BC = 0;
+    u = &g_battle_units[1];
+    if (u->state == 14) return;
+    u = &g_battle_units[2];
+    if (u->state == 14) return;
+    if (file_065d5c() == 0) return;
+    for (i = 0; i < 3; i++) g_battle_units[i].state = 20;
+    for (i = 3; i < 6; i++) {
+        g_battle_units[i].state = 4;
+        g_battle_units[i].status = 1;
+    }
+    if (((BtlFx *)work->panel->obj)->alpha > 0.0f) return;
+    for (i = 0; i < 2; i++) {
+        if (g_battle_units[3].active[i] == -1) continue;
+        if (work->gauge[i] && ((BtlFx *)work->gauge[i]->obj)->alpha > 0.0f) return;
+    }
+    for (i = 3; i < 6; i++) task_kill((Task *)g_battle_units[i].f_190);
+    for (i = 0; i < 6; i++) task_kill((Task *)g_battle_reserve_enemy[i].f_190);
+    task_kill(work->panel);
+    for (i = 0; i < 2; i++) task_kill(work->gauge[i]);
+    task_kill(work->f_1C);
+    for (i = 0; i < 2; i++) task_kill(work->f_20[i]);
+    if (battle_b_8C2EBA54.fx) task_kill(battle_b_8C2EBA54.fx);
+    battle_044404(g_battle_units, &g_battle_units[1], 0, 0);
+    battle_044404(g_battle_units, &g_battle_units[2], 1, 0);
+    battle_044404(g_battle_units, &g_battle_reserve_party[0], 0, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[1], 1, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[2], 2, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[3], 3, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[4], 4, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[5], 5, 1);
+    g_battle_units[0].status = battle_044560(g_battle_units);
+    gamedata_04b61a(g_battle_units[0].hp, g_battle_units[0].status, g_battle_units[0].exp);
+    t->update = battle_st_end;
+}
 void battle_st_escape(Task * p0) { } /* STUB 0x8C041CC4 840 bytes */
 void battle_st_victory(Task * p0) { } /* STUB 0x8C04200C 1364 bytes */
 void battle_st_rewards(Task * p0) { } /* STUB 0x8C042560 644 bytes */
@@ -2155,8 +2228,8 @@ s32 battle_044058(BattleUnit *p0, s32 p1) { return 0; } /* STUB 0x8C044058 80 by
 void battle_0440a8(void) { } /* STUB 0x8C0440A8 144 bytes */
 s16 battle_044138(s32 a, s32 b, s32 c) { return 0; } /* STUB 0x8C044138 416 bytes */
 s16 battle_0442d8(s32 kind, s32 idx) { return 0; } /* STUB 0x8C0442D8 300 bytes */
-void battle_044404(void) { } /* STUB 0x8C044404 348 bytes */
-void battle_044560(void) { } /* STUB 0x8C044560 180 bytes */
+void battle_044404(BattleUnit *a, BattleUnit *b, s32 slot, s32 reserve) { } /* STUB 0x8C044404 348 bytes */
+u32 battle_044560(BattleUnit *u) { return 0; } /* STUB 0x8C044560 180 bytes */
 void battle_044614(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C044614 1144 bytes */
 s16 battle_044a8c(s32 item) { return 0; } /* STUB 0x8C044A8C 640 bytes */
 void battle_044d0c(void) { } /* STUB 0x8C044D0C 232 bytes */
