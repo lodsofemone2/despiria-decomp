@@ -37,7 +37,8 @@ typedef struct Poly {
 } Poly;
 
 typedef struct Glyph {
-    unsigned char a, b;
+    char a;
+    unsigned char b;
     unsigned char u, v;
 } Glyph;
 
@@ -48,7 +49,7 @@ typedef struct Font {
     char pad58[0x0C];
     char *text;              /* 0x64 */
     int base_tex;            /* 0x68 */
-    char pad6c[0x04];
+    int search;              /* 0x6C: 1 = look in the upper range first */
     int len;                 /* 0x70 */
     unsigned int color;      /* 0x74 */
     Argb shadow;             /* 0x78 */
@@ -57,7 +58,11 @@ typedef struct Font {
     unsigned int flags;      /* 0x8C */
 } Font;
 
-Glyph *font_find_glyph(int code, Font *font);
+Glyph *font_find_glyph(unsigned short code, Font *font);
+extern Glyph D_8C07E4A0[];
+extern Glyph D_8C08000C[];
+extern Glyph D_8C080F6C[];
+extern Glyph D_8C080CC8[];
 int font_char_width(int tex);
 void nj_set_texture_num(int tex);
 void nj_draw_polygon(Poly *poly, int n, float z, unsigned int attr);
@@ -110,8 +115,97 @@ int text_draw_string(Font *font, Vec3 pos, Vec3 scale)
     }
     return ok;
 }
-int font_char_width(int tex) { return 0; } /* STUB 0x8C011546 72 bytes */
-Glyph *font_find_glyph(int code, Font *font) { return 0; } /* STUB 0x8C01158E 434 bytes */
+int font_char_width(int tex)
+{
+    int w;
+
+    switch (tex) {
+    case 0:
+        w = 6;
+        break;
+    case 1:
+        w = 12;
+        break;
+    case 2:
+        w = 20;
+        break;
+    case 3:
+        w = 16;
+        break;
+    }
+    return w;
+}
+
+Glyph *font_find_glyph(unsigned short code, Font *font)
+{
+    Glyph *table;
+    int unused;
+    int n;
+    int start;
+    int lo;
+    int hi;
+    int mid;
+    unsigned short c;
+
+    switch (font->tex) {
+    case 0:
+        table = D_8C07E4A0;
+        n = 1755;
+        start = table[n - 1].u;
+        break;
+    case 1:
+        table = D_8C08000C;
+        n = 815;
+        start = 0;
+        break;
+    case 2:
+        table = D_8C080F6C;
+        n = 71;
+        start = 0;
+        break;
+    case 3:
+        table = D_8C080CC8;
+        n = 169;
+        start = 0;
+        break;
+    }
+    if (font->search == 1) {
+        lo = n - start - 1;
+        hi = n - 1;
+        for (;;) {
+            mid = lo + (hi - lo) / 2;
+            c = (table[mid].a << 8) | table[mid].b;
+            if (c == code) {
+                return &table[mid];
+            }
+            if (c < code) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+            if (hi < lo) {
+                break;
+            }
+        }
+    }
+    lo = 0;
+    hi = n - start - 1;
+    while (1) {
+        mid = lo + (hi - lo) / 2;
+        c = (table[mid].a << 8) | table[mid].b;
+        if (c == code) {
+            return &table[mid];
+        }
+        if (c < code) {
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+        if (hi < lo) {
+            return 0;
+        }
+    }
+}
 int text_draw_char(char *s, Font *font, Vec3 pos, Vec3 scale)
 {
     int unused0;
