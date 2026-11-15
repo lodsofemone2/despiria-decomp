@@ -1523,7 +1523,62 @@ int sprite_draw(SprDrawObj *o, float ang, SprPos pos)
     col.r = col.g = col.b = col.a = 1.0f;
     njSetConstantMaterial(&col);
 }
-s32 sprite_draw_simple(f32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C0144C0 616 bytes */
+int sprite_draw_simple(SprDrawObj *o, float ang, SprPos pos)
+{
+    NJS_TEXANIM anim;
+    NJS_ARGB col;
+    int attr;
+
+    if (o->slot < 0) {
+        return 0;
+    }
+    if (sprite_d_8C0810A4.nbTexture <= o->slot) {
+        return 0;
+    }
+    if (g_tex_slots[o->slot].loaded == 0) {
+        return 0;
+    }
+    njSetTexture(&sprite_d_8C0810A4);
+    o->spr.tlist = &sprite_d_8C0810A4;
+    if (g_tex_slots[o->slot].anims[o->anim] == 0) {
+        anim.sx = g_tex_slots[o->slot].w;
+        anim.sy = g_tex_slots[o->slot].h;
+        anim.cx = 0;
+        anim.cy = 0;
+        anim.u1 = anim.v1 = 0;
+        anim.u2 = anim.v2 = 255;
+        anim.texid = o->slot;
+        o->spr.tanim = &anim;
+        o->spr.ang = ang;
+        o->spr.sx = pos.sx;
+        o->spr.sy = pos.sy;
+        o->spr.p.x = pos.x;
+        o->spr.p.y = pos.y;
+        o->spr.p.z = pos.z;
+    } else {
+        o->spr.tanim = g_tex_slots[o->slot].anims[o->anim];
+        o->spr.ang = ang;
+        o->spr.sx = pos.sx;
+        o->spr.sy = pos.sy;
+        o->spr.p.x = pos.x;
+        o->spr.p.y = pos.y;
+        o->spr.p.z = pos.z;
+    }
+    col.r = o->r;
+    col.g = o->g;
+    col.b = o->b;
+    col.a = o->a;
+    njSetConstantMaterial(&col);
+    if (ang == 0.0f) {
+        attr = 34;
+    } else {
+        attr = 35;
+    }
+    attr |= 16;
+    njDrawSprite3D(&o->spr, (int)o->frame, attr);
+    col.r = col.g = col.b = col.a = 1.0f;
+    njSetConstantMaterial(&col);
+}
 s32 sprite_draw_3d(s32 p0, s32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, s32 p7) { return 0; } /* STUB 0x8C014728 4496 bytes */
 void tex_slot_free(s32 p0) { } /* STUB 0x8C0158B8 106 bytes */
 void tex_slots_free_dynamic(void) { } /* STUB 0x8C015922 58 bytes */
