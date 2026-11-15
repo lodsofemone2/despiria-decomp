@@ -3,7 +3,6 @@
  * Workflow: docs/WORKFLOW.md. */
 
 #include "types.h"
-#include <string.h>
 
 /* file request ring entry (include/file.h FileRequest, with the field types this file needs) */
 typedef struct FileRequest {
@@ -38,10 +37,15 @@ typedef struct AfsPartition {
 } AfsPartition;
 
 extern AfsPartition D_8C07A208[];
-extern int g_file_ring_head;
+extern volatile int g_file_ring_head;
+extern char D_8C07A388[];
 extern volatile int B_8C2EF624;
 extern FileRequest g_file_ring[32];
 
+void *memset(void *s, int c, unsigned int n);
+char *strcpy(char *d, const char *s);
+unsigned int strlen(const char *s);
+int strcmp(const char *a, const char *b);
 void ADXF_LoadPartition(int ptid, char *fname, void *dir, void *ptinfo);
 void *gdFsGetWorkHn(void);
 int gdFsStopRd(void *gdfs);
@@ -280,8 +284,74 @@ void pad_065726(int port, int code)
     }
     return;
 }
-s32 file_load_name(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C065788 256 bytes */
-s32 file_load_afs(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C065888 224 bytes */
+/* NEAR 7: only the ring-head wrap differs: after `g_file_ring_head++` the original reloads
+ * the pool address for the `== 32` test (and resets through r0/r2); ours reuses the address
+ * register loaded by the `bit = 1 << ...` statement. volatile, `+= 1`, `= + 1`, pre/post
+ * increment and `bit = 1 << head++` do not give it (file_load_service's lone `B++` matches). */
+int file_load_name(int afs, char *name, void *dest, int size, int param)
+{
+    FileRequest *r;
+    int bit;
+
+    r = &g_file_ring[g_file_ring_head];
+    memset(r, 0, sizeof(FileRequest));
+    r->afs = afs;
+    r->packed = 0;
+    r->f_068 = 0;
+    strcpy(r->name, name);
+    if (name) {
+        if (strcmp(&r->name[(int)strlen(r->name) - 3], D_8C07A388) == 0) {
+            r->packed = 1;
+        }
+    }
+    r->retries = 0;
+    r->dest = dest;
+    r->size = size;
+    r->state = 1;
+    r->param = param;
+    r->is_afs = 0;
+    bit = 1 << g_file_ring_head;
+    g_file_ring_head++;
+    if (g_file_ring_head == 32) {
+        g_file_ring_head = 0;
+    }
+    return bit;
+}
+
+/* NEAR 8: only the ring-head wrap differs: after `g_file_ring_head++` the original reloads
+ * the pool address for the `== 32` test (and resets through r0/r2); ours reuses the address
+ * register loaded by the `bit = 1 << ...` statement. volatile, `+= 1`, `= + 1`, pre/post
+ * increment and `bit = 1 << head++` do not give it (file_load_service's lone `B++` matches). */
+int file_load_afs(int afs, int entry, void *dest, int size, int param)
+{
+    FileRequest *r;
+    int bit;
+
+    r = &g_file_ring[g_file_ring_head];
+    memset(r, 0, sizeof(FileRequest));
+    r->afs = afs;
+    r->name[0] = 0;
+    r->packed = 0;
+    r->f_068 = 0;
+    if (r->afs == 3) {
+        r->packed = 1;
+    } else if (r->afs == 7) {
+        r->packed = 1;
+    }
+    r->retries = 0;
+    r->dest = dest;
+    r->size = size;
+    r->state = 1;
+    r->param = param;
+    r->is_afs = 1;
+    r->entry = entry;
+    bit = 1 << g_file_ring_head;
+    g_file_ring_head++;
+    if (g_file_ring_head == 32) {
+        g_file_ring_head = 0;
+    }
+    return bit;
+}
 s32 file_open(s32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C065968 368 bytes */
 void file_065ad8(void) { } /* STUB 0x8C065AD8 184 bytes */
 void file_065b5c(void) { } /* STUB 0x8C065B5C 52 bytes */
