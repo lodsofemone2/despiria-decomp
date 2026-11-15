@@ -2957,8 +2957,110 @@ void load_pos_file(char *name, int n)
     pos_parse();
     tex_upload_from_file(_nj_texture_buffer_st, 1, n, 0);
 }
-s32 obj_model_init(s32 p0, s32 p1) { return 0; } /* STUB 0x8C0182D0 128 bytes */
-s32 model_draw(s32 p0, s32 p1) { return 0; } /* STUB 0x8C018350 556 bytes */
+/* a model slot, model_d_8C0898FC[15] */
+typedef struct ModelSlot {
+    char pad00[0x8C];
+    NJS_CNK_OBJECT *object;  /* 0x8C */
+    NJS_TEXLIST *texlist;    /* 0x90 */
+    NJS_MOTION *motions[7];  /* 0x94 */
+    NJS_MOTION *shape;       /* 0xB0 */
+    int loaded;              /* 0xB4 */
+} ModelSlot;
+
+/* a model object (t->obj of the model tasks) */
+typedef struct ModelObj {
+    NJS_MATRIX m;            /* 0x00 */
+    float r, g, b, a;        /* 0x40 */
+    char pad50[0x04];
+    int slot;                /* 0x54 */
+    char pad58[0x0C];
+    float frame;             /* 0x64 */
+    float speed;             /* 0x68 */
+    int mot;                 /* 0x6C */
+    int mot2;                /* 0x70: motion blended from */
+    float blend;             /* 0x74 */
+    char pad78[0x04];
+    Vec3 light;              /* 0x7C */
+} ModelObj;
+
+extern ModelSlot model_d_8C0898FC[];
+
+void movie_072ca0(void);
+void battle_lights_setup(Vec3 *dir);
+
+int obj_model_init(ModelObj *o, int slot)
+{
+    ModelSlot *m;
+
+    if (slot < 0 || slot >= 15) {
+        return 0;
+    }
+    m = &model_d_8C0898FC[slot];
+    o->mot2 = o->mot = 0;
+    o->frame = 0.0f;
+    o->speed = 1.0f;
+    o->blend = 0.0f;
+    o->light.x = o->light.y = o->light.z = 0.2f;
+}
+
+int model_draw(ModelObj *o)
+{
+    ModelSlot *m;
+    int slot;
+    NJS_CNK_OBJECT *obj;
+    NJS_ARGB col;
+    NJS_MOTION *mot;
+    NJS_MOTION_LINK link;
+
+    slot = o->slot;
+    movie_072ca0();
+    battle_lights_setup(&o->light);
+    njControl3D(0x820);
+    njSetConstantAttr(-1, 0x800);
+    col.r = o->r;
+    col.g = o->g;
+    col.b = o->b;
+    col.a = o->a + -1.0f;
+    njSetConstantMaterial(&col);
+    if (slot < 0 || slot >= 15) {
+        return 0;
+    }
+    m = &model_d_8C0898FC[slot];
+    if (m->loaded != 1) {
+        return 0;
+    }
+    njPushMatrix(0);
+    if (m->texlist != 0) {
+        njSetTexture(m->texlist);
+    } else {
+        njSetTexture(&sprite_d_8C0810A4);
+    }
+    njMultiMatrix(0, &o->m);
+    obj = m->object;
+    if (m->shape == 0) {
+        if (m->motions[0] == 0) {
+            njCnkDrawObject(obj);
+            njCnkEasyMultiDrawObject(obj);
+        } else {
+            mot = m->motions[o->mot];
+            if (o->blend) {
+                link.motion[0] = m->motions[o->mot2];
+                link.motion[1] = mot;
+                link.frame[0] = 0.0f;
+                link.frame[1] = o->frame;
+                njCnkEasyMultiDrawMotionLink(obj, &link, o->blend);
+            } else {
+                njCnkEasyMultiDrawMotion(obj, mot, o->frame);
+            }
+        }
+    } else {
+        mot = m->motions[o->mot];
+        njCnkDrawShapeMotion(obj, mot, m->shape, o->frame);
+    }
+    njPopMatrix(1);
+    col.r = col.g = col.b = col.a = 1.0f;
+    njSetConstantMaterial(&col);
+}
 void model_slot_free(s32 p0) { } /* STUB 0x8C01857C 280 bytes */
 void model_slots_free_all(void) { } /* STUB 0x8C018694 40 bytes */
 void model_slot_load0(s32 p0, s32 p1) { } /* STUB 0x8C0186BC 36 bytes */
@@ -2978,5 +3080,5 @@ s32 model_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0
 void model_set_transform(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, f32 p5, f32 p6, f32 p7, s32 p8, s32 p9, s32 p10) { } /* STUB 0x8C0190E0 204 bytes */
 void func_8c0191ac(void) { } /* STUB 0x8C0191AC 20 bytes */
 void model_apply_transform(void * p0) { } /* STUB 0x8C0191C0 80 bytes */
-void battle_lights_setup(s32 p0, s32 * p1) { } /* STUB 0x8C019210 420 bytes */
+void battle_lights_setup(Vec3 *dir) { } /* STUB 0x8C019210 420 bytes */
 void battle_vars_reset(void) { } /* STUB 0x8C0193B4 296 bytes */
