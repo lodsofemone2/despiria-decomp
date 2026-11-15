@@ -624,8 +624,11 @@ void *script_get_string(Script *sc, int i)
     return sc->str_data + sc->str_index[i];
 }
 
-/* NEAR 1: case 2 `sc->work[0]--`: the original loads sc into r0 once and stores through
- * `add r0,r1` (tried --, -= 1, += -1, = wait - 1, = wait + -1) */
+/* NEAR 7: case 2 `sc->work[0]--`: the original loads sc into r0 once (offset in r2, value in r3)
+ * and stores through `add r0,r1`; ours puts sc in r3 and the offset in r0. ~35 forms tried
+ * (fix/pool-placement list + fix2/script: (&x[0])[0]--, (*sc).work[0]--, work[(int)0], (void)x--,
+ * -= 1U, -= (char)1, x = (int)(x - 1U) and other casts (all NEAR 34), x = -1 + x, volatile work[],
+ * braced case 2, empty else / inverted if). Same family as battle_02dbd0's `f_087 |= 1`. */
 void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
 {
     MsgWinDesc desc;
@@ -884,7 +887,8 @@ void sc_item_used_msg(Script *sc)
     script_item_message(sc, 1);
 }
 /* NEAR 11: open problem 1 (`t != g_task_list`: original pool address in r1, local in r3); the
- * struct-member form of g_task_list changes nothing */
+ * struct-member form of g_task_list changes nothing; t/next as block-scoped locals of the -2
+ * branch (NEAR 11), `if (t != head) do { } while ((t = next) != head)` (NEAR 32) */
 void sc_msg_close(Script *sc)
 {
     int unused0;
@@ -3102,6 +3106,10 @@ void battle_ai_pre_cmd(Script *sc, int cmd)
     }
 }
 
+/* EQUIV: the original dumps this function's second pool (battle_b_8C446DCC, B_8C446DE8) after
+ * its own rts; ours defers it to battle_ai_06d3d4's while-entry bra (06d3d4 +8 bytes, everything
+ * after shifts by -2: the sc_ai_* bsr EQUIVs). Tried: for/goto loop forms in 06d3d4, trailing
+ * `return;` (dead epilogue, NEAR 8), if/else around the body (NEAR 33), const data in between. */
 void battle_ai_post_cmd(Script *sc, int cmd)
 {
     int i;
