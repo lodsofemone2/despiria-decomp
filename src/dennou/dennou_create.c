@@ -56,7 +56,7 @@ typedef struct MenuWork {
     int scroll[18];          /* 0xB28: per-panel scroll */
     int f_B70[18];           /* 0xB70 */
     int state;               /* 0xBB8 */
-    Task *model;             /* 0xBBC */
+    Task *model;             /* 0xBBC: preview model task */
     int f_BC0;
     int f_BC4;
     int f_BC8;
@@ -251,6 +251,11 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+Task *model_create(float scale, int a, Vec3f pos);
+void model_slot_free(int slot);
+void menu_05d094(int item, int id);
+void menu_05d06c(int item, int idx);
+void menu_05d210(int item, int idx);
 int buFindFirstFile(int drive, char *name);
 int buFindNextFile(int drive, char *name);
 int buGetFileInfo(int drive, char *name, VmuFileInfo *info);
@@ -2997,5 +3002,37 @@ void menu_05e404(Task *task)
     }
 }
 
-void menu_05e44c(Task *task) { } /* STUB 0x8C05E44C 388 bytes */
+void menu_05e44c(Task *task)
+{
+    Vec3f pos;
+    Task *m;
+
+    draw_dialog_box(18, 0);
+    menu_05d094(21, g_minds[menu_059d4c()].id);
+    menu_05d06c(18, menu_059d4c());
+    menu_05d210(20, menu_059d4c());
+    if (B_8C2EF530) {
+        if (file_load_done(B_8C2EF530) == 1) {
+            pos.x = -8.5f;
+            pos.y = 1.0f;
+            pos.z = -5.0f;
+            g_menu_work->model = m = model_create(1.0f, 0, pos);
+            m->scale.x = 1.0f;
+            m->scale.y = 1.0f;
+            m->scale.z = 1.0f;
+            ((DennouFx *)m->obj)->f_4C = 1.0f;
+            B_8C2EF530 = 0;
+        } else {
+            return;
+        }
+    }
+    if (B_8C2EF608.cur->pressed & (PAD_Y | PAD_B)) {
+        se_play(0x82);
+        ((DennouFx *)g_menu_work->model->obj)->f_4C = 0.0f;
+        model_slot_free(0);
+        task_kill(g_menu_work->model);
+        menu_05d238(task, menu_05dff0);
+    }
+}
+
 int party_get_member(MenuSlot *list, int kind) { return 0; } /* STUB 0x8C05E5D0 688 bytes */
