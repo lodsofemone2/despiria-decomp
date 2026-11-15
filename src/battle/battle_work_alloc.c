@@ -3721,9 +3721,49 @@ void battle_033dd4(s16 *out, s16 kind)
 {
     *out = battle_032480(kind);
 }
-void battle_033e00(void) { } /* STUB 0x8C033E00 208 bytes */
+int battle_033e00(s16 a, s16 b)
+{
+    s16 chance;
+    s16 roll;
+    s16 d;
+
+    d = a - b;
+    if (d >= 30) {
+        chance = 950;
+    } else if (d >= 20) {
+        chance = 950;
+    } else if (d >= 10) {
+        chance = 900;
+    } else if (d >= 0) {
+        chance = 900;
+    } else if (d >= -10) {
+        chance = 900;
+    } else if (d >= -20) {
+        chance = 850;
+    } else if (d >= -30) {
+        chance = 850;
+    } else {
+        chance = 800;
+    }
+    if ((roll = battle_rand_percent(0, 1000)) < chance) {
+        return 1;
+    }
+    return 0;
+}
 void battle_033ed0(void) { } /* STUB 0x8C033ED0 446 bytes */
-void battle_03408e(void) { } /* STUB 0x8C03408E 82 bytes */
+float battle_03408e(s16 pct)
+{
+    float f;
+    s16 r;
+
+    f = 1.0f;
+    if (pct > 0) {
+        if ((r = battle_rand_percent(0, 100)) < pct) {
+            f = 1.25f;
+        }
+    }
+    return f;
+}
 void battle_0340e0(void) { } /* STUB 0x8C0340E0 524 bytes */
 void battle_0342ec(void) { } /* STUB 0x8C0342EC 420 bytes */
 void battle_034490(void) { } /* STUB 0x8C034490 518 bytes */
