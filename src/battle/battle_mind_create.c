@@ -319,6 +319,10 @@ void battle_status_tick_b(BtlUnit *u);
 void model_set_motion(BtlModel *obj, s32 motion);
 void battle_execute_action(BtlUnit *u, s32 kind);
 s32 battle_msg_slot_any(void);
+void njUnitMatrix(f32 *m);
+void njControl3D(u32 flag);
+void njTextureFilterMode(u32 mode);
+void njSetConstantAttr(u32 and_attr, u32 or_attr);
 s16 battle_msg_slot_alloc(void);
 void battle_damage_popup_update(Task *t);
 s16 battle_effect_tex_cache(s32 effect);
@@ -4305,8 +4309,97 @@ void battle_icons_setup(BtlUnit *u)
         u->icon_on[i] = 0;
     }
 }
-void func_8c026944(void) { } /* STUB 0x8C026944 268 bytes */
-void battle_draw_icon_row(s32 p0, s32 p1, s32 p2, s16 p3, s16 p4, s16 p5) { } /* STUB 0x8C026A50 364 bytes */
+void func_8c026944(BtlUnit *u)
+{
+    u32 status;
+
+    status = u->status;
+    if (status & 8) {
+        u->icon_on[0] = 0;
+    } else {
+        u->icon_on[0] = -1;
+    }
+    if (status & 2) {
+        u->icon_on[1] = 0;
+    } else {
+        u->icon_on[1] = -1;
+    }
+    if (status & 16) {
+        u->icon_on[2] = 0;
+    } else {
+        u->icon_on[2] = -1;
+    }
+    if (status & 4) {
+        u->icon_on[3] = 0;
+    } else {
+        u->icon_on[3] = -1;
+    }
+    if (status & 0x200) {
+        u->icon_on[4] = 0;
+    } else {
+        u->icon_on[4] = -1;
+    }
+    if (status & 0x400) {
+        u->icon_on[5] = 0;
+    } else {
+        u->icon_on[5] = -1;
+    }
+    if (status & 0x8000) {
+        u->icon_on[6] = 0;
+    } else {
+        u->icon_on[6] = -1;
+    }
+    if (status & 0x10000) {
+        u->icon_on[7] = 0;
+    } else {
+        u->icon_on[7] = -1;
+    }
+}
+
+/* sprite draw request (sprite_draw), 0xAC bytes */
+typedef struct BtlSprite {
+    f32   m[16];                 /* 0x00 */
+    f32   sx, sy, sz;            /* 0x40 */
+    f32   alpha;                 /* 0x4C */
+    s32   f50;
+    s32   slot;                  /* 0x54: texture slot */
+    s32   f58, f5c;
+    u8    unk_60[0x24];
+    f32   frame;                 /* 0x84 */
+    s32   f88, f8c;
+    s32   f90, f94, f98, f9c;    /* 0x90 */
+    u8    unk_a0[0xC];
+} BtlSprite;
+
+void sprite_draw(BtlSprite *sd, s32 a, Vec3f pos, Vec3f size);
+
+void battle_draw_icon_row(BtlUnit *u, s32 tex, s32 i, s16 x, s16 y, s16 z)
+{
+    BtlSprite sd;
+    Vec3f pos;
+    Vec3f size;
+
+    memset(&sd, 0, sizeof(sd));
+    sd.f90 = sd.f98 = 0;
+    sd.f94 = sd.f9c = 255;
+    njUnitMatrix(sd.m);
+    sd.frame = u->icon_on[i];
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    size.x = 1.0f;
+    size.y = 1.0f;
+    size.z = 1.0f;
+    sd.sx = 1.0f;
+    sd.sy = 1.0f;
+    sd.sz = 1.0f;
+    sd.slot = tex;
+    sd.alpha = u->icon_a[i];
+    njControl3D(0x10004);
+    njTextureFilterMode(1);
+    njSetConstantAttr(0, 0x18000);
+    sprite_draw(&sd, 0, pos, size);
+}
 s32 battle_draw_status_icons(BtlUnit *p0, u32 p1, s16 p2, s16 p3, s16 p4) { return 0; } /* STUB 0x8C026BBC 464 bytes */
 s32 battle_status_panel_create(s16 p0, BtlUnit *p1, s16 p2, s16 p3, Vec3f p4, s16 p5, s16 p6, s16 p7, s16 p8, s16 p9, s16 p10) { return 0; } /* STUB 0x8C026D8C 336 bytes */
 void battle_status_panel_update(Task * p0) { } /* STUB 0x8C026EDC 3352 bytes */
