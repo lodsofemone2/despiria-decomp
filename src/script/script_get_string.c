@@ -48,6 +48,7 @@ extern int B_8C386568;
 extern int B_8C38656C;
 extern int B_8C386570;
 extern int B_8C386574;           /* icon texture load mask */
+extern Task *g_task_list;
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -58,7 +59,9 @@ typedef struct Rgba8 {
 
 /* a model object (Task.obj) */
 typedef struct ObjWork {
-    char pad00[0x5C];
+    char pad00[0x50];
+    int kind;                    /* 0x50 */
+    int pad54[2];
     int f5c;                     /* 0x5C */
     int pad60;
     Rgba8 col;                   /* 0x64 */
@@ -89,7 +92,8 @@ typedef struct Script {
     int args[64];                /* 0x060 */
     int argc;                    /* 0x160 */
     int flags;                   /* 0x164: bit0 wait, bit1 yield */
-    char pad168[0x374 - 0x168];
+    char pad168[0x370 - 0x168];
+    int f370;                    /* 0x370 */
     unsigned int cmd_step;       /* 0x374 */
     int pad378;
     int wait;                    /* 0x37C */
@@ -131,6 +135,9 @@ int se_play(short id);
 void gd_item_add(int item, int n);
 void print_text_c(char *s, int x, int y, int a, int col);
 void menu_0593d4(int *rect, int a, u32 c0, u32 c1, u32 c2, u32 c3);
+void script_067ffc(Script *sc);
+void sys_071a00(int a);
+void field_0478b4(Task *t);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -399,10 +406,66 @@ void sc_item_used_msg(Script *sc)
 {
     script_item_message(sc, 1);
 }
-void sc_msg_close(void * p0) { } /* STUB 0x8C068B2C 338 bytes */
-void sc_nop44(void * p0) { } /* STUB 0x8C068C7E 18 bytes */
-void sc_nop45(void * p0) { } /* STUB 0x8C068C90 10 bytes */
-void sc_nop48(void * p0) { } /* STUB 0x8C068C9A 20 bytes */
+/* NEAR 11: open problem 1 (`t != g_task_list`: original pool address in r1, local in r3); the
+ * struct-member form of g_task_list changes nothing */
+void sc_msg_close(Script *sc)
+{
+    int unused0;
+    int a;
+    int n;
+    int i;
+    int unused1;
+    Task *t;
+    Task *next;
+
+    n = sc->argc;
+    if (n == 0) {
+        script_06cbcc(&sc->msgwin[0]);
+        return;
+    }
+    for (i = 0; i < n; i++) {
+        a = sc->args[i];
+        if (a == -1) {
+            script_067ffc(sc);
+            sys_071a00(6);
+            return;
+        }
+        if (a == -2) {
+            i++;
+            for (t = g_task_list->next; t != g_task_list; t = next) {
+                next = t->next;
+                if (t->obj == 0) {
+                    continue;
+                }
+                if (((ObjWork *)t->obj)->kind == 8) {
+                    t->update = field_0478b4;
+                    t->f_03C = 1.0f / sc->args[i];
+                    t->user_int = sc->args[i];
+                }
+            }
+            sc->f370 = sc->args[i] + 1;
+            sc->flags |= 2;
+            return;
+        }
+        script_06cbcc(&sc->msgwin[a]);
+    }
+}
+
+void sc_nop44(Script *sc)
+{
+}
+
+void sc_nop45(Script *sc)
+{
+}
+
+void sc_nop48(Script *sc)
+{
+    int unused;
+    int a;
+
+    a = sc->args[0];
+}
 void sc_msg_typed(void * p0) { } /* STUB 0x8C068CAE 358 bytes */
 void sc_text_draw(void * p0) { } /* STUB 0x8C068E14 290 bytes */
 void sc_nop5a(void * p0) { } /* STUB 0x8C068F36 12 bytes */
