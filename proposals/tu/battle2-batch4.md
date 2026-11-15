@@ -85,3 +85,44 @@ battle_load_party (0x8C030790) onward.
   `s16 mind_model[2]` (field Minds' model ids, from g_minds[g_field_minds[i]].id) and
   `s16 roster_model[6]` (from g_memory_roster). battle_load_party matches only with
   `unit->roster_model[i]` (member array: base+0xA4 then + i*2); `(&u->f_0A4)[i]` is NEAR 216.
+* **BattleUnit 0x04A..0x054** as named fields (delta_atk, delta_def, delta_spd, crit_rate, delta_052,
+  delta_054), text agreed with the part-3 worker; battle_034fd8 writes them.
+* **Stub signatures outside part 2** changed so the whole file compiles: battle_03bf4e, battle_03c0fe,
+  battle_03c1bc, battle_03c370 return `int` (their values are used); part 2 declares them (and
+  battle_03c2ec, battle_03c35c, battle_0387a8, battle_039ce6) unprototyped until part 3 defines them.
+* New data structs (in the part-2 declaration block): `EnemyDef` (92 bytes, battle_b_8C6F4880[]:
+  name, stats, resist[2], n_parts, parts[6], pool[8], u16 exp, s32 money at 0x44 (030eac reads its
+  low half), f_50, attack0..2 (named, not an array), rank 0x56, death_se/death_se2 (named));
+  `BtlAttack` (44 bytes, battle_b_8C6F4888[]: [0] bare hands, [75 + item] weapons, power 0x12);
+  `BtlItemDef` (g_itemdata, abil 0x40, power 0x44); `BtlAbility` (g_abidata, 88 bytes: f_14,
+  effect 0x16, f_3A, se 0x3C, power 0x42, p_atk..p_4C, element 0x54).
+* g_battle_targets[1] is the "battle_b_8C2EDB42" pool word (constant-index element, address first).
+* Header fixes: `battle_party_slot_unit`/`battle_032418(s16) -> s16` (switch), `battle_0325b2`,
+  `battle_0325fe`, `battle_032480(short) -> int`, `battle_0327ce(short) -> BattleUnit *`,
+  `battle_03372c(BattleUnit *)`, `battle_0340e0/0342ec/034490(BattleUnit *a, BattleUnit *t, ...)
+  -> s16` (damage), `battle_03408e(s16) -> float` (crit 1.0/1.25), `battle_0348f0(s16) -> s16`,
+  `battle_034acc(s16 kind, s16 side)`, `battle_035a28(s16 kind, s16 side, s16 abil)`,
+  `battle_033ed0(s16, s16 side, s16 v) -> int`, Alua's name is a string literal in battle_load_party.
+
+### Part 2 idioms
+
+* **`int` vs `s32` (long) index decides `p[i + 1]` folding**: with `int i` SHC folds the +1 into the
+  displacement (`mov.b @(1,rN)`), with a `long` index `i + 1` gets a conversion and is not folded
+  (text_center_x MATCH only with `int`; `*(pool + k + 1)` folds for a long k).
+* **`x = e; if (x >= c)` vs `if ((x = e) >= c)`**: the separate statement keeps `exts.w` value
+  tracking and a different constant-register rotation (battle_033e00 MATCH only as two statements).
+* **Nested `if` resets value tracking**: where the ROM reloads a pool word in the middle of an `&&`
+  chain, the source had a nested if at that point (battle_034fd8: `if (index != 0 && index != 3) {
+  if (!(status & 8) && ...) }`, NEAR 410 -> 31). Also `if (!dir)` vs `if (dir == 0)` changed the
+  register choice in the following loop (battle_032ba8).
+* Unused locals again: an `s16` hole between the float temporaries and `d` in all three damage
+  functions (0340e0, 0342ec, 034490 has three holes).
+
+### Status part 2 (battle_load_party .. battle_035a28, 46 functions)
+
+File context = the file starting at battle_02e3b4 cut after battle_035a28: 37 MATCH (incl. the old
+battle_03264a), NEAR: battle_load_enemies 287 (pool-address reuse), battle_032700 12, battle_0327ce 56
+(jump-table pad; alignment from the NEARs before it), battle_032ba8 12, battle_032f14 24,
+battle_033280 18, battle_034acc 11, battle_034fd8 31, battle_035a28 17. In the whole TU file (stubs
+after 036058) battle_034fd8/035990/035a28 read worse (237/21/228) because the stubbed rest moves
+their pools; battle_030020 now MATCHes in the whole file.
