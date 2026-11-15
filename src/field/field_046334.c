@@ -25,6 +25,8 @@ typedef struct FieldSprite {
     u8 pad50[0x5C - 0x50];
     s32 visible;                /* 0x5C */
     s32 f_60;                   /* 0x60 */
+    u8 pad64[0xA0 - 0x64];
+    f32 f_A0;                   /* 0xA0 */
 } FieldSprite;
 
 typedef struct BounceWork {
@@ -52,6 +54,9 @@ extern float D_8C08B1F8;        /* fade-in step */
 int se_play(int id);
 void sound_06efb0(int handle, int a, int b);
 void sys_071a34(Task *task, float a, float r, float g, float b);
+int movie_is_playing(int id);
+void movie_0726b4(int id, int a);
+void movie_0725d2(int id);
 
 /* 0x24-byte object record: table field_d_8C08A3CC[], also the head of the light work */
 typedef struct FieldObj {
@@ -618,8 +623,85 @@ void field_047924(Task *task)
     }
     sys_071a34(task, 1.0f, f, f, f);
 }
-void field_047a94(void) { } /* STUB 0x8C047A94 144 bytes */
-void field_047b24(void) { } /* STUB 0x8C047B24 50 bytes */
-void field_047b56(void) { } /* STUB 0x8C047B56 186 bytes */
-void field_047c10(void) { } /* STUB 0x8C047C10 88 bytes */
-void func_8c047c68(void) { } /* STUB 0x8C047C68 120 bytes */
+void field_047a94(Task *task, int in, int hold, int out)
+{
+    BounceWork *w;
+
+    w = task->work;
+    w->v[0] = in;
+    w->v[1] = hold;
+    w->v[2] = out;
+    w->v[3] = 0.0f;
+    w->v[4] = 1.0f;
+    w->step = 0;
+    ((FieldSprite *)task->obj)->visible = 1;
+    sys_071a34(task, 1.0f, 0.0f, 0.0f, 0.0f);
+    task->update = field_047924;
+}
+void field_047b24(Task *task, int in, int hold, int out)
+{
+    BounceWork *w;
+
+    w = task->work;
+    field_047a94(task, in, hold, out);
+    w->v[4] = 0.0f;
+}
+void field_047b56(Task *task)
+{
+    BounceWork *w;
+    int unused1;
+    int unused2;
+    int id;
+
+    w = task->work;
+    id = w->v[0];
+    switch (w->step) {
+    case 0:
+        if (movie_is_playing(id) == 2) {
+            if (g_pad->pressed & 0x60E) {
+                w->step = 1;
+            }
+        } else if (movie_is_playing(id) == 0) {
+            w->step = 2;
+        }
+        break;
+    case 1:
+        movie_0726b4(id, 0);
+        movie_0725d2(id);
+        w->step = 2;
+        break;
+    case 2:
+        task->user_int = 1;
+        break;
+    }
+}
+void field_047c10(Task *task, int id, int b)
+{
+    BounceWork *w;
+
+    w = task->work;
+    w->v[0] = id;
+    w->v[2] = b;
+    w->v[3] = 0.0f;
+    w->step = 0;
+    task->user_int = 0;
+    task->update = field_047b56;
+}
+void func_8c047c68(Task *task)
+{
+    float d;
+    FieldSprite *o;
+
+    o = task->obj;
+    d = 0.0f;
+    if (g_pad->held & 0x10) {
+        d = 10.0f;
+    }
+    if (g_pad->held & 0x20) {
+        d = -10.0f;
+    }
+    if (g_pad->held & 0x10000) {
+        d *= 10.0f;
+    }
+    o->f_A0 += d;
+}
