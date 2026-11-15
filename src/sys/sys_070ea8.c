@@ -69,7 +69,9 @@ int sys_070ea8(void)
 }
 /* 0x8C070ED0: hidden function */
 extern void mem_free(void *p);
-/* NEAR 4: loop condition registers (see task_create / mem_alloc) */
+/* The end test compares with the ADDRESS of the head's first member (an embedded sentinel,
+ * `&list->top` in the original's terms): a plain `t != g_task_list` allocates the loop condition
+ * r3/r2/r1 instead of r1/r2/r3 (docs/compiler.md open problem 1; mem_alloc.c the same). */
 void sys_070ed0(void)
 {
     Task *prev;
@@ -78,7 +80,7 @@ void sys_070ed0(void)
 
     prev = g_task_list;
     t = g_task_list->next;
-    while (t != g_task_list) {
+    while (t != (Task *)&g_task_list->next) {
         next = t->next;
         if (t->kill > 0) {
             if (t->destroy) {
