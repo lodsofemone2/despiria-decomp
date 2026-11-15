@@ -117,7 +117,7 @@ void menu_059338(SlRect *rect, float z, int n, int color);
 int buStat(int drive);
 int buLoadFileEx(int drive, char *name, void *buf, int a, int b);
 void se_play(int id);
-void menu_05890c(int *p, int a, int b, int c);
+int menu_05890c(int *p, int a, int b, int c);
 void master_048194(int drive);
 int master_0481a4(void);
 int sys_06710a(int drive);
@@ -127,6 +127,8 @@ int buGetLastError(int drive);
 void sys_067148(int drive, int a);
 void saveload_05fdd4(Task *task);
 void saveload_05fc24(Task *task);
+void save_overwrite_prompt(Task *task);
+void master_04817e(int slot);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
 void menu_058c26(int x, int y, int z, int w, int h);
 int menu_059176(int choice);
@@ -775,8 +777,77 @@ void save_overwrite_prompt(Task *task)
         break;
     }
 }
-void saveload_06004c(Task * p0) { } /* STUB 0x8C06004C 484 bytes */
-void saveload_060230(void) { } /* STUB 0x8C060230 114 bytes */
+void saveload_06004c(Task *task)
+{
+    int x;
+    int y;
+    int unused[7];
+    int drive;
+    SlDrive *dev;
+
+    x = D_8C08B8E8[0].x;
+    y = D_8C08B8E8[0].y;
+    drive = saveload_05ed04();
+    dev = sys_066500(drive);
+    if (dev->ready == 0) {
+        se_play(0x83);
+        saveload_05ea6c(task, saveload_05f97c);
+        dennou_058230(0.0f, 1.0f / 15.0f);
+        return;
+    }
+    if (menu_05890c(&B_8C2EF534->col, 5, 0, 1) == 0) {
+        menu_05890c(&B_8C2EF534->row, 3, 0, 1);
+    }
+    B_8C2EF534->cursor = B_8C2EF534->row * 2 + B_8C2EF534->col;
+    master_04817e(B_8C2EF534->cursor);
+    saveload_05ecde(2);
+    saveload_draw_header(x, y);
+    y += 88;
+    saveload_05f464(x, y);
+    if (g_pad->pressed & 4) {
+        D_8C08B8A4[11] = B_8C2EF534->cursor + '0';
+        switch (B_8C2EF534->status[B_8C2EF534->cursor]) {
+        case 3:
+            se_play(0x83);
+            break;
+        case 2:
+            sound_06ff2a(13);
+            se_play(0x83);
+            break;
+        case 1:
+            B_8C2EF534->choice = 1;
+            se_play(0x81);
+            saveload_05ecde(3);
+            task->update = save_overwrite_prompt;
+            break;
+        case 0:
+            B_8C2EF534->choice = 0;
+            se_play(0x81);
+            saveload_05ecde(4);
+            task->update = save_overwrite_prompt;
+            break;
+        }
+    } else if (g_pad->pressed & 2) {
+        se_play(0x82);
+        saveload_05ea6c(task, saveload_05f97c);
+    }
+}
+int saveload_060230(void)
+{
+    int i;
+    int best;
+    unsigned int max;
+
+    best = 0;
+    max = 0;
+    for (i = 0; i < 4; i++) {
+        if (B_8C2EF534->status[i] == 1 && max < B_8C2EF534->rec[i].f_00) {
+            max = B_8C2EF534->rec[i].f_00;
+            best = i;
+        }
+    }
+    return best;
+}
 void saveload_0602a2(Task * p0) { } /* STUB 0x8C0602A2 198 bytes */
 void saveload_060368(void) { } /* STUB 0x8C060368 340 bytes */
 void save_check_file(void * p0) { } /* STUB 0x8C0604BC 488 bytes */
