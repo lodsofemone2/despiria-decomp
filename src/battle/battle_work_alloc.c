@@ -354,7 +354,6 @@ s16 battle_0348f0(s16 v);
 s16 battle_034960(s16 a, s16 b);
 extern s8 D_8C08A88C[4][4];                    /* element multiplier x10 */
 extern s8 D_8C08A89C[4][4];                    /* element hit rate % */
-extern s16 battle_b_8C2EDB42;
 int battle_03c1bc();                           /* other worker's range */
 void battle_034acc(s16 kind, s16 target);
 /* ability definition record (only what this file touches) */
@@ -4123,7 +4122,7 @@ void battle_034a40(BattleUnit *u, s16 a, s16 item)
     if (u->status & 2) {
         a = battle_rand_percent(0, 2);
         g_battle_targets[0] = battle_03c1bc();
-        battle_b_8C2EDB42 = -1;
+        g_battle_targets[1] = -1;
     }
     battle_034acc(g_abidata[g_itemdata[item].abil].f_3A, a);
 }
