@@ -197,7 +197,10 @@ typedef struct ScVm {
     int f_370;              /* 0x370 */
     int cmd_step;           /* 0x374 */
     unsigned short f_378;   /* 0x378 */
-    char pad37A[0x3F0 - 0x37A];
+    char pad37A[0x38C - 0x37A];
+    int f_38C[8];           /* 0x38C */
+    int f_3AC[8][2];        /* 0x3AC */
+    int pad3EC;
     Task *f_3F0;            /* 0x3F0 */
     Task *fade;             /* 0x3F4 */
     Task *letterbox;        /* 0x3F8 */
@@ -248,6 +251,15 @@ extern void (*D_8C08C0C4[])(ScVm *vm);
 extern void (*D_8C08BBA4[])(ScVm *vm);
 void script_067f9a(ScVm *vm);
 void script_067ffc(ScVm *vm);
+void script_067498(void);
+void script_06cc10(int *p);
+void script_06cbcc(int *p);
+
+typedef struct TexSize {
+    int type;
+    unsigned short w;
+    unsigned short h;
+} TexSize;
 Task *fade_create(int frames, char r, char g, char b, char a, char to_r, char to_g, char to_b, char to_a,
                   NJS_POINT3 pos, NJS_POINT3 size);
 Task *letterbox_create(void);
@@ -1755,7 +1767,51 @@ void script_operand_value(ScVm *vm, unsigned char *p, unsigned short type, ScOpe
     }
     opnd->value = value;
 }
-void script_067f9a(ScVm *vm) { } /* STUB 0x8C067F9A 98 bytes */
-void script_067ffc(ScVm *vm) { } /* STUB 0x8C067FFC 68 bytes */
-void script_068040(void) { } /* STUB 0x8C068040 44 bytes */
-void script_06806c(void) { } /* STUB 0x8C06806C 160 bytes */
+void script_067f9a(ScVm *vm)
+{
+    int unused;
+    int i;
+
+    i = 0;
+    for (i = 28; i < 34; i++) {
+        tex_slot_free(i);
+    }
+    for (i = 0; i < 8; i++) {
+        script_06cc10(&vm->f_38C[i]);
+    }
+}
+void script_067ffc(ScVm *vm)
+{
+    int unused;
+    int i;
+
+    i = 0;
+    for (i = 0; i < 8; i++) {
+        script_06cbcc(vm->f_3AC[i]);
+    }
+}
+void script_068040(void)
+{
+    int i;
+
+    i = 0;
+    script_067f9a(g_script_ctx[i]);
+    script_067ffc(g_script_ctx[i]);
+    script_067498();
+}
+void script_06806c(TexSize *out, Uint32 gidx)
+{
+    Uint32 i;
+    NJS_TEXSURFACE surf;
+
+    for (i = 0; i < D_8C16B600; i++) {
+        if (D_8C16B5FC[i].globalIndex == gidx) {
+            surf = D_8C16B5FC[i].texinfo.texsurface;
+            out->type = surf.Type;
+            out->w = surf.nWidth;
+            out->h = surf.nHeight;
+            return;
+        }
+    }
+    out->type = out->w = out->h = 0;
+}
