@@ -78,6 +78,13 @@ typedef struct FieldObj {
     int f5C;                    /* 0x5C */
 } FieldObj;
 
+/* pad globals: g_pad is the first member of a struct (address reloaded per access) */
+typedef struct PadGlobals {
+    PadState *cur;              /* 0x00 8C2EF608 g_pad */
+    int port_init;              /* 0x04 8C2EF60C g_pad_port_init */
+} PadGlobals;
+extern PadGlobals B_8C2EF608;
+
 extern int B_8C2EDFA8;
 extern int D_8C08B1FC;          /* fade-in frame count */
 extern char D_8C079324[];
@@ -142,6 +149,10 @@ void field_st_fade_in(Task *task);
 void field_st_main(Task *task);
 void field_st_zoom(Task *task);
 void field_draw_cursor(FieldState *work, float alpha);
+void field_draw_hotspot(Task *task);
+int movie_072e0e(int a, int cur, int dir);
+int gamedata_04cb14(int a, int b);
+float njSin(int ang);
 void field_st_idle(Task *task);
 void task_kill(Task *task);
 void overlay_hide(void);
@@ -692,7 +703,93 @@ void field_st_zoom(Task *task)
     }
     field_draw(((FieldObj *)task->obj)->f4C * 255.0f, pos, size);
 }
-void field_st_idle(Task * p0) { } /* STUB 0x8C048FA2 870 bytes */
+void field_st_idle(Task *task)
+{
+    FieldState *work;
+    Vec3f pos;
+    Vec3f size;
+    PosHotspot *spot;
+    float x;
+    float y;
+    float w;
+    float h;
+    int d;
+
+    work = task->work;
+    switch (work->state) {
+    case 2:
+        work->state = 4;
+        task->update = field_st_load_panorama;
+        return;
+    case 5:
+        ((FieldObj *)task->obj)->f5C = 0;
+        return;
+    case 4:
+        return;
+    case 1:
+        work->state = 0;
+        task->update = field_st_main;
+        return;
+    }
+    work->turn_frames++;
+    if (B_8C2EF608.cur->pressed & 2) {
+        task->update = field_st_main;
+        se_play(10);
+        return;
+    }
+    if (B_8C2EF608.cur->pressed & 4) {
+        work->state = 3;
+        work->f1A = 0;
+        return;
+    }
+    if (B_8C2EF608.cur->pressed & 0x400) {
+        work->state = 3;
+        work->f1A = 1;
+        return;
+    }
+    field_draw_cursor(work, 1.0f);
+    if (B_8C2EF608.cur->repeat & 0x40) {
+        work->f1C = movie_072e0e(work->f10, work->f16, -1);
+        if (work->f1C != work->f16) {
+            work->zoom = 0.0f;
+            task->update = field_draw_hotspot;
+            se_play(11);
+        }
+    } else if (B_8C2EF608.cur->repeat & 0x80) {
+        work->f1C = movie_072e0e(work->f10, work->f16, 1);
+        if (work->f1C != work->f16) {
+            work->zoom = 0.0f;
+            task->update = field_draw_hotspot;
+            se_play(11);
+        }
+    }
+    if (work->f60 == 1) {
+        d = njSin((float)(work->turn_frames * 8) * 65536.0f / 360.0f) * 3.0f + 3.0f;
+    } else {
+        d = 0;
+    }
+    if (gamedata_04cb14(work->pos_index, work->f16) == 1) {
+        d = 0;
+    }
+    spot = &work->pos_data->spot[work->f16];
+    w = spot->w + d;
+    h = spot->h + d;
+    x = spot->x - d / 2;
+    y = spot->y - d / 2;
+    pos.x = (w / 2.0f + x - work->f0C) * 2.0f;
+    pos.y = (h / 2.0f + y) * 2.0f;
+    pos.z = 0.0f;
+    size.x = w * 2.0f;
+    size.y = h * 2.0f;
+    size.z = 1.0f;
+    if (pos.x > 2688.0f) {
+        pos.x -= 2688.0f;
+    }
+    if (pos.x < 0.0f) {
+        pos.x += 2688.0f;
+    }
+    field_draw(176, pos, size);
+}
 void field_st_main(Task * p0) { } /* STUB 0x8C049308 1308 bytes */
 void field_draw(int alpha, Vec3f pos, Vec3f size) { } /* STUB 0x8C049824 1356 bytes */
 void field_hotspot_test(PosFile *p0, float *p1, int p2) { } /* STUB 0x8C049D70 294 bytes */
