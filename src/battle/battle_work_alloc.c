@@ -2325,6 +2325,7 @@ extern AbilDef *g_abidata;
 void *memcpy(void *, const void *, unsigned int);
 extern s16 battle_b_8C2EDB58;                   /* party roster size */
 s16 battle_0325b2(s16 slot);
+BattleUnit *battle_0327ce(s16 who);
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -3396,8 +3397,62 @@ void battle_03936a(AbilDef *ab, BattleUnit *a)
         break;
     }
 }
-void battle_0398c0(void) { } /* STUB 0x8C0398C0 264 bytes */
-void battle_0399c8(void) { } /* STUB 0x8C0399C8 176 bytes */
+void battle_0398c0(BattleUnit *self, BattleUnit *a)
+{
+    AbilDef *ab;
+    s32 i;
+    s32 unused;
+
+    ab = &g_abidata[self->f_10A];
+    for (i = 0; i < 6; i++) {
+        if (g_battle_targets[i] == -1) {
+            break;
+        }
+        if (g_battle_targets[i] < 0) {
+            i++;
+            continue;
+        }
+        if (g_battle_targets[i] > 5) {
+            i++;
+            continue;
+        }
+        battle_b_8C2EC790[i] = &g_battle_units[g_battle_targets[i]];
+    }
+    battle_b_8C2EC790[i] = 0;
+    switch (self->element) {
+    case 12:
+        battle_038bdc(ab, a);
+        break;
+    case 13:
+        battle_038d88(ab, a);
+        break;
+    case 14:
+        battle_038f68(ab, a);
+        break;
+    case 15:
+        battle_03936a(ab, a);
+        break;
+    }
+}
+int battle_0399c8(s16 slot, s16 who)
+{
+    s16 ret;
+    BattleUnit *u;
+
+    ret = 0;
+    u = battle_0327ce(who);
+    if (u->abilities[slot] == -1) {
+        return 0;
+    }
+    if (u->sealed_ability == slot) {
+        return 0;
+    }
+    if (u->mp >= g_abidata[u->abilities[slot]].mp_cost) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
 void battle_039a78(void) { } /* STUB 0x8C039A78 622 bytes */
 void battle_039ce6(void) { } /* STUB 0x8C039CE6 554 bytes */
 void battle_039f10(void) { } /* STUB 0x8C039F10 776 bytes */
