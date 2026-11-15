@@ -201,7 +201,196 @@ void func_8c070ed0(void)
         t = next;
     }
 }
-s32 task_run_all(s32 p0, s32 p1) { return 0; } /* STUB 0x8C070F38 1536 bytes */
+/* Task.obj as the draw loop reads it */
+typedef struct DrawObj {
+    u8 pad[0x50];
+    int type;       /* 0x50: 0 none, 1 sprite 3D, 2 sprite, 3 model, 4..8 see task_run_all */
+    int f54;        /* 0x54 */
+    int f58;        /* 0x58 */
+    int visible;    /* 0x5C */
+    u32 flags;      /* 0x60 */
+    u8 uv[4];       /* 0x64 */
+} DrawObj;
+
+extern void lib_8c0d7318(void);
+extern void lib_8c0d72e8(void);
+extern void model_draw(DrawObj *obj);
+extern void sprite_draw_3d(DrawObj *obj, Vec3f pos, Vec3f scale, f32 angle);
+extern void sprite_draw_simple(DrawObj *obj, Vec3f pos, Vec3f scale, f32 angle);
+extern void objdraw_04e104(DrawObj *obj, Vec3f pos, Vec3f scale, f32 angle);
+extern void text_draw_string(DrawObj *obj, Vec3f pos, Vec3f scale);
+extern void text_draw_char_scaled(DrawObj *obj, Vec3f pos, Vec3f scale, f32 angle);
+extern void draw_textured_quad(DrawObj *obj, Vec3f pos, Vec3f scale);
+extern void draw_sprite_uv_c(void *uv, int a, f32 z, int b);
+extern int B_8C555CF4;
+extern int B_8C555CF8;
+Task *sys_071bac(Task *t);
+int sys_071b30(Task *t);
+
+/* NEAR: every `t != g_task_list` loop condition gets r1/r2/r3 in another order (as mem_alloc),
+ * which also moves two literal-pool dumps; the C structure is otherwise instruction-identical. */
+int task_run_all(int layer)
+{
+    Task *prev;
+    Task *t;
+    Task *next;
+    int count;
+    int nobj;
+    int unused;
+    int last_type;
+    int n;
+    int nkill;
+
+    if (g_task_list->f_058 == 1) {
+        return 0;
+    }
+    n = 0;
+    nkill = 0;
+    t = g_task_list->next;
+    while (t != g_task_list) {
+        next = t->next;
+        if (t->kill > 0) {
+            nkill++;
+        }
+        n++;
+        t = next;
+    }
+    if (nkill != 0) {
+        n = nkill;
+    }
+    prev = g_task_list;
+    t = g_task_list->next;
+    while (t != g_task_list) {
+        next = t->next;
+        if (t->kill > 0) {
+            if (t->destroy) {
+                t->destroy(t);
+                next = t->next;
+                prev = sys_071bac(t);
+            }
+            mem_free(t);
+            prev->next = next;
+        } else {
+            prev = t;
+        }
+        t = next;
+    }
+    lib_8c0d7318();
+    njSetColorClamp(B_8C555CF4, B_8C555CF8);
+    t = g_task_list->next;
+    count = 0;
+    while (t != g_task_list) {
+        next = t->next;
+        if (t->layer >= layer && t->update) {
+            t->update(t);
+        }
+        t = next;
+        count++;
+    }
+    if (g_task_list->f_058 == 1) {
+        return 0;
+    }
+    last_type = 9;
+    t = g_task_list->next;
+    nobj = 0;
+    while (t != g_task_list) {
+        next = t->next;
+        if (t->obj != 0) {
+            nobj++;
+            if (((DrawObj *)t->obj)->visible >= 1) {
+                switch (((DrawObj *)t->obj)->type) {
+                case 0:
+                    break;
+                case 3:
+                    if (last_type != ((DrawObj *)t->obj)->type) {
+                        njControl3D(0x800);
+                    }
+                    last_type = ((DrawObj *)t->obj)->type;
+                    if (((DrawObj *)t->obj)->flags & 8) {
+                        njColorClampMode(1);
+                    } else {
+                        njColorClampMode(0);
+                    }
+                    model_draw(t->obj);
+                    njColorClampMode(0);
+                    break;
+                case 1:
+                case 2:
+                    if (last_type != ((DrawObj *)t->obj)->type) {
+                        njControl3D(0x10004);
+                    }
+                    if (((DrawObj *)t->obj)->flags & 1) {
+                        njTextureFilterMode(0);
+                    } else {
+                        njTextureFilterMode(1);
+                    }
+                    if (((DrawObj *)t->obj)->flags & 16) {
+                        njTextureClampMode(0);
+                        njSetConstantAttr(0xFFFE7FFF, 0);
+                    } else {
+                        njTextureClampMode(3);
+                        njSetConstantAttr(0, 0x18000);
+                    }
+                    if (((DrawObj *)t->obj)->flags & 2) {
+                        njColorBlendingMode(0, 8);
+                        njColorBlendingMode(1, 10);
+                    }
+                    last_type = ((DrawObj *)t->obj)->type;
+                    if (((DrawObj *)t->obj)->type == 1) {
+                        sprite_draw_3d(t->obj, t->pos, t->scale, t->rot.z);
+                    } else {
+                        sprite_draw_simple(t->obj, t->pos, t->scale, t->rot.z);
+                    }
+                    njColorBlendingMode(0, 8);
+                    njColorBlendingMode(1, 6);
+                    break;
+                case 4:
+                    if (last_type != ((DrawObj *)t->obj)->type) {
+                        njControl3D(0x10004);
+                    }
+                    last_type = ((DrawObj *)t->obj)->type;
+                    njTextureClampMode(3);
+                    objdraw_04e104(t->obj, t->pos, t->scale, t->rot.y);
+                    break;
+                case 5:
+                    if (last_type != ((DrawObj *)t->obj)->type) {
+                        njControl3D(0x10004);
+                    }
+                    last_type = ((DrawObj *)t->obj)->type;
+                    text_draw_string(t->obj, t->pos, t->scale);
+                    break;
+                case 6:
+                    if (last_type != ((DrawObj *)t->obj)->type) {
+                        njControl3D(0x10004);
+                    }
+                    last_type = ((DrawObj *)t->obj)->type;
+                    text_draw_char_scaled(t->obj, t->pos, t->scale, t->rot.x);
+                    break;
+                case 7:
+                    if (last_type != ((DrawObj *)t->obj)->type) {
+                        njControl3D(0x10004);
+                    }
+                    last_type = ((DrawObj *)t->obj)->type;
+                    draw_textured_quad(t->obj, t->pos, t->scale);
+                    break;
+                case 8:
+                    if (last_type != ((DrawObj *)t->obj)->type) {
+                        njControl3D(0x10004);
+                    }
+                    last_type = ((DrawObj *)t->obj)->type;
+                    draw_sprite_uv_c(((DrawObj *)t->obj)->uv, ((DrawObj *)t->obj)->f54, t->pos.z, sys_071b30(t));
+                    break;
+                default:
+                    t->obj = 0;
+                    break;
+                }
+            }
+        }
+        t = next;
+    }
+    lib_8c0d72e8();
+    return count;
+}
 void task_kill(s32 p0) { } /* STUB 0x8C071538 22 bytes */
 s32 task_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { return 0; } /* STUB 0x8C07154E 914 bytes */
 void func_8c0718e0(void) { } /* STUB 0x8C0718E0 168 bytes */
@@ -210,7 +399,7 @@ void sys_071a00(void) { } /* STUB 0x8C071A00 22 bytes */
 void func_8c071a16(void) { } /* STUB 0x8C071A16 30 bytes */
 void sys_071a34(void) { } /* STUB 0x8C071A34 104 bytes */
 void sys_071a9c(void) { } /* STUB 0x8C071A9C 148 bytes */
-void sys_071b30(void) { } /* STUB 0x8C071B30 124 bytes */
-void sys_071bac(void) { } /* STUB 0x8C071BAC 48 bytes */
+int sys_071b30(Task *t) { return 0; } /* STUB 0x8C071B30 124 bytes */
+Task *sys_071bac(Task *t) { return 0; } /* STUB 0x8C071BAC 48 bytes */
 void sys_071bdc(void) { } /* STUB 0x8C071BDC 58 bytes */
 void sys_071c16(void) { } /* STUB 0x8C071C16 342 bytes */
