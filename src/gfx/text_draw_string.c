@@ -1972,7 +1972,72 @@ int overlay_show(int slot)
     overlay_b_8C17AF40 = slot;
     return 1;
 }
-s32 sprite_anim_bind(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C015ED6 666 bytes */
+/* named animation sets for sprite_anim_bind, D_8C0894E0[] (ends with a null name: the default) */
+typedef struct AnimDef {
+    char *name;
+    NJS_TEXANIM *anim;
+    int count;
+} AnimDef;
+
+int strcmp(const char *a, const char *b);
+
+extern AnimDef D_8C0894E0[];
+extern char D_8C078768[];
+extern char D_8C0786A0[];
+extern NJS_TEXANIM D_8C081BD8[];
+extern NJS_TEXANIM D_8C081C64[];
+extern NJS_TEXANIM D_8C081CF0[];
+extern NJS_TEXANIM D_8C081D7C[];
+extern NJS_TEXANIM D_8C081DE0[];
+extern NJS_TEXANIM D_8C081E44[];
+
+int sprite_anim_bind(int unused, char *name, int slot)
+{
+    int j;
+    int n;
+    int i;
+    AnimDef *d = D_8C0894E0;
+
+    if (slot < 0 || slot >= 59) {
+        return 0;
+    }
+    n = 1;
+    if (strcmp(name, D_8C078768) == 0) {
+        g_tex_slots[slot].anims[0] = D_8C081BD8;
+        g_tex_slots[slot].counts[0] = 7;
+        g_tex_slots[slot].anims[1] = D_8C081C64;
+        g_tex_slots[slot].counts[1] = 7;
+        g_tex_slots[slot].anims[2] = D_8C081CF0;
+        g_tex_slots[slot].counts[2] = 7;
+        n = 3;
+    } else if (strcmp(name, D_8C0786A0) == 0) {
+        g_tex_slots[slot].anims[0] = D_8C081D7C;
+        g_tex_slots[slot].counts[0] = 5;
+        g_tex_slots[slot].anims[1] = D_8C081DE0;
+        g_tex_slots[slot].counts[1] = 5;
+        g_tex_slots[slot].anims[2] = D_8C081E44;
+        g_tex_slots[slot].counts[2] = 6;
+        n = 3;
+    } else {
+        for (; d->name != 0; d++) {
+            if (strcmp(name, d->name) == 0) {
+                g_tex_slots[slot].anims[0] = d->anim;
+                g_tex_slots[slot].counts[0] = d->count;
+                break;
+            }
+        }
+        if (d->name == 0) {
+            g_tex_slots[slot].anims[0] = d->anim;
+            g_tex_slots[slot].counts[0] = d->count;
+        }
+    }
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < g_tex_slots[slot].counts[i]; j++) {
+            g_tex_slots[slot].anims[i][j].texid = slot;
+        }
+    }
+    return 1;
+}
 s32 sprite_anims_bind_a(s32 p0) { return 0; } /* STUB 0x8C016170 236 bytes */
 s32 sprite_anims_bind_b(s32 p0) { return 0; } /* STUB 0x8C01625C 236 bytes */
 int anim_frame_count(int anim, int frame)
