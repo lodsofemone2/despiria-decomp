@@ -7,6 +7,7 @@
 #include "types.h"
 #include "task.h"
 #include "pad.h"
+#include "slots.h"
 
 /* BattleUnit (include/battle.h) with the fields this file reads as named members */
 typedef struct BtlUnit {
@@ -185,7 +186,7 @@ typedef struct BtlModel {
     Vec3f scale;                 /* 0x40 */
     f32   alpha;                 /* 0x4C */
     u8    unk_50[4];
-    void *motion;                /* 0x54 */
+    s32   motion;                /* 0x54: texture/motion slot */
     u8    unk_58[4];
     s32   visible;               /* 0x5C */
     u8    unk_60[8];
@@ -294,6 +295,14 @@ void battle_status_tick_b(BtlUnit *u);
 void model_set_motion(BtlModel *obj, s32 motion);
 void battle_execute_action(BtlUnit *u, s32 kind);
 s32 battle_msg_slot_any(void);
+s32 battle_slot_is_set(u8 *slots, s8 i);
+void battle_slot_clear(u8 *slots, s8 i);
+int tex_slot_load_afs(int a, int b, int c);
+void sprite_anim_bind(void *a, void *b, int c);
+void util_07354e(char *a, char *b);
+extern char D_8C078AB4[];
+extern char D_8C078AB8[];
+extern char D_8C078ABC[];
 void battle_unit_fx_init(Task *t, BtlUnit *u);
 void battle_unit_fx_update(Task *t, BtlUnit *u);
 void print_text(char *s, s32 x, s32 y, s32 a);
@@ -2069,7 +2078,7 @@ end:
 }
 extern f32 D_8C08A604[];
 extern s32 battle_b_8C2EB9E0;
-s32 anim_frame_count(void *motion, s32 anim);
+s32 anim_frame_count(s32 motion, s32 anim);
 
 void battle_set_anim_speed(s32 anim, s32 speed)
 {
@@ -3709,15 +3718,86 @@ Task *battle_enemy_model_create(BtlUnit *u, s32 layer, s32 hidden, Vec3f pos)
     model_set_transform(t->obj, t->scale, t->rot, t->pos);
     return t;
 }
-void battle_effect_update(Task * p0) { } /* STUB 0x8C024900 460 bytes */
-s32 battle_effect_load(s32 p0, s8 p1, s32 p2) { return 0; } /* STUB 0x8C024ACC 160 bytes */
+/* battle effect task work (task->work) */
+typedef struct BtlFx {
+    s16   se[2];                 /* 0x00: sound ids, < 0 = none */
+    s32   se_wait0;              /* 0x04 */
+    s32   se_wait1;              /* 0x08 */
+    s16   delay;                 /* 0x0C */
+    s16   f0e;
+    s16   played0;               /* 0x10 */
+    s16   played1;               /* 0x12 */
+    u8    unk_14[0xA];
+    s16   slot;                  /* 0x1E */
+    u8    unk_20[4];
+    s16   vol;                   /* 0x24 */
+} BtlFx;
+
+extern TexSlot g_tex_slots[];
+extern f32 D_8C08A6A4;
+
+/* NEAR: one literal-pool dump 2 instructions later than the original (before the
+ * fmov into fr12 instead of after `mov.w #0x84,r0`); see battle_mind_update. */
+void battle_effect_update(Task *t)
+{
+    s32 h;
+    BtlFx *e;
+    BtlModel *obj;
+
+    e = t->work;
+    obj = t->obj;
+    if (!battle_slot_is_set(battle_b_8C2EBA5C, e->slot)) {
+        return;
+    }
+    if (--e->delay > 0) {
+        return;
+    }
+    if (t->user_int == 0 && g_tex_slots[((BtlModel *)t->obj)->motion].f_026 == 0) {
+        if (e->se[0] >= 0 && !e->played0 && e->se_wait0-- <= 0) {
+            sound_06ed00(e->se[0], e->vol);
+            e->played0 = 1;
+        }
+        if (e->se[1] >= 0 && !e->played1 && e->se_wait1-- <= 0) {
+            sound_06ed00(e->se[1], e->vol);
+            e->played1 = 1;
+        }
+        obj->frame += D_8C08A6A4;
+        ((BtlModel *)t->obj)->visible = 1;
+        if (obj->frame >= anim_frame_count(((BtlModel *)t->obj)->motion, obj->anim) - 1) {
+            ((BtlModel *)t->obj)->visible = 0;
+            battle_b_8C2EB9BE = 0;
+            battle_slot_clear(battle_b_8C2EBA5C, e->slot);
+            task_kill(t);
+        }
+    } else if ((h = t->user_int) != 0 && file_load_done(h) == 1) {
+        t->user_int = 0;
+        ((BtlModel *)t->obj)->visible = 1;
+        g_tex_slots[((BtlModel *)t->obj)->motion].f_026 = 0;
+    }
+}
+
+s32 battle_effect_load(char *name, s8 a, s32 slot)
+{
+    s32 h;
+    char path[16];
+
+    h = 0;
+    memset(path, 0, 16);
+    strcpy(path, name);
+    util_07354e(path, D_8C078AB4);
+    h = tex_slot_load_afs(6, a, slot);
+    util_07354e(path, D_8C078AB8);
+    sprite_anim_bind(D_8C078ABC, path, slot);
+    g_tex_slots[slot].f_026 = 1;
+    return h;
+}
 void battle_024b6c(void) { } /* STUB 0x8C024B6C 1138 bytes */
 s32 nop_24fde(void) { return 0; } /* STUB 0x8C024FDE 34 bytes */
 void battle_slots_reset(u8 *p0) { } /* STUB 0x8C025000 60 bytes */
 s32 battle_slot_next(s32 p0) { return 0; } /* STUB 0x8C02503C 74 bytes */
-s32 battle_slot_is_set(s32 p0, s8 p1) { return 0; } /* STUB 0x8C025086 60 bytes */
+s32 battle_slot_is_set(u8 *p0, s8 p1) { return 0; } /* STUB 0x8C025086 60 bytes */
 void battle_slot_set(u8 *p0, s8 p1) { } /* STUB 0x8C0250C2 40 bytes */
-void battle_slot_clear(s32 p0, s8 p1) { } /* STUB 0x8C0250EA 40 bytes */
+void battle_slot_clear(u8 *p0, s8 p1) { } /* STUB 0x8C0250EA 40 bytes */
 s32 battle_effect_spawn(s16 p0, s32 p1, s8 p2, s16 p3, Vec3f p4, s32 p5, s32 p6, s32 p7, s16 p8, s16 p9) { return 0; } /* STUB 0x8C025112 1132 bytes */
 void battle_damage_popup_update(Task * p0) { } /* STUB 0x8C02557E 3946 bytes */
 s32 battle_damage_popup(s32 p0, u8 p1, u8 p2, u8 p3, f32 p4, Vec3f p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10, s16 p11) { return 0; } /* STUB 0x8C0264E8 318 bytes */
