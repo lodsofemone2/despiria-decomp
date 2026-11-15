@@ -42,6 +42,7 @@ LIB_DATA = (0x8C165BB8, 0x8C1725E0)
 LIB_CODE2 = (0x8C1725E0, 0x8C17A5E4)
 CODE_RANGES = [GAME_CODE, LIB_CODE, LIB_CODE2]
 DATA_RANGES = [GAME_DATA, LIB_DATA]
+KEEP_MARK = '<!-- hand-written below this line: kept by tools/libid.py --doc -->'
 MIN_UNIQUE = 8          # pieces shorter than this are only accepted through neighbourhood
 MAX_HITS = 4000
 CROSS = os.path.expanduser('~/.local/opt/sh-elf/bin/sh-elf-')
@@ -1047,7 +1048,13 @@ def main():
     if a.spotcheck:
         rep['spotcheck'] = spotcheck(res, a.spotcheck, a.seed)
     if a.doc:
-        open(a.doc, 'w').write(render_doc(rep, res, a.sdk))
+        # hand-written sections after KEEP_MARK (the runtime link) survive a regeneration
+        keep = ''
+        if os.path.exists(a.doc):
+            old = open(a.doc).read()
+            if KEEP_MARK in old:
+                keep = '\n' + old[old.index(KEEP_MARK):]
+        open(a.doc, 'w').write(render_doc(rep, res, a.sdk) + keep)
     repp = a.report or os.path.join(root, 'build', 'libid_report.json')
     os.makedirs(os.path.dirname(repp), exist_ok=True)
     json.dump(rep, open(repp, 'w'), indent=1)

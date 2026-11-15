@@ -1,8 +1,12 @@
 # Remaining non-matching functions (handoff)
 
 State: map pass 5 (2026-11-15), `main`. `make progress`: 1,264 of 1,372 game functions MATCH and are
-linked (93.06 % of bytes). This file lists the 25 functions in TU files that do not MATCH; the 83
-functions without a TU file (C runtime `crt` x 82, `gfx_010000`) are not game C and are not listed.
+linked from C (93.06 % of bytes). This file lists the 25 functions in TU files that do not MATCH. The
+83 functions without a TU file are not game C: 81 of the 82 C runtime (`crt`) functions are now linked
+from the SDK's `sh4nlfzn.lib` members (`make progress` column *library*, docs/library.md *Runtime
+link*); still asm: `crt_075114` (atan2 or atan2f: byte-identical members, undecidable) and
+`gfx_010000` (startup stub from strt1.obj + shinobi ov_main_ sections; no whole-member link). Both
+are documented there, not here.
 
 **Compiler release ruled out** (docs/compiler-versions.md, 2026-11-15): none of these 25 functions
 improves with any of 10 other SHC releases (5.0 r10-r32, 5.1 r01-r13); 5.1 r04/r08 give the same

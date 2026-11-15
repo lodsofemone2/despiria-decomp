@@ -25,6 +25,9 @@ generated or local, and gitignored.
        mkdir -p baserom && ln -s /somewhere/1ST_READ.BIN baserom/1ST_READ.BIN
 
    Use `BASEROM=path` for any other location.
+3. **Katana SDK R10.1** (not in the repo; `KATANA_SDK=<dir holding Lib/ Include/ Utl/>`, default
+   in `tools/shc/hitachi`) and Wine: `make` compiles the C with its Hitachi SHC 5.1 and takes the C
+   runtime from its `Lib/sh4nlfzn.lib` (members converted with its `elfcnv` into `build/lib/`).
 
 ## Build
 
@@ -114,14 +117,20 @@ halfword-swapped, equally on both sides). `objdiff-cli` 3.8.3 goes in `~/.local/
 bytes, 93.06 %)**; 46 TU files, 38 of them linked whole, 8 with asm islands (`/* link: islands */`).
 `make` rebuilds the original byte for byte (sha1 above).
 
-What is left (108 functions, 29,648 bytes, still assembly):
+What is left (108 functions, 29,648 bytes, not decompiled; 27 of them, 15,596 bytes, still assembly):
 
 * 25 functions (15,388 bytes) in TU files: 23 NEAR, 2 EQUIV. Every one is listed in
   [docs/remaining.md](docs/remaining.md) with its class (first difference: entry register, pool
   position, later register choice, other), what was tried and the best hypothesis; the open
   problems behind them are in [docs/compiler.md](docs/compiler.md) (*Open problems*).
-* 83 functions (14,260 bytes) without a TU file: the C runtime (`crt`, 82: `_divls`, `memset`,
-  `sprintf`, ...; hand-written asm or SHC library code, not game C) and `gfx_010000`.
+* 83 functions (14,260 bytes) without a TU file, not game C: the C runtime (`crt`, 82: `_divls`,
+  `memset`, `sprintf`, ...) and `gfx_010000`. **81 of them (14,052 bytes) are linked from the
+  compiler's runtime library** (`sh4nlfzn.lib` members via elfcnv, `config/crt_lib.csv`,
+  docs/library.md *Runtime link*); `make progress` counts them as *library*, never as matched C.
+  Still asm: `crt_075114` (atan2/atan2f, byte-identical members) and the startup stub `gfx_010000`.
+
+`make progress` ALL line by link category: C (decompiled) 1,264 functions / 397,464 bytes (93.06 %),
+library (SDK objects) 81 / 14,052 (3.29 %), asm 27 / 15,596 (3.65 %).
 
 ## Phases
 

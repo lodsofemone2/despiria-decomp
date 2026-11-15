@@ -388,11 +388,9 @@ def main():
         L.append('GAME_SRC_OBJS := $(filter-out $(GAME_TU_OBJS),$(filter build/src/%,$(GAME_OBJS)))')
         # SHC runtime members (tools/crtlib.py extract: sh4nlfzn.lib -> elfcnv), one stamp for all
         libobjs = sorted({crtlib.object_path(x) for x in libmap.values()})
-        stamp = os.path.join(crtlib.OUT, 'members.stamp')
         L.append('GAME_LIB_OBJS := %s' % ' '.join(libobjs))
-        if libobjs:
-            L.append('$(GAME_LIB_OBJS): %s ;' % stamp)
-            L.append('%s: %s tools/crtlib.py' % (stamp, crtlib.CONF))
+        if libobjs:     # grouped target: one extract run (re)makes all of them
+            L.append('$(GAME_LIB_OBJS) &: %s tools/crtlib.py' % crtlib.CONF)
             L.append('\t$(PY) tools/crtlib.py extract')
         for ob in tuobjs:
             L.append('%s: %s $(wildcard include/*.h) tools/tu.py tools/islands.py tools/match.py symbols.txt'

@@ -413,3 +413,63 @@ lines may differ only at relocated pool words or in the `! value` comment of a p
   data/BSS symbols come from the R10.1 object and may differ in the newer revision.
 - The SDK release the game actually used was not available; the verdict comes from version strings and
   near-misses only.
+
+<!-- hand-written below this line: kept by tools/libid.py --doc -->
+## Runtime link: the SHC runtime from sh4nlfzn.lib (not split asm)
+
+The C runtime in the game code range (module `crt`, 0x8C074D34-0x8C078468) is linked from the
+members of the compiler's own runtime library `$(KATANA_SDK)/Lib/sh4nlfzn.lib` (Hitachi SYSROF
+library, 374 members), not from `asm/crt/*.s`. `make` needs that file (it already needs the SDK for SHC).
+
+* **Extraction** (`tools/crtlib.py`): the library is read directly (librarian format: 256-byte blocks,
+  module directory records 0x62/0xE2 = date, start block, block count, name); a member's bytes are
+  identical to what `lbr.exe` `EXTRACT` writes (checked for `__divls`, `_fmtout`, `memset`). Each
+  member goes through the SDK's `elfcnv` (`build/lib/sh4nlfzn/<member>.elfcnv.o`); the linked copy
+  `<member>.o` has every symbol prefixed `sh4nlfzn.` (objcopy; section bytes and relocations untouched)
+  because the runtime's names collide with symbols.txt names (object `_log10` = C `log10` at
+  0x8C0781E4, symbols.txt `_log10` = helper `__log10` at 0x8C0775A4). The rule lives in
+  `build/objects.mk` (all member objects, one grouped target <- `config/crt_lib.csv`).
+* **Selection** (`tools/crtlib.py scan` -> `config/crt_lib.csv`, committed): every member is converted;
+  its code sections are searched in the game code range with relocated words masked; each candidate
+  placement is judged as a whole member: all relocated words resolved (symbols.txt, one underscore
+  less: `__divls` -> `_divls`, or the globals of members already accepted), data/bss sections placed
+  from the relocated words that point at them, every byte of every section equal to the ROM, the code
+  starting at a function start and ending (0-padded to 4) at the next one, crt functions only. A member
+  is accepted when exactly one placement passes; addresses taken by accepted members drop out (each
+  member is linked once), which resolves the rest in a fixpoint (`__s_scpy` needs `_quick_strcpy1`
+  from `__q_scpy`). Byte-identical members at one address: the one whose global symbols.txt names
+  there wins (abs over labs, acosf over acos, logf over log, log10 over log10f: names from the libid
+  run), otherwise the address stays asm. sprintf/sscanf share their masked bytes; the relocation
+  (`_fmtout` vs `_fmtin`) decides.
+* **Link** (`tools/objects.py`): each member's sections at their addresses, ASSERTs on the code extent and
+  every global, `symbols.txt name = sh4nlfzn.<object name>` aliases (statics inside a member, e.g.
+  `crt_075c84` in `_fmtout` or `crt_076b4e` in `_xtostr`, are defined from the section address), imports mapped to
+  symbols.txt names; `objects.py verify` compares every linked byte (code with padding, `.rodata`)
+  with the original. `python3 tools/crtlib.py check` re-judges the cached objects without a link.
+
+Result: **73 members, 81 of the 85 `crt` functions, 14,052 code bytes** (+ 9 `.rodata` sections,
+668 bytes, in the game data region at 0x8C07E198-0x8C07E498, and longjmp's 4-byte `.bss` at
+0x8C6F48A4): `verify` covers 14,720 bytes. `cosf` at `crt_075164` is placed by elimination: cos and
+cosf are byte-identical, symbols.txt names 0x8C076C08 `cos`, so the other copy is cosf (the bytes are
+the same either way).
+
+Still asm, and why:
+
+| function | address | reason |
+|---|---|---|
+| crt_075114 | 0x8C075114 | `atan2` and `atan2f` are byte-identical members (both call `__in_atan2s`); nothing tells which one the game linked |
+| crt_074caa, crt_074cf8, crt_074d10 | 0x8C074CAA-0x8C074D34 | no member matches: game C (TU `func_8c074004`, linked from C) that the split put in `crt` |
+| gfx_010000 | 0x8C010000 | startup stub = 3 sections of 2 objects: `strt1.obj` DSGLH (0x40: 6 nops, CCR = (CCR & 0x89AF) \| 0x0800, `jmp __INIT`, "Lib Handle Start"), shinobi `ov_main_` DSGLH (0x20, `_ovg_libhdl`), `strt1.obj` DSGLE (0x20, "Lib Handle End"); masked bytes identical (`Lib/Mwerks/strt1.obj.elf`), but the Hitachi `Lib/strt1.obj` does not convert (`elfcnv`: "Invalid Relocation, Section C"), strt1's `.rodata`/`CSG` are tables of linker-generated section symbols (`__D_ROM`, `__START_B` ...) with no checkable placement, and ov_main_'s code lives in the library range: no whole-member link |
+| `_start` (lib range) | 0x8C0C4A00 | `strt2.obj` (converts) `PSG` (0x1A8) matches here with its 23 relocated words masked, `CSG` (46 bytes) at 0x8C165CD8; its relocations name linker-generated symbols (`__B_BGN`, `__D_ROM`, `_main`, `___0ShinobiVersion` ...) that symbols.txt does not define, and it sits inside the monolithic `lib_text` unit (not carved, see below) |
+
+3 members do not convert with elfcnv (`r_poad`, `r_posd`, `r_poss`); none of them is in the game.
+
+### The SDK library range the same way (not attempted)
+
+The mechanism (member -> elfcnv -> placement by bytes -> ASSERT + verify) is what 0x8C0C4A00-0x8C165BB8
+would use, but it needs: (1) the `lib_text`/`lib_data`/`lib_text2` units split per object (objects in
+link order, statics and pools included); (2) the SDK release the game linked: R10.1 is older (see *SDK
+revision*), so the near-miss objects (~5 % of the bytes) cannot come from R10.1 and stay asm; (3) the
+Hitachi `Lib/*.lib` members, not `Lib/Mwerks/*.elf.lib` (the Metrowerks conversions carry the same code
+bytes but are a re-packaging, not what SHC's linker read); (4) the linker-generated symbols
+(`__D_ROM`, section starts/ends) defined for the startup objects.

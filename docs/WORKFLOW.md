@@ -171,6 +171,12 @@ and generates `name = _name` / `_X = X` aliases (SHC prefixes C symbols with `_`
 * `/* link: all */`, `/* link: <function> */`: the file cut after the last linked function, its
   `.text` placed at the TU start in place of the asm objects of those functions.
 
+* SHC runtime (module `crt`): linked from the members of the SDK's `Lib/sh4nlfzn.lib` (needs
+  `KATANA_SDK`, like the compiler), placed by `config/crt_lib.csv` (`tools/crtlib.py scan`; docs/library.md
+  *Runtime link*). The aliases are `symbols.txt name = sh4nlfzn.<object symbol>`; C imports such as
+  `_memset` resolve through the usual `_X = X` to them. Not decompiled: `make progress` counts them as
+  *library*.
+
 `#pragma inline_asm` placeholders are not used: SHC accepts them only with `-code=asmcode`, and
 even then wraps them in its own frame, `BRA` pool dump, `.ALIGN 4` and `RTS/NOP`
 (docs/compiler.md, *Partially decompiled TUs*); islands take the asm from separate objects instead.

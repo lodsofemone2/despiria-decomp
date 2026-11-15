@@ -20,7 +20,7 @@ Symbols: the object names the runtime `__divls` / `_memset`; symbols.txt names t
 `memset` (one leading underscore less, like SHC's `_name` for C `name`). tools/objects.py places
 each linked member at its address with ASSERTs and the aliases between the two spellings.
 """
-import argparse, bisect, collections, concurrent.futures, csv, hashlib, os, struct, subprocess, sys, tempfile
+import argparse, bisect, collections, concurrent.futures, csv, os, struct, subprocess, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tu as T  # noqa: E402
@@ -425,13 +425,10 @@ def extract(a):
     bad = ['%s: %s' % (m, ' '.join(err or [])) for m, (p, err) in res.items() if p is None]
     if bad:
         sys.exit('elfcnv failed:\n  ' + '\n  '.join(bad))
-    for m in want:
+    for m in want:      # make runs extract only when a member object is missing or out of date
         src, dst = elfcnv_path(m), object_path(m)
-        if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
-            subprocess.run([OBJCOPY, '--prefix-symbols=' + PREFIX, src, dst + '.tmp'], check=True)
-            os.replace(dst + '.tmp', dst)
-    with open(os.path.join(OUT, 'members.stamp'), 'w') as fh:
-        fh.write(''.join('%s %s\n' % (m, hashlib.sha1(have[m]).hexdigest()) for m in want))
+        subprocess.run([OBJCOPY, '--prefix-symbols=' + PREFIX, src, dst + '.tmp'], check=True)
+        os.replace(dst + '.tmp', dst)
     print('lib: %d %s members in %s' % (len(want), LIBNAME, OUT))
 
 
