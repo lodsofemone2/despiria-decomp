@@ -208,6 +208,10 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+s32 gamedata_04beb6(s32 id);
+s32 gamedata_04bf58(s32 id);
+void gamedata_04c1a8(s32 id);
+void gamedata_04c5b8(s32 slot);
 void menu_05d210(s32 rect, s32 slot);
 void menu_05d06c(s32 rect, s32 slot);
 void gamedata_04c526(s32 slot);
@@ -2067,7 +2071,44 @@ void synth_05647c(Task *task)
         }
     }
 }
-void synth_0566a4(Task *p0) { } /* STUB 0x8C0566A4 348 bytes */
+void synth_0566a4(Task *task)
+{
+    s32 unused1;
+    s32 r;
+    char buf[24];
+    s32 ri;
+    s32 fi;
+    s32 id;
+
+    menu_05890c(&g_synth_work->cursor[3], 4, 0, 1);
+    synth_053ef0(42, 4);
+    synth_0544d0(0);
+    synth_0542b0(0);
+    menu_05d06c(18, g_synth_work->new_slot);
+    r = menu_059176(g_synth_work->cursor[3]);
+    switch (r) {
+    case 1:
+        id = g_minds[g_synth_work->slot].id;
+        ri = gamedata_04beb6(id);
+        fi = gamedata_04bf58(id);
+        gamedata_04c1a8(id);
+        if (ri != -1) {
+            menu_b_8C2EDFB0.party[ri] = g_synth_work->new_slot;
+            if (fi != -1) {
+                menu_b_8C2EDFB0.field[fi] = g_synth_work->new_slot;
+            }
+        }
+        gamedata_04c5b8(g_synth_work->new_slot);
+        se_play(0x81);
+        task->update = synth_054782;
+        break;
+    case 2:
+        g_synth_work->cursor[4] = 0;
+        se_play(0x82);
+        task->update = synth_05647c;
+        break;
+    }
+}
 void synth_056800(Task *p0) { } /* STUB 0x8C056800 1292 bytes */
 void synth_056d0c(Task *p0) { } /* STUB 0x8C056D0C 560 bytes */
 void synth_056f3c(void) { } /* STUB 0x8C056F3C 254 bytes */
