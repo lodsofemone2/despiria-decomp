@@ -1034,7 +1034,7 @@ battle_ai_06ced2,battle_ai_06d18c,0x8C06D18C,same,high,no,bsr:1 bsr-span:2 (bsr=
 battle_ai_06d18c,battle_ai_load,0x8C06D1FC,same,high,no,bsr-span:1 endpool:1 (bsr=battle_ai_create>battle_ai_load),
 battle_ai_load,battle_ai_pre_cmd,0x8C06D260,same,low,ok,endpool:1,
 battle_ai_pre_cmd,battle_ai_post_cmd,0x8C06D334,same,low,ok,endpool:1,
-battle_ai_post_cmd,battle_ai_06d3d4,0x8C06D3D4,same,low,ok,,
+battle_ai_post_cmd,battle_ai_06d3d4,0x8C06D3D4,boundary,high,ok,"match:1 (match=map_pass_5:_in_one_file_with_script_get_string..battle_ai_post_cmd,_battle_ai_post_cmd_is_EQUIV_(SHC_defers_its_second_pool,_battle_b_8C446DCC/B_8C446DE8,_into_battle_ai_06d3d4's_while-entry_bra)_and_8_functions_after_it_are_EQUIV_by_size/bsr_displacement;_with_the_file_ending_after_battle_ai_post_cmd_it_MATCHes_(all_125_functions_of_that_file_as_before:_123_MATCH,_script_msg_show/sc_msg_close_NEAR),_and_a_file_starting_at_battle_ai_06d3d4_MATCHes_all_31_functions_to_sound_06e542_(match.py_--src);_no_bsr_crosses_the_join)",
 battle_ai_06d3d4,battle_ai_06d44a,0x8C06D44A,same,high,ok,align2:1 bsr-span:1 (bsr=sc_ai_select_target>battle_ai_06d3d4),
 battle_ai_06d44a,sc_ai_random_candidate,0x8C06D4C8,same,high,no,bsr-span:7 (bsr=battle_ai_06d44a>battle_ai_06e334),
 sc_ai_random_candidate,sc_ai_candidates,0x8C06D528,same,high,no,bsr-span:7 (bsr=battle_ai_06d44a>battle_ai_06e334),
