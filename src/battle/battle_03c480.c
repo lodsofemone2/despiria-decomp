@@ -2121,7 +2121,7 @@ s32 battle_menu_abilities(s32 idx, s8 sel)
             se_play(0x81);
             battle_b_8C2EDD89 = 1;
         } else if (u->mp >= g_abidata[u->abilities[u->f_18E]].f_3E) {
-            if (battle_b_8C2EDB68[u->f_18E]) {
+            if (battle_b_8C2EDB68[u->f_18E] != 0) {
                 battle_b_8C2EDD88 = 1;
                 se_play(0x81);
                 battle_b_8C2EDD89 = 1;
