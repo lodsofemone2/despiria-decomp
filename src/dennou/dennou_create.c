@@ -3,6 +3,43 @@
  * Workflow: docs/WORKFLOW.md. */
 
 #include "types.h"
+#include "task.h"
+
+/* dennou work: 12 bytes, pointer at 8C2EF520 */
+typedef struct DennouWork {
+    int tex;                 /* 0x00: texture load mask */
+    Task *task;              /* 0x04: current effect task */
+    int f_08;
+} DennouWork;
+
+/* effect object hung on Task.obj by the field_047xxx effects */
+typedef struct DennouFx {
+    char pad00[0x5C];
+    int busy;                /* 0x5C */
+    int f_60;                /* 0x60 */
+} DennouFx;
+
+extern DennouWork *dennou_b_8C2EF520;
+extern char D_8C079898[];
+
+Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
+void task_kill(Task *task);
+int sys_0707a4(void);
+void title_create(void);
+void *memset(void *p, int c, unsigned int n);
+int tex_slot_load_afs(int a, int b, int slot);
+void file_065b90(int id, int b);
+void tex_slot_free(int slot);
+int file_load_done(int id);
+void field_047a94(Task *t, int a, int b, int c);
+void field_047b24(Task *t, int a, int b, int c);
+void field_047c10(Task *t, int a, int b);
+void movie_play_afs(int a, int b, int c, char *name);
+void movie_07257e(int a, int b);
+void movie_07271c(int a, int b);
+void movie_0726b4(int a, int b);
+void dennou_057eb4(Task *task);
+void dennou_update(Task *task);
 
 /* from src/menu/menu_05b580.c */
 typedef struct TextDesc {
@@ -64,9 +101,110 @@ int sprintf(char *buf, const char *fmt, ...);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
 void menu_059724(int item);
 
-void dennou_create(void) { } /* STUB 0x8C057DC0 244 bytes */
-void dennou_057eb4(void) { } /* STUB 0x8C057EB4 44 bytes */
-void dennou_update(void * p0) { } /* STUB 0x8C057EE0 848 bytes */
+void dennou_create(void)
+{
+    Task *task;
+    int unused0;
+    int unused1;
+    int id;
+
+    if (sys_0707a4() & 1) {
+        title_create();
+        return;
+    }
+    task = task_create(0, 12, dennou_update, dennou_057eb4, 9, 0, 3, 0);
+    dennou_b_8C2EF520 = task->work;
+    memset(dennou_b_8C2EF520, 0, 12);
+    task->user_int = 0;
+    dennou_b_8C2EF520->tex = id = tex_slot_load_afs(8, 4, 28);
+    file_065b90(id, 1);
+    dennou_b_8C2EF520->tex |= id = tex_slot_load_afs(8, 5, 29);
+    file_065b90(id, 1);
+    dennou_b_8C2EF520->tex |= id = tex_slot_load_afs(8, 6, 30);
+    file_065b90(id, 1);
+}
+
+void dennou_057eb4(Task *task)
+{
+    tex_slot_free(28);
+    tex_slot_free(29);
+    tex_slot_free(30);
+    title_create();
+}
+
+void dennou_update(Task *task)
+{
+    int unused0;
+    int unused1;
+
+    if (file_load_done(dennou_b_8C2EF520->tex) != 1) {
+        return;
+    }
+    switch (task->user_int) {
+    case 8:
+        task_kill(task);
+        break;
+    case 0:
+        dennou_b_8C2EF520->task = task_create(0, 208, 0, 0, 1, 30, 3, 0);
+        dennou_b_8C2EF520->task->scale.x = 1.25f;
+        dennou_b_8C2EF520->task->scale.y = 1.875f;
+        dennou_b_8C2EF520->task->scale.z = 0.0f;
+        field_047a94(dennou_b_8C2EF520->task, 15, 150, 15);
+        task->user_int = 1;
+        break;
+    case 1:
+        if (((DennouFx *)dennou_b_8C2EF520->task->obj)->busy == 0) {
+            task_kill(dennou_b_8C2EF520->task);
+            task->user_int = 2;
+        }
+        break;
+    case 2:
+        dennou_b_8C2EF520->task = task_create(0, 208, 0, 0, 1, 29, 3, 0);
+        dennou_b_8C2EF520->task->scale.x = 2.0f;
+        dennou_b_8C2EF520->task->scale.y = 2.0f;
+        dennou_b_8C2EF520->task->scale.z = 0.0f;
+        ((DennouFx *)dennou_b_8C2EF520->task->obj)->f_60 = 1;
+        field_047b24(dennou_b_8C2EF520->task, 15, 60, 15);
+        task->user_int = 3;
+        break;
+    case 3:
+        if (((DennouFx *)dennou_b_8C2EF520->task->obj)->busy == 0) {
+            task_kill(dennou_b_8C2EF520->task);
+            task->user_int = 4;
+        }
+        break;
+    case 4:
+        dennou_b_8C2EF520->task = task_create(0, 208, 0, 0, 1, 28, 3, 0);
+        dennou_b_8C2EF520->task->scale.x = 2.0f;
+        dennou_b_8C2EF520->task->scale.y = 2.0f;
+        dennou_b_8C2EF520->task->scale.z = 0.0f;
+        ((DennouFx *)dennou_b_8C2EF520->task->obj)->f_60 = 1;
+        field_047a94(dennou_b_8C2EF520->task, 15, 90, 15);
+        task->user_int = 5;
+        break;
+    case 5:
+        if (((DennouFx *)dennou_b_8C2EF520->task->obj)->busy == 0) {
+            task_kill(dennou_b_8C2EF520->task);
+            task->user_int = 6;
+        }
+        break;
+    case 6:
+        movie_play_afs(0, 14, 5, D_8C079898);
+        movie_07257e(0, 0);
+        movie_07271c(0, 1);
+        movie_0726b4(0, 1);
+        dennou_b_8C2EF520->task = task_create(0, 208, 0, 0, 9, 0, 3, 0);
+        field_047c10(dennou_b_8C2EF520->task, 0, 15);
+        task->user_int = 7;
+        break;
+    case 7:
+        if (dennou_b_8C2EF520->task->user_int == 1) {
+            task_kill(dennou_b_8C2EF520->task);
+            task->user_int = 8;
+        }
+        break;
+    }
+}
 void dennou_058230(void) { } /* STUB 0x8C058230 30 bytes */
 void dennou_05824e(void) { } /* STUB 0x8C05824E 22 bytes */
 void dennou_058264(void) { } /* STUB 0x8C058264 12 bytes */
