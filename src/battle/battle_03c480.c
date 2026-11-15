@@ -460,7 +460,7 @@ extern s8 B_8C2EDD68;                    /* escape roll */
 extern s8 battle_b_8C2EDD69;
 extern s32 battle_b_8C2EDD6C;
 extern s32 B_8C2EBA30;
-extern u8 D_8C08A85B;
+extern s8 D_8C08A85B;
 extern char *D_8C08AF9C[];               /* escape messages */
 extern s8 battle_b_8C2EDD60;             /* Mind cursor */
 extern s8 battle_b_8C2EDD61;
@@ -1827,8 +1827,10 @@ s32 battle_03f790(s8 sel)
     }
     return 0;
 }
-/* NEAR: pool placement only -- the original keeps the else-branch's literals pending past the
- * case's break and dumps them after case 1's `return 2`; ours dumps at the break. */
+/* NEAR 29: pool placement fixed (D_8C08A85B is a signed char: no extu.b, which had moved the
+ * dump); case 0 braced. Left: case 1 and case 2 start one register off (ROM: r0 first for the
+ * D_8C08A85B load and the case-2 stores); tried braces on case 1/2 and on the one-line ifs,
+ * nested else-if, `< 1`, comma stores, `+= 1`, explicit default. */
 s32 battle_03f848(void)
 {
     void *work;
@@ -1838,7 +1840,7 @@ s32 battle_03f848(void)
 
     work = battle_b_8C2EBCE4->work;
     switch (battle_b_8C2EDD69) {
-    case 0:
+    case 0: {
         if (battle_b_8C2EDD6C > 60) {
             battle_b_8C2EDD69++;
             battle_b_8C2EDD6C = 0;
@@ -1863,6 +1865,7 @@ s32 battle_03f848(void)
             battle_b_8C2EDD6C++;
         }
         break;
+    }
     case 1:
         if (D_8C08A85B & 32) {
             B_8C2EBA30 = 0;
