@@ -2173,9 +2173,55 @@ int sprite_create_scaled(int type, int frame, float x, float y, float z, float s
     task_kill(t);
     return 1;
 }
-void sprite_anim_loop_update(void * p0) { } /* STUB 0x8C016660 94 bytes */
-s32 sprite_create_ex(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { return 0; } /* STUB 0x8C0166BE 234 bytes */
-s32 sprite_create_child(u32 p0, s32 p1, u32 p2, s32 p3, s32 p4, s32 p5) { return 0; } /* STUB 0x8C0167A8 104 bytes */
+void sprite_anim_loop_update(Task *t)
+{
+    SprDrawObj *o;
+    int slot;
+    int step;
+    int n;
+
+    o = t->obj;
+    slot = o->slot;
+    step = 1;
+    o->frame += step;
+    n = anim_frame_count(slot, 0);
+    if (o->frame >= n) {
+        o->frame -= n;
+    }
+}
+
+Task *sprite_create_ex(int type, int frame, float x, float y, float z, float a, float sx, float sy)
+{
+    Task *t;
+    SprDrawObj *o;
+
+    if ((t = task_create(4, 0, 0, 0, 1, type, 3, 0)) == 0) {
+        return 0;
+    }
+    ((SprDrawObj *)t->obj)->visible = 1;
+    o = t->obj;
+    o->frame = frame;
+    ((SprDrawObj *)t->obj)->a = a;
+    t->pos.x = x;
+    t->pos.y = y;
+    t->pos.z = z;
+    t->scale.x = sx;
+    t->scale.y = sy;
+    t->scale.z = 1.0f;
+    task_kill(t);
+    return t;
+}
+
+void sys_071a9c(Task *t, Task *parent);
+
+Task *sprite_create_child(int type, int frame, float x, float y, float z, Task *parent, float sx, float sy)
+{
+    Task *t;
+
+    t = sprite_create_ex(type, frame, x, y, z, 0.0f, sx, sy);
+    sys_071a9c(t, parent);
+    return t;
+}
 void sprite_create_a(u32 p0, s32 p1, s32 p2) { } /* STUB 0x8C016810 62 bytes */
 void sprite_create_child_a(u32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C01684E 70 bytes */
 void sprite_create_b(u32 p0, u32 p1, u32 p2, s32 p3) { } /* STUB 0x8C016894 90 bytes */
