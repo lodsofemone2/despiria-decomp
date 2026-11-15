@@ -453,12 +453,8 @@ extern char D_8C08A548[];
 extern Vec3f g_battle_pos_rows[];
 extern Vec3f battle_b_8C2EC6FC[];
 
-/* NEAR: every instruction matches once the in-file callees (battle_icons_*, status_tick_*,
- * ...) sit at their real distance (jsr; with stubs they are within bsr range): verified with a
- * padding function after this one (NEAR 72 = only three literal-pool dump points, each placed
- * 4-8 bytes later than the original: before `if (u->pending_hit < 0)`, before the poison
- * `if (u->hp <= 0)` and after the `u->hp = 0` clamp; same pool contents and first references,
- * cf. docs/compiler.md open problem 2). */
+/* Byte-identical once the in-file callees (battle_icons_*, status_tick_*, ...) sit at their
+ * real distance (jsr); while they are stubs they are within bsr range. */
 void battle_mind_update(Task *t)
 {
     BtlHud *hud;
@@ -603,108 +599,112 @@ void battle_mind_update(Task *t)
         if (u->hit_delay > 0) {
             u->hit_delay--;
         }
-        if (!(u->status & 1) && u->pending_hit != 0 && u->hit_delay <= 0) {
-            if (u->pending_hit < 0) {
-                u->hit_timer = 0.0f;
-                u->hit_step = 0.03f;
-                u->pending_hit *= -1;
-                if (u->hit_damage > 0) {
-                    s32_ = u->hp_max * 20 / 100;
-                    if (u->redirect == 0) {
-                        if (u->hp - u->hit_damage <= 0) {
-                            model_set_motion(obj, 6);
-                        } else if (u->guarding && !u->f_18C) {
-                            t->pos.z += 2.0f;
-                        } else if (u->hit_damage > s32_) {
-                            model_set_motion(obj, 6);
-                        } else {
-                            t->rot.x -= 30.0f;
-                        }
-                        sound_06ed00(u->hit_se, battle_d_8C08A5F6[u->index]);
-                    } else {
-                        model_set_motion(obj, 6);
-                        sound_06ed00(u->hit_se, battle_d_8C08A5F6[0]);
-                    }
-                    battle_03c292(u->tint_class, u);
-                }
-            }
-            if (u->hit_timer == 0.0f) {
-                battle_b_8C2EBA50 = 0;
-                if (u->f_09C != 0) {
-                    u->status = u->f_09C;
-                }
-                if (u->hit_damage > 0) {
-                    if (u->guarding && !u->f_18C) {
-                        u->hit_damage /= 2;
-                        if (u->hit_damage <= 0) {
-                            u->hit_damage = 1;
+        if (!(u->status & 1)) {
+            if (u->pending_hit != 0) {
+                if (u->hit_delay <= 0) {
+                    if (u->pending_hit < 0) {
+                        u->hit_timer = 0.0f;
+                        u->hit_step = 0.03f;
+                        u->pending_hit *= -1;
+                        if (u->hit_damage > 0) {
+                            s32_ = u->hp_max * 20 / 100;
+                            if (u->redirect == 0) {
+                                if (u->hp - u->hit_damage <= 0) {
+                                    model_set_motion(obj, 6);
+                                } else if (u->guarding && !u->f_18C) {
+                                    t->pos.z += 2.0f;
+                                } else if (u->hit_damage > s32_) {
+                                    model_set_motion(obj, 6);
+                                } else {
+                                    t->rot.x -= 30.0f;
+                                }
+                                sound_06ed00(u->hit_se, battle_d_8C08A5F6[u->index]);
+                            } else {
+                                model_set_motion(obj, 6);
+                                sound_06ed00(u->hit_se, battle_d_8C08A5F6[0]);
+                            }
+                            battle_03c292(u->tint_class, u);
                         }
                     }
-                    u->hp -= u->hit_damage;
-                    battle_gauge_anim(&u->f_0F8, u->hit_damage, u->hp_max, 0, 88);
-                    u->f_0E0 += u->hit_damage;
-                    if (u->f_0E0 > u->hp_max) {
-                        u->f_0E0 = u->hp_max;
-                    }
-                }
-                battle_damage_popup(u->hit_damage, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, 0, u->index);
-                if (u->hit_damage > 0) {
-                    battle_status_panel_create(1, u, s22, s20, *(Vec3f *)&u->f_0EC, s18, u->hud_alpha, s16_, s14, s12, u->hud_alpha);
-                }
-            } else if (u->hit_timer >= 1.0f) {
-                l76 = battle_03c370(u->element);
-                battle_03c2ec(l76, u);
-                battle_03c292(l76, u);
-                if (u->f_18C) {
-                    u->f_18C = 0;
-                }
-                if (u->redirect) {
-                    if (u->hp > 0) {
-                        t->pos.x = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].x;
-                        t->pos.y = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].y;
-                        t->pos.z = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].z;
-                    }
-                    u->redirect = 0;
-                    u->cheer = 0;
-                }
-                if (u->status & 8) {
-                    u->anim_speed = 0.0f;
-                }
-                if (battle_039a78(u, 0)) {
-                    if (g_pad_work.cur->pressed & PAD_A) {
-                        if (u->power_down == 10000) {
-                            u->power_down = 20000;
+                    if (u->hit_timer == 0.0f) {
+                        battle_b_8C2EBA50 = 0;
+                        if (u->f_09C != 0) {
+                            u->status = u->f_09C;
+                        }
+                        if (u->hit_damage > 0) {
+                            if (u->guarding && !u->f_18C) {
+                                u->hit_damage /= 2;
+                                if (u->hit_damage <= 0) {
+                                    u->hit_damage = 1;
+                                }
+                            }
+                            u->hp -= u->hit_damage;
+                            battle_gauge_anim(&u->f_0F8, u->hit_damage, u->hp_max, 0, 88);
+                            u->f_0E0 += u->hit_damage;
+                            if (u->f_0E0 > u->hp_max) {
+                                u->f_0E0 = u->hp_max;
+                            }
+                        }
+                        battle_damage_popup(u->hit_damage, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, 0, u->index);
+                        if (u->hit_damage > 0) {
+                            battle_status_panel_create(1, u, s22, s20, *(Vec3f *)&u->f_0EC, s18, u->hud_alpha, s16_, s14, s12, u->hud_alpha);
+                        }
+                    } else if (u->hit_timer >= 1.0f) {
+                        l76 = battle_03c370(u->element);
+                        battle_03c2ec(l76, u);
+                        battle_03c292(l76, u);
+                        if (u->f_18C) {
+                            u->f_18C = 0;
+                        }
+                        if (u->redirect) {
+                            if (u->hp > 0) {
+                                t->pos.x = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].x;
+                                t->pos.y = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].y;
+                                t->pos.z = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].z;
+                            }
+                            u->redirect = 0;
+                            u->cheer = 0;
+                        }
+                        if (u->status & 8) {
+                            u->anim_speed = 0.0f;
+                        }
+                        if (battle_039a78(u, 0)) {
+                            if (g_pad_work.cur->pressed & PAD_A) {
+                                if (u->power_down == 10000) {
+                                    u->power_down = 20000;
+                                } else {
+                                    battle_b_8C2EC7AE = 0;
+                                    u->f_09C = 0;
+                                    u->pending_hit = 0;
+                                    u->hit_damage = 0;
+                                    u->hit_timer = 0.0f;
+                                    u->hit_step = 0.0f;
+                                    battle_b_8C2EBA50 = 1;
+                                    if (u->hp <= 0) {
+                                        goto dead;
+                                    }
+                                }
+                            }
                         } else {
-                            battle_b_8C2EC7AE = 0;
-                            u->f_09C = 0;
-                            u->pending_hit = 0;
-                            u->hit_damage = 0;
-                            u->hit_timer = 0.0f;
-                            u->hit_step = 0.0f;
-                            battle_b_8C2EBA50 = 1;
-                            if (u->hp <= 0) {
-                                goto dead;
+                            if (u->power_down == 10000) {
+                                u->power_down = 20000;
+                            } else {
+                                u->pending_hit = 0;
+                                u->hit_damage = 0;
+                                u->hit_timer = 0.0f;
+                                u->hit_step = 0.0f;
+                                u->redirect = 0;
+                                battle_b_8C2EBA50 = 1;
+                                if (u->hp <= 0) {
+                                    goto dead;
+                                }
                             }
                         }
                     }
-                } else {
-                    if (u->power_down == 10000) {
-                        u->power_down = 20000;
-                    } else {
-                        u->pending_hit = 0;
-                        u->hit_damage = 0;
-                        u->hit_timer = 0.0f;
-                        u->hit_step = 0.0f;
-                        u->redirect = 0;
-                        battle_b_8C2EBA50 = 1;
-                        if (u->hp <= 0) {
-                            goto dead;
-                        }
-                    }
+                    u->hit_timer += u->hit_step;
+                    goto end;
                 }
             }
-            u->hit_timer += u->hit_step;
-            goto end;
         }
         if (u->state != 14) {
             if (t->pos.z > 0.0f) {
@@ -1317,17 +1317,19 @@ dead:
     default:
         break;
     }
-    if (u->status & 16 && !u->f_0C8 && g_battle_units[3].hp > 0) {
-        if (!battle_msg_slot_any() && u->state == 27 && u->phase == 3) {
-            if (u->hit_damage <= 0 && !(g_battle_units[3].status & 1)) {
-                u->hp -= u->poison_dose;
-                battle_gauge_anim(&u->f_0F8, u->poison_dose, u->hp_max, 0, 88);
-                battle_damage_popup(u->poison_dose, 255, 0, 255, 1.0f / 15.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, 0, u->index);
-                if (u->hp <= 0) {
-                    model_set_motion(obj, 6);
+    if (u->status & 16) {
+        if (!u->f_0C8 && g_battle_units[3].hp > 0) {
+            if (!battle_msg_slot_any() && u->state == 27 && u->phase == 3) {
+                if (u->hit_damage <= 0 && !(g_battle_units[3].status & 1)) {
+                    u->hp -= u->poison_dose;
+                    battle_gauge_anim(&u->f_0F8, u->poison_dose, u->hp_max, 0, 88);
+                    battle_damage_popup(u->poison_dose, 255, 0, 255, 1.0f / 15.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, 0, u->index);
+                    if (u->hp <= 0) {
+                        model_set_motion(obj, 6);
+                    }
                 }
+                u->f_0C8 = 1;
             }
-            u->f_0C8 = 1;
         }
     }
 end:
