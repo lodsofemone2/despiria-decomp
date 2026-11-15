@@ -4,7 +4,14 @@
 
 #include "types.h"
 
-#include <string.h>
+#include <stdio.h>
+#include <shinobi.h>
+
+/* the crt string functions are declared here, not through <string.h>: with SHC's <string.h>
+ * strcpy becomes the inline helper call (r0/r1), the game calls the library strcpy */
+void *memset(void *dst, int c, unsigned long n);
+void *memcpy(void *dst, const void *src, unsigned long n);
+char *strcpy(char *dst, const char *src);
 
 /* one party character record (62 bytes), menu_b_8C2EDFB0.chars[] */
 typedef struct GdChar {
@@ -114,7 +121,10 @@ void util_073b74(int first, int n, GdSortEnt *list);
 int util_0741fc(int id);
 int util_0740d6(int id);
 int script_067538(void);
-int buCalcBackupFileSize(int icons, int visual, int size);
+void format_playtime(char *dst, int time);
+extern unsigned char D_8C08B238[];
+extern unsigned char D_8C08CFF2[];
+extern unsigned char D_8C08D012[];
 extern unsigned short D_8C08B248[];
 /* screen scale / origin (0x8C08B264) */
 typedef struct GdView {
@@ -130,12 +140,76 @@ extern GdView D_8C08B264;
 typedef struct GdFlags {
     unsigned char story[256];    /* 0x000 */
     int gvars[8];                /* 0x100: g_gvars */
-    int items[147];              /* 0x120: g_items */
+    int items[144];              /* 0x120: g_items */
+    int f360;                    /* 0x360 */
+    int playtime;                /* 0x364: g_play_time */
+    int f368;                    /* 0x368 */
     unsigned short bits[64];     /* 0x36C: g_bitflags16 */
-    char pad3ec[0xA0];
+    unsigned char f3ec[160];     /* 0x3EC */
 } GdFlags;                       /* 0x48C */
 
 extern GdFlags g_story_flags;
+extern unsigned int g_options;
+
+/* one Mind in the save image (36 bytes) */
+typedef struct SaveChar {
+    char id;                     /* 0x00 */
+    unsigned char f02;           /* 0x01 */
+    unsigned char f04;           /* 0x02 */
+    unsigned char f06;           /* 0x03 */
+    short hpmax;                 /* 0x04 */
+    short hp;                    /* 0x06 */
+    short mpmax;                 /* 0x08 */
+    short mp;                    /* 0x0A */
+    unsigned char f10;           /* 0x0C */
+    unsigned char f12;           /* 0x0D */
+    char v[5];                   /* 0x0E */
+    unsigned char eq[12];        /* 0x13 */
+    unsigned char f36;           /* 0x1F */
+    unsigned char f38;           /* 0x20 */
+    char f3a;                    /* 0x21 */
+    char f3c;                    /* 0x22 */
+} SaveChar;                      /* 0x24 */
+
+/* GameData in the save image */
+typedef struct SaveGame {
+    unsigned short f00;          /* 0x00 */
+    char level;                  /* 0x02 */
+    unsigned char f06;           /* 0x03 */
+    unsigned char f08;           /* 0x04 */
+    unsigned char f0a;           /* 0x05 */
+    short f0c;                   /* 0x06 */
+    short f0e;                   /* 0x08 */
+    short f10;                   /* 0x0A */
+    short f12;                   /* 0x0C */
+    unsigned int exp;            /* 0x10 */
+    int money;                   /* 0x14 */
+    short f1c;                   /* 0x18 */
+    short f1e;                   /* 0x1A */
+    short f20;                   /* 0x1C */
+    short f22;                   /* 0x1E */
+    unsigned char found[9];      /* 0x20 */
+    unsigned char count;         /* 0x29 */
+    char party[6];               /* 0x2A */
+    char reserve[2];             /* 0x30 */
+    unsigned char dict[150];     /* 0x32 */
+    SaveChar chars[66];          /* 0xC8 */
+} SaveGame;                      /* 0xA10 */
+
+/* save data block (follows the 0x280-byte VMS file header in the backup image) */
+typedef struct SaveFile {
+    int playtime;                /* 0x000 */
+    char f004;                   /* 0x004 */
+    char level;                  /* 0x005 */
+    unsigned char option;        /* 0x006 */
+    char pad007;
+    unsigned char story[256];    /* 0x008 */
+    char gvars[8];               /* 0x108 */
+    unsigned short items[144];   /* 0x110 */
+    unsigned short bits[64];     /* 0x230 */
+    unsigned char f2b0[160];     /* 0x2B0 */
+    SaveGame game;               /* 0x350 */
+} SaveFile;                      /* 0xD60 */
 
 int gd_item_get(int id);
 void gd_item_add(int id, int n);
@@ -145,6 +219,7 @@ int gamedata_04be04(int id);
 int gamedata_04bf28(int slot);
 int gamedata_04ded4(int id);
 int gamedata_04d200(void);
+int gamedata_04deb2(void);
 
 void gamedata_04b4b4(void)
 {
@@ -1269,8 +1344,205 @@ void gamedata_04d45a(short *equip, GdStats *out)
     }
     util_074bf6(out);
 }
-s32 gd_party_name_level(s32 p0) { return 0; } /* STUB 0x8C04D524 1512 bytes */
-void gamedata_04db0c(void) { } /* STUB 0x8C04DB0C 934 bytes */
+void *gd_party_name_level(void *buf)
+{
+    SaveFile *save;
+    GdFlags *flags;
+    GameData *gd;
+    GdChar *src;
+    SaveGame *sg;
+    SaveChar *dst;
+    BUS_BACKUPFILEHEADER bh;
+    int i;
+    int j;
+    void *out;
+    char tmp[32];
+
+    save = syMalloc(sizeof(SaveFile));
+    flags = &g_story_flags;
+    gd = &B_8C2EDFB0;
+    save->playtime = flags->playtime;
+    save->f004 = flags->f368;
+    save->level = gd->level;
+    save->option = g_options;
+    for (i = 0; i < 256; i++) {
+        save->story[i] = flags->story[i];
+    }
+    for (i = 0; i < 8; i++) {
+        save->gvars[i] = flags->gvars[i];
+    }
+    for (i = 0; i < 144; i++) {
+        save->items[i] = flags->items[i];
+    }
+    for (i = 0; i < 64; i++) {
+        save->bits[i] = flags->bits[i];
+    }
+    for (i = 0; i < 160; i++) {
+        save->f2b0[i] = flags->f3ec[i];
+    }
+    sg = &save->game;
+    sg->f00 = gd->f00;
+    sg->level = gd->level;
+    sg->f06 = gd->f06;
+    sg->f08 = gd->f08;
+    sg->f0a = gd->f0a;
+    sg->f0c = gd->f0c;
+    sg->f0e = gd->f0e;
+    sg->f10 = gd->f10;
+    sg->f12 = gd->f12;
+    sg->exp = gd->exp;
+    sg->money = gd->money;
+    sg->f1c = gd->f1c;
+    sg->f1e = gd->f1e;
+    sg->f20 = gd->f20;
+    sg->f22 = gd->f22;
+    for (i = 0; i < 9; i++) {
+        sg->found[i] = gd->found[i];
+    }
+    sg->count = gd->count;
+    for (i = 0; i < 6; i++) {
+        sg->party[i] = gd->party[i];
+    }
+    for (i = 0; i < 2; i++) {
+        sg->reserve[i] = gd->reserve[i];
+    }
+    for (i = 0; i < 150; i++) {
+        sg->dict[i] = gd->dict[i];
+    }
+    src = gd->chars;
+    dst = sg->chars;
+    for (i = 0; i < 66; i++) {
+        dst->id = src->id;
+        dst->f02 = src->f02;
+        dst->f04 = src->f04;
+        dst->f06 = src->f06;
+        dst->hpmax = src->hpmax;
+        dst->hp = src->hp;
+        dst->mpmax = src->mpmax;
+        dst->mp = src->mp;
+        dst->f10 = src->f10;
+        dst->f12 = src->f12;
+        for (j = 0; j < 5; j++) {
+            dst->v[j] = src->v[j];
+        }
+        for (j = 0; j < 12; j++) {
+            dst->eq[j] = src->eq[j];
+        }
+        dst->f36 = src->f36;
+        dst->f38 = src->f38;
+        dst->f3a = src->f3a;
+        dst->f3c = src->f3c;
+        src++;
+        dst++;
+    }
+    memset(&bh, 0, sizeof(bh));
+    sprintf(tmp, "Lv%02d ", gd->level);
+    format_playtime(tmp + 5, g_story_flags.playtime);
+    strcpy(bh.vms_comment, tmp);
+    strcpy(bh.btr_comment, "\x83\x66\x83\x58\x83\x73\x83\x8A\x83\x41"); /* "deSPIRIA" in katakana (SJIS) */
+    memcpy(bh.game_name, D_8C08B238, 16);
+    bh.icon_palette = D_8C08CFF2;
+    bh.icon_data = D_8C08D012;
+    bh.icon_num = 1;
+    bh.icon_speed = 1;
+    bh.visual_data = 0;
+    bh.visual_type = 0;
+    bh.save_data = save;
+    bh.save_size = sizeof(SaveFile);
+    if (buf == 0) {
+        out = syMalloc(gamedata_04deb2() * 512);
+    } else {
+        out = buf;
+    }
+    buMakeBackupFileImage(out, &bh);
+    syFree(save);
+    return out;
+}
+void gamedata_04db0c(char *buf)
+{
+    GdFlags *flags;
+    GameData *gd;
+    SaveFile *save;
+    GdChar *dst;
+    SaveGame *sg;
+    SaveChar *src;
+    int i;
+    int j;
+
+    save = (SaveFile *)(buf + 0x280);
+    flags = &g_story_flags;
+    gd = &B_8C2EDFB0;
+    flags->playtime = save->playtime;
+    flags->f368 = save->f004;
+    g_options = save->option;
+    for (i = 0; i < 256; i++) {
+        flags->story[i] = save->story[i];
+    }
+    for (i = 0; i < 144; i++) {
+        flags->items[i] = save->items[i];
+    }
+    for (i = 0; i < 64; i++) {
+        flags->bits[i] = save->bits[i];
+    }
+    for (i = 0; i < 160; i++) {
+        flags->f3ec[i] = save->f2b0[i];
+    }
+    sg = &save->game;
+    gd->f00 = sg->f00;
+    gd->level = sg->level;
+    gd->f06 = sg->f06;
+    gd->f08 = sg->f08;
+    gd->f0a = sg->f0a;
+    gd->f0c = sg->f0c;
+    gd->f0e = sg->f0e;
+    gd->f10 = sg->f10;
+    gd->f12 = sg->f12;
+    gd->exp = sg->exp;
+    gd->money = sg->money;
+    gd->f1c = sg->f1c;
+    gd->f1e = sg->f1e;
+    gd->f20 = sg->f20;
+    gd->f22 = sg->f22;
+    for (i = 0; i < 9; i++) {
+        gd->found[i] = sg->found[i];
+    }
+    gd->count = sg->count;
+    for (i = 0; i < 6; i++) {
+        gd->party[i] = sg->party[i];
+    }
+    for (i = 0; i < 2; i++) {
+        gd->reserve[i] = sg->reserve[i];
+    }
+    for (i = 0; i < 150; i++) {
+        gd->dict[i] = sg->dict[i];
+    }
+    dst = gd->chars;
+    src = sg->chars;
+    for (i = 0; i < 66; i++) {
+        dst->id = src->id;
+        dst->f02 = src->f02;
+        dst->f04 = src->f04;
+        dst->f06 = src->f06;
+        dst->hpmax = src->hpmax;
+        dst->hp = src->hp;
+        dst->mpmax = src->mpmax;
+        dst->mp = src->mp;
+        dst->f10 = src->f10;
+        dst->f12 = src->f12;
+        for (j = 0; j < 5; j++) {
+            dst->v[j] = src->v[j];
+        }
+        for (j = 0; j < 12; j++) {
+            dst->eq[j] = src->eq[j];
+        }
+        dst->f36 = src->f36;
+        dst->f38 = src->f38;
+        dst->f3a = src->f3a;
+        dst->f3c = src->f3c;
+        dst++;
+        src++;
+    }
+}
 int gamedata_04deb2(void)
 {
     return buCalcBackupFileSize(1, 0, 3424);
