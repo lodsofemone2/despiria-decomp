@@ -5,13 +5,14 @@
 
 #include "types.h"
 #include <ninja.h>
+
+extern NJS_TEXLIST sprite_d_8C0810A4;
 #include "task.h"
 #include "pad.h"
 
 extern PadState *g_pad;
 extern u32 g_mode_bits;
 
-extern char sprite_d_8C0810A4[];
 void nj_set_texture(void *texlist);
 void nj_set_render_mode(int mode);
 
@@ -417,7 +418,7 @@ int text_draw_char_ex(char *s, SprFont *font, int angle, Vec3 pos, Vec3 scale)
     anim.v2 = glyph->v * width + width;
     anim.texid = font->tex;
     anim.attr = 0;
-    spr.tlist = (NJS_TEXLIST *)&sprite_d_8C0810A4;
+    spr.tlist = &sprite_d_8C0810A4;
     spr.tanim = &anim;
     spr.ang = NJM_DEG_ANG(angle);
     spr.sx = scale.x;
@@ -1308,16 +1309,21 @@ typedef struct TexSlot {
     int id;                  /* 0x08 */
 } TexSlot;
 
-/* per-slot animation state (40 bytes; anim_frame_count reads the same rows as int[10]) */
-typedef struct AnimState {
-    short frame;             /* 0x0C of the row */
-    short count;             /* 0x0E */
-    char pad[36];
-} AnimState;
+/* sprite texture slot info, g_tex_slots[] (anim_frame_count reads the same rows as int[10]
+ * from B_8C17A618 = &g_tex_slots[0].counts) */
+typedef struct TexSlotInfo {
+    int w;                   /* 0x00 */
+    int h;                   /* 0x04 */
+    int f08;                 /* 0x08 */
+    NJS_TEXANIM *anims[3];   /* 0x0C */
+    int counts[3];           /* 0x18 */
+    short loaded;            /* 0x24 */
+    short f26;               /* 0x26 */
+} TexSlotInfo;
 
 extern TexSlot B_8C2EB594[];
 extern const TexSlot D_8C078530[26];
-extern AnimState B_8C17A624[];
+extern TexSlotInfo g_tex_slots[];
 extern int B_8C17AF3C;
 
 void model_slots_init(void);
@@ -1334,8 +1340,8 @@ void tex_slots_init(void)
         B_8C2EB594[i].id = i;
     }
     for (i = 0; i < 59; i++) {
-        B_8C17A624[i].frame = 0;
-        B_8C17A624[i].count = 0;
+        g_tex_slots[i].loaded = 0;
+        g_tex_slots[i].f26 = 0;
     }
 }
 
@@ -1424,7 +1430,99 @@ int sprite_draw_centered(SprObj *o, short *px, short *py, float scale, short x0,
     }
     return 1;
 }
-s32 sprite_draw(u32 p0, s32 p1, s32 p2, s32 p3, f32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C014158 872 bytes */
+/* a sprite object (t->obj of the sprite tasks) */
+typedef struct SprDrawObj {
+    char pad00[0x40];
+    float r, g, b, a;        /* 0x40 */
+    char pad50[0x04];
+    int slot;                /* 0x54: texture slot */
+    char pad58[0x08];
+    int flags;               /* 0x60: 0x40 flip x, 0x80 flip y */
+    NJS_SPRITE spr;          /* 0x64 */
+    float frame;             /* 0x84 */
+    int anim;                /* 0x88 */
+} SprDrawObj;
+
+typedef struct SprPos {
+    float x, y, z;
+    float sx, sy;
+} SprPos;
+
+extern NJS_TEXANIM D_8C0894CC;
+
+int sprite_draw(SprDrawObj *o, float ang, SprPos pos)
+{
+    NJS_TEXANIM unused;
+    NJS_ARGB col;
+    float frac;
+    float a1;
+    float a2;
+    int attr;
+
+    if (o->slot < 0) {
+        return 0;
+    }
+    if (sprite_d_8C0810A4.nbTexture <= o->slot) {
+        return 0;
+    }
+    if (g_tex_slots[o->slot].loaded == 0) {
+        return 0;
+    }
+    if (o->a == 0.0f) {
+        return 0;
+    }
+    njControl3D(0x820);
+    njSetTexture(&sprite_d_8C0810A4);
+    frac = o->frame - (int)o->frame;
+    a1 = (1.0f - frac) * 1.0f + frac * 0.0f;
+    a2 = 1.0f;
+    o->spr.tlist = &sprite_d_8C0810A4;
+    if (g_tex_slots[o->slot].anims[o->anim] == 0) {
+        D_8C0894CC.sx = g_tex_slots[o->slot].w;
+        D_8C0894CC.sy = g_tex_slots[o->slot].h;
+        D_8C0894CC.texid = o->slot;
+        o->spr.tanim = &D_8C0894CC;
+        o->spr.ang = ang;
+        o->spr.sx = pos.sx;
+        o->spr.sy = pos.sy;
+        o->spr.p.x = pos.x;
+        o->spr.p.y = pos.y;
+        o->spr.p.z = pos.z;
+    } else {
+        o->spr.tanim = g_tex_slots[o->slot].anims[o->anim];
+        o->spr.ang = ang;
+        o->spr.sx = pos.sx;
+        o->spr.sy = pos.sy;
+        o->spr.p.x = pos.x;
+        o->spr.p.y = pos.y;
+        o->spr.p.z = pos.z;
+    }
+    col.r = o->r;
+    col.g = o->g;
+    col.b = o->b;
+    col.a = o->a * a1;
+    njSetConstantMaterial(&col);
+    if (ang == 0.0f) {
+        attr = 34;
+    } else {
+        attr = 35;
+    }
+    if (o->flags & 64) {
+        attr |= 4;
+    }
+    if (o->flags & 128) {
+        attr |= 8;
+    }
+    njDrawSprite2D(&o->spr, (int)o->frame, pos.z, attr);
+    if (o->frame != (int)o->frame) {
+        o->spr.tanim = g_tex_slots[o->slot].anims[o->anim];
+        col.a = o->a * a2;
+        njSetConstantMaterial(&col);
+        njDrawSprite2D(&o->spr, (int)o->frame + 1, pos.z + -1.0f, attr);
+    }
+    col.r = col.g = col.b = col.a = 1.0f;
+    njSetConstantMaterial(&col);
+}
 s32 sprite_draw_simple(f32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C0144C0 616 bytes */
 s32 sprite_draw_3d(s32 p0, s32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, s32 p7) { return 0; } /* STUB 0x8C014728 4496 bytes */
 void tex_slot_free(s32 p0) { } /* STUB 0x8C0158B8 106 bytes */
