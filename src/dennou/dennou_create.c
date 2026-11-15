@@ -1,7 +1,7 @@
 /* dennou_create.c -- translation unit dennou_create (dennou), 0x8C057DC0-0x8C05E880, 87 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: menu_058af0 */
+/* link: menu_05b820 */
 
 #include "types.h"
 #include "task.h"

@@ -1,7 +1,7 @@
 /* shop_04e800.c -- translation unit shop_04e800 (shop), 0x8C04E800-0x8C050EC4, 33 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: shop_04f41c */
+/* link: shop_04fd80 */
 
 #include "types.h"
 #include "task.h"
