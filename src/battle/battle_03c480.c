@@ -3,7 +3,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: battle_menu_recover */
+/* link: battle_03f790 */
 
 #include "types.h"
 #include "task.h"
@@ -1664,21 +1664,19 @@ s32 battle_menu_select_mind(void)
                     se_play(0x83);
                 }
             }
-            if (g_pad_work.cur->pressed & 2) {
-                if (battle_b_8C2EDD61 == 0) {
-                    battle_b_8C2EDD60 = 0;
-                    battle_b_8C2EDBAF = 0;
-                    battle_b_8C2EDBB0 = 0;
-                    se_play(0x82);
-                    return 2;
-                }
+            if ((g_pad_work.cur->pressed & 2) && !battle_b_8C2EDD61) {
+                battle_b_8C2EDD60 = 0;
+                battle_b_8C2EDBAF = 0;
+                battle_b_8C2EDBB0 = 0;
+                se_play(0x82);
+                return 2;
             }
-            if ((g_pad_work.cur->pressed & 0x200) && battle_b_8C2EDD61 == 0) {
+            if ((g_pad_work.cur->pressed & 0x200) && !battle_b_8C2EDD61) {
                 B_8C2EDB78 ^= 1;
                 se_play(0x83);
             }
             if (analog) {
-                if ((g_pad_work.cur->held & 0x10) && battle_b_8C2EDD61 == 0) {
+                if ((g_pad_work.cur->held & 0x10) && !battle_b_8C2EDD61) {
                     battle_b_8C2EDD60--;
                     battle_b_8C2EDBAF = 0;
                     battle_b_8C2EDBB0 = 0;
@@ -1686,7 +1684,7 @@ s32 battle_menu_select_mind(void)
                         se_play(0x80);
                         played = 1;
                     }
-                } else if ((g_pad_work.cur->held & 0x20) && battle_b_8C2EDD61 == 0) {
+                } else if ((g_pad_work.cur->held & 0x20) && !battle_b_8C2EDD61) {
                     battle_b_8C2EDD60++;
                     battle_b_8C2EDBAF = 0;
                     battle_b_8C2EDBB0 = 0;
@@ -1696,7 +1694,7 @@ s32 battle_menu_select_mind(void)
                     }
                 }
             } else {
-                if ((g_pad_work.cur->repeat & 0x10) && battle_b_8C2EDD61 == 0) {
+                if ((g_pad_work.cur->repeat & 0x10) && !battle_b_8C2EDD61) {
                     battle_b_8C2EDD60--;
                     battle_b_8C2EDBAF = 0;
                     battle_b_8C2EDBB0 = 0;
@@ -1704,7 +1702,7 @@ s32 battle_menu_select_mind(void)
                         se_play(0x80);
                         played = 1;
                     }
-                } else if ((g_pad_work.cur->repeat & 0x20) && battle_b_8C2EDD61 == 0) {
+                } else if ((g_pad_work.cur->repeat & 0x20) && !battle_b_8C2EDD61) {
                     battle_b_8C2EDD60++;
                     battle_b_8C2EDBAF = 0;
                     battle_b_8C2EDBB0 = 0;
@@ -1725,7 +1723,7 @@ s32 battle_menu_select_mind(void)
         case 1:
             r = battle_03f790(battle_b_8C2EDD60);
             if (r == 0) {
-                return 0;
+                return r;
             } else if (r == 1) {
                 u->action_param[0] = battle_b_8C2EDD60;
                 u->state = 8;
