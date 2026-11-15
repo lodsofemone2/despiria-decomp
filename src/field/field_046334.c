@@ -36,6 +36,17 @@ typedef struct BounceWork {
 
 extern float D_8C08B1F0;
 
+typedef struct SprQuad {
+    float x0, y0, x1, y1;
+    float u0, v0, u1, v1;
+} SprQuad;
+
+void draw_sprite_uv(SprQuad *q, int tex, float z, int attr, int c0, int c1, int c2, int c3);
+
+extern int B_8C2EDF58;          /* fog colours (ARGB) */
+extern int B_8C2EDF5C;
+extern int B_8C2EDF60;
+
 /* 0x24-byte object record: table field_d_8C08A3CC[], also the head of the light work */
 typedef struct FieldObj {
     s32 type;                   /* 0x00 */
@@ -314,8 +325,89 @@ Task *func_8c046c88(int arg)
     }
     return t;
 }
-void field_046e04(void) { } /* STUB 0x8C046E04 924 bytes */
-void func_8c0471a0(void) { } /* STUB 0x8C0471A0 156 bytes */
+void field_046e04(Task *task)
+{
+    BounceWork *w;
+    SprQuad q;
+    float u0;
+    float v0;
+    float u1;
+    float v1;
+    float vm;
+    float d;
+    int i;
+
+    w = task->work;
+    switch (w->step) {
+    case 0:
+        B_8C2EDF58 = 0x00FFFFFF;
+        B_8C2EDF5C = 0x60FFFFFF;
+        B_8C2EDF60 = 0xA0FFFFFF;
+        w->v[0] = 0.0f;
+        w->v[1] = 0.0f;
+        w->v[2] = 1.0f;
+        w->v[3] = 1.0f;
+        w->v[4] = 0.01f + (rand() % 6 + 2) * 0.001f;
+        w->v[5] = -0.002f + rand() % 4 * 0.001f;
+        w->step = 1;
+    case 1:
+        d = w->v[4];
+        w->v[1] += d;
+        w->v[3] += d;
+        d = w->v[5];
+        w->v[0] += d;
+        w->v[2] += d;
+        for (i = 0; i < 2; i++) {
+            if (w->v[i] > 32.0f) {
+                w->v[i] -= 32.0f;
+                w->v[(int)(i + 2)] -= 32.0f;
+            } else if (w->v[i] < -32.0f) {
+                w->v[i] += 32.0f;
+                w->v[(int)(i + 2)] += 32.0f;
+            }
+        }
+        break;
+    }
+    u0 = w->v[0];
+    v0 = w->v[1];
+    u1 = w->v[2];
+    v1 = w->v[3];
+    vm = v0 + (v1 - v0) * 0.4f;
+    q.x0 = task->pos.x;
+    q.y0 = task->pos.y;
+    q.x1 = task->pos.x + 200.0f;
+    q.y1 = task->pos.y + 100.0f;
+    q.u0 = u0;
+    q.v0 = v0;
+    q.u1 = u1;
+    q.v1 = vm;
+    draw_sprite_uv(&q, task->user_int, task->pos.z, 1, B_8C2EDF58, B_8C2EDF5C, B_8C2EDF58, B_8C2EDF5C);
+    q.x0 = task->pos.x;
+    q.y0 = task->pos.y + 100.0f;
+    q.x1 = task->pos.x + 200.0f;
+    q.y1 = task->pos.y + 200.0f;
+    q.u0 = u0;
+    q.v0 = vm;
+    q.u1 = u1;
+    q.v1 = v1;
+    draw_sprite_uv(&q, task->user_int, task->pos.z, 1, B_8C2EDF5C, B_8C2EDF60, B_8C2EDF5C, B_8C2EDF60);
+}
+Task *func_8c0471a0(int tex)
+{
+    Task *t;
+    int unused;
+
+    t = task_create(2, sizeof(BounceWork), field_046e04, 0, 9, 0, 3, 0);
+    t->user_int = tex;
+    t->pos.x = 320.0f;
+    t->pos.y = 240.0f;
+    t->pos.z = 0.0f;
+    t->scale.x = 3.0f;
+    t->scale.y = 3.0f;
+    t->scale.z = 3.0f;
+    ((FieldSprite *)t->obj)->visible = 1;
+    return t;
+}
 void field_04723c(void) { } /* STUB 0x8C04723C 408 bytes */
 void func_8c0473d4(void) { } /* STUB 0x8C0473D4 144 bytes */
 void field_047464(void) { } /* STUB 0x8C047464 318 bytes */
