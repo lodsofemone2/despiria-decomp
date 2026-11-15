@@ -19,9 +19,15 @@ typedef struct M2Slot {
 } M2Slot;
 
 typedef struct M2Name {
-    char name[28];
+    char name[26];
+    unsigned char file[2];       /* 0x1A */
     short glyph[4];              /* 0x1C */
 } M2Name;
+
+typedef struct SprQuad {
+    float x0, y0, x1, y1;
+    float u0, v0, u1, v1;
+} SprQuad;
 
 typedef struct TextDesc {
     float x, y, z;
@@ -38,7 +44,8 @@ typedef struct M2Work {
     char pad980[0x9A8 - 0x980];
     M2Name *names;               /* 0x9A8 */
     char **glyphs;               /* 0x9AC */
-    char pad9b0[0x9B8 - 0x9B0];
+    int load;                    /* 0x9B0 */
+    int load_buf;                /* 0x9B4 */
     int count;                   /* 0x9B8 */
     int msg_font;                /* 0x9BC */
     char pad9c0[0x9DC - 0x9C0];
@@ -83,6 +90,11 @@ extern char *D_8C08B900[];
 extern unsigned int B_8C555CE8;   /* frame counter */
 #include "pad.h"
 extern PadState *g_pad;
+int file_load_done(int handle);
+int gamedata_04dfa4(int id);
+void menu_058c4c(int *handle, int *buf, int file, int a);
+int tex_slot_ready(int tex);
+void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
 
 Task *menu2_060750(int *result)
 {
@@ -285,7 +297,64 @@ void menu2_060cb8(int item)
         draw_ascii_string_desc(D_8C08B8FC[0], &desc);
     }
 }
-void menu2_060f30(void) { } /* STUB 0x8C060F30 492 bytes */
+void menu2_060f30(int item)
+{
+    int unused1;
+    int flag;
+    int unused2;
+    int unused3;
+    int unused4;
+    int unused5;
+    int x;
+    int y;
+    int w;
+    int h;
+    int id;
+    int tex;
+    SprQuad q;
+
+    if (g_menu2_work->load != 0) {
+        if (file_load_done(g_menu2_work->load) == 1) {
+            g_menu2_work->load = 0;
+        }
+        return;
+    }
+    if (g_menu2_work->cursor == 0) {
+        id = 0;
+    } else {
+        id = 180;
+    }
+    id += g_menu2_work->items[g_menu2_work->top].id;
+    if (gamedata_04df68(id) == 0 || gamedata_04dfc2(id)) {
+        return;
+    }
+    if (gamedata_04dfa4(id)) {
+        flag = 1;
+    } else {
+        flag = 0;
+    }
+    if ((flag = g_menu2_work->names[id].file[flag]) != 0) {
+        menu_058c4c(&g_menu2_work->load, &g_menu2_work->load_buf, flag, 1);
+    }
+    if (g_menu2_work->load != 0) {
+        if (file_load_done(g_menu2_work->load) == 1) {
+            g_menu2_work->load = 0;
+        }
+        return;
+    }
+    menu_05861c(item, &x, &y);
+    w = h = 256;
+    tex = 32;
+    if (tex_slot_ready(tex) == 1) {
+        q.x0 = x;
+        q.y0 = y;
+        q.x1 = x + w;
+        q.y1 = y + h;
+        q.u0 = q.v0 = 0.0f;
+        q.u1 = q.v1 = 1.0f;
+        draw_sprite_uv_c(&q, tex, -20.0f, -1);
+    }
+}
 void menu2_06111c(void) { } /* STUB 0x8C06111C 944 bytes */
 void menu2_0614cc(int item)
 {
