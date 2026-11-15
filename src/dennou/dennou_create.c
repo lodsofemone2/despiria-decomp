@@ -114,6 +114,7 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void menu_058b38(int x, int y, int z, int w, int h);
 int menu_058770(int *val, int flags, int min, int max, int mode, int se, int step);
 void util_073e6c(void *src, int size, void *dst, int work);
 void pos_parse(void);
@@ -593,9 +594,35 @@ void menu_058af0(int i)
     g_menu_work->f_B70[i] = 0;
 }
 
-void menu_058b38(void) { } /* STUB 0x8C058B38 200 bytes */
-void menu_058c00(int x, int y, int w, int h) { } /* STUB 0x8C058C00 38 bytes */
-void menu_058c26(void) { } /* STUB 0x8C058C26 38 bytes */
+/* NEAR 8: register choice only: `rect.y1 = y + h` loads h into r2 (ROM r3) right before the
+ * mid-function pool dump; tried h + y, w + x, rect.y0 + h, y = y + 2, unsigned c0/c1/h. */
+void menu_058b38(int x, int y, int z, int w, int h)
+{
+    MRect rect;
+    int c0;
+    int c1;
+
+    c0 = 0xE020A020;
+    c0 += (int)(nj_sin(B_8C555CE8 * 4 * 65536.0f / 360.0f) * 30.0f) << 8;
+    c1 = c0 & 0xFFFFFF | 0x10000000;
+    y += 2;
+    rect.x0 = x;
+    rect.y0 = y;
+    rect.x1 = x + w;
+    rect.y1 = y + h;
+    draw_rect_4color(&rect, z, c0, c0, c1, c1);
+}
+
+void menu_058c00(int x, int y, int w, int h)
+{
+    menu_058b38(x, y, -25, w, h);
+}
+
+void menu_058c26(int x, int y, int z, int w, int h)
+{
+    menu_058b38(x, y, z, w, h);
+}
+
 void menu_058c4c(void) { } /* STUB 0x8C058C4C 108 bytes */
 void menu_058cb8(void) { } /* STUB 0x8C058CB8 148 bytes */
 void menu_058d4c(void) { } /* STUB 0x8C058D4C 68 bytes */
