@@ -1,0 +1,116 @@
+/* field_046334.c -- translation unit field_046334 (field), 0x8C046334-0x8C047CE0, 27 functions.
+ * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
+ * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
+ * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
+ * MATCH for every function it covers. */
+
+#include "types.h"
+#include "globals.h"
+#include "task.h"
+
+float njCos(int ang);
+float njSin(int ang);
+
+/* 0x24-byte object record: table field_d_8C08A3CC[], also the head of the light work */
+typedef struct FieldObj {
+    s32 type;                   /* 0x00 */
+    f32 r, g, b;                /* 0x04 (0.9f each) */
+    f32 x, y, z;                /* 0x10 */
+    f32 f_1C;                   /* 0x1C */
+    f32 f_20;                   /* 0x20 */
+} FieldObj;
+
+typedef struct LightWork {
+    FieldObj obj;               /* 0x00 */
+    u8 pad24[0x80 - 0x24];
+    f32 prm[4];                 /* 0x80 slot, radius, speed, angle */
+    u8 pad90[0xCC - 0x90];
+    s32 step;                   /* 0xCC */
+} LightWork;
+
+extern FieldObj field_d_8C08A3CC[];
+
+typedef struct LabelBox {
+    s16 f_0;
+    s16 f_2;
+    s16 f_4;
+    s16 f_6;
+    s16 f_8;
+    s16 f_A;
+} LabelBox;
+
+extern LabelBox D_8C08B184;
+
+/* writes f_0 twice (p2 overwrites p1): as in the original */
+void field_046334(int a, int b, int c, int d, int e, int f)
+{
+    LabelBox *p;
+
+    p = &D_8C08B184;
+    p->f_0 = a;
+    p->f_0 = b;
+    p->f_4 = c;
+    p->f_6 = d;
+    p->f_8 = e;
+    p->f_A = f;
+}
+void field_046370(Task *task)
+{
+    LightWork *w;
+    FieldObj *o;
+    float radius;
+    int slot;
+    int ang;
+
+    w = task->work;
+    o = (FieldObj *)w;
+    switch (w->step) {
+    case 0:
+        o->type = 3;
+        o->r = o->g = o->b = 0.9f;
+        o->f_1C = 15.0f;
+        o->f_20 = 60.0f;
+        w->prm[0] = 2.0f;
+        w->prm[1] = 20.0f;
+        w->prm[2] = 3.0f;
+        w->prm[3] = 0.0f;
+        w->step = 1;
+    case 1:
+        slot = w->prm[0];
+        w->prm[3] += w->prm[2];
+        ang = (int)w->prm[3] & 0xFFFF;
+        w->prm[3] = ang;
+        ang = ang * 65536.0f / 360.0f;
+        radius = w->prm[1];
+        field_d_8C08A3CC[slot] = *o;
+        field_d_8C08A3CC[slot].x = task->pos.x + njCos(ang) * radius;
+        field_d_8C08A3CC[slot].y = task->pos.y + njSin(ang) * radius;
+        field_d_8C08A3CC[slot].z = -5.0f;
+        break;
+    }
+}
+void field_046534(void) { } /* STUB 0x8C046534 38 bytes */
+void field_04655a(void) { } /* STUB 0x8C04655A 398 bytes */
+void field_0466e8(void) { } /* STUB 0x8C0466E8 56 bytes */
+void field_046720(void) { } /* STUB 0x8C046720 588 bytes */
+void func_8c04696c(void) { } /* STUB 0x8C04696C 352 bytes */
+void field_046acc(void) { } /* STUB 0x8C046ACC 444 bytes */
+void func_8c046c88(void) { } /* STUB 0x8C046C88 380 bytes */
+void field_046e04(void) { } /* STUB 0x8C046E04 924 bytes */
+void func_8c0471a0(void) { } /* STUB 0x8C0471A0 156 bytes */
+void field_04723c(void) { } /* STUB 0x8C04723C 408 bytes */
+void func_8c0473d4(void) { } /* STUB 0x8C0473D4 144 bytes */
+void field_047464(void) { } /* STUB 0x8C047464 318 bytes */
+void func_8c0475a2(void) { } /* STUB 0x8C0475A2 62 bytes */
+void func_8c0475e0(void) { } /* STUB 0x8C0475E0 64 bytes */
+void field_047620(void) { } /* STUB 0x8C047620 282 bytes */
+void field_04773a(void) { } /* STUB 0x8C04773A 244 bytes */
+void func_8c04782e(void) { } /* STUB 0x8C04782E 46 bytes */
+void field_04785c(void) { } /* STUB 0x8C04785C 88 bytes */
+void field_0478b4(void) { } /* STUB 0x8C0478B4 112 bytes */
+void field_047924(void) { } /* STUB 0x8C047924 368 bytes */
+void field_047a94(void) { } /* STUB 0x8C047A94 144 bytes */
+void field_047b24(void) { } /* STUB 0x8C047B24 50 bytes */
+void field_047b56(void) { } /* STUB 0x8C047B56 186 bytes */
+void field_047c10(void) { } /* STUB 0x8C047C10 88 bytes */
+void func_8c047c68(void) { } /* STUB 0x8C047C68 120 bytes */
