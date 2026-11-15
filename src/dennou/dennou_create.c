@@ -76,6 +76,12 @@ typedef struct MRect {
     int x0, y0, x1, y1;
 } MRect;
 
+/* textured quad for draw_sprite_uv_c */
+typedef struct SpriteUV {
+    float x0, y0, x1, y1;
+    float u0, v0, u1, v1;
+} SpriteUV;
+
 typedef struct MBox {
     int x, y, w, h;
 } MBox;
@@ -154,6 +160,7 @@ typedef struct StatPair {
 extern PlayerStatus menu_b_8C2EDFB0;
 extern char *D_8C08B494[];
 extern char D_8C0798A4[], D_8C0798B4[], D_8C0798BC[], D_8C0798C4[], D_8C0798C8[], D_8C0798D8[];
+extern char D_8C079920[], D_8C079928[], D_8C079948[], D_8C079950[], D_8C079958[], D_8C079960[];
 extern char D_8C0798E8[], D_8C0798F8[], D_8C079900[], D_8C079908[], D_8C07990C[], D_8C079914[];
 extern char *D_8C08B4C4[];
 extern char *D_8C08B480[];
@@ -209,6 +216,12 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int util_074498(int id);
+char *util_0749a2(int element);
+int gamedata_04c958(Mind *mind);
+void draw_sprite_uv_c(SpriteUV *uv, int id, float z, int color);
+void draw_hgradient(MRect *rect, float z, int c0, int c1);
+void menu_058d90(float x, float y, float z, float val, int idx);
 void menu_059540(int x, int y, int w, int h, int style, int c0, int c1, int c2, int c3);
 void menu_058c00(int x, int y, int w, int h);
 void print_text_c(char *text, int x, int y, int flags, int color);
@@ -1373,7 +1386,127 @@ void menu_05a150(int item)
     }
 }
 
-void menu_draw_mind_card(s32 p0, f32 p1, s32 p2, s16 * p3, u32 p4) { } /* STUB 0x8C05A398 1764 bytes */
+void menu_draw_mind_card(int item, Mind *mind, int flags)
+{
+    int unused0;
+    int unused1;
+    int x;
+    int y;
+    int z;
+    char buf[44];
+    int col;
+    int line;
+    int color;
+    int unused2;
+    TextDesc desc;
+
+    menu_05861c(item, &x, &y);
+    x += 12;
+    y += 12;
+    z = -20;
+    line = 24;
+    desc.x = x + 96;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 0;
+    desc.color = -1;
+    print_text_desc(D_8C08B480[9], &desc);
+    menu_059724(item);
+    if (mind == 0) {
+        desc.x = x + 48;
+        desc.y = y + 96;
+        desc.flags = 1;
+        print_text_desc(D_8C08B480[16], &desc);
+        return;
+    }
+    y += line;
+    col = 96;
+    sprintf(buf, D_8C079920, util_074498(mind->id) + 1);
+    draw_ascii_string(buf, x, y, z, -1);
+    draw_ascii_string(D_8C079928, x + col, y, z, -1);
+    print_text_c(util_0749a2(mind->element), x + col + 88, y, 1, -1);
+    y += line;
+    {
+        SpriteUV uv;
+        MRect rect;
+        int cols[7] = {
+            0xFFFF00FF, 0xFF0000FF, 0xFF00A064, 0xFFE8A000, 0xFFE00028, 0xFFA0A6A6, 0xFFFFE438
+        };
+        int grade;
+
+        grade = gamedata_04c958(mind);
+        uv.x0 = x + 24;
+        uv.y0 = y;
+        uv.x1 = uv.x0 + 32.0f;
+        uv.y1 = uv.y0 + 32.0f;
+        uv.u0 = grade * 32.0f / 256.0f;
+        uv.v0 = 0.78125f;
+        uv.u1 = uv.u0 + 0.125f;
+        uv.v1 = 0.90625f;
+        draw_sprite_uv_c(&uv, 5, z, -1);
+        rect.x0 = uv.x0 - 24.0f;
+        rect.y0 = uv.y0 + 10.0f;
+        rect.x1 = uv.x1 + 24.0f;
+        rect.y1 = uv.y1 - 10.0f;
+        draw_hgradient(&rect, z - 1, 0x20222222, cols[grade]);
+    }
+    sprintf(buf, D_8C079948, mind->atk);
+    if (flags & 1) {
+        color = 0xFFF08080;
+    } else {
+        color = -1;
+    }
+    draw_ascii_string(buf, x + col, y, z, color);
+    y += line;
+    sprintf(buf, D_8C079950, mind->def);
+    if (flags & 2) {
+        color = 0xFFF08080;
+    } else {
+        color = -1;
+    }
+    draw_ascii_string(buf, x + col, y, z, color);
+    y += line;
+    if (mind->dead == 1) {
+        int ix;
+        int iy;
+
+        ix = x + 36;
+        iy = y + 10;
+        sprite_create_child_a(6, 31, ix, iy, z + 1, 0x60FFFFFF);
+        if ((B_8C555CE8 & 63) > 31) {
+            sprite_create_child_a(6, 34, ix, iy, z + 1, 0xFFA0A0A0);
+        }
+    }
+    sprintf(buf, D_8C079958, mind->spd);
+    if (flags & 4) {
+        color = 0xFFF08080;
+    } else {
+        color = -1;
+    }
+    draw_ascii_string(buf, x + col, y, z, color);
+    y += line;
+    sprintf(buf, D_8C0798E8, mind->hp, mind->hp_max);
+    if (flags & 8) {
+        color = 0xFFF08080;
+    } else {
+        color = -1;
+    }
+    draw_ascii_string(buf, x, y, z, color);
+    y += 16;
+    menu_058d4c(x + 112, y + 8, z, (float)mind->hp / mind->hp_max, 2);
+    y += 16;
+    sprintf(buf, D_8C079960, mind->mp, mind->mp_max);
+    if (flags & 16) {
+        color = 0xFFF08080;
+    } else {
+        color = -1;
+    }
+    draw_ascii_string(buf, x, y, z, color);
+    y += 16;
+    menu_058d90(x + 112, y + 8, z, (float)mind->mp / mind->mp_max, 2);
+    y += 16;
+}
+
 void menu_05aa7c(void) { } /* STUB 0x8C05AA7C 908 bytes */
 void menu_05ae08(void) { } /* STUB 0x8C05AE08 560 bytes */
 void menu_05b038(void) { } /* STUB 0x8C05B038 360 bytes */
