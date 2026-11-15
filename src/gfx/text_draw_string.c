@@ -2481,9 +2481,6 @@ void tex_slot_upload(int slot, int w, int h)
     g_tex_slots[slot].loaded = 1;
     g_tex_slots[slot].f26 = 0;
 }
-/* NEAR 15 (2 instructions of substance): in `slot = i;` and the loop condition after it the
- * original uses r1, then r3/r2, here r3, then r2/r3. Tried: if/else-if (better than two ifs),
- * `_nj_texmemsize > i`, `i += 1`, casts on the compare. */
 NJS_TEXMEMLIST *tex_cache_find(Uint32 gidx, int *found)
 {
     int i;
@@ -2495,8 +2492,10 @@ NJS_TEXMEMLIST *tex_cache_find(Uint32 gidx, int *found)
             _nj_texmemlist[i].count++;
             *found = 1;
             return &_nj_texmemlist[i];
-        } else if (slot < 0 && _nj_texmemlist[i].globalIndex == -1) {
-            slot = i;
+        } else if (slot < 0) {
+            if (_nj_texmemlist[i].globalIndex == -1) {
+                slot = i;
+            }
         }
     }
     if (slot == -1) {
