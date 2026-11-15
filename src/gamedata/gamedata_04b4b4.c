@@ -86,6 +86,12 @@ typedef struct GdBonus {
     short pad[3];
 } GdBonus;
 
+/* sort key list entry, gamedata_04bb46 */
+typedef struct GdSortEnt {
+    int idx;
+    int key;
+} GdSortEnt;
+
 extern GameData B_8C2EDFB0;
 extern MindDef *util_b_8C6F4884;
 
@@ -310,7 +316,44 @@ int gamedata_04b9c0(void)
     }
     return n;
 }
-void gamedata_04bb46(void) { } /* STUB 0x8C04BB46 494 bytes */
+int gamedata_04bb46(GdSortEnt *list, int n)
+{
+    GdChar *dst;
+    int unused;
+    int pidx[6];
+    int ridx[2];
+    GdChar buf[66];
+    int i;
+    int ret;
+
+    for (i = 0; i < 6; i++) {
+        pidx[i] = gamedata_04bf28(B_8C2EDFB0.party[i]);
+    }
+    for (i = 0; i < 2; i++) {
+        ridx[i] = gamedata_04bf28(B_8C2EDFB0.reserve[i]);
+    }
+    for (i = 0; i < 66; i++) {
+        buf[i] = B_8C2EDFB0.chars[i];
+        B_8C2EDFB0.chars[i].id = -1;
+    }
+    dst = &B_8C2EDFB0.chars[66 - n];
+    ret = 0;
+    for (i = 0; i < n; i++) {
+        *dst = buf[list[i].idx];
+        dst++;
+    }
+    for (i = 0; i < 6; i++) {
+        if (pidx[i] >= 0) {
+            B_8C2EDFB0.party[i] = gamedata_04be04(pidx[i]);
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (ridx[i] >= 0) {
+            B_8C2EDFB0.reserve[i] = gamedata_04be04(ridx[i]);
+        }
+    }
+    return ret;
+}
 void gamedata_04bd34(int slot, int id) { } /* STUB 0x8C04BD34 44 bytes */
 void gamedata_04bd60(void) { } /* STUB 0x8C04BD60 74 bytes */
 void func_8c04bdaa(void) { } /* STUB 0x8C04BDAA 90 bytes */
