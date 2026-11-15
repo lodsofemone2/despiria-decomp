@@ -832,10 +832,12 @@ end:
 }
 
 typedef struct MsgWin {
-    char pad00[0x18];
+    Vec3 org;                /* 0x00 */
+    Vec3 size;               /* 0x0C */
     Rgba color;              /* 0x18 */
     Rgba shadow;             /* 0x1C */
-    char pad20[0x08];
+    Rgba wcolor;             /* 0x20: window colour */
+    char pad24[0x04];
     int f28;                 /* 0x28 */
     int dx;                  /* 0x2C: advance per glyph, horizontal text */
     int dy;                  /* 0x30: advance per glyph, vertical text */
@@ -856,7 +858,19 @@ typedef struct MsgWin {
     Task *tasks[256];        /* 0xC0 */
     int count;               /* 0x4C0 */
     int nowait;              /* 0x4C4 */
+    int f4C8;                /* 0x4C8 */
 } MsgWin;
+
+/* the window object (t->obj) */
+typedef struct WinObj {
+    char pad00[0x5C];
+    int visible;             /* 0x5C */
+    char pad60[0x04];
+    unsigned char r, g, b, a;    /* 0x64 */
+    Vec3 scale;              /* 0x68 */
+} WinObj;
+
+void *memcpy(void *dst, const void *src, unsigned long n);
 
 void msgwin_destroy(Task *t)
 {
@@ -1090,8 +1104,99 @@ void msgwin_update(Task *t)
         t->user_int = 0;
     }
 }
-s32 msgwin_create(s32 p0) { return 0; } /* STUB 0x8C0138E4 324 bytes */
-void text_measure(u16 * p0, s32 * p1, s32 * p2) { } /* STUB 0x8C013A28 236 bytes */
+Task *msgwin_create(MsgWin *def)
+{
+    Task *t;
+    MsgWin *w;
+    WinObj *o;
+
+    t = task_create(3, 0x4CC, msgwin_update, msgwin_destroy, 7, 1, 3, 0);
+    if (t == 0) {
+        goto fail;
+    }
+    w = t->work;
+    t->user_int = 0;
+    memcpy(w, def, 72);
+    w->timer = 0;
+    w->done = 0;
+    w->f4C8 = 30;
+    o = t->obj;
+    o->r = w->wcolor.r;
+    o->g = w->wcolor.g;
+    o->b = w->wcolor.b;
+    o->a = w->wcolor.a;
+    t->pos.x = w->org.x;
+    t->pos.y = w->org.y;
+    t->pos.z = w->org.z;
+    o->scale.x = w->size.x;
+    o->scale.y = w->size.y;
+    o->scale.z = w->size.z;
+    o->scale.x *= 24.0f;
+    o->scale.y *= 24.0f;
+    ((WinObj *)t->obj)->visible = 1;
+    return t;
+fail:
+    return 0;
+}
+
+void text_measure(unsigned short *s, int *width, int *height)
+{
+    unsigned short *p;
+    unsigned short c;
+    int lines;
+    int cur;
+    int max;
+
+    lines = 1;
+    cur = max = 0;
+    p = s;
+    for (;;) {
+        if ((c = *p++) == 0) {
+            max = (max > cur) ? max : cur;
+            break;
+        }
+        if ((c & 0xFF) == 0xFF) {
+            switch ((unsigned char)(c >> 8)) {
+            case 1:
+            case 13:
+            case 14:
+            case 16:
+            case 19:
+            case 20:
+            case 21:
+                p++;
+                break;
+            case 2:
+            case 3:
+            case 12:
+                p += 2;
+                break;
+            case 0:
+                if (cur > max) {
+                    max = cur;
+                }
+                cur = 0;
+                lines++;
+                break;
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 18:
+            case 22:
+                break;
+            }
+        } else {
+            cur++;
+        }
+    }
+    *width = max;
+    *height = lines;
+}
 s32 font_glyph_uv(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C013B14 396 bytes */
 void gfx_013c08(void) { } /* STUB 0x8C013C08 152 bytes */
 void gfx_init(void) { } /* STUB 0x8C013CA0 116 bytes */
