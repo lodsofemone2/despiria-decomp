@@ -42,7 +42,10 @@ typedef struct AfsPartition {
 } AfsPartition;
 
 extern AfsPartition D_8C07A208[];
-extern volatile int g_file_ring_head;
+/* The ring head is a struct member: file_load_name/afs reload its pool word for the wrap
+ * test after `head++` (a plain or volatile int keeps the address register). */
+typedef struct { int head; } FileRingHead;
+extern FileRingHead g_file_ring_head;
 extern char D_8C07A388[];
 extern volatile int B_8C2EF624;
 extern FileRequest g_file_ring[32];
@@ -304,7 +307,7 @@ void pad_065260(void)
     unsigned int i;
     int unused;
 
-    g_file_ring_head = 0;
+    g_file_ring_head.head = 0;
     B_8C2EF624 = 0;
     r = g_file_ring;
     for (i = 0; i < 32; i++) {
@@ -471,16 +474,12 @@ void pad_065726(int port, int code)
     }
     return;
 }
-/* NEAR 7: only the ring-head wrap differs: after `g_file_ring_head++` the original reloads
- * the pool address for the `== 32` test (and resets through r0/r2); ours reuses the address
- * register loaded by the `bit = 1 << ...` statement. volatile, `+= 1`, `= + 1`, pre/post
- * increment and `bit = 1 << head++` do not give it (file_load_service's lone `B++` matches). */
 int file_load_name(int afs, char *name, void *dest, int size, int param)
 {
     FileRequest *r;
     int bit;
 
-    r = &g_file_ring[g_file_ring_head];
+    r = &g_file_ring[g_file_ring_head.head];
     memset(r, 0, sizeof(FileRequest));
     r->afs = afs;
     r->packed = 0;
@@ -497,24 +496,20 @@ int file_load_name(int afs, char *name, void *dest, int size, int param)
     r->state = 1;
     r->param = param;
     r->is_afs = 0;
-    bit = 1 << g_file_ring_head;
-    g_file_ring_head++;
-    if (g_file_ring_head == 32) {
-        g_file_ring_head = 0;
+    bit = 1 << g_file_ring_head.head;
+    g_file_ring_head.head++;
+    if (g_file_ring_head.head == 32) {
+        g_file_ring_head.head = 0;
     }
     return bit;
 }
 
-/* NEAR 8: only the ring-head wrap differs: after `g_file_ring_head++` the original reloads
- * the pool address for the `== 32` test (and resets through r0/r2); ours reuses the address
- * register loaded by the `bit = 1 << ...` statement. volatile, `+= 1`, `= + 1`, pre/post
- * increment and `bit = 1 << head++` do not give it (file_load_service's lone `B++` matches). */
 int file_load_afs(int afs, int entry, void *dest, int size, int param)
 {
     FileRequest *r;
     int bit;
 
-    r = &g_file_ring[g_file_ring_head];
+    r = &g_file_ring[g_file_ring_head.head];
     memset(r, 0, sizeof(FileRequest));
     r->afs = afs;
     r->name[0] = 0;
@@ -532,10 +527,10 @@ int file_load_afs(int afs, int entry, void *dest, int size, int param)
     r->param = param;
     r->is_afs = 1;
     r->entry = entry;
-    bit = 1 << g_file_ring_head;
-    g_file_ring_head++;
-    if (g_file_ring_head == 32) {
-        g_file_ring_head = 0;
+    bit = 1 << g_file_ring_head.head;
+    g_file_ring_head.head++;
+    if (g_file_ring_head.head == 32) {
+        g_file_ring_head.head = 0;
     }
     return bit;
 }
@@ -548,7 +543,7 @@ int file_open(int afs, char *name, void *dest, int size)
     int bit;
 
     file_065f88(afs);
-    r = &g_file_ring[g_file_ring_head];
+    r = &g_file_ring[g_file_ring_head.head];
     strcpy(r->name, name);
     r->dest = dest;
     if ((r->gdfs = gdFsOpen(r->name, 0)) == 0) {
@@ -574,7 +569,7 @@ int file_open(int afs, char *name, void *dest, int size)
     gdFsRead(r->gdfs, r->sectors, r->buffer);
     gdFsClose(r->gdfs);
     r->state = 3;
-    bit = 1 << g_file_ring_head;
+    bit = 1 << g_file_ring_head.head;
     return bit;
 }
 void *file_065ad8(char *name, int *psize)
