@@ -480,6 +480,10 @@ int master_0481b8(void)
 {
     return B_8C2EDF68.f18;
 }
+/* empty function (hidden in master_0481b8's old extent) */
+void master_0481c4(void)
+{
+}
 
 int field_set_view_range(Task *task, int w, int h)
 {

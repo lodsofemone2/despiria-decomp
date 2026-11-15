@@ -1077,6 +1077,9 @@ void menu3_063db4(Task *task)
         *(int *)task->user_ptr = 1;
     }
 }
+void menu3_063df0(void)
+{
+}
 
 void menu3_063df4(Task *task, TaskFunc next)
 {
@@ -1553,6 +1556,9 @@ void pad_read(void)
     for (i = 0; i < 2; i++) {
         pad_read_port(i);
     }
+}
+void pad_064ec0(void)
+{
 }
 
 int pad_064ec4(int port)

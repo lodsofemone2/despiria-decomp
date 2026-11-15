@@ -431,6 +431,7 @@
 0x8C048194 master_048194 func master
 0x8C0481A4 master_0481a4 func master
 0x8C0481B8 master_0481b8 func master
+0x8C0481C4 master_0481c4 func master
 0x8C0481CC field_set_view_range func master
 0x8C04821C field_create func master
 0x8C0482B8 field_destroy func master
@@ -805,6 +806,7 @@
 0x8C063C80 menu3_063c80 func menu3
 0x8C063D0C party_menu_create func menu3
 0x8C063DB4 menu3_063db4 func menu3
+0x8C063DF0 menu3_063df0 func menu3
 0x8C063DF4 menu3_063df4 func menu3
 0x8C063E3C menu3_063e3c func menu3
 0x8C063EF4 menu3_063ef4 func menu3
@@ -819,6 +821,7 @@
 0x8C064A70 pad_064a70 func pad
 0x8C064C24 pad_064c24 func pad
 0x8C064E24 pad_read func pad
+0x8C064EC0 pad_064ec0 func pad
 0x8C064EC4 pad_064ec4 func pad
 0x8C064F0C pad_064f0c func pad
 0x8C064F86 pad_read_port func pad
@@ -2080,9 +2083,15 @@
 0x8C0C55BC func_8c0c55bc func library_000c0
 0x8C0C55EE lib_8c0c55ee func library_000c0 ADXT_SetOutVol
 0x8C0C5606 ADXT_SetSvrFreq func library_000c0 lib_8c0c5606
+0x8C0C571A ADXT_IsIbufSafety func library_000c0
 0x8C0C575A ADXT_SetAutoRcvr func library_000c0 lib_8c0c575a
 0x8C0C5770 ADXT_ExecServer func library_000c0 lib_8c0c5770
 0x8C0C5834 ADXT_GetErrCode func library_000c0 lib_8c0c5834
+0x8C0C583A ADXT_ClearErrCode func library_000c0
+0x8C0C584E ADXT_GetLpCnt func library_000c0
+0x8C0C5854 ADXT_SetLpFlg func library_000c0
+0x8C0C585A ADXT_GetInputSj func library_000c0
+0x8C0C585E ADXT_SetWaitPlayStart func library_000c0
 0x8C0C58AC ADXT_Pause func library_000c0 lib_8c0c58ac
 0x8C0C595A ADXT_SetTranspose func library_000c0 func_8c0c595a
 0x8C0C5964 func_8c0c5964 func library_000c0
@@ -2139,10 +2148,14 @@
 0x8C0C7158 lib_8c0c7158 func library_000c0
 0x8C0C7258 mwPlyLock func library_000c0 lib_8c0c7258
 0x8C0C7270 mwPlyUnlock func library_000c0 lib_8c0c7270
+0x8C0C7286 mwPlySetVertexBuffer func library_000c0
+0x8C0C7294 mwPlyCalcCompoBufSize func library_000c0
 0x8C0C72CC mwPlySetDispMode func library_000c0 lib_8c0c72cc
 0x8C0C7338 mw_sfd_create_rnvmv func library_000c0 lib_8c0c7338
 0x8C0C73A2 mw_sfd_create_rnvalph func library_000c0 lib_8c0c73a2
 0x8C0C73D8 mwsfd_load_plttbl func library_000c0 lib_8c0c73d8
+0x8C0C7410 mwsfd_load_plttbl_clear_msk func library_000c0
+0x8C0C742A mwPlySetAlphTbl func library_000c0
 0x8C0C75DC mwPlyCreateSofdec func library_000c0 mwPlyCreate
 0x8C0C797E mwSfdDestroy func library_000c0 lib_8c0c797e
 0x8C0C7A22 mw_sfd_start_ex func library_000c0 mwPlyStartXX_c7a22
@@ -2157,7 +2170,17 @@
 0x8C0C7E0A mwPlyGetMskFrm func library_000c0 func_8c0c7e0a
 0x8C0C7E58 mwPlySetAsync func library_000c0 func_8c0c7e58
 0x8C0C7E8C mwPlyGetInputSj func library_000c0 lib_8c0c7e8c
+0x8C0C7E92 mwPlyEntryFxCb func library_000c0
 0x8C0C7EB4 mwPlyLinkStm func library_000c0
+0x8C0C7F02 mwPlyGetNumDecPool func library_000c0
+0x8C0C7F08 mwPlyGetNumTotalDec func library_000c0
+0x8C0C7F1E mwPlyGetNumTotalSkip func library_000c0
+0x8C0C7F34 mwPlyGetNumIbufRoom func library_000c0
+0x8C0C7F4C mwPlyGetNumDispWait func library_000c0
+0x8C0C7F6A mwPlyGetNumRend func library_000c0
+0x8C0C7F88 mwPlyGetRnvImg func library_000c0
+0x8C0C7F8E mwPlyGetRnvMsk func library_000c0
+0x8C0C7F94 mwPlyGetNumLoadFrm func library_000c0
 0x8C0C7F9C mwl_AdjustDrawcb func library_000c0 lib_8c0c7f9c
 0x8C0C7FAC mwl_ply_draw_alph_cbfn func library_000c0 lib_8c0c7fac
 0x8C0C8028 mwl_ply_draw_cbfn func library_000c0 lib_8c0c8028
@@ -2166,18 +2189,31 @@
 0x8C0C816C mwl_DebugDispCb func library_000c0 lib_8c0c816c
 0x8C0C81CA mwl_ply_disp_cbfn func library_000c0 lib_8c0c81ca
 0x8C0C823C mwlSfdExecDecSvrPrep func library_000c0 lib_8c0c823c
+0x8C0C84B0 mwl_sfd_dmy func library_000c0
 0x8C0C84B6 mwlSfdExecDecSvrPlaying func library_000c0
 0x8C0C8514 mwSfdExecDecSvrHndl func library_000c0 lib_8c0c8514
 0x8C0C85A4 mwSfdExecDecServer func library_000c0 lib_8c0c85a4
+0x8C0C86BC mwl_sfd_wait_vsync func library_000c0
 0x8C0C8702 mwlSfdSleepDecSvr func library_000c0 lib_8c0c8702
+0x8C0C8714 mwsfd_fx_callback func library_000c0
+0x8C0C8772 mwSfdExecTexSvrHndl func library_000c0
+0x8C0C8A0C mwPlyExecTexSvr func library_000c0
+0x8C0C8A68 mwPlyExecDrawSvr func library_000c0
+0x8C0C8A98 mwSfdExecServer func library_000c0
 0x8C0C8AB4 mwSfdVsync func library_000c0 lib_8c0c8ab4
+0x8C0C8B58 mwSfdStartFrame func library_000c0
 0x8C0C8B60 mwSfdGetTime func library_000c0
 0x8C0C8BA4 mwSfdPause func library_000c0
 0x8C0C8C12 mwPlySetFastHalfpel func library_000c0 func_8c0c8c12
+0x8C0C8C22 mwPlySetAdjustY16 func library_000c0
+0x8C0C8C30 mwPlySetMat func library_000c0
 0x8C0C8C94 mwPlySetDispPos func library_000c0 lib_8c0c8c94
 0x8C0C8CE0 mwPlySetDispSize func library_000c0 lib_8c0c8ce0
 0x8C0C8D2C mwPlySetBright func library_000c0 func_8c0c8d2c
 0x8C0C8D68 mwPlySetBrightOfst func library_000c0 func_8c0c8d68
+0x8C0C8DA4 mwPlyGetBright func library_000c0
+0x8C0C8DAA mwPlyGetBrightOfst func library_000c0
+0x8C0C8DB0 mwPlyGetDispZ func library_000c0
 0x8C0C8DC8 mwPlySetDispZ func library_000c0 lib_8c0c8dc8
 0x8C0C8E0A mwSfdSetOutVol func library_000c0 lib_8c0c8e0a
 0x8C0C8E28 mwSfdGetOutVol func library_000c0 lib_8c0c8e28
@@ -2187,9 +2223,14 @@
 0x8C0C8EA6 mwPlySetNeverSkip func library_000c0 func_8c0c8ea6
 0x8C0C8EBA mwPlyEntryDecExecCb func library_000c0 func_8c0c8eba
 0x8C0C8ED4 mwPlyEntryDecSkipCb func library_000c0 func_8c0c8ed4
+0x8C0C8EEE mwPlyGetNumDropFrm func library_000c0
 0x8C0C8F18 mwPlySetVideoSw func library_000c0 lib_8c0c8f18
+0x8C0C8F54 mwPlyGetVideoSw func library_000c0
+0x8C0C8F5A mwPlySetCompoMode func library_000c0
 0x8C0C9010 lib_8c0c9010 func library_000c0
 0x8C0C9026 mwPlyFinishSofdec func library_000c0 lib_8c0c9026
+0x8C0C902C mwPlyInitSfdNj2 func library_000c0
+0x8C0C9030 mwPlyFinishNj2 func library_000c0
 0x8C0C904C shinobi_init func library_000c0
 0x8C0C9058 mwPlyCalcSrfBufSize func library_000c0 lib_8c0c9058
 0x8C0C9092 mwPlySetSrfPntBuf func library_000c0 lib_8c0c9092
@@ -2200,6 +2241,8 @@
 0x8C0C9200 mwPlySetSrfBrightOfst func library_000c0 func_8c0c9200
 0x8C0C925A mwPlyGetSrfBrightOfst func library_000c0 func_8c0c925a
 0x8C0C927A mwPlySetImgPos func library_000c0 lib_8c0c927a
+0x8C0C92C0 mwPlyGetImgPos func library_000c0
+0x8C0C92CC mwPlyGetImgSize func library_000c0
 0x8C0C9308 mwPlySfdCalcWorkStmBuf func library_000c0 lib_8c0c9308
 0x8C0C936E mwPlySfdCalcFrmRes func library_000c0 lib_8c0c936e
 0x8C0C93A2 mwPlySfdCalcWorkFrmBuf func library_000c0 lib_8c0c93a2
@@ -2218,6 +2261,7 @@
 0x8C0C9906 mwPlySfdGetWritePtr func library_000c0 lib_8c0c9906
 0x8C0C9934 mwPlySfdAddWritePtr func library_000c0 lib_8c0c9934
 0x8C0C994A mwPlySfdIsEndDec func library_000c0 func_8c0c994a
+0x8C0C9966 mwPlySfdErrFunc func library_000c0
 0x8C0C9986 mwPlySfdCreateSj func library_000c0 lib_8c0c9986
 0x8C0C99D0 mwPlySfdSjCopyToSfd func library_000c0 lib_8c0c99d0
 0x8C0C9A42 mwPlySetAudioSw func library_000c0 lib_8c0c9a42
@@ -2234,12 +2278,25 @@
 0x8C0C9C8E mwMngEntryStartFrameFunc func library_000c0 lib_8c0c9c8e
 0x8C0C9CDA mwMngDeleteStartFrameFunc func library_000c0 lib_8c0c9cda
 0x8C0C9D10 mwMngStartFrame func library_000c0 lib_8c0c9d10
+0x8C0C9D40 mwMngSleepIdle func library_000c0
 0x8C0C9D92 mwMngEntryIdleFunc func library_000c0 lib_8c0c9d92
 0x8C0C9DDE mwMngDeleteIdleFunc func library_000c0 lib_8c0c9dde
 0x8C0C9E14 mwMngIdle func library_000c0 lib_8c0c9e14
+0x8C0C9E44 mwMngIdleThread func library_000c0
+0x8C0C9E84 mwMngSwitchToIdle func library_000c0
+0x8C0C9E8C mwMngDelayedSwitchToMain func library_000c0
+0x8C0C9E94 mwMngConfigUsingKmWaitVsyncCb func library_000c0
 0x8C0C9E9A mwMngInit func library_000c0 lib_8c0c9e9a
 0x8C0C9FB4 mwMngFinish func library_000c0 lib_8c0c9fb4
+0x8C0C9FF8 mwMngPreInit func library_000c0
 0x8C0CA024 mwExecMainServer func library_000c0 lib_8c0ca024
+0x8C0CA036 mwStartFrame func library_000c0
+0x8C0CA03A mwEntryErrFunc func library_000c0
+0x8C0CA03E mwInitSystem func library_000c0
+0x8C0CA042 mwExitSystem func library_000c0
+0x8C0CA046 mwExecIdleSvr func library_000c0
+0x8C0CA04A mwReturnToMain func library_000c0
+0x8C0CA052 mwReturnToMainFromIntr func library_000c0
 0x8C0CA09E lib_8c0ca09e func library_000c0
 0x8C0CA0CC sdMemBlkCreate func library_000c0 lib_8c0ca0cc
 0x8C0CA190 sdMemBlkDestroy func library_000c0 lib_8c0ca190
@@ -2270,8 +2327,17 @@
 0x8C0CB0D2 ovSearchLib func library_000c0 lib_8c0cb0d2
 0x8C0CB112 ovSearchLibByUuid func library_000c0 lib_8c0cb112
 0x8C0CB166 ovInit func library_000c0 lib_8c0cb166
+0x8C0CB170 ovFinish func library_000c0
+0x8C0CB174 ovLibOpen func library_000c0
+0x8C0CB1C8 ovLibClose func library_000c0
 0x8C0CB200 ovLibEntryTbl func library_000c0 lib_8c0cb200
 0x8C0CB250 ovLibDeleteTbl func library_000c0 lib_8c0cb250
+0x8C0CB2D6 ovLibGetLibIf func library_000c0
+0x8C0CB2DA ovLibGetVersion func library_000c0
+0x8C0CB2E4 ovLibGetUuid func library_000c0
+0x8C0CB2EA ovMdlEntryTbl func library_000c0
+0x8C0CB342 ovMdlDeleteTbl func library_000c0
+0x8C0CB39A ovMdlExec func library_000c0
 0x8C0CB3B8 gdFsGetLE4 func library_000c0 lib_8c0cb3b8
 0x8C0CB3DE lib_8c0cb3de func library_000c0
 0x8C0CB400 gdFsSetGlobalErrG func library_000c0 lib_8c0cb400
@@ -2283,20 +2349,28 @@
 0x8C0CBB4E gdFsReinitG func library_000c0 lib_8c0cbb4e
 0x8C0CBC3C gdFsFinishG func library_000c0 lib_8c0cbc3c
 0x8C0CBC9E gdFsLoadDirG func library_000c0 lib_8c0cbc9e
+0x8C0CBDAA gdFsLoadDirFastG func library_000c0
 0x8C0CBDAE gdFsSetDirG func library_000c0 lib_8c0cbdae
 0x8C0CBE16 gdFsGetDirInfoG func library_000c0 lib_8c0cbe16
 0x8C0CBE60 gdFsCreateHnG func library_000c0 lib_8c0cbe60
 0x8C0CBED0 gdFsOpenG func library_000c0 lib_8c0cbed0
+0x8C0CBF48 gdFsOpenFastG func library_000c0
 0x8C0CBF4C gdFsOpenRangeG func library_000c0 lib_8c0cbf4c
+0x8C0CBFBE gdFsExecServerG func library_000c0
+0x8C0CBFE2 gdFsGetGlobalErrG func library_000c0
+0x8C0CBFEA gdFsGetWorkHnG func library_000c0
+0x8C0CBFF2 gdFsGetSysHnG func library_000c0
 0x8C0CBFFA gdFsGetTocG func library_000c0 lib_8c0cbffa
 0x8C0CC084 gdFsGetDrvStatG func library_000c0 lib_8c0cc084
 0x8C0CC0BC gdFsReqDrvStatG func library_000c0 lib_8c0cc0bc
+0x8C0CC14C gdFsEntryErrFuncAllG func library_000c0
 0x8C0CC18C gdFsDaPlayG func library_000c0 lib_8c0cc18c
 0x8C0CC298 gdFsDaPlaySctG func library_000c0 lib_8c0cc298
 0x8C0CC390 gdFsDaStopG func library_000c0 lib_8c0cc390
 0x8C0CC43A gdFsDaPauseG func library_000c0 lib_8c0cc43a
 0x8C0CC4F6 gdFsDaReleaseG func library_000c0 lib_8c0cc4f6
 0x8C0CC616 gdFsDaGetInfoG func library_000c0 lib_8c0cc616
+0x8C0CC6AC gdFsIsTrayOpenG func library_000c0
 0x8C0CC6EC gdFsWaitCompleteReq func library_000c0 lib_8c0cc6ec
 0x8C0CC77E gdFsReopenHn func library_000c0 lib_8c0cc77e
 0x8C0CC7CC gdFsCreateDirhn func library_000c0 lib_8c0cc7cc
@@ -2304,26 +2378,53 @@
 0x8C0CC7F0 gdFsClose func library_000c0 lib_8c0cc7f0
 0x8C0CC828 gdFsGetFileSize func library_000c0 lib_8c0cc828
 0x8C0CC842 gdFsGetFileSctSize func library_000c0 lib_8c0cc842
+0x8C0CC85C gdFsGetFileFad func library_000c0
 0x8C0CC876 gdFsSeek func library_000c0 lib_8c0cc876
 0x8C0CC8C2 gdFsTell func library_000c0 lib_8c0cc8c2
+0x8C0CC8D8 gdFsCheckEof func library_000c0
+0x8C0CC900 gdFsSetTmode func library_000c0
 0x8C0CC91A gdFsRead func library_000c0 lib_8c0cc91a
 0x8C0CC9A8 lib_8c0cc9a8 func library_000c0
 0x8C0CCA80 gdFsReqRd32 func library_000c0 lib_8c0cca80
 0x8C0CCB6A gdFsReqGdRd func library_000c0 func_8c0ccb6a
 0x8C0CCC48 gdFsTrans32 func library_000c0 func_8c0ccc48
+0x8C0CCCF4 gdFsGetTransStat func library_000c0
 0x8C0CCD0E gdFsMovePickup func library_000c0 func_8c0ccd0e
 0x8C0CCDA0 gdFsGetStat func library_000c0 lib_8c0ccda0
 0x8C0CCDB8 gdFsGetNumRd func library_000c0 lib_8c0ccdb8
 0x8C0CCDCE gdFsStopRd func library_000c0 lib_8c0ccdce
 0x8C0CCEFC gdFsGetErrStat func library_000c0 lib_8c0ccefc
+0x8C0CCF24 gdFsEntryRdEndFunc func library_000c0
+0x8C0CCF5C gdFsEntryTrEndFunc func library_000c0
+0x8C0CCF94 gdFsEntryErrFunc func library_000c0
+0x8C0CCFD0 gdFsReadW func library_000c0
+0x8C0CCFE6 gdFsSetGlobalErr func library_000c0
+0x8C0CCFFC gdFsGetGlobalErr func library_000c0
+0x8C0CD014 gdFsInitOvl func library_000c0
+0x8C0CD030 gdFsReinit func library_000c0
 0x8C0CD046 gdFsFinish func library_000c0 lib_8c0cd046
+0x8C0CD064 gdFsCreateHn func library_000c0
 0x8C0CD07A gdFsLoadDir func library_000c0 lib_8c0cd07a
+0x8C0CD090 gdFsLoadDirFast func library_000c0
+0x8C0CD0A6 gdFsSetDir func library_000c0
 0x8C0CD0BC gdFsGetDirInfo func library_000c0 lib_8c0cd0bc
 0x8C0CD0D2 gdFsOpen func library_000c0 lib_8c0cd0d2
+0x8C0CD0E8 gdFsOpenFast func library_000c0
+0x8C0CD100 gdFsOpenRange func library_000c0
 0x8C0CD118 gdFsGetWorkHn func library_000c0 lib_8c0cd118
+0x8C0CD12E gdFsGetSysHn func library_000c0
+0x8C0CD144 gdFsExecServer func library_000c0
 0x8C0CD15A gdFsEntryErrFuncAll func library_000c0 lib_8c0cd15a
+0x8C0CD170 gdFsGetToc func library_000c0
 0x8C0CD188 gdFsGetDrvStat func library_000c0 lib_8c0cd188
 0x8C0CD1A0 gdFsReqDrvStat func library_000c0 lib_8c0cd1a0
+0x8C0CD1B8 gdFsDaPlay func library_000c0
+0x8C0CD1D0 gdFsDaPlaySct func library_000c0
+0x8C0CD1E8 gdFsDaStop func library_000c0
+0x8C0CD200 gdFsDaPause func library_000c0
+0x8C0CD222 gdFsDaRelease func library_000c0
+0x8C0CD23A gdFsDaGetInfo func library_000c0
+0x8C0CD252 gdFsIsTrayOpen func library_000c0
 0x8C0CD270 pdInitPeripheral func library_000c0 lib_8c0cd270
 0x8C0CD348 pdInitPeripheralEx func library_000c0 func_8c0cd348
 0x8C0CD3EE lib_8c0cd3ee func library_000c0
@@ -2332,16 +2433,40 @@
 0x8C0CD5E2 lib_8c0cd5e2 func library_000c0
 0x8C0CD632 lib_8c0cd632 func library_000c0
 0x8C0CD666 pdExecPeripheralServer func library_000c0 pad_server
+0x8C0CD698 pdExecPeripheralServerUser func library_000c0
 0x8C0CD76C pdGetPeripheral func library_000c0 lib_8c0cd76c
 0x8C0CD790 pdExitPeripheral func library_000c0 lib_8c0cd790
+0x8C0CD7D8 pdGetPeripheralError func library_000c0
 0x8C0CD7E2 pdGetPeripheralInfo func library_000c0 lib_8c0cd7e2
+0x8C0CD7EC pdSetMode func library_000c0
+0x8C0CD7F8 pdGetMode func library_000c0
+0x8C0CD7FE pdSetOptimize func library_000c0
+0x8C0CD80A pdGetOptimize func library_000c0
+0x8C0CD818 pdSetThreshold func library_000c0
+0x8C0CD822 pdGunEnter func library_000c0
+0x8C0CD846 pdGunLeave func library_000c0
+0x8C0CD86C pdGunCheck func library_000c0
+0x8C0CD872 pdGunGetPosition func library_000c0
+0x8C0CD878 pdGunSetFlashColor func library_000c0
+0x8C0CD884 pdGunGetFlashColor func library_000c0
+0x8C0CD892 pdGunGetLatchedPort func library_000c0
+0x8C0CD8F0 pdGunSetTrigger func library_000c0
+0x8C0CD924 pdGunSetCallback func library_000c0
+0x8C0CD934 syCachePREF_s func library_000c0
 0x8C0CD948 syCacheInit_P2_ func library_000c0 lib_8c0cd948
 0x8C0CD99E syCacheFinish_P2_ func library_000c0 func_8c0cd99e
+0x8C0CD9E0 syCacheGetForm_P2_ func library_000c0
+0x8C0CD9E6 syCacheSetForm_P2_ func library_000c0
+0x8C0CDA3C syCacheICI_P2_ func library_000c0
+0x8C0CDA48 syCacheOCI_P2_ func library_000c0
 0x8C0CDA52 syCacheOCBI func library_000c0 lib_8c0cda52
 0x8C0CDCAE syCacheOCBP func library_000c0 lib_8c0cdcae
 0x8C0CDEFE syCacheOCWB func library_000c0 lib_8c0cdefe
 0x8C0CE14E syCachePREF func library_000c0 func_8c0ce14e
+0x8C0CE180 syCacheMOVCAL func library_000c0
 0x8C0CE18C syCachePurgeAll func library_000c0 lib_8c0ce18c
+0x8C0CE23C syCacheAllocCacheRAM func library_000c0
+0x8C0CE27C syCacheFreeCacheRAM func library_000c0
 0x8C0CE2BC lib_8c0ce2bc func library_000c0 syMallocInit
 0x8C0CE302 lib_8c0ce302 func library_000c0
 0x8C0CE316 lib_8c0ce316 func library_000c0 syMallocFinish
@@ -2356,6 +2481,9 @@
 0x8C0CE728 syRtcExecServer func library_000c0 lib_8c0ce728
 0x8C0CE752 syRtcGetDate func library_000c0 lib_8c0ce752
 0x8C0CE7B8 syRtcSetDate func library_000c0 func_8c0ce7b8
+0x8C0CE80A syRtcSetServerMode func library_000c0
+0x8C0CE810 syRtcGetStat func library_000c0
+0x8C0CE816 syRtcCompareDate func library_000c0
 0x8C0CE848 syRtcDateToCount func library_000c0 lib_8c0ce848
 0x8C0CE8DC syRtcCountToDate func library_000c0 lib_8c0ce8dc
 0x8C0CEA3E syRtcGetAndCheckCount func library_000c0 lib_8c0cea3e
@@ -2366,33 +2494,66 @@
 0x8C0CEBCA syRtcAicaSetDateHi func library_000c0 func_8c0cebca
 0x8C0CEBF0 syRtcMakeDayOfWeek func library_000c0 lib_8c0cebf0
 0x8C0CEC2C syRtcMakeAgeOfMoon func library_000c0 lib_8c0cec2c
+0x8C0CECAC syRtcDbgSetLogAddr func library_000c0
 0x8C0CECC0 syRtcDbgWriteLog func library_000c0 lib_8c0cecc0
 0x8C0CECEC syHwInit func library_000c0 lib_8c0cecec
 0x8C0CED16 syHwInit2 func library_000c0 lib_8c0ced16
 0x8C0CED26 syHwFinish func library_000c0 lib_8c0ced26
 0x8C0CED62 syHwCacheFinish func library_000c0 lib_8c0ced62
 0x8C0CED8C lib_8c0ced8c func library_000c0
+0x8C0CEE04 syTmrInit func library_000c0
 0x8C0CEE2A syTmrGetCount func library_000c0 timer_count
 0x8C0CEE34 syTmrDiffCount func library_000c0 lib_8c0cee34
 0x8C0CEE3A syTmrCountToMicro func library_000c0 lib_8c0cee3a
+0x8C0CEE6E syTmrMicroToCount func library_000c0
+0x8C0CEE88 syTmrInt1Set func library_000c0
+0x8C0CEE8C syTmrInt1SetEx func library_000c0
+0x8C0CEF0A syTmrInt1Cancel func library_000c0
+0x8C0CEFA8 syTmrGenStart func library_000c0
+0x8C0CEFB8 syTmrGenStop func library_000c0
+0x8C0CEFC2 syTmrGenSetInt func library_000c0
+0x8C0CF02E syTmrGenCancelInt func library_000c0
+0x8C0CF078 syTmrGenSetClock func library_000c0
+0x8C0CF0B2 syTmrGenSetCount func library_000c0
+0x8C0CF0CC syTmrGenGetCount func library_000c0
+0x8C0CF0D6 syTmrGenCountToMicro func library_000c0
+0x8C0CF12C syTmrGenMicroToCount func library_000c0
+0x8C0CF1A0 syTmrGenDiffCount func library_000c0
 0x8C0CF1B0 pdVmsLcdWrite func library_000c0 lib_8c0cf1b0
 0x8C0CF216 pdVmsLcdWrite1 func library_000c0 func_8c0cf216
 0x8C0CF260 pdVmsLcdIsReady func library_000c0 lib_8c0cf260
 0x8C0CF2D4 pdVmsLcdBlt func library_000c0 lib_8c0cf2d4
+0x8C0CF310 buInterruptHandler func library_000c0
 0x8C0CF314 buInit func library_000c0 lib_8c0cf314
 0x8C0CF3A0 buDisableServer func library_000c0 func_8c0cf3a0
+0x8C0CF3DC buExitForce func library_000c0
 0x8C0CF3FA buExit func library_000c0 lib_8c0cf3fa
 0x8C0CF46C buExecServer func library_000c0 lib_8c0cf46c
 0x8C0CF59C buSetCompleteCallback func library_000c0 lib_8c0cf59c
 0x8C0CF5A2 buSetProgressCallback func library_000c0 lib_8c0cf5a2
+0x8C0CF5A8 buSetCallbackParam func library_000c0
+0x8C0CF5AE buGetVersion func library_000c0
+0x8C0CF5B4 buIsReady func library_000c0
 0x8C0CF5BA buMount func library_000c0 lib_8c0cf5ba
 0x8C0CF5F6 buConnect func library_000c0 lib_8c0cf5f6
+0x8C0CF632 buRemount func library_000c0
 0x8C0CF636 buUnmount func library_000c0 lib_8c0cf636
 0x8C0CF65E buIsFormat func library_000c0 lib_8c0cf65e
 0x8C0CF664 buFormatDisk func library_000c0 func_8c0cf664
 0x8C0CF724 buGetDiskInfo func library_000c0 lib_8c0cf724
+0x8C0CF752 buGetDiskFree func library_000c0
 0x8C0CF780 buFindFirstFile func library_000c0 lib_8c0cf780
 0x8C0CF7AE buFindNextFile func library_000c0 lib_8c0cf7ae
+0x8C0CF7DC buFindFirstFileEx func library_000c0
+0x8C0CF80E buFindNextFileEx func library_000c0
+0x8C0CF840 buFindExecFile func library_000c0
+0x8C0CF86E buOpenFile func library_000c0
+0x8C0CF8A0 buCreateFile func library_000c0
+0x8C0CF8D6 buCreateExecFile func library_000c0
+0x8C0CF90C buSetFileParam func library_000c0
+0x8C0CF948 buCloseFile func library_000c0
+0x8C0CF98E buReadFile func library_000c0
+0x8C0CFA10 buWriteFile func library_000c0
 0x8C0CFA5A buDeleteFile func library_000c0 lib_8c0cfa5a
 0x8C0CFAA6 buDeleteFileEx func library_000c0 func_8c0cfaa6
 0x8C0CFAEC buSetFileAttr func library_000c0 func_8c0cfaec
@@ -2402,6 +2563,7 @@
 0x8C0CFBC6 buGetLastError func library_000c0 lib_8c0cfbc6
 0x8C0CFBEC buRenameFile func library_000c0 func_8c0cfbec
 0x8C0CFC3C buGetFileSize func library_000c0 func_8c0cfc3c
+0x8C0CFC6A buDefragDisk func library_000c0
 0x8C0CFCD0 buLoadFile func library_000c0 lib_8c0cfcd0
 0x8C0CFD28 buSaveFile func library_000c0 lib_8c0cfd28
 0x8C0CFD86 buSaveExecFile func library_000c0 func_8c0cfd86
@@ -2409,7 +2571,10 @@
 0x8C0CFE3A buRewriteExecFile func library_000c0 func_8c0cfe3a
 0x8C0CFE90 buReadDiskImage func library_000c0 func_8c0cfe90
 0x8C0CFED4 buWriteDiskImage func library_000c0 func_8c0cfed4
+0x8C0CFF18 buSetPrintFunc func library_000c0
+0x8C0CFF1E buSetRetryCount func library_000c0
 0x8C0CFF24 buMountDisk func library_000c0 lib_8c0cff24
+0x8C0CFF44 buUnmountDisk func library_000c0
 0x8C0CFF68 buMakeBackupFileImage func library_000c0 lib_8c0cff68
 0x8C0D0160 buCalcBackupFileSize func library_000d0 lib_8c0d0160
 0x8C0D01B4 buAnalyzeBackupFileImage func library_000d0 lib_8c0d01b4
@@ -2419,18 +2584,33 @@
 0x8C0D0368 syCfgSetSoundMode func library_000d0 lib_8c0d0368
 0x8C0D039E syCfgGetSoundMode func library_000d0 lib_8c0d039e
 0x8C0D03EC syCfgGetCountryCode func library_000d0 func_8c0d03ec
+0x8C0D041C syCfgGetLanguage func library_000d0
+0x8C0D047A syCfgGetDefaultLanguage func library_000d0
+0x8C0D04A4 syCfgGetBroadcastType func library_000d0
+0x8C0D04CE syCfgGetIndividualID func library_000d0
+0x8C0D0514 syCfgGetIDAddress func library_000d0
+0x8C0D0550 syCfgIIDCheckSum func library_000d0
 0x8C0D0594 lib_8c0d0594 func library_000d0 syBtExit
 0x8C0D05CA func_8c0d05ca func library_000d0
+0x8C0D0600 njMemCopySQ func library_000d0
 0x8C0D064C njMemCopy32 func library_000d0 lib_8c0d064c
+0x8C0D0670 njMemCopy16 func library_000d0
+0x8C0D0688 njMemCopy8 func library_000d0
 0x8C0D069C njMemCopy4 func library_000d0 lib_8c0d069c
+0x8C0D06AC njMemCopy2 func library_000d0
 0x8C0D06BC njMemCopy func library_000d0 lib_8c0d06bc
 0x8C0D06CC njSetTextureMemorySize func library_000d0 lib_8c0d06cc
+0x8C0D06D2 njChangeTextureMemorySize func library_000d0
 0x8C0D06F4 njSetVertexBuffer func library_000d0 lib_8c0d06f4
 0x8C0D0702 njSetEORflag func library_000d0 lib_8c0d0702
+0x8C0D0724 njSetEOVflag func library_000d0
+0x8C0D072C njSetERRflag func library_000d0
+0x8C0D0732 njBlank func library_000d0
 0x8C0D0750 waitVsync func library_000d0 lib_8c0d0750
 0x8C0D0764 G2FifoIsEmpty func library_000d0 lib_8c0d0764
 0x8C0D0770 njSetVideoMode func library_000d0 lib_8c0d0770
 0x8C0D087C njSetVideoModeChange func library_000d0 func_8c0d087c
+0x8C0D08BE njPalExtCallbackFunc func library_000d0
 0x8C0D08C6 njInitSystem func library_000d0 lib_8c0d08c6
 0x8C0D0C70 njChangeSystem func library_000d0 func_8c0d0c70
 0x8C0D0F64 njInitGlobal func library_000d0 lib_8c0d0f64
@@ -2438,27 +2618,46 @@
 0x8C0D1192 njInitVertexBuffer func library_000d0 lib_8c0d1192
 0x8C0D13B8 njSetCurrentContext func library_000d0 lib_8c0d13b8
 0x8C0D13EE njInitContext func library_000d0 lib_8c0d13ee
+0x8C0D1476 njSetEORFunction func library_000d0
 0x8C0D147C njSetEORCallBackFunction func library_000d0 set_frame_callback
 0x8C0D14BC njExeEORFunction func library_000d0 lib_8c0d14bc
 0x8C0D14D2 njWaitVSync func library_000d0 nj_wait_render
 0x8C0D1588 njRenderStart func library_000d0 nj_begin_frame
 0x8C0D15A6 njFlipFrameBuffer func library_000d0 nj_render_frame
 0x8C0D1644 njSetVSyncFunction func library_000d0 set_vsync_callback
+0x8C0D167A njSetWaitVSyncFunction func library_000d0
+0x8C0D1680 njGetKmCallbackFunction func library_000d0
+0x8C0D16A2 njGetWaitVSyncFunction func library_000d0
 0x8C0D16B2 njSetBackColor func library_000d0 lib_8c0d16b2
+0x8C0D1722 njVersion func library_000d0
 0x8C0D1728 njExitSystem func library_000d0 lib_8c0d1728
+0x8C0D179C njSetColorMode func library_000d0
+0x8C0D17FC njGetColorMode func library_000d0
+0x8C0D1804 njSetIntensityColor func library_000d0
+0x8C0D185C njZBufferMode func library_000d0
+0x8C0D1892 njMipmapAdjust func library_000d0
 0x8C0D18E0 njTextureFilterMode func library_000d0 nj_set_render_mode
 0x8C0D1926 njSuperSampleMode func library_000d0 func_8c0d1926
 0x8C0D1960 njTextureClampMode func library_000d0 lib_8c0d1960
 0x8C0D19C4 njTextureFlipMode func library_000d0 func_8c0d19c4
+0x8C0D1A12 njPolygonCullingSize func library_000d0
+0x8C0D1A18 njPolygonCullingMode func library_000d0
 0x8C0D1A74 njColorBlendingMode func library_000d0 lib_8c0d1a74
 0x8C0D1B02 njSpecularMode func library_000d0 func_8c0d1b02
 0x8C0D1B3C njAlphaMode func library_000d0 func_8c0d1b3c
 0x8C0D1B88 njIgnoreTextureAlphaMode func library_000d0 func_8c0d1b88
 0x8C0D1BC2 njTextureShadingMode func library_000d0 func_8c0d1bc2
+0x8C0D1C10 njSetCheapShadowMode func library_000d0
+0x8C0D1C16 njUserClipping func library_000d0
+0x8C0D1FD4 njGetSystemAttr func library_000d0
+0x8C0D1FF4 njSetSystemAttr func library_000d0
+0x8C0D2026 njStopDisplay func library_000d0
 0x8C0D202C njColorClampMode func library_000d0 lib_8c0d202c
 0x8C0D2066 njSetColorClamp func library_000d0 lib_8c0d2066
+0x8C0D2082 njAdjustDisplay func library_000d0
 0x8C0D2088 njSetBorderColor func library_000d0 lib_8c0d2088
 0x8C0D20DC njGetSystemInfo func library_000d0 func_8c0d20dc
+0x8C0D21EA njSetWaitVsyncCount func library_000d0
 0x8C0D2244 njLoadTextureNum func library_000d0 lib_8c0d2244
 0x8C0D226C njReLoadTexturePartLN func library_000d0 lib_8c0d226c
 0x8C0D22C6 njReLoadTexturePartNum func library_000d0 lib_8c0d22c6
@@ -2480,6 +2679,12 @@
 0x8C0D284A njLoadTextureFinishDMA func library_000d0 lib_8c0d284a
 0x8C0D28A0 njRenderTextureNum func library_000d0 lib_8c0d28a0
 0x8C0D28E6 njRenderTextureNumG func library_000d0 func_8c0d28e6
+0x8C0D295C njSetRenderWidth func library_000d0
+0x8C0D2964 put_b func library_000d0
+0x8C0D2968 put_l func library_000d0
+0x8C0D2980 put_w func library_000d0
+0x8C0D298A njFrameBufferBmp func library_000d0
+0x8C0D2B7C njInitTextureGlobalIndex func library_000d0
 0x8C0D2B90 njInitTextureBuffer func library_000d0 lib_8c0d2b90
 0x8C0D2BA6 njInitTexture func library_000d0 lib_8c0d2ba6
 0x8C0D2BD8 njExitTexture func library_000d0 lib_8c0d2bd8
@@ -2489,6 +2694,7 @@
 0x8C0D2CFA njCalcTexture func library_000d0 lib_8c0d2cfa
 0x8C0D2D36 njSetTexturePath func library_000d0 func_8c0d2d36
 0x8C0D2D46 njGarbageTexture func library_000d0 lib_8c0d2d46
+0x8C0D2E0A njGetTextureErrStat func library_000d0
 0x8C0D2E10 njInitTextureErrStat func library_000d0 lib_8c0d2e10
 0x8C0D2E2C lib_8c0d2e2c func library_000d0
 0x8C0D2EDA lib_8c0d2eda func library_000d0
@@ -2518,14 +2724,17 @@
 0x8C0D411A lib_8c0d411a func library_000d0
 0x8C0D4144 lib_8c0d4144 func library_000d0
 0x8C0D416E njInitShape func library_000d0 lib_8c0d416e
+0x8C0D4174 njSetMotionCallback func library_000d0
 0x8C0D417A lib_8c0d417a func library_000d0
 0x8C0D42F0 njInit3D func library_000d0 lib_8c0d42f0
 0x8C0D4320 njControl3D func library_000d0 nj_control_3d
 0x8C0D4326 njSetConstantAttr func library_000d0 nj_set_constant_attr
 0x8C0D4330 njSetConstantMaterial func library_000d0 nj_set_constant_material
+0x8C0D434A njSetDepthQueue func library_000d0
 0x8C0D4394 njCalcPoint func library_000d0 lib_8c0d4394
 0x8C0D43F0 njInitMatrix func library_000d0 lib_8c0d43f0
 0x8C0D449C njMultiMatrix func library_000d0 lib_8c0d449c
+0x8C0D466C njMultiMatrix_old func library_000d0
 0x8C0D4670 njPopMatrix func library_000d0 lib_8c0d4670
 0x8C0D46B4 njPushMatrix func library_000d0 lib_8c0d46b4
 0x8C0D4738 njRotateXYZ func library_000d0 lib_8c0d4738
@@ -2535,6 +2744,7 @@
 0x8C0D4A44 njCos func library_000d0 nj_sin
 0x8C0D4A54 njSin func library_000d0 nj_sincos
 0x8C0D4A60 njSqrt func library_000d0 lib_8c0d4a60
+0x8C0D4A78 njInvertSqrt func library_000d0
 0x8C0D4A90 lib_8c0d4a90 func library_000d0
 0x8C0D4B00 lib_8c0d4b00 func library_000d0
 0x8C0D4B20 njCreateLight func library_000d0 lib_8c0d4b20
@@ -2568,6 +2778,7 @@
 0x8C0D6428 njDrawPolygon2D func library_000d0 nj_draw_polygon
 0x8C0D64B8 njDrawPolygon func library_000d0 func_8c0d64b8
 0x8C0D6568 njDrawTexture func library_000d0 lib_8c0d6568
+0x8C0D663C njDrawTextureMemList func library_000d0
 0x8C0D6710 njInitSprite func library_000d0 lib_8c0d6710
 0x8C0D6714 njDrawSprite2D func library_000d0 lib_8c0d6714
 0x8C0D67D4 njDrawSprite3D func library_000d0 lib_8c0d67d4
@@ -2610,6 +2821,8 @@
 0x8C0DAE48 njSetCameraAngle func library_000d0 lib_8c0dae48
 0x8C0DAE50 njSetCamera func library_000d0 lib_8c0dae50
 0x8C0DB0FC njTranslateCameraPosition func library_000d0 lib_8c0db0fc
+0x8C0DB118 njOpenBinary func library_000d0
+0x8C0DB17C njCloseBinary func library_000d0
 0x8C0DB182 njSwapCNK func library_000d0 lib_8c0db182
 0x8C0DB1A8 njReadBinary func library_000d0 lib_8c0db1a8
 0x8C0DB418 njCnkSetEasyMultiLight func library_000d0 lib_8c0db418
@@ -2617,6 +2830,7 @@
 0x8C0DB472 njCnkSetEasyMultiAmbient func library_000d0 lib_8c0db472
 0x8C0DB480 njCnkSetEasyMultiLightColor func library_000d0 lib_8c0db480
 0x8C0DB498 njCnkSetEasyMultiLightVectorEx func library_000d0 lib_8c0db498
+0x8C0DB4CC njCnkSetEasyMultiLightVector func library_000d0
 0x8C0DB4D0 njCnkSetEasyMultiLightPoint func library_000d0 lib_8c0db4d0
 0x8C0DB502 njCnkSetEasyMultiLightRange func library_000d0 lib_8c0db502
 0x8C0DB51A njCnkSetEasyMultiLightMatrices func library_000d0 lib_8c0db51a
@@ -2626,6 +2840,7 @@
 0x8C0DBC36 _njCnkEasyMultiDrawObject func library_000d0 lib_8c0dbc36
 0x8C0DBD02 njCnkEasyMultiDrawModel func library_000d0 func_8c0dbd02
 0x8C0DBD42 njCnkEasyMultiDrawObject func library_000d0 lib_8c0dbd42
+0x8C0DBD88 njCnkInitEasyMultiVertex func library_000d0
 0x8C0DBDE4 _njCnkDrawModel func library_000d0 lib_8c0dbde4
 0x8C0DBF20 _njCnkDrawObject func library_000d0 lib_8c0dbf20
 0x8C0DBFCC njCnkDrawModel func library_000d0 func_8c0dbfcc
@@ -2638,6 +2853,7 @@
 0x8C0DC9A0 njInitPrint func library_000d0 nj_fog_init
 0x8C0DCA46 njExitPrint func library_000d0 lib_8c0dca46
 0x8C0DCA4E njPrintSize func library_000d0 nj_fog_density
+0x8C0DCA5A njPrintColor func library_000d0
 0x8C0DCAA8 njCharacter func library_000d0 lib_8c0dcaa8
 0x8C0DCBDE njPrintC func library_000d0 lib_8c0dcbde
 0x8C0DCD50 njPrintD func library_000d0 func_8c0dcd50
@@ -2646,8 +2862,22 @@
 0x8C0DD23C njPrintF func library_000d0 func_8c0dd23c
 0x8C0DD424 njPrint func library_000d0 lib_8c0dd424
 0x8C0DD470 ADXAMP_Init func library_000d0 func_8c0dd470
+0x8C0DD492 ADXAMP_Finish func library_000d0
+0x8C0DD4AE ADXAMP_Create func library_000d0
 0x8C0DD562 ADXAMP_Destroy func library_000d0 lib_8c0dd562
+0x8C0DD58E ADXAMP_GetStat func library_000d0
+0x8C0DD592 ADXAMP_Start func library_000d0
+0x8C0DD5D4 ADXAMP_Stop func library_000d0
+0x8C0DD5DA adxamp_extract func library_000d0
+0x8C0DD744 ADXAMP_ExecHndl func library_000d0
+0x8C0DD758 ADXAMP_ExecServer func library_000d0
+0x8C0DD780 ADXAMP_GetExtractNumSmpl func library_000d0
 0x8C0DD784 ADXAMP_SetSfreq func library_000d0 lib_8c0dd784
+0x8C0DD788 ADXAMP_GetSfreq func library_000d0
+0x8C0DD78C ADXAMP_SetFrmLen func library_000d0
+0x8C0DD792 ADXAMP_GetFrmLen func library_000d0
+0x8C0DD798 ADXAMP_SetFrmPrd func library_000d0
+0x8C0DD79E ADXAMP_GetFrmPrd func library_000d0
 0x8C0DD7AC ADXCRS_Init func library_000d0 lib_8c0dd7ac
 0x8C0DD7B4 ADXCRS_Lock func library_000d0 lib_8c0dd7b4
 0x8C0DD7DC ADXCRS_Unlock func library_000d0 lib_8c0dd7dc
@@ -2663,7 +2893,9 @@
 0x8C0DDC78 lib_8c0ddc78 func library_000d0
 0x8C0DDCB2 lib_8c0ddcb2 func library_000d0
 0x8C0DDD64 lib_8c0ddd64 func library_000d0
+0x8C0DDDBC mwGscInit func library_000d0
 0x8C0DDDC0 mwGscInitStatic func library_000d0 lib_8c0dddc0
+0x8C0DDDC4 mwGscFinish func library_000d0
 0x8C0DDDC8 mwGscFinishStatic func library_000d0 lib_8c0dddc8
 0x8C0DDDCC mwGscOpenFname func library_000d0 lib_8c0dddcc
 0x8C0DDDD2 mwGscClose func library_000d0 lib_8c0dddd2
@@ -2678,18 +2910,30 @@
 0x8C0DDEDE ADXRNA_Finish func library_000d0 lib_8c0ddede
 0x8C0DDEE4 ADXRNA_Create func library_000d0 lib_8c0ddee4
 0x8C0DDEEA ADXRNA_Destroy func library_000d0 lib_8c0ddeea
+0x8C0DDEFC ADXRNA_Start func library_000d0
+0x8C0DDF02 ADXRNA_Stop func library_000d0
 0x8C0DDF08 ADXRNA_SetTransSw func library_000d0 lib_8c0ddf08
 0x8C0DDF0E ADXRNA_SetPlaySw func library_000d0 lib_8c0ddf0e
 0x8C0DDF14 ADXRNA_GetTime func library_000d0 lib_8c0ddf14
 0x8C0DDF1A ADXRNA_GetNumData func library_000d0 lib_8c0ddf1a
 0x8C0DDF20 ADXRNA_GetNumRoom func library_000d0 lib_8c0ddf20
+0x8C0DDF26 ADXRNA_GetStat func library_000d0
 0x8C0DDF2C ADXRNA_ExecServer func library_000d0 lib_8c0ddf2c
+0x8C0DDF32 ADXRNA_SetStartSmpl func library_000d0
 0x8C0DDF38 ADXRNA_SetNumChan func library_000d0 lib_8c0ddf38
 0x8C0DDF3E ADXRNA_SetSfreq func library_000d0 lib_8c0ddf3e
 0x8C0DDF44 ADXRNA_SetOutVol func library_000d0 lib_8c0ddf44
+0x8C0DDF4A ADXRNA_SetOutPan func library_000d0
 0x8C0DDF50 ADXRNA_SetBitPerSmpl func library_000d0 lib_8c0ddf50
+0x8C0DDF56 ADXRNA_GetSfreq func library_000d0
+0x8C0DDF5C ADXRNA_GetOutVol func library_000d0
+0x8C0DDF62 ADXRNA_GetOutPan func library_000d0
+0x8C0DDF68 ADXRNA_GetBitPerSmpl func library_000d0
 0x8C0DDF6E ADXRNA_DiscardData func library_000d0 lib_8c0ddf6e
+0x8C0DDF74 ADXRNA_ClearBuf func library_000d0
+0x8C0DDF78 ADXRNA_SetPcmType func library_000d0
 0x8C0DDF7C ADXRNA_SetTotalNumSmpl func library_000d0 lib_8c0ddf7c
+0x8C0DDF80 ADXRNA_SetWavFname func library_000d0
 0x8C0DDF84 ADXRNA_SetStmHdInfo func library_000d0 lib_8c0ddf84
 0x8C0DDFFC ADXSJD_Init func library_000d0 lib_8c0ddffc
 0x8C0DE010 ADXSJD_Finish func library_000d0 lib_8c0de010
@@ -2698,6 +2942,7 @@
 0x8C0DE13C ADXSJD_Destroy func library_000d0 lib_8c0de13c
 0x8C0DE170 ADXSJD_GetStat func library_000d0 lib_8c0de170
 0x8C0DE174 ADXSJD_SetInSj func library_000d0 lib_8c0de174
+0x8C0DE178 ADXSJD_SetOutSj func library_000d0
 0x8C0DE184 ADXSJD_SetMaxDecSmpl func library_000d0 lib_8c0de184
 0x8C0DE188 ADXSJD_Start func library_000d0 lib_8c0de188
 0x8C0DE19E ADXSJD_Stop func library_000d0 lib_8c0de19e
@@ -2708,12 +2953,18 @@
 0x8C0DE57C adxsjd_decode_exec func library_000d0 func_8c0de57c
 0x8C0DE5B6 ADXSJD_ExecHndl func library_000d0 lib_8c0de5b6
 0x8C0DE604 ADXSJD_ExecServer func library_000d0 lib_8c0de604
+0x8C0DE632 ADXSJD_GetDecDtLen func library_000d0
 0x8C0DE636 ADXSJD_GetDecNumSmpl func library_000d0 lib_8c0de636
 0x8C0DE63A ADXSJD_SetDecPos func library_000d0 lib_8c0de63a
+0x8C0DE63E ADXSJD_GetDecPos func library_000d0
+0x8C0DE642 ADXSJD_EntryFltFunc func library_000d0
 0x8C0DE64C ADXSJD_EntryTrapFunc func library_000d0 lib_8c0de64c
 0x8C0DE656 ADXSJD_SetTrapNumSmpl func library_000d0 lib_8c0de656
+0x8C0DE65A ADXSJD_GetTrapNumSmpl func library_000d0
 0x8C0DE65E ADXSJD_SetTrapCnt func library_000d0 lib_8c0de65e
+0x8C0DE664 ADXSJD_GetTrapCnt func library_000d0
 0x8C0DE66A ADXSJD_SetTrapDtLen func library_000d0 lib_8c0de66a
+0x8C0DE670 ADXSJD_GetTrapDtLen func library_000d0
 0x8C0DE676 ADXSJD_GetFormat func library_000d0 lib_8c0de676
 0x8C0DE682 ADXSJD_GetSfreq func library_000d0 lib_8c0de682
 0x8C0DE68E ADXSJD_GetNumChan func library_000d0 lib_8c0de68e
@@ -2728,6 +2979,7 @@
 0x8C0DE6FA ADXSJD_GetLpStartOfst func library_000d0 lib_8c0de6fa
 0x8C0DE706 ADXSJD_GetLpEndPos func library_000d0 lib_8c0de706
 0x8C0DE712 ADXSJD_GetLpEndOfst func library_000d0 lib_8c0de712
+0x8C0DE71E ADXSJD_GetHdrLen func library_000d0
 0x8C0DE724 ADXSJD_GetFmtBps func library_000d0 lib_8c0de724
 0x8C0DE730 ADXSJD_GetSpsdInfo func library_000d0 lib_8c0de730
 0x8C0DE790 lib_8c0de790 func library_000d0
@@ -2772,6 +3024,7 @@
 0x8C0DF74C func_8c0df74c func library_000d0
 0x8C0DF95C lib_8c0df95c func library_000d0
 0x8C0DF9AC adxf_purge_all func library_000d0 lib_8c0df9ac
+0x8C0DFA60 ADXF_InitCache_P2_ func library_000d0
 0x8C0DFA8A ADXF_Ocbi func library_000d0 lib_8c0dfa8a
 0x8C0DFCB8 lib_8c0dfcb8 func library_000d0
 0x8C0DFD02 ADXF_Finish func library_000d0 lib_8c0dfd02
@@ -2791,6 +3044,7 @@
 0x8C0E021A LSC_GetStmRdSct func library_000e0 func_8c0e021a
 0x8C0E0278 LSC_SetFlowLimit func library_000e0 func_8c0e0278
 0x8C0E02B6 LSC_GetFlowLimit func library_000e0 func_8c0e02b6
+0x8C0E02D4 LSC_EntryChgStatFunc func library_000e0
 0x8C0E02F6 LSC_CallStatFunc func library_000e0 lib_8c0e02f6
 0x8C0E0312 LSC_SetLpFlg func library_000e0 func_8c0e0312
 0x8C0E0350 lsc_EntrySvrInt func library_000e0 lib_8c0e0350
@@ -2799,6 +3053,7 @@
 0x8C0E0396 LSC_Finish func library_000e0 lib_8c0e0396
 0x8C0E0428 SFD_SetAdxtPara func library_000e0 lib_8c0e0428
 0x8C0E0452 SFADXT_Init func library_000e0 lib_8c0e0452
+0x8C0E0464 SFADXT_Finish func library_000e0
 0x8C0E0468 SFADXT_ExecServer func library_000e0 lib_8c0e0468
 0x8C0E04AC sfadxt_SupplyData func library_000e0 lib_8c0e04ac
 0x8C0E04F6 sfadxt_GetFreeChunk func library_000e0 lib_8c0e04f6
@@ -2830,22 +3085,39 @@
 0x8C0E0F9C sfadxt_CreateEx func library_000e0 lib_8c0e0f9c
 0x8C0E0FFC sfadxt_SetTimeFn func library_000e0 lib_8c0e0ffc
 0x8C0E102A sfadxt_GetTime func library_000e0 lib_8c0e102a
+0x8C0E1092 SFADXT_Destroy func library_000e0
+0x8C0E10C2 sfadxt_DestroySub func library_000e0
+0x8C0E10D0 SFADXT_Standby func library_000e0
 0x8C0E10D4 SFADXT_Start func library_000e0 lib_8c0e10d4
+0x8C0E10E0 SFADXT_Stop func library_000e0
 0x8C0E1124 SFADXT_Pause func library_000e0 lib_8c0e1124
 0x8C0E118C sfadxt_WaitStart func library_000e0 lib_8c0e118c
 0x8C0E11B4 sfadxt_DoPause func library_000e0 lib_8c0e11b4
+0x8C0E11D8 sfadxt_WtPause func library_000e0
 0x8C0E11DE sfadxt_GetTimeOneFrmAudio func library_000e0 lib_8c0e11de
+0x8C0E1208 SFADXT_GetWrite func library_000e0
+0x8C0E1210 SFADXT_AddWrite func library_000e0
+0x8C0E1218 SFADXT_GetRead func library_000e0
+0x8C0E1220 SFADXT_AddRead func library_000e0
 0x8C0E1244 SFADXT_Seek func library_000e0 lib_8c0e1244
 0x8C0E129E sfadxt_GetHd func library_000e0 lib_8c0e129e
+0x8C0E12E0 SFAOAP_Init func library_000e0
+0x8C0E12E4 SFAOAP_Finish func library_000e0
 0x8C0E12E8 SFAOAP_ExecServer func library_000e0 lib_8c0e12e8
 0x8C0E130C sfaoap_OutputServer func library_000e0 lib_8c0e130c
 0x8C0E1320 sfaoap_ChkPrepFlg func library_000e0 lib_8c0e1320
 0x8C0E135A sfaoap_ChkTermFlg func library_000e0 lib_8c0e135a
 0x8C0E1394 SFAOAP_Create func library_000e0 lib_8c0e1394
+0x8C0E13A4 SFAOAP_Destroy func library_000e0
 0x8C0E13A8 SFAOAP_Standby func library_000e0 lib_8c0e13a8
 0x8C0E1408 SFAOAP_Start func library_000e0 lib_8c0e1408
 0x8C0E1442 SFAOAP_Stop func library_000e0 lib_8c0e1442
 0x8C0E147C SFAOAP_Pause func library_000e0 lib_8c0e147c
+0x8C0E14BA SFAOAP_GetWrite func library_000e0
+0x8C0E14C2 SFAOAP_AddWrite func library_000e0
+0x8C0E14CA SFAOAP_GetRead func library_000e0
+0x8C0E14D2 SFAOAP_AddRead func library_000e0
+0x8C0E14DA SFAOAP_Seek func library_000e0
 0x8C0E14F0 SFD_SetConcatPlay func library_000e0 lib_8c0e14f0
 0x8C0E151C SFCON_IsEndcodeSkip func library_000e0 lib_8c0e151c
 0x8C0E154A SFCON_UpdateConcatTime func library_000e0 lib_8c0e154a
@@ -2868,9 +3140,20 @@
 0x8C0E19CC SFLIB_UnlockCs func library_000e0 lib_8c0e19cc
 0x8C0E19E2 sflib_InitSub func library_000e0 lib_8c0e19e2
 0x8C0E19F0 sflib_FinishSub func library_000e0 lib_8c0e19f0
+0x8C0E1A18 SFMEM_Init func library_000e0
+0x8C0E1A1C SFMEM_Finish func library_000e0
 0x8C0E1A20 SFMEM_ExecServer func library_000e0 lib_8c0e1a20
+0x8C0E1A3E SFMEM_Create func library_000e0
+0x8C0E1A42 SFMEM_Destroy func library_000e0
+0x8C0E1A46 SFMEM_Standby func library_000e0
+0x8C0E1A4A SFMEM_Start func library_000e0
+0x8C0E1A4E SFMEM_Stop func library_000e0
+0x8C0E1A52 SFMEM_Pause func library_000e0
 0x8C0E1A56 SFMEM_GetWrite func library_000e0 lib_8c0e1a56
 0x8C0E1A6E SFMEM_AddWrite func library_000e0 lib_8c0e1a6e
+0x8C0E1A8A SFMEM_GetRead func library_000e0
+0x8C0E1A92 SFMEM_AddRead func library_000e0
+0x8C0E1A9A SFMEM_Seek func library_000e0
 0x8C0E1AB8 SFMPS_Init func library_000e0 lib_8c0e1ab8
 0x8C0E1AEA sfmps_ChkFatal func library_000e0 lib_8c0e1aea
 0x8C0E1AEE SFMPS_Finish func library_000e0 lib_8c0e1aee
@@ -2887,6 +3170,7 @@
 0x8C0E1F3C sfmps_CopyUsrSj func library_000e0 lib_8c0e1f3c
 0x8C0E1FAA sfmps_CopySj func library_000e0 lib_8c0e1faa
 0x8C0E2000 sfmps_ExecCopySj func library_000e0 lib_8c0e2000
+0x8C0E2038 sfmps_CopyPadding func library_000e0
 0x8C0E2054 sfmps_CopyDstBuft func library_000e0 func_8c0e2054
 0x8C0E20D0 sfmps_SwitchCopy func library_000e0 lib_8c0e20d0
 0x8C0E210E sfmps_SetTermDst func library_000e0 lib_8c0e210e
@@ -2905,8 +3189,17 @@
 0x8C0E24B4 sfmps_SetMpsRaw func library_000e0 lib_8c0e24b4
 0x8C0E2514 SFMPS_Create func library_000e0 lib_8c0e2514
 0x8C0E2572 sfmps_InitInf func library_000e0 lib_8c0e2572
+0x8C0E2584 sfmps_ErrFn func library_000e0
 0x8C0E258A SFMPS_Destroy func library_000e0 lib_8c0e258a
 0x8C0E25E8 sfmps_DestroySub func library_000e0 lib_8c0e25e8
+0x8C0E25EE SFMPS_Standby func library_000e0
+0x8C0E25F2 SFMPS_Start func library_000e0
+0x8C0E25F6 SFMPS_Stop func library_000e0
+0x8C0E25FA SFMPS_Pause func library_000e0
+0x8C0E25FE SFMPS_GetWrite func library_000e0
+0x8C0E2606 SFMPS_AddWrite func library_000e0
+0x8C0E260E SFMPS_GetRead func library_000e0
+0x8C0E2616 SFMPS_AddRead func library_000e0
 0x8C0E261E SFMPS_Seek func library_000e0 lib_8c0e261e
 0x8C0E266C sfmps_SetCustomPketLen func library_000e0 lib_8c0e266c
 0x8C0E2678 sfmps_ReprocessHdr func library_000e0 lib_8c0e2678
@@ -2923,6 +3216,7 @@
 0x8C0E2918 sfmpv_GetTermDst func library_000e0 lib_8c0e2918
 0x8C0E2930 sfmpv_ChkPrepFlg func library_000e0 lib_8c0e2930
 0x8C0E29AC sfmpv_IsPrepEnd func library_000e0 lib_8c0e29ac
+0x8C0E2A08 sfmpv_FixedStartTtu func library_000e0
 0x8C0E2A20 sfmpv_ChkTermFlg func library_000e0 lib_8c0e2a20
 0x8C0E2A60 sfmpv_SetTermDst func library_000e0 lib_8c0e2a60
 0x8C0E2AA0 sfmpv_DecodeSomePic func library_000e0 lib_8c0e2aa0
@@ -2966,8 +3260,15 @@
 0x8C0E3B0A SFMPV_Create func library_000e0 lib_8c0e3b0a
 0x8C0E3BBC sfmpv_InitInf func library_000e0 lib_8c0e3bbc
 0x8C0E3C18 sfmpv_InitPicAtr func library_000e0 lib_8c0e3c18
+0x8C0E3C20 sfmpv_ErrFn func library_000e0
 0x8C0E3C26 SFMPV_Destroy func library_000e0 lib_8c0e3c26
 0x8C0E3C66 sfmpv_DestroySub func library_000e0 lib_8c0e3c66
+0x8C0E3C6C SFMPV_Standby func library_000e0
+0x8C0E3C70 SFMPV_Start func library_000e0
+0x8C0E3C74 SFMPV_Stop func library_000e0
+0x8C0E3C78 SFMPV_Pause func library_000e0
+0x8C0E3C7C SFMPV_GetWrite func library_000e0
+0x8C0E3C84 SFMPV_AddWrite func library_000e0
 0x8C0E3CBC SFMPV_GetRead func library_000e0 lib_8c0e3cbc
 0x8C0E3D1E sfmpv_SetFrmInf func library_000e0 lib_8c0e3d1e
 0x8C0E3DAC SFMPV_AddRead func library_000e0 lib_8c0e3dac
@@ -2994,7 +3295,9 @@
 0x8C0E436C SFD_SetAudioCh func library_000e0 func_8c0e436c
 0x8C0E43B2 SFD_SetVideoCh func library_000e0 func_8c0e43b2
 0x8C0E4434 SFPLY_Init func library_000e0 lib_8c0e4434
+0x8C0E4438 sfply_ChkCondDfl func library_000e0
 0x8C0E444E SFD_VbIn func library_000e0 lib_8c0e444e
+0x8C0E4454 SFD_VbOut func library_000e0
 0x8C0E4458 SFD_ExecServer func library_000e0 lib_8c0e4458
 0x8C0E4494 sfply_ExecOne func library_000e0 lib_8c0e4494
 0x8C0E453C sfply_ExecOneSub func library_000e0 lib_8c0e453c
@@ -3004,6 +3307,7 @@
 0x8C0E45D4 sfply_IsPrepEnd func library_000e0 lib_8c0e45d4
 0x8C0E4624 sfply_AdjustPrepEnd func library_000e0 lib_8c0e4624
 0x8C0E4644 sfply_AdjustSyncMode func library_000e0 lib_8c0e4644
+0x8C0E4694 sfply_AdjustEtrg func library_000e0
 0x8C0E46E8 sfply_StatStby func library_000e0 lib_8c0e46e8
 0x8C0E4738 sfply_StatPlay func library_000e0 lib_8c0e4738
 0x8C0E4772 sfply_StatFin func library_000e0 lib_8c0e4772
@@ -3023,10 +3327,12 @@
 0x8C0E4B90 SFPLY_AddSkipPic func library_000e0 lib_8c0e4b90
 0x8C0E4BCA sfply_TrCreate func library_000e0 lib_8c0e4bca
 0x8C0E4BD0 SFD_Destroy func library_000e0 lib_8c0e4bd0
+0x8C0E4BFA sfply_TrDestroy func library_000e0
 0x8C0E4C1A SFD_Start func library_000e0 lib_8c0e4c1a
 0x8C0E4C54 sfply_Start func library_000e0 lib_8c0e4c54
 0x8C0E4C5E sfply_TrStart func library_000e0 lib_8c0e4c5e
 0x8C0E4C84 SFD_Stop func library_000e0 lib_8c0e4c84
+0x8C0E4CD0 SFPLY_Stop func library_000e0
 0x8C0E4CF2 sfply_TrStop func library_000e0 lib_8c0e4cf2
 0x8C0E4D32 sfply_ResetHn func library_000e0 func_8c0e4d32
 0x8C0E4E08 SFD_GetWritePtr func library_000e0 lib_8c0e4e08
@@ -3066,12 +3372,16 @@
 0x8C0E562A sfdtim_GetTimeAfterSeek func library_000e0 lib_8c0e562a
 0x8C0E562E SFTIM_GetTime func library_000e0 lib_8c0e562e
 0x8C0E564A SFD_GetNowTime func library_000e0 func_8c0e564a
+0x8C0E5676 SFTIM_GetNowTime func library_000e0
 0x8C0E56F4 sftim_GetTimeNone func library_000e0 lib_8c0e56f4
 0x8C0E5718 sftim_GetTimeVsync func library_000e0 lib_8c0e5718
 0x8C0E574A sftim_GetTimeUfrm func library_000e0 lib_8c0e574a
 0x8C0E575C SFTIM_ChkRegularTime func library_000e0 lib_8c0e575c
 0x8C0E578A SFD_OutUsrFrmSync func library_000e0 func_8c0e578a
 0x8C0E57BA SFD_SetUsrIsSkipFn func library_000e0 func_8c0e57ba
+0x8C0E57EA SFD_CmpTime func library_000e0
+0x8C0E57F0 SFD_IsDispTime func library_000e0
+0x8C0E5814 SFD_SetUsrTimeFn func library_000e0
 0x8C0E5860 SFTIM_SetTimeFn func library_000e0 lib_8c0e5860
 0x8C0E586E SFTIM_Tc2Time func library_000e0 lib_8c0e586e
 0x8C0E58C4 sftim_Tc2TimeN func library_000e0 lib_8c0e58c4
@@ -3091,19 +3401,32 @@
 0x8C0E5D32 sftim_IsTakeOffExecTime func library_000e0 lib_8c0e5d32
 0x8C0E5D94 sftim_IsGrExecTime func library_000e0 lib_8c0e5d94
 0x8C0E5E50 SFTIM_IsVideoTerm func library_000e0 lib_8c0e5e50
+0x8C0E5EB2 SFTIM_SetSpeed func library_000e0
 0x8C0E5EBC SFTIM_GetSpeed func library_000e0 lib_8c0e5ebc
+0x8C0E5EDC SFVOM_Init func library_000e0
+0x8C0E5EE0 SFVOM_Finish func library_000e0
 0x8C0E5EE4 SFVOM_ExecServer func library_000e0 lib_8c0e5ee4
 0x8C0E5F18 sfvom_ChkTermFlg func library_000e0 lib_8c0e5f18
 0x8C0E5F5A sfvom_IsTerm func library_000e0 lib_8c0e5f5a
 0x8C0E5F74 sfvom_ChkPrepFlg func library_000e0 lib_8c0e5f74
 0x8C0E5FB6 sfvom_IsPrepEnd func library_000e0 lib_8c0e5fb6
 0x8C0E5FBA sfvom_OutputServer func library_000e0 lib_8c0e5fba
+0x8C0E5FBE SFVOM_Create func library_000e0
+0x8C0E5FC2 SFVOM_Destroy func library_000e0
+0x8C0E5FC6 SFVOM_Standby func library_000e0
+0x8C0E5FCA SFVOM_Start func library_000e0
+0x8C0E5FCE SFVOM_Stop func library_000e0
+0x8C0E5FD2 SFVOM_Pause func library_000e0
+0x8C0E5FD6 SFVOM_GetWrite func library_000e0
+0x8C0E5FDE SFVOM_AddWrite func library_000e0
 0x8C0E6014 SFVOM_GetRead func library_000e0 lib_8c0e6014
 0x8C0E6064 sfvom_IsDispTime func library_000e0 lib_8c0e6064
 0x8C0E60B2 SFVOM_AddRead func library_000e0 lib_8c0e60b2
+0x8C0E60CE SFVOM_Seek func library_000e0
 0x8C0E60E8 mwPlySh4CpyMem func library_000e0 lib_8c0e60e8
 0x8C0E61CC mwSfdTrapLscError func library_000e0 lib_8c0e61cc
 0x8C0E61E2 mwPlyInitSfdFx func library_000e0 mwPlyInitSofdec
+0x8C0E6360 mwPlyResetSfdFx func library_000e0
 0x8C0E6372 mwPlyFinishSfdFx func library_000e0 lib_8c0e6372
 0x8C0E64BC mwYuvSetPltTbl func library_000e0 lib_8c0e64bc
 0x8C0E6500 mwYuvGetPltTbl func library_000e0 lib_8c0e6500
@@ -3140,11 +3463,18 @@
 0x8C0E78A0 mwRnv2SetWndBright func library_000e0 lib_8c0e78a0
 0x8C0E78E0 mwRnv2SetWndBrightOfst func library_000e0 lib_8c0e78e0
 0x8C0E794C mwRnv2SetWndImgSize func library_000e0 lib_8c0e794c
+0x8C0E79D0 mwRnv2SetSrfCtrl func library_000e0
+0x8C0E79FA mwRnv2GetSrfCtrl func library_000e0
 0x8C0E7A0C mwRnv2SetSrfPos func library_000e0 lib_8c0e7a0c
+0x8C0E7A4C mwRnv2GetSrfPos func library_000e0
+0x8C0E7A7C mwRnv2SetSrfBright func library_000e0
 0x8C0E7ADC mwRnv2GetSrfBright func library_000e0 lib_8c0e7adc
+0x8C0E7B72 mwRnv2SetSrfBrightOfst func library_000e0
+0x8C0E7BD8 mwRnv2GetSrfBrightOfst func library_000e0
 0x8C0E7C54 mwRnv2SetImgPos func library_000e0 lib_8c0e7c54
 0x8C0E7C9A mwRnv2GetImgPos func library_000e0 lib_8c0e7c9a
 0x8C0E7CD2 mwRnv2SetImgSize func library_000e0 lib_8c0e7cd2
+0x8C0E7D78 mwRnv2GetImgSize func library_000e0
 0x8C0E7D82 mwRnv2CalcSrfBufSize func library_000e0 lib_8c0e7d82
 0x8C0E7D8C mwRnv2SetSrfPntBuf func library_000e0 lib_8c0e7d8c
 0x8C0E7E7C mwRnv2Draw func library_000e0 lib_8c0e7e7c
@@ -3166,6 +3496,7 @@
 0x8C0E86D8 func_8c0e86d8 func library_000e0
 0x8C0E8714 mwRnv2SetVertexContextPlt8 func library_000e0
 0x8C0E87A8 mwRnv2SetWndDefConf func library_000e0 lib_8c0e87a8
+0x8C0E8B0E mwRnv2SetVtex func library_000e0
 0x8C0E8C3C mwRnv2WndToSrf func library_000e0 lib_8c0e8c3c
 0x8C0E8D4C mwRnv2SrfToVtex func library_000e0 lib_8c0e8d4c
 0x8C0E8D88 mwRnv2SrfToVtexAll func library_000e0 lib_8c0e8d88
@@ -3173,6 +3504,7 @@
 0x8C0E8E5C mwlRnaSetSvrInt func library_000e0 lib_8c0e8e5c
 0x8C0E8E60 mwRnaInit func library_000e0 func_8c0e8e60
 0x8C0E8F08 mwRnaFinish func library_000e0 func_8c0e8f08
+0x8C0E8FBA mwRnaSetupSnd func library_000e0
 0x8C0E8FC4 mwlRnaSetInitMember func library_000e0 lib_8c0e8fc4
 0x8C0E9014 mwlRnaAlloc func library_000e0 lib_8c0e9014
 0x8C0E906C mwRnaCreate func library_000e0 func_8c0e906c
@@ -3222,27 +3554,37 @@
 0x8C0EA3A2 mwRnaGetPitch func library_000e0 lib_8c0ea3a2
 0x8C0EA3E2 mwRnaGetDrctLvl func library_000e0 lib_8c0ea3e2
 0x8C0EA40E mwRnaEntryErrFunc func library_000e0 lib_8c0ea40e
+0x8C0EA414 mwRnaIsOvrflw func library_000e0
+0x8C0EA41A mwRnaClearOvrflwFlg func library_000e0
 0x8C0EA420 mwRnaSetFilter func library_000e0 lib_8c0ea420
 0x8C0EA470 mwRnaGetFilter func library_000e0 lib_8c0ea470
 0x8C0EA498 mwRnaSetStmHdInfo func library_000e0 lib_8c0ea498
 0x8C0EA5D0 SJMEM_Lock func library_000e0 lib_8c0ea5d0
 0x8C0EA5E8 SJMEM_Unlock func library_000e0 lib_8c0ea5e8
+0x8C0EA5FE SJMEM_Error func library_000e0
 0x8C0EA602 SJMEM_Init func library_000e0 lib_8c0ea602
 0x8C0EA624 SJMEM_Finish func library_000e0 lib_8c0ea624
 0x8C0EA640 SJMEM_Create func library_000e0 lib_8c0ea640
 0x8C0EA6A2 SJMEM_Destroy func library_000e0 lib_8c0ea6a2
+0x8C0EA6C0 SJMEM_GetUuid func library_000e0
+0x8C0EA6C4 SJMEM_EntryErrFunc func library_000e0
 0x8C0EA6CA SJMEM_Reset func library_000e0 lib_8c0ea6ca
 0x8C0EA6D4 SJMEM_GetNumData func library_000e0 lib_8c0ea6d4
 0x8C0EA71E SJMEM_GetChunk func library_000e0 lib_8c0ea71e
 0x8C0EA790 SJMEM_PutChunk func library_000e0 lib_8c0ea790
 0x8C0EA7E8 SJMEM_UngetChunk func library_000e0 lib_8c0ea7e8
 0x8C0EA880 SJMEM_IsGetChunk func library_000e0 lib_8c0ea880
+0x8C0EA8DC SJMEM_GetBufPtr func library_000e0
+0x8C0EA8E0 SJMEM_GetBufSize func library_000e0
 0x8C0EA8E4 SJRBF_Lock func library_000e0 lib_8c0ea8e4
 0x8C0EA8FC SJRBF_Unlock func library_000e0 lib_8c0ea8fc
+0x8C0EA912 SJRBF_Error func library_000e0
 0x8C0EA916 SJRBF_Init func library_000e0 lib_8c0ea916
 0x8C0EA938 SJRBF_Finish func library_000e0 lib_8c0ea938
 0x8C0EA954 SJRBF_Create func library_000e0 lib_8c0ea954
 0x8C0EA9B6 SJRBF_Destroy func library_000e0 lib_8c0ea9b6
+0x8C0EA9D4 SJRBF_GetUuid func library_000e0
+0x8C0EA9D8 SJRBF_EntryErrFunc func library_000e0
 0x8C0EA9DE SJRBF_Reset func library_000e0 lib_8c0ea9de
 0x8C0EA9EC SJRBF_GetNumData func library_000e0 lib_8c0ea9ec
 0x8C0EAA3E SJRBF_GetChunk func library_000e0 lib_8c0eaa3e
@@ -3254,16 +3596,21 @@
 0x8C0EAD46 SJRBF_GetXtrSize func library_000e0 lib_8c0ead46
 0x8C0EAD50 SJUNI_Lock func library_000e0 lib_8c0ead50
 0x8C0EAD68 SJUNI_Unlock func library_000e0 lib_8c0ead68
+0x8C0EAD7E SJUNI_Error func library_000e0
 0x8C0EAD82 SJUNI_Init func library_000e0 lib_8c0ead82
 0x8C0EADA4 SJUNI_Finish func library_000e0 lib_8c0eada4
 0x8C0EADC0 SJUNI_Create func library_000e0 lib_8c0eadc0
 0x8C0EAE2A SJUNI_Destroy func library_000e0 lib_8c0eae2a
+0x8C0EAE48 SJUNI_GetUuid func library_000e0
+0x8C0EAE4C SJUNI_EntryErrFunc func library_000e0
 0x8C0EAE52 SJUNI_Reset func library_000e0 lib_8c0eae52
 0x8C0EAEC0 SJUNI_GetNumData func library_000e0 lib_8c0eaec0
 0x8C0EAF06 SJUNI_GetChunk func library_000e0 lib_8c0eaf06
 0x8C0EAFD2 SJUNI_PutChunk func library_000e0 lib_8c0eafd2
 0x8C0EB09A SJUNI_UngetChunk func library_000e0 lib_8c0eb09a
 0x8C0EB176 SJUNI_IsGetChunk func library_000e0 lib_8c0eb176
+0x8C0EB1E8 SJUNI_GetNumChunk func library_000e0
+0x8C0EB206 SJUNI_GetNumChainPool func library_000e0
 0x8C0EB220 SJ_SplitChunk func library_000e0 lib_8c0eb220
 0x8C0EB260 sdArm7ResetKeep func library_000e0 lib_8c0eb260
 0x8C0EB2D0 sdArm7ResetRel func library_000e0 lib_8c0eb2d0
@@ -3346,17 +3693,25 @@
 0x8C0ED5C0 syChainInit func library_000e0 lib_8c0ed5c0
 0x8C0ED610 syChainAddHandler func library_000e0 lib_8c0ed610
 0x8C0ED7BE syChainMasterHandler func library_000e0 lib_8c0ed7be
+0x8C0ED7E2 syChainMasterHandlerPVR_V func library_000e0
+0x8C0ED82C syChainMasterHandlerPVR_H func library_000e0
 0x8C0ED852 syChainClx1Handler func library_000e0 lib_8c0ed852
 0x8C0ED918 syChainDeleteHandler func library_000e0 lib_8c0ed918
+0x8C0EDA84 syIntEnableInt func library_000e0
 0x8C0EDAA4 syIntInit func library_000e0 lib_8c0edaa4
 0x8C0EDC7C sySqInit func library_000e0 lib_8c0edc7c
 0x8C0EDD2A sySqFinish func library_000e0 lib_8c0edd2a
+0x8C0EDD70 sySqStart func library_000e0
+0x8C0EDD92 sySqEnd func library_000e0
 0x8C0EDDE8 syG2DmaClose func library_000e0 lib_8c0edde8
 0x8C0EDE2C syG2Read func library_000e0 lib_8c0ede2c
 0x8C0EDF98 syG2SysInit func library_000e0 lib_8c0edf98
 0x8C0EE1A0 syG2Write func library_000e0 lib_8c0ee1a0
+0x8C0EE3B4 kdVbInHandler func library_000e0
 0x8C0EE3C0 kdDmaEndHandler0 func library_000e0 lib_8c0ee3c0
 0x8C0EE428 kdExecGun func library_000e0 lib_8c0ee428
+0x8C0EE49A kdDmaEndHandler1 func library_000e0
+0x8C0EE4A2 kdVbOverHandler func library_000e0
 0x8C0EE510 lib_8c0ee510 func library_000e0
 0x8C0EE552 lib_8c0ee552 func library_000e0
 0x8C0EE65C kdInitSystem func library_000e0 lib_8c0ee65c
@@ -3383,6 +3738,7 @@
 0x8C0EEE28 kdSetSetCondition func library_000e0 func_8c0eee28
 0x8C0EEE6C kdSetTransmitAgain func library_000e0 func_8c0eee6c
 0x8C0EEE92 kdSetResetPattern func library_000e0 func_8c0eee92
+0x8C0EEEB8 kdGetVersion func library_000e0
 0x8C0EEEBE kdIsChanged func library_000e0 lib_8c0eeebe
 0x8C0EEEC4 kdRecognizeChanged func library_000e0 lib_8c0eeec4
 0x8C0EEECA kdDevGetFD func library_000e0 lib_8c0eeeca
@@ -3395,7 +3751,28 @@
 0x8C0EF102 kdDevGetVibrationInfo func library_000e0 func_8c0ef102
 0x8C0EF13A kdSetDriverMode func library_000e0 lib_8c0ef13a
 0x8C0EF1E2 kdGetDriverMode func library_000e0 lib_8c0ef1e2
+0x8C0EF250 kdGetSystemInfo func library_000e0
+0x8C0EF256 kdGetGunPosition func library_000e0
+0x8C0EF262 kdGetGunLatchedPort func library_000e0
+0x8C0EF268 kdSetGunTrigger func library_000e0
+0x8C0EF270 kdSetGunCallback func library_000e0
 0x8C0EF276 kdSetHandler func library_000e0 lib_8c0ef276
+0x8C0EF2F0 kdSetCallback func library_000e0
+0x8C0EF314 kdSetDeviceRequestEx func library_000e0
+0x8C0EF370 kdSetAllStatusRequestEx func library_000e0
+0x8C0EF3CC kdSetDeviceResetEx func library_000e0
+0x8C0EF44A kdSetDeviceKillEx func library_000e0
+0x8C0EF4A6 kdSetGetConditionEx func library_000e0
+0x8C0EF520 kdSetGetMediaInfoEx func library_000e0
+0x8C0EF57C kdSetBlockReadEx func library_000e0
+0x8C0EF5DC kdSetBlockWriteEx func library_000e0
+0x8C0EF660 kdSetGetLastErrorEx func library_000e0
+0x8C0EF6C0 kdSetARControlEx func library_000e0
+0x8C0EF73C kdSetFT4ControlEx func library_000e0
+0x8C0EF798 kdSetSetConditionEx func library_000e0
+0x8C0EF80C pdLcdInit func library_000e0
+0x8C0EF810 pdLcdGetDirection func library_000e0
+0x8C0EF86A pdLcdExit func library_000e0
 0x8C0EF87C pdVmsLcdBltAsmFlipV func library_000e0 lib_8c0ef87c
 0x8C0EF8AE pdVmsLcdBltAsmFlipH func library_000e0 lib_8c0ef8ae
 0x8C0EF8DA pdVmsLcdBltAsmFlipHV func library_000e0 lib_8c0ef8da
@@ -3409,6 +3786,15 @@
 0x8C0EFBE8 vmsfs_c_init func library_000e0 lib_8c0efbe8
 0x8C0EFD14 vmsfs_c_exit func library_000e0 lib_8c0efd14
 0x8C0EFD26 vmsfs_c_synch func library_000e0 lib_8c0efd26
+0x8C0EFD2C vmsfs_c_fiber0 func library_000e0
+0x8C0EFD30 vmsfs_c_fiber1 func library_000e0
+0x8C0EFD34 vmsfs_c_fiber2 func library_000e0
+0x8C0EFD38 vmsfs_c_fiber3 func library_000e0
+0x8C0EFD3C vmsfs_c_fiber4 func library_000e0
+0x8C0EFD40 vmsfs_c_fiber5 func library_000e0
+0x8C0EFD44 vmsfs_c_fiber6 func library_000e0
+0x8C0EFD9C vmsfs_c_fiber7 func library_000e0
+0x8C0EFD9E vmsfs_c_dispatch func library_000e0
 0x8C0EFFD4 vmsfs_c_execcallback func library_000e0 lib_8c0effd4
 0x8C0EFFFA vmsfs_c_progress func library_000e0 lib_8c0efffa
 0x8C0F006C vmsfs_c_setcompletecallback func library_000f0 lib_8c0f006c
@@ -3417,6 +3803,7 @@
 0x8C0F00C0 vmsfs_c_getstate func library_000f0 lib_8c0f00c0
 0x8C0F00D0 vmsfs_c_setfunc func library_000f0 lib_8c0f00d0
 0x8C0F00E0 vmsfs_c_setparam func library_000f0 lib_8c0f00e0
+0x8C0F0104 vmsfs_c_setvolume func library_000f0
 0x8C0F0130 vmsfs_c_setfname func library_000f0 lib_8c0f0130
 0x8C0F01A6 vmsfs_c_settime func library_000f0 lib_8c0f01a6
 0x8C0F01C8 vmsfs_dpf func library_000f0 func_8c0f01c8
@@ -3467,6 +3854,7 @@
 0x8C0F28CE vmsfs_isformat func library_000f0 lib_8c0f28ce
 0x8C0F2978 vmsfs_getvolume func library_000f0 func_8c0f2978
 0x8C0F2A06 vmsfs_setvolume func library_000f0 func_8c0f2a06
+0x8C0F2AC6 vmsfs_stat func library_000f0
 0x8C0F2ACA lib_8c0f2aca func library_000f0
 0x8C0F2B18 lib_8c0f2b18 func library_000f0
 0x8C0F2B6A lib_8c0f2b6a func library_000f0
@@ -3520,8 +3908,16 @@
 0x8C0F41E4 gdGdcExecServer func library_000f0 lib_8c0f41e4
 0x8C0F41F8 gdGdcInitSystem func library_000f0 lib_8c0f41f8
 0x8C0F420C gdGdcGetDrvStat func library_000f0 lib_8c0f420c
+0x8C0F4220 gdGdcG1DmaEnd func library_000f0
 0x8C0F4234 gdGdcReqDmaTrans func library_000f0 lib_8c0f4234
 0x8C0F4248 gdGdcCheckDmaTrans func library_000f0 lib_8c0f4248
+0x8C0F425C gdGdcReadAbort func library_000f0
+0x8C0F4270 gdGdcReset func library_000f0
+0x8C0F4284 gdGdcChangeDataType func library_000f0
+0x8C0F4298 gdBtGdcReInitEntry func library_000f0
+0x8C0F42AC gdBtGdcAddDesc func library_000f0
+0x8C0F42C0 kbCfgIni func library_000f0
+0x8C0F42D4 kbCfgGetIcon func library_000f0
 0x8C0F42E8 kbCfgGetId func library_000f0 lib_8c0f42e8
 0x8C0F42FC syBtCfgSet func library_000f0 lib_8c0f42fc
 0x8C0F43F8 syFbrCreateFiberMain func library_000f0 lib_8c0f43f8
@@ -3533,19 +3929,24 @@
 0x8C0F4696 lib_8c0f4696 func library_000f0
 0x8C0F4710 syFbrInit func library_000f0 lib_8c0f4710
 0x8C0F4750 syFbrPreInit func library_000f0 lib_8c0f4750
+0x8C0F477E syFbrFishin func library_000f0
 0x8C0F4782 syFbrCreateFiber func library_000f0 lib_8c0f4782
 0x8C0F47E2 syFbrConvertThreadToFiber func library_000f0 lib_8c0f47e2
 0x8C0F4830 lib_8c0f4830 func library_000f0
 0x8C0F485E syFbrDeleteFiber func library_000f0 func_8c0f485e
+0x8C0F489A syFbrGetCurrentFiber func library_000f0
+0x8C0F48A0 syFbrGetFiberData func library_000f0
 0x8C0F48A6 syFbrSetIntStack func library_000f0 lib_8c0f48a6
 0x8C0F48B8 syFbrGetTblPtr func library_000f0 lib_8c0f48b8
 0x8C0F48C6 syFbrGetMaxFiber func library_000f0 lib_8c0f48c6
 0x8C0F48CC syFbrGetSp func library_000f0 lib_8c0f48cc
+0x8C0F48D0 syFbrGetData func library_000f0
 0x8C0F48D4 syFbrSetSp func library_000f0 lib_8c0f48d4
 0x8C0F48D8 syFbrSetData func library_000f0 lib_8c0f48d8
 0x8C0F48DC syFbrGet_fib_sp func library_000f0 lib_8c0f48dc
 0x8C0F490C lib_8c0f490c func library_000f0
 0x8C0F4924 lib_8c0f4924 func library_000f0
+0x8C0F493A syFbrDumpTable func library_000f0
 0x8C0F4940 njGetkmPointer func library_000f0 lib_8c0f4940
 0x8C0F499E njSetkmPointer func library_000f0 lib_8c0f499e
 0x8C0F49FC njStartVertexNonTexOpaque func library_000f0 lib_8c0f49fc
@@ -3587,6 +3988,12 @@
 0x8C0F7836 njLoadTexturePart func library_000f0 lib_8c0f7836
 0x8C0F78A8 njLoadTextureLow func library_000f0 lib_8c0f78a8
 0x8C0F7924 njTexMemCopy func library_000f0 lib_8c0f7924
+0x8C0F792E njTexMemCopy32 func library_000f0
+0x8C0F795C njTexMemCopy16 func library_000f0
+0x8C0F797A njTexMemCopy8 func library_000f0
+0x8C0F7992 njTexMemCopy4 func library_000f0
+0x8C0F79A6 njTexMemCopy2 func library_000f0
+0x8C0F79B6 njTexMemCopy1 func library_000f0
 0x8C0F79C4 njCheckFileName func library_000f0 lib_8c0f79c4
 0x8C0F7A3E njCheckPaletteType func library_000f0 lib_8c0f7a3e
 0x8C0F7A66 njCheckFileInfo func library_000f0 lib_8c0f7a66
@@ -3597,13 +4004,19 @@
 0x8C0F7CF0 njTranslateEx func library_000f0 lib_8c0f7cf0
 0x8C0F7D08 njCalcVector func library_000f0 lib_8c0f7d08
 0x8C0F7D74 njClearMatrix func library_000f0 lib_8c0f7d74
+0x8C0F7E2C njRotateZXY func library_000f0
+0x8C0F8000 njTranslate func library_000f0
 0x8C0F8068 njTan func library_000f0 lib_8c0f8068
 0x8C0F8078 njLightSystemInit func library_000f0 lib_8c0f8078
 0x8C0F80EC lib_8c0f80ec func library_000f0
+0x8C0F815C njChunkDirectLight func library_000f0
+0x8C0F8210 njChunkDummyLight func library_000f0
+0x8C0F8214 njChunkPointLight func library_000f0
 0x8C0F8314 njChunkSpotLight func library_000f0 lib_8c0f8314
 0x8C0F8484 njChunkLightLoop func library_000f0 lib_8c0f8484
 0x8C0F84E4 njCalculateChunkLights func library_000f0 lib_8c0f84e4
 0x8C0F85E0 njGetChunkLightDistance func library_000f0 lib_8c0f85e0
+0x8C0F8694 njCnkSetAmbient func library_000f0
 0x8C0F86A8 njCalcChunkLightMaterials func library_000f0 lib_8c0f86a8
 0x8C0F87BC njCheckChunkLightMaterials func library_000f0 lib_8c0f87bc
 0x8C0F87F0 njSetChunkLightQueue func library_000f0 lib_8c0f87f0
@@ -3611,8 +4024,10 @@
 0x8C0F8948 njDCalcPoint3DT2 func library_000f0 lib_8c0f8948
 0x8C0F89F4 njDCalcPoint3DP2 func library_000f0 lib_8c0f89f4
 0x8C0F8A70 njTri_Filled func library_000f0 lib_8c0f8a70
+0x8C0F8AE6 njDPolygonClip3DP func library_000f0
 0x8C0F8C78 njDPolygonNearClip3DP func library_000f0 lib_8c0f8c78
 0x8C0F90A8 njTri_Filled_With_Tex func library_000f0 lib_8c0f90a8
+0x8C0F912A njDTextureClip3D func library_000f0
 0x8C0F92F8 njDTextureNearClip3D func library_000f0 lib_8c0f92f8
 0x8C0F97C4 njTri_Wired func library_000f0 lib_8c0f97c4
 0x8C0F98F2 njDPolygonLineNearClip3DP func library_000f0 lib_8c0f98f2
@@ -3626,11 +4041,18 @@
 0x8C0FA890 njCnkBezierMotLinkF func library_000f0 func_8c0fa890
 0x8C0FABC8 njCnkBezierMotLinkA func library_000f0 func_8c0fabc8
 0x8C0FAF38 njCnkLinearMotLinkQ func library_000f0 lib_8c0faf38
+0x8C0FB07C njCnkLinearIntF func library_000f0
 0x8C0FB0CC njCnkLinearIntQ func library_000f0 lib_8c0fb0cc
+0x8C0FB1A4 njCnkLinearIntA func library_000f0
+0x8C0FB1F4 njCnkHermiteIntF func library_000f0
+0x8C0FB288 njCnkHermiteIntA func library_000f0
 0x8C0FB34C njCnkMotLinkIntTranslate func library_000f0 lib_8c0fb34c
 0x8C0FB46C njCnkMotLinkIntScale func library_000f0 lib_8c0fb46c
 0x8C0FB56A njCnkMotLinkIntRotate func library_000f0 lib_8c0fb56a
 0x8C0FB65A njCnkMotLinkIntQuaternion func library_000f0 lib_8c0fb65a
+0x8C0FB756 njCnkMotLinkObjTranslate func library_000f0
+0x8C0FB79C njCnkMotLinkObjRotate func library_000f0
+0x8C0FB7D6 njCnkMotLinkObjScale func library_000f0
 0x8C0FB81C njCnkMotLinkData0 func library_000f0 lib_8c0fb81c
 0x8C0FB854 njCnkMotLinkData1 func library_000f0 lib_8c0fb854
 0x8C0FB8D2 njCnkMotLinkData2 func library_000f0 lib_8c0fb8d2
@@ -3646,15 +4068,23 @@
 0x8C0FC690 njCnkOverhauserMotionF func library_000f0 lib_8c0fc690
 0x8C0FC7DE njCnkOverhauserMotionA func library_000f0 func_8c0fc7de
 0x8C0FC988 njCnkBezierMotionF func library_000f0 func_8c0fc988
+0x8C0FCCB4 njCnkBezierMotionA func library_000f0
 0x8C0FD016 njCnkMotionIntTranslate func library_000f0 lib_8c0fd016
 0x8C0FD0A6 njCnkMotionIntScale func library_000f0 lib_8c0fd0a6
 0x8C0FD136 njCnkMotionIntRotateXYZ func library_000f0 lib_8c0fd136
 0x8C0FD1EC njCnkMotionIntRotateZXY func library_000f0 lib_8c0fd1ec
 0x8C0FD280 njCnkMotionIntQuaternion func library_000f0 lib_8c0fd280
+0x8C0FD31C njCnkMotionObjTranslate func library_000f0
+0x8C0FD326 njCnkMotionObjRotateXYZ func library_000f0
+0x8C0FD332 njCnkMotionObjRotateZXY func library_000f0
+0x8C0FD33E njCnkMotionObjRotate func library_000f0
+0x8C0FD350 njCnkMotionObjScale func library_000f0
+0x8C0FD35A njCnkMotionData0 func library_000f0
 0x8C0FD37A njCnkMotionData1 func library_000f0 lib_8c0fd37a
 0x8C0FD3BA njCnkMotionData2 func library_000f0 lib_8c0fd3ba
 0x8C0FD3FA njCnkMotionData3 func library_000f0 lib_8c0fd3fa
 0x8C0FD43A njCnkMotionData4 func library_000f0 lib_8c0fd43a
+0x8C0FD47A njCnkSetMotionCallback func library_000f0
 0x8C0FD4B0 njCnkLinearMotionAOld func library_000f0 lib_8c0fd4b0
 0x8C0FD5FC njCnkBezierMotionAOld func library_000f0 func_8c0fd5fc
 0x8C0FD9E8 njCnkInitEasyMultiShapeData func library_000f0 lib_8c0fd9e8
@@ -3665,6 +4095,8 @@
 0x8C0FE2EC njCnkGetLinkSplineKFdata func library_000f0 func_8c0fe2ec
 0x8C0FE3BA njCnkGetLinkLinearKFdata func library_000f0 lib_8c0fe3ba
 0x8C0FE44E njCnkGetLinkLinearKFdataU func library_000f0 func_8c0fe44e
+0x8C0FE4E2 njCnkInterpolatesBF3 func library_000f0
+0x8C0FE55E njCnkShapeLinkData0 func library_000f0
 0x8C0FE57C njCnkShapeLinkData1 func library_000f0 lib_8c0fe57c
 0x8C0FE608 njCnkShapeLinkData2 func library_000f0 lib_8c0fe608
 0x8C0FE664 njCnkShapeLinkData3 func library_000f0 lib_8c0fe664
@@ -3692,6 +4124,9 @@
 0x8C100BA8 njCnkEasyMultiVertexVNNFDepthQueue func library_00100 lib_8c100ba8
 0x8C100D94 njCnkEasyMultiVertexVNNF func library_00100 lib_8c100d94
 0x8C100F54 njCnkEasyMultiVertexVN func library_00100 lib_8c100f54
+0x8C101078 njCnkSetSimpleLight func library_00100
+0x8C1010B0 njCnkSetSimpleLightIntensity func library_00100
+0x8C1010BE njCnkSetSimpleLightColor func library_00100
 0x8C1010CE njCnkSimplePlist func library_00100 lib_8c1010ce
 0x8C10186E njCnkSimpleVlist func library_00100 func_8c10186e
 0x8C101994 _njCnkSimpleDrawModel func library_00100 func_8c101994
@@ -3704,8 +4139,10 @@
 0x8C102742 _njCnkSimpleMultiDrawObject func library_00100 func_8c102742
 0x8C10280E njCnkSimpleMultiDrawModel func library_00100 func_8c10280e
 0x8C10284E njCnkSimpleMultiDrawObject func library_00100 func_8c10284e
+0x8C102894 njCnkInitSimpleMultiVertex func library_00100
 0x8C1028F0 njCnkModelClip func library_00100 lib_8c1028f0
 0x8C102994 njCnkSetMaterial func library_00100 lib_8c102994
+0x8C102BE0 kmiInitTimer func library_00100
 0x8C102BE4 kmiInitializeDriver func library_00100 lib_8c102be4
 0x8C102EC6 kmiReleaseHardware func library_00100 func_8c102ec6
 0x8C102EE2 kmiInitializeHardware func library_00100 lib_8c102ee2
@@ -3718,6 +4155,10 @@
 0x8C10325E kmSetEORCallback func library_00100 lib_8c10325e
 0x8C10327A kmSetVSyncCallback func library_00100 lib_8c10327a
 0x8C10329C kmSetHSyncCallback func library_00100 lib_8c10329c
+0x8C103300 kmSetHSyncLine func library_00100
+0x8C1033D6 kmGetCurrentScanline func library_00100
+0x8C103512 kmSetTexOverflowCallback func library_00100
+0x8C10352E kmSetStripOverRunCallback func library_00100
 0x8C10354A kmSetEndOfVertexCallback func library_00100 lib_8c10354a
 0x8C103566 kmSetEndOfYUVCallback func library_00100 func_8c103566
 0x8C103582 kmSetWaitVsyncCallback func library_00100 lib_8c103582
@@ -3725,13 +4166,18 @@
 0x8C1035B8 kmSetPALEXTCallback func library_00100 lib_8c1035b8
 0x8C103614 lib_8c103614 func library_00100
 0x8C103680 lib_8c103680 func library_00100
+0x8C1036DC kmiWaitVlank func library_00100
 0x8C1036EC kmInitDevice func library_00100 lib_8c1036ec
 0x8C10377C kmSetDisplayMode func library_00100 lib_8c10377c
 0x8C103A0E kmBlankScreen func library_00100 func_8c103a0e
+0x8C103A80 kmChangeDisplayFilterMode func library_00100
 0x8C103C60 kmStopDisplayFrameBuffer func library_00100 lib_8c103c60
+0x8C103CBC kmAdjustDisplayCenter func library_00100
+0x8C103EC0 kmSetAlphaThreshold func library_00100
 0x8C103EFA kmSetCullingRegister func library_00100 lib_8c103efa
 0x8C103F16 kmSetColorClampValue func library_00100 lib_8c103f16
 0x8C103F2E kmSetFogTableColor func library_00100 lib_8c103f2e
+0x8C103F80 kmSetFogVertexColor func library_00100
 0x8C103F90 kmSetFogTable func library_00100 lib_8c103f90
 0x8C103FF8 kmSetFogDensity func library_00100 func_8c103ff8
 0x8C104040 kmSetPaletteMode func library_00100 lib_8c104040
@@ -3740,12 +4186,23 @@
 0x8C104116 kmSetBorderColor func library_00100 lib_8c104116
 0x8C104126 kmSetBackGroundRenderState func library_00100 lib_8c104126
 0x8C1041E0 kmSetBackGroundPlane func library_00100 lib_8c1041e0
+0x8C104204 kmSetAutoSortMode func library_00100
+0x8C10422A kmSetGlobalClipping func library_00100
 0x8C104242 kmSetPixelClipping func library_00100 lib_8c104242
 0x8C1042EC kmSetUserClipLevelAdjust func library_00100 func_8c1042ec
+0x8C1044AE kmSetForwardClipping func library_00100
+0x8C1044B2 kmResetRenderer func library_00100
+0x8C104520 kmUseAnotherModifier func library_00100
 0x8C104546 kmSetWaitVsyncCount func library_00100 lib_8c104546
 0x8C104550 kmGetGunTriggerPos func library_00100 func_8c104550
 0x8C1045A0 kmQueryFinishLastTextureDMA func library_00100 lib_8c1045a0
+0x8C104600 kmfSetVertexBufferBaseAddress func library_00100
 0x8C10460C kmfGetInternalSystemMetrics func library_00100 lib_8c10460c
+0x8C104788 kmfSetTimeOutCount func library_00100
+0x8C104844 kmfInitializeYUVConverter func library_00100
+0x8C1048BE kmfSetCommonModifier func library_00100
+0x8C104920 kmfSetVirticalFilterMode func library_00100
+0x8C104A18 kmfSetNoWaitVSyncAtDisplayModeChange func library_00100
 0x8C104A60 kmiSetOpaqueDummy func library_00100 lib_8c104a60
 0x8C104AB6 kmActivateFrameBuffer func library_00100 lib_8c104ab6
 0x8C104CA0 kmiReqRestOfDMA func library_00100 lib_8c104ca0
@@ -3754,10 +4211,15 @@
 0x8C105248 lib_8c105248 func library_00100
 0x8C1052BA kmiInitRenderer func library_00100 lib_8c1052ba
 0x8C1052E0 kmRender func library_00100 lib_8c1052e0
+0x8C1058A0 kmRenderDirect func library_00100
 0x8C105900 kmRenderTexture func library_00100 lib_8c105900
 0x8C105F56 kmRenderTextureDirect func library_00100 func_8c105f56
+0x8C106220 kmSetFramebufferTexture func library_00100
+0x8C106320 kmResetPointer func library_00100
 0x8C106420 kmSetStrideWidth func library_00100 lib_8c106420
 0x8C10644C kmCreateTextureSurface func library_00100 lib_8c10644c
+0x8C1064C0 kmCreateCombinedTextureSurface func library_00100
+0x8C106572 kmCreateContiguousTextureSurface func library_00100
 0x8C10669A kmLoadTexture func library_00100 lib_8c10669a
 0x8C1066FC kmLoadTextureBlock func library_00100 func_8c1066fc
 0x8C106796 kmLoadTexturePart func library_00100 lib_8c106796
@@ -3766,6 +4228,7 @@
 0x8C106A3E kmLoadVQCodebook func library_00100 func_8c106a3e
 0x8C106AC8 kmFreeTexture func library_00100 lib_8c106ac8
 0x8C106B20 kmGetFreeTextureMem func library_00100 lib_8c106b20
+0x8C106B58 kmReLoadMipmap func library_00100
 0x8C106BC2 kmGetTexture func library_00100 lib_8c106bc2
 0x8C106C54 kmGarbageCollectTexture func library_00100 lib_8c106c54
 0x8C106C68 lib_8c106c68 func library_00100
@@ -3782,16 +4245,40 @@
 0x8C10736E func_8c10736e func library_00100
 0x8C10750E func_8c10750e func library_00100
 0x8C1078C0 kmiConvertUVnum func library_00100 lib_8c1078c0
+0x8C107960 kmiCreateGlobalParameter func library_00100
 0x8C107BC0 kmProcessVertexRenderState func library_00100 lib_8c107bc0
 0x8C108380 kmSetVertexRenderState func library_00100 lib_8c108380
+0x8C108660 kmSetModifierRenderState func library_00100
+0x8C1088D4 kmSetStripLength func library_00100
 0x8C1088DC kmSetCheapShadowMode func library_00100 lib_8c1088dc
+0x8C10893C kmiPutGlobalParam func library_00100
+0x8C108976 kmChangeContextColorType func library_00100
+0x8C10898E kmChangeContextDepthMode func library_00100
+0x8C1089AC kmChangeContextCullingMode func library_00100
+0x8C1089CA kmChangeContextZWriteDisable func library_00100
+0x8C108A40 kmChangeContextSRCBlendMode func library_00100
+0x8C108B60 kmChangeContextDSTBlendMode func library_00100
+0x8C108C2E kmChangeContextFogMode func library_00100
+0x8C108CA0 kmChangeContextFlipUV func library_00100
+0x8C108CBE kmChangeContextClampUV func library_00100
+0x8C108CDC kmChangeContextFilterMode func library_00100
+0x8C108D1A kmChangeContextSuperSample func library_00100
+0x8C108D72 kmChangeContextTextureShadingMode func library_00100
+0x8C108D92 kmChangeContextColorClamp func library_00100
+0x8C108DE0 kmChangeContextPaletteBank func library_00100
+0x8C108E18 kmChangeContextStripLength func library_00100
+0x8C108E36 kmChangeContextUserClipMode func library_00100
+0x8C108EA0 kmiGetDstVertexBuffer func library_00100
 0x8C108EAE kmCreateVertexBuffer func library_00100 lib_8c108eae
 0x8C109240 kmiFlipVertexBuffer func library_00100 lib_8c109240
+0x8C109300 kmFlushVertexBuffer func library_00100
 0x8C10937C kmQueryFinishFlushVertexBuffer func library_00100 lib_8c10937c
 0x8C1093C0 kmCreateTABuffer func library_00100 lib_8c1093c0
 0x8C109552 kmDiscardVertexBuffer func library_00100 lib_8c109552
 0x8C1095C0 kmChangeLatencyModel func library_00100 lib_8c1095c0
 0x8C109632 kmGetCurrentVertexOffset func library_00100 lib_8c109632
+0x8C109650 kmChangeVertexOffset func library_00100
+0x8C109668 kmChangeVertexPCW func library_00100
 0x8C1096A0 kmSetSystemConfiguration func library_00100 lib_8c1096a0
 0x8C109CB0 kmiChkActiveListType func library_00100 lib_8c109cb0
 0x8C109DF6 kmiGetPackOBPParam func library_00100 lib_8c109df6
@@ -3806,14 +4293,21 @@
 0x8C10A7A0 kmStartVertexStrip func library_00100 lib_8c10a7a0
 0x8C10A804 kmSetVertex func library_00100 lib_8c10a804
 0x8C10A86A kmSetUserClipping func library_00100 lib_8c10a86a
+0x8C10A9C0 kmuCreateTwiddledTexture func library_00100
 0x8C10AAC0 kmuConvertFBtoBMP func library_00100 lib_8c10aac0
+0x8C10ABB2 kmuSetTarget func library_00100
+0x8C10ABBA kmuGeneratePassTable func library_00100
+0x8C10AC5E kmuCheckPassTable func library_00100
 0x8C10B9A0 lib_8c10b9a0 func library_00100
 0x8C10BF80 ADXB_Init func library_00100 lib_8c10bf80
+0x8C10BF94 adxb_DefGetWr func library_00100
+0x8C10BFB2 adxb_DefAddWr func library_00100
 0x8C10BFC4 ADXB_Create func library_00100 lib_8c10bfc4
 0x8C10C050 ADXB_Destroy func library_00100 lib_8c10c050
 0x8C10C098 ADXB_DecodeHeaderAdx func library_00100 func_8c10c098
 0x8C10C1A6 ADXB_DecodeHeader func library_00100 lib_8c10c1a6
 0x8C10C29C ADXB_EntryGetWrFunc func library_00100 lib_8c10c29c
+0x8C10C2A6 ADXB_EntryAddWrFunc func library_00100
 0x8C10C2B0 ADXB_GetPcmBuf func library_00100 lib_8c10c2b0
 0x8C10C2B4 ADXB_GetFormat func library_00100 lib_8c10c2b4
 0x8C10C2BA ADXB_GetSfreq func library_00100 lib_8c10c2ba
@@ -3821,7 +4315,10 @@
 0x8C10C2C2 ADXB_GetFmtBps func library_00100 lib_8c10c2c2
 0x8C10C2C6 ADXB_GetOutBps func library_00100 lib_8c10c2c6
 0x8C10C302 ADXB_GetBlkSmpl func library_00100 lib_8c10c302
+0x8C10C306 ADXB_GetBlkLen func library_00100
 0x8C10C30A ADXB_GetTotalNumSmpl func library_00100 lib_8c10c30a
+0x8C10C30E ADXB_GetCof func library_00100
+0x8C10C312 ADXB_GetLpInsNsmpl func library_00100
 0x8C10C316 ADXB_GetNumLoop func library_00100 lib_8c10c316
 0x8C10C31C ADXB_GetLpStartPos func library_00100 lib_8c10c31c
 0x8C10C320 ADXB_GetLpStartOfst func library_00100 lib_8c10c320
@@ -3834,6 +4331,9 @@
 0x8C10C3AA ADXB_Reset func library_00100 lib_8c10c3aa
 0x8C10C3E4 ADXB_GetDecDtLen func library_00100 lib_8c10c3e4
 0x8C10C3EA ADXB_GetDecNumSmpl func library_00100 lib_8c10c3ea
+0x8C10C3F0 ADXB_GetAdxpd func library_00100
+0x8C10C3F4 ADXB_EvokeExpandMono func library_00100
+0x8C10C420 ADXB_EvokeExpandSte func library_00100
 0x8C10C456 ADXB_EvokeDecode func library_00100 lib_8c10c456
 0x8C10C512 memcpy2 func library_00100 lib_8c10c512
 0x8C10C540 ADXB_CopyExtraBufSte func library_00100 func_8c10c540
@@ -3844,6 +4344,7 @@
 0x8C10C72A ADXB_ExecServer func library_00100 func_8c10c72a
 0x8C10C784 ADXT_InsertHdrSfa func library_00100 lib_8c10c784
 0x8C10C8D0 SFA_Init func library_00100 lib_8c10c8d0
+0x8C10C8DA SFA_Finish func library_00100
 0x8C10C8E8 lib_8c10c8e8 func library_00100
 0x8C10C900 lib_8c10c900 func library_00100
 0x8C10C918 LSC_EntryErrFunc func library_00100 lib_8c10c918
@@ -3852,7 +4353,9 @@
 0x8C10C986 LSC_FsClose func library_00100 lib_8c10c986
 0x8C10C98C LSC_FsReqRd32 func library_00100 lib_8c10c98c
 0x8C10C992 LSC_FsGetStat func library_00100 lib_8c10c992
+0x8C10C998 LSC_FsGetNumRd func library_00100
 0x8C10C99E LSC_FsStopRd func library_00100 lib_8c10c99e
+0x8C10C9A4 LSC_FsGetFileSize func library_00100
 0x8C10C9AA LSC_FsGetFileSctSize func library_00100 lib_8c10c9aa
 0x8C10C9D0 lsc_ReqRead func library_00100 lib_8c10c9d0
 0x8C10CA74 lsc_StatWait func library_00100 func_8c10ca74
@@ -3873,6 +4376,7 @@
 0x8C10D3E6 mpsdec_DecSysHd func library_00100 lib_8c10d3e6
 0x8C10D780 mpsdec_DecPketHd func library_00100 lib_8c10d780
 0x8C10DFC8 MPSGET_Init func library_00100 lib_8c10dfc8
+0x8C10DFCC MPSGET_Finish func library_00100
 0x8C10DFD0 MPS_GetPackHd func library_00100 lib_8c10dfd0
 0x8C10E002 MPS_GetSysHd func library_00100 lib_8c10e002
 0x8C10E040 MPS_GetLastSysHd func library_00100 lib_8c10e040
@@ -3901,6 +4405,7 @@
 0x8C10E5B4 MPV_CopyStm func library_00100 lib_8c10e5b4
 0x8C10E650 MPV_IsEmptyBpic func library_00100 lib_8c10e650
 0x8C10E944 MPVERR_Init func library_00100 lib_8c10e944
+0x8C10E946 MPVERR_InitErrInf func library_00100
 0x8C10E954 MPV_SetErrFunc func library_00100 lib_8c10e954
 0x8C10E98A MPV_GetErrInf func library_00100 func_8c10e98a
 0x8C10E9CC MPVERR_SetCode func library_00100 lib_8c10e9cc
@@ -3914,6 +4419,7 @@
 0x8C10ECA0 MPV_Init func library_00100 lib_8c10eca0
 0x8C10ED0E mpvlib_ChkFatal func library_00100 lib_8c10ed0e
 0x8C10EDC0 mpvlib_ChkCacheMode func library_00100 lib_8c10edc0
+0x8C10EDEA MPVLIB_ConvIix func library_00100
 0x8C10EDFA MPVLIB_ConvOix func library_00100 lib_8c10edfa
 0x8C10EE0A mpvlib_InitObjTbl func library_00100 lib_8c10ee0a
 0x8C10EE58 mpvlib_InitObj func library_00100 lib_8c10ee58
@@ -3940,6 +4446,7 @@
 0x8C10FF70 MPVDEC_DecPicture func library_00100 lib_8c10ff70
 0x8C10FFE8 mpvdec_Recover func library_00100 lib_8c10ffe8
 0x8C11007A mpvdec_DecSlice func library_00110 lib_8c11007a
+0x8C110294 mpvdec_DecDpicMb func library_00110
 0x8C110298 UTY_MulAbDivC func library_00110 lib_8c110298
 0x8C11031C SFBUF_Init func library_00110 lib_8c11031c
 0x8C110320 SFBUF_Finish func library_00110 lib_8c110320
@@ -3950,6 +4457,8 @@
 0x8C1104A8 sfbuf_InitAringBuf func library_00110 lib_8c1104a8
 0x8C110504 SFBUF_FixAringBuf func library_00110 func_8c110504
 0x8C11055E sfbuf_InitUoSjBuf func library_00110 lib_8c11055e
+0x8C11058C sfbuf_InitUoSj func library_00110
+0x8C1105A4 SFBUF_SetUoch func library_00110
 0x8C1105E0 SFBUF_GetUoch func library_00110 lib_8c1105e0
 0x8C110608 SFBUF_RingGetWrite func library_00110 lib_8c110608
 0x8C1106B2 SFBUF_RingAddWrite func library_00110 lib_8c1106b2
@@ -3962,8 +4471,11 @@
 0x8C110AC4 SFBUF_AringAddWrite func library_00110 func_8c110ac4
 0x8C110B44 SFBUF_AringGetRead func library_00110 func_8c110b44
 0x8C110C70 SFBUF_AringAddRead func library_00110 func_8c110c70
+0x8C110CEE SFBUF_VfrmGetWrite func library_00110
+0x8C110D02 SFBUF_VfrmAddWrite func library_00110
 0x8C110D30 SFBUF_VfrmGetRead func library_00110 lib_8c110d30
 0x8C110D70 SFBUF_VfrmAddRead func library_00110 lib_8c110d70
+0x8C110DB0 SFBUF_TakeBuf func library_00110
 0x8C110DFE SFBUF_SetPrepFlg func library_00110 lib_8c110dfe
 0x8C110E0E SFBUF_GetPrepFlg func library_00110 lib_8c110e0e
 0x8C110E1E SFBUF_SetTermFlg func library_00110 lib_8c110e1e
@@ -3990,6 +4502,7 @@
 0x8C111284 sfhds_AnlyVideo func library_00110 lib_8c111284
 0x8C111340 sfhds_CallN func library_00110 lib_8c111340
 0x8C111362 sfhds_CallS func library_00110 lib_8c111362
+0x8C111388 SFHDS_GetPketLenField func library_00110
 0x8C11138C SFHDS_GetMuxVerNum func library_00110 lib_8c11138c
 0x8C1113A8 SFHDS_GetColType func library_00110 lib_8c1113a8
 0x8C111424 SFMPVD_IsShc func library_00110 lib_8c111424
@@ -4004,7 +4517,9 @@
 0x8C11165A SFD_SetSeekPosTbl func library_00110 func_8c11165a
 0x8C11168E SFD_StartHeadAnaly func library_00110 func_8c11168e
 0x8C1116F0 SFD_IsHeadAnalyEnd func library_00110 func_8c1116f0
+0x8C11172A sfsee_IsHeadAnalyEnd func library_00110
 0x8C11173E SFSEE_ExecServer func library_00110 lib_8c11173e
+0x8C11174C sfsee_ExecHeadAnaly func library_00110
 0x8C111834 sfsee_IsAudioAnalyzing func library_00110 lib_8c111834
 0x8C111878 sfsee_IsVideoAnalyzing func library_00110 lib_8c111878
 0x8C1118BC sfsee_IsMpsStream func library_00110 lib_8c1118bc
@@ -4012,8 +4527,10 @@
 0x8C111928 sfsee_IsSeekAble func library_00110 func_8c111928
 0x8C111968 SFD_CnvTimeToPos func library_00110 func_8c111968
 0x8C1119BC sfsee_CnvTimeToPos func library_00110 func_8c1119bc
+0x8C1119F4 sfsee_SearchTimeToPos func library_00110
 0x8C1119FA SFD_CnvPosToTime func library_00110 func_8c1119fa
 0x8C111A6E sfsee_CnvPosToTime func library_00110 func_8c111a6e
+0x8C111AB6 sfsee_SearchPosToTime func library_00110
 0x8C111AC0 SFD_Seek func library_00110 func_8c111ac0
 0x8C111B44 SFTRN_Init func library_00110 lib_8c111b44
 0x8C111B62 SFTRN_Finish func library_00110 lib_8c111b62
@@ -4029,6 +4546,7 @@
 0x8C111DE0 sftrn_ConnTrnBufV func library_00110 lib_8c111de0
 0x8C111DEC sftrn_ConnTrnBufA func library_00110 lib_8c111dec
 0x8C111DF8 sftrn_ConnTrnBufU func library_00110 lib_8c111df8
+0x8C111E08 sftrn_ConnTrnBuf func library_00110
 0x8C111E38 sftrn_ConnBufTrn func library_00110 lib_8c111e38
 0x8C111E5A SFTRN_CallTrSetup func library_00110 lib_8c111e5a
 0x8C111EB8 SFTRN_CallTrtTrif func library_00110 lib_8c111eb8
@@ -4037,6 +4555,7 @@
 0x8C111F1A SFTRN_SetTermFlg func library_00110 lib_8c111f1a
 0x8C111F2A SFTRN_GetTermFlg func library_00110 lib_8c111f2a
 0x8C111F3A SFTRN_IsSetup func library_00110 lib_8c111f3a
+0x8C111F6C mwYuvCombLct func library_00110
 0x8C111FB8 mwMvfCalcImgSize func library_00110 lib_8c111fb8
 0x8C111FEE mwMvfGetDispFrm func library_00110 lib_8c111fee
 0x8C112022 mwMvfUngetDispFrm func library_00110 func_8c112022
@@ -4046,6 +4565,11 @@
 0x8C1120C2 mwMvfRelFreeFrm func library_00110 func_8c1120c2
 0x8C1120E6 mwMvfLock func library_00110 func_8c1120e6
 0x8C11210A mwMvfUnlock func library_00110 func_8c11210a
+0x8C112128 mwMvfSetSize func library_00110
+0x8C11212E mwMvfSetFmt func library_00110
+0x8C112134 mwMvfSetTime func library_00110
+0x8C11213A mwMvfGetFmt func library_00110
+0x8C112140 mwMvfGetTime func library_00110
 0x8C11214C mwRnaInitCs func library_00110 lib_8c11214c
 0x8C112150 mwRnaFinishCs func library_00110 lib_8c112150
 0x8C112154 mwRnaLockCs func library_00110 lib_8c112154
@@ -4053,17 +4577,29 @@
 0x8C112184 mwRnaErrEntryFunc func library_00110 lib_8c112184
 0x8C1121A2 mwRnaErrCallFunc func library_00110 lib_8c1121a2
 0x8C1121F8 mwSbInit func library_00110 lib_8c1121f8
+0x8C11220E mwSbFinish func library_00110
 0x8C112218 mwlSbAlloc func library_00110 lib_8c112218
 0x8C11223E mwSbOpenPort func library_00110 mwSndOpenPort
 0x8C1125EA mwSbClosePort func library_00110 mwSndClosePort
 0x8C1126EC mwlSbFlushCmd func library_00110 func_8c1126ec
 0x8C112710 mwSbPlay func library_00110 mwSndPlay
 0x8C112760 mwSbStop func library_00110 mwSndStop
+0x8C112786 mwSbGetBufSize func library_00110
 0x8C11279A mwSbSetNumChan func library_00110 mwSndSetNumChan
 0x8C11285C mwSbGetPlayPos func library_00110 mwSndGetPlayPos
+0x8C1128B2 mwSbSetSfreq func library_00110
+0x8C1128B6 mwSbGetSfreq func library_00110
+0x8C1128BA mwSbSetBitPerSmpl func library_00110
+0x8C1128BE mwSbGetBitPerSmpl func library_00110
 0x8C112908 mwSbSetVol func library_00110 mwSndSetVol
 0x8C1129A0 mwSbGetVol func library_00110 lib_8c1129a0
 0x8C1129A6 mwSbSetPan func library_00110 mwSndSetPan
+0x8C1129F8 mwSbGetPan func library_00110
+0x8C112A04 mwlSbSetFx func library_00110
+0x8C112A9C mwlSbGetFx func library_00110
+0x8C112AAA mwlSbSetPitch func library_00110
+0x8C112B3A mwlSbGetPitch func library_00110
+0x8C112B48 mwlSbSetDrctLvl func library_00110
 0x8C112BB2 mwlSbGetDrctLvl func library_00110 lib_8c112bb2
 0x8C112BB8 mwSbSetExPrm func library_00110 mwSndSetExPrm
 0x8C112BF0 mwSbGetExPrm func library_00110 lib_8c112bf0
@@ -4170,7 +4706,21 @@
 0x8C115D58 sdDrvCheckExecute func library_00110 lib_8c115d58
 0x8C115DE0 sdSysFlushHostCmd func library_00110 lib_8c115de0
 0x8C115E0C sdSysSetErrCallback func library_00110 lib_8c115e0c
+0x8C115E4C syIntBrkRteRte func library_00110
+0x8C115F44 syIntExpISRTop func library_00110
+0x8C115F78 syIntExpMastISR func library_00110
+0x8C115F7C syIntExpISRBottom func library_00110 syIntISRTop
+0x8C115FD4 syIntMastISR func library_00110
+0x8C115FD8 syIntISRBottom func library_00110 syIntISRRTE
+0x8C116008 syIntISRRTE_Bottom func library_00110 syIntMasterISR
+0x8C116170 syIntMasterISR_2 func library_00110
+0x8C11630C syIntLastStack func library_00110
+0x8C116310 syIntIntStack func library_00110
+0x8C116318 syIntNestCount func library_00110
+0x8C116320 syMmuInit func library_00110
 0x8C116328 syMmuAddEntry func library_00110 lib_8c116328
+0x8C1163BA syMmuDeleteEntry func library_00110
+0x8C1163E0 syMmuCacheCtrl func library_00110
 0x8C116430 syG2AicaFifoWaitEmpty func library_00110 lib_8c116430
 0x8C11646C syG2DmaEndIntrruptHandler func library_00110 lib_8c11646c
 0x8C1164F8 syG2DmaIsBusy func library_00110 lib_8c1164f8
@@ -4190,6 +4740,7 @@
 0x8C116F00 mpdrv_dpf func library_00110 lib_8c116f00
 0x8C116F48 mpdrv_get_device func library_00110 lib_8c116f48
 0x8C116F58 mpdrv_get_deviceinfo func library_00110 lib_8c116f58
+0x8C116F6A mpdrv_get_portstatus func library_00110
 0x8C116FAC mpdrv_stat func library_00110 lib_8c116fac
 0x8C116FC6 mpdrv_ischanged func library_00110 lib_8c116fc6
 0x8C116FD6 mpdrv_recognize func library_00110 lib_8c116fd6
@@ -4201,12 +4752,14 @@
 0x8C117024 mpdrv_get_nopcount func library_00110 lib_8c117024
 0x8C11702E mpdrv_speed func library_00110 lib_8c11702e
 0x8C117038 mpdrv_get_speed func library_00110 lib_8c117038
+0x8C117042 mpdrv_get_version func library_00110
 0x8C11705A mpdrv_debugmode func library_00110 lib_8c11705a
 0x8C117064 mpdrv_get_debugmode func library_00110 lib_8c117064
 0x8C11706E mpdrv_dreqcount func library_00110 lib_8c11706e
 0x8C117078 mpdrv_get_dreqcount func library_00110 lib_8c117078
 0x8C117082 mpdrv_optimize func library_00110 lib_8c117082
 0x8C117092 mpdrv_get_optimize func library_00110 lib_8c117092
+0x8C11709C mpdrv_get_lastsendaddr func library_00110
 0x8C1170A6 mpdrv_rootplay func library_00110 lib_8c1170a6
 0x8C1170B0 mpdrv_get_rootplay func library_00110 lib_8c1170b0
 0x8C1170BA mpdrv_gunmode func library_00110 lib_8c1170ba
@@ -4217,6 +4770,9 @@
 0x8C11737C mpdrv_insertnop func library_00110 lib_8c11737c
 0x8C1173C0 mpdrv_setcmd func library_00110 lib_8c1173c0
 0x8C117634 mpdrv_setcmd_force func library_00110 lib_8c117634
+0x8C117842 mpdrv_hreset func library_00110
+0x8C11787C mpdrv_sdckbenable func library_00110
+0x8C1178C4 mpdrv_sdckbdisable func library_00110
 0x8C1178FE mpdrv_check_port func library_00110 lib_8c1178fe
 0x8C1179C4 mpdrv_make_devicedata func library_00110 lib_8c1179c4
 0x8C117AC2 lib_8c117ac2 func library_00110
@@ -4225,10 +4781,15 @@
 0x8C117C0C lib_8c117c0c func library_00110
 0x8C117D3E lib_8c117d3e func library_00110
 0x8C117E82 lib_8c117e82 func library_00110
+0x8C117ED2 mpdrv_set_getcond func library_00110
 0x8C117EFE mpdrv_set_getcond_ns func library_00110 lib_8c117efe
+0x8C117F34 mpdrv_set_dreq func library_00110
 0x8C117F60 mpdrv_set_dreq_ns func library_00110 lib_8c117f60
+0x8C117F78 mpdrv_set_dkill func library_00110
 0x8C117FA4 mpdrv_set_dkill_ns func library_00110 lib_8c117fa4
+0x8C117FBC mpdrv_set_dreset func library_00110
 0x8C117FE8 mpdrv_set_dreset_ns func library_00110 lib_8c117fe8
+0x8C118000 mpdrv_set_allstatreq func library_00110
 0x8C11802C mpdrv_set_allstatreq_ns func library_00110 lib_8c11802c
 0x8C118044 mpdrv_set_getminfo func library_00110 lib_8c118044
 0x8C118070 mpdrv_set_getminfo_ns func library_00110 lib_8c118070
@@ -4238,17 +4799,35 @@
 0x8C118130 mpdrv_set_bwrite_ns func library_00110 lib_8c118130
 0x8C118160 mpdrv_set_getlerr func library_00110 lib_8c118160
 0x8C118192 mpdrv_set_getlerr_ns func library_00110 lib_8c118192
+0x8C1181CC mpdrv_set_transagain func library_00110
+0x8C1181F8 mpdrv_set_transagain_ns func library_00110
+0x8C118210 mpdrv_set_arctrl func library_00110
 0x8C11823C mpdrv_set_arctrl_ns func library_00110 lib_8c11823c
+0x8C118260 mpdrv_set_ft4ctrl func library_00110
 0x8C11828C mpdrv_set_ft4ctrl_ns func library_00110 lib_8c11828c
+0x8C1182B0 mpdrv_set_setcond func library_00110
 0x8C1182EC mpdrv_set_setcond_ns func library_00110 lib_8c1182ec
+0x8C118310 mpdrv_set_hreset func library_00110
+0x8C118314 mpdrv_set_hreset_ns func library_00110
+0x8C118318 mpdrv_set_end func library_00110
 0x8C118344 mpdrv_set_end_ns func library_00110 lib_8c118344
 0x8C118358 mpdrv_memset_l func library_00110 lib_8c118358
 0x8C11836E mpdrv_v2p func library_00110 lib_8c11836e
+0x8C118374 mpdrv_p2v func library_00110
 0x8C118378 lib_8c118378 func library_00110
+0x8C1183A4 _mp_SemaphoreAddress func library_00110
+0x8C1183A8 _mp_Semaphore func library_00110
 0x8C1183AC vmsfs_memcpyl func library_00110 lib_8c1183ac
+0x8C1183BC vmsfs_getword_big func library_00110
+0x8C1183C6 vmsfs_getword_little func library_00110
+0x8C1183CE vmsfs_setword_big func library_00110
+0x8C1183D6 vmsfs_setword_little func library_00110
 0x8C1183DC vmsfb_init func library_00110 lib_8c1183dc
 0x8C1183F2 vmsfb_create func library_00110 lib_8c1183f2
 0x8C11840A vmsfb_exec func library_00110 lib_8c11840a
+0x8C118412 vmsfb_exit func library_00110
+0x8C11841A vmsfb_sleep func library_00110
+0x8C118420 vmsfb_end func library_00110
 0x8C118448 vmsio_init func library_00110 lib_8c118448
 0x8C118450 vmsio_exit func library_00110 lib_8c118450
 0x8C118454 vmsio_get_media_info func library_00110 lib_8c118454
@@ -4274,6 +4853,10 @@
 0x8C118FF0 fmMngRead func library_00110 lib_8c118ff0
 0x8C11902C fmMngWrite func library_00110 lib_8c11902c
 0x8C11906C fmMngExecServer func library_00110 lib_8c11906c
+0x8C1190EE fmMngGetErr func library_00110
+0x8C119100 fmMngFinish func library_00110
+0x8C119108 fmMngRefresh func library_00110
+0x8C11914C fmMngGetFree func library_00110
 0x8C119168 strupr func library_00110 lib_8c119168
 0x8C119194 njCheckTextureFormatLow func library_00110 lib_8c119194
 0x8C1193D8 njGetTextureLevel func library_00110 lib_8c1193d8
@@ -4284,6 +4867,7 @@
 0x8C119712 njTextureSize_VQ func library_00110 lib_8c119712
 0x8C11975E njTextureSize_Palettized func library_00110 lib_8c11975e
 0x8C1197B8 njTextureSize_SVQ func library_00110 lib_8c1197b8
+0x8C119800 njInitCacheTextureBuffer func library_00110
 0x8C119828 njCacheTextureMalloc func library_00110 lib_8c119828
 0x8C11988E njCacheTextureFree func library_00110 lib_8c11988e
 0x8C1198EC njTexFopen func library_00110 lib_8c1198ec
@@ -4436,6 +5020,7 @@
 0x8C13AA28 njCnkSimpleMultiPolygonDiffEnv func library_00130 lib_8c13aa28
 0x8C13ADA8 njCnkSimpleMultiPolygonEnvClip func library_00130 lib_8c13ada8
 0x8C13B1AC njCnkSimpleMultiPolygonEnv func library_00130 lib_8c13b1ac
+0x8C13B4D4 _njCnkSimpleMultiPolygonEnv func library_00130
 0x8C13B70C njCnkSimpleMultiPolygon func library_00130 lib_8c13b70c
 0x8C13B8E8 njCnkSimpleMultiTextureClip func library_00130 lib_8c13b8e8
 0x8C13BD14 njCnkSimpleMultiTextureDiffClip func library_00130 lib_8c13bd14
@@ -4444,6 +5029,7 @@
 0x8C13C96C njCnkSimpleMultiTextureDiff func library_00130 lib_8c13c96c
 0x8C13CCF0 njCnkSimpleMultiTextureEnvClip func library_00130 lib_8c13ccf0
 0x8C13D104 njCnkSimpleMultiTextureEnv func library_00130 lib_8c13d104
+0x8C13D434 _njCnkSimpleMultiTextureEnv func library_00130
 0x8C13D670 njCnkSimpleMultiTexture func library_00130 lib_8c13d670
 0x8C13D8D4 njCnkSimpleMultiVertexVND8DepthQueue func library_00130 lib_8c13d8d4
 0x8C13DA8C njCnkSimpleMultiVertexVND8 func library_00130 lib_8c13da8c
@@ -4472,12 +5058,16 @@
 0x8C13FB00 kmiProcessVertex_12 func library_00130 lib_8c13fb00
 0x8C13FCC0 kmiProcessVertex_13 func library_00130 lib_8c13fcc0
 0x8C13FF40 kmiProcessVertex_14 func library_00130 lib_8c13ff40
+0x8C140166 kmiProcessVertex_15 func library_00130
+0x8C14016A kmiProcessVertex_16 func library_00130
+0x8C14016E kmiProcessVertex_17 func library_00130
 0x8C1401C0 kmiInitializeDMA func library_00140 lib_8c1401c0
 0x8C140222 kmiDMAHazardReset func library_00140 lib_8c140222
 0x8C1402E0 kmiDMAtoTARequest func library_00140 lib_8c1402e0
 0x8C140500 kmiExecuteDMAChain func library_00140 lib_8c140500
 0x8C140638 kmiQueryFinishDMA func library_00140 lib_8c140638
 0x8C1406C0 kmiWaitForFinishDMA func library_00140 lib_8c1406c0
+0x8C1406D6 kmiCh2DMAtoTA func library_00140
 0x8C140760 kmiFBreset func library_00140 lib_8c140760
 0x8C140820 kmiFBinit func library_00140 lib_8c140820
 0x8C140A00 kmiFBalloc func library_00140 lib_8c140a00
@@ -4486,6 +5076,7 @@
 0x8C140C20 kmiTXalloc func library_00140 lib_8c140c20
 0x8C140C74 kmiCBalloc func library_00140 func_8c140c74
 0x8C140CE0 kmiABSalloc func library_00140 lib_8c140ce0
+0x8C140D40 kmiMIPalloc func library_00140
 0x8C140DF2 kmiVQalloc func library_00140 lib_8c140df2
 0x8C140F3A kmiFBfree func library_00140 lib_8c140f3a
 0x8C141000 kmiFBfreeEx func library_00140 lib_8c141000
@@ -4518,8 +5109,10 @@
 0x8C142D1E lib_8c142d1e func library_00140
 0x8C142D40 lib_8c142d40 func library_00140
 0x8C142DA0 kmiResetBoard func library_00140 lib_8c142da0
+0x8C142DBE kmiCheckRenderer func library_00140
 0x8C142DC2 kmiInitializeDevice func library_00140 lib_8c142dc2
 0x8C1430E0 kmiInitializeFog func library_00140 lib_8c1430e0
+0x8C143134 kmiUnloadDevice func library_00140
 0x8C143160 kmiGetProfileInt func library_00140 lib_8c143160
 0x8C1431C0 kmiInitInterrupt func library_00140 lib_8c1431c0
 0x8C143210 lib_8c143210 func library_00140
@@ -4536,6 +5129,7 @@
 0x8C1441C0 kmiMemCopy8 func library_00140 lib_8c1441c0
 0x8C1441DE kmiMemCopy4 func library_00140 lib_8c1441de
 0x8C1441EE kmiPurgeCache func library_00140 lib_8c1441ee
+0x8C1441F4 kmiExCallBackFunc func library_00140
 0x8C144260 kmCreateFrameBufferSurface func library_00140 lib_8c144260
 0x8C144440 kmiGetDisplayData func library_00140 lib_8c144440
 0x8C144600 kmiModuleInitialize func library_00140 lib_8c144600
@@ -4546,6 +5140,8 @@
 0x8C144652 kmiCopyFromPVRMemory func library_00140 lib_8c144652
 0x8C1446A0 kmiCopyToFrameBuffer func library_00140 lib_8c1446a0
 0x8C144782 kmiCopyFromFrameBuffer func library_00140 lib_8c144782
+0x8C1447A6 kmiWriteRegisters func library_00140
+0x8C1447C6 kmiCopyTextureToTexture func library_00140
 0x8C144800 kmiRegisterPhIntHandler func library_00140 lib_8c144800
 0x8C144880 lib_8c144880 func library_00140
 0x8C1448BC lib_8c1448bc func library_00140
@@ -4555,8 +5151,12 @@
 0x8C145180 kmiInitializeTA func library_00140 lib_8c145180
 0x8C1451C6 kmiSetTAEnvironment func library_00140 lib_8c1451c6
 0x8C14544C kmiResetTA func library_00140 func_8c14544c
+0x8C145460 kmiFastTA func library_00140
+0x8C145464 kmiFastTADirect func library_00140
+0x8C145468 kmiVertexTransferTADirect func library_00140
 0x8C1454C0 lib_8c1454c0 func library_00140
 0x8C145660 kmiFBControl func library_00140 lib_8c145660
+0x8C145C22 kmiDACControl func library_00140
 0x8C145C60 lib_8c145c60 func library_00140
 0x8C145F40 kmiInitPAL func library_00140 lib_8c145f40
 0x8C146284 kmiInitNTSC func library_00140 lib_8c146284
@@ -4589,8 +5189,13 @@
 0x8C147C64 ADXB_ExecOneWav4 func library_00140 func_8c147c64
 0x8C147D94 ADXB_CheckWav func library_00140 lib_8c147d94
 0x8C147DC8 ADXB_ExecOneWav func library_00140 lib_8c147dc8
+0x8C147E00 ADXSJE_GetVersion func library_00140
+0x8C147E06 ADXSJE_GetVerStr func library_00140
+0x8C147E0C ADXSJE_GetInfo func library_00140
 0x8C147E5A adxsje_write68 func library_00140 lib_8c147e5a
+0x8C147F62 iirflt_init func library_00140
 0x8C147F6C iirflt_create func library_00140 lib_8c147f6c
+0x8C147F98 iirflt_destroy func library_00140
 0x8C147FAC iirflt_set_coef func library_00140 lib_8c147fac
 0x8C147FB6 iirflt_set_delay func library_00140 lib_8c147fb6
 0x8C147FC0 iirflt_get_delay func library_00140 lib_8c147fc0
@@ -4603,6 +5208,7 @@
 0x8C1480E4 pflt_put_sig func library_00140 lib_8c1480e4
 0x8C1481A8 pflt_calc_gain func library_00140 lib_8c1481a8
 0x8C1481F8 pflt_get_rsig func library_00140 lib_8c1481f8
+0x8C14820E pflt_get_rsig_q func library_00140
 0x8C148220 pflt_set_rsig_q func library_00140 lib_8c148220
 0x8C14822A adxsje_get_pcm_data func library_00140 lib_8c14822a
 0x8C148304 adxsje_calc_rsig func library_00140 lib_8c148304
@@ -4617,12 +5223,31 @@
 0x8C148D38 ADXSJE_Finish func library_00140 lib_8c148d38
 0x8C148D42 ADXSJE_Create func library_00140 lib_8c148d42
 0x8C148E96 ADXSJE_Destroy func library_00140 lib_8c148e96
+0x8C148ED6 ADXSJE_GetStat func library_00140
 0x8C148EDA ADXSJE_Start func library_00140 lib_8c148eda
 0x8C148F0C ADXSJE_Stop func library_00140 lib_8c148f0c
 0x8C148F12 ADXSJE_SetSfreq func library_00140 lib_8c148f12
+0x8C148F18 ADXSJE_SetHdInfoSize func library_00140
 0x8C148F1E ADXSJE_SetNumChan func library_00140 lib_8c148f1e
+0x8C148F24 ADXSJE_SetOutBps func library_00140
+0x8C148F2A ADXSJE_SetBlkSmpl func library_00140
+0x8C148F6C ADXSJE_SetBlkLen func library_00140
 0x8C148F72 ADXSJE_SetTotalNumSmpl func library_00140 lib_8c148f72
+0x8C148F7A ADXSJE_SetCof func library_00140
+0x8C148F80 ADXSJE_SetNumLoop func library_00140
+0x8C148F86 ADXSJE_SetLpInsNsmpl func library_00140
+0x8C148F8C ADXSJE_SetLpStartPos func library_00140
+0x8C148F92 ADXSJE_SetLpStartOfst func library_00140
+0x8C148F98 ADXSJE_SetLpEndPos func library_00140
+0x8C148F9E ADXSJE_SetLpEndOfst func library_00140
 0x8C148FA4 ADXSJE_SetConfigSfa func library_00140 lib_8c148fa4
+0x8C148FCC ADXSJE_GetEncDtLen func library_00140
+0x8C148FD0 ADXSJE_GetEncNumSmpl func library_00140
+0x8C148FD4 ADXSJE_SetEncPos func library_00140
+0x8C148FD8 ADXSJE_GetEncPos func library_00140
+0x8C148FDC ADXSJE_SetInSj func library_00140
+0x8C148FF4 ADXSJE_SetOutSj func library_00140
+0x8C148FF8 adxsje_encode_prep func library_00140
 0x8C149046 adxsje_encode_exec func library_00140 func_8c149046
 0x8C149088 ADXSJE_ExecHndl func library_00140 lib_8c149088
 0x8C149098 ADXSJE_ExecServer func library_00140 lib_8c149098
@@ -4630,6 +5255,7 @@
 0x8C1490DA ADXPD_Create func library_00140 lib_8c1490da
 0x8C149152 ADXPD_SetCoef func library_00140 lib_8c149152
 0x8C14916A ADXPD_Destroy func library_00140 lib_8c14916a
+0x8C14917E ADXPD_SetMode func library_00140
 0x8C149182 ADXPD_GetStat func library_00140 lib_8c149182
 0x8C149186 ADXPD_EntryMono func library_00140 lib_8c149186
 0x8C1491A4 ADXPD_EntrySte func library_00140 lib_8c1491a4
@@ -4640,18 +5266,39 @@
 0x8C1491FC adxpd_error func library_00140 lib_8c1491fc
 0x8C14921C ADXPD_ExecHndl func library_00140 lib_8c14921c
 0x8C1492B6 ADXPD_ExecServer func library_00140 func_8c1492b6
+0x8C1492EC UTY_CmpEqUint64 func library_00140
+0x8C149306 UTY_CmpEqSint64 func library_00140
+0x8C149320 UTY_CmpLeUint64 func library_00140
 0x8C149346 UTY_CmpLeSint64 func library_00140 lib_8c149346
+0x8C14937E UTY_CmpLtUint64 func library_00140
+0x8C1493A4 UTY_CmpLtSint64 func library_00140
+0x8C1493DC UTY_CmpPlSint64 func library_00140
+0x8C1493F6 UTY_CmpPzSint64 func library_00140
 0x8C149400 DCT_FzGetVerStr func library_00140 lib_8c149400
 0x8C149406 DCT_FzInit func library_00140 lib_8c149406
+0x8C14944A DCT_FzInitScanTbl func library_00140
 0x8C149464 DCT_FzInitPa func library_00140 lib_8c149464
 0x8C1494C6 lib_8c1494c6 func library_00140
 0x8C149510 MPSDEL_CheckDelim func library_00140 lib_8c149510
 0x8C1495A4 MPVBDEC_Init func library_00140 lib_8c1495a4
+0x8C1495DE mpvbdec_SetupIxa func library_00140
 0x8C149628 MPVCMC_Init func library_00140 lib_8c149628
 0x8C14964C mpvcmc_InitClip0255 func library_00140 lib_8c14964c
 0x8C149680 MPVCMC_InitObj func library_00140 lib_8c149680
+0x8C149696 mpvcmc_InitMcOiTa func library_00140
 0x8C1496F6 MPVCMC_InitMcOiRt func library_00140 lib_8c1496f6
 0x8C14972A MPVCMC_SetCcnt func library_00140 lib_8c14972a
+0x8C149768 MPVMDEC_IntraBlocks func library_00140
+0x8C14976C MPVMDEC_NintraBlocks func library_00140
+0x8C149770 mpvmdec_AwayIntraYblock func library_00140
+0x8C149774 mpvmdec_AwayIntraCblock func library_00140
+0x8C149778 mpvmdec_AwayNintraBlock func library_00140
+0x8C14977C MPVMMC_Intra func library_00140
+0x8C149780 MPVMMC_Forward func library_00140
+0x8C149784 MPVMMC_Backward func library_00140
+0x8C149788 MPVMMC_BiDirect func library_00140
+0x8C14978C MPVMMC_PpicSkipped func library_00140
+0x8C149790 MPVMMC_BpicSkipped func library_00140
 0x8C149794 MPVVLC_IsVlcSizErr func library_00140 lib_8c149794
 0x8C149798 MPVVLC_Init func library_00140 lib_8c149798
 0x8C1497E0 mpvvlc_InitMbai func library_00140 func_8c1497e0
@@ -4669,6 +5316,7 @@
 0x8C14A4FA mpvvlc_InitDcSizY func library_00140 lib_8c14a4fa
 0x8C14A572 mpvvlc_InitDcSizC func library_00140 lib_8c14a572
 0x8C14A5F4 mpvvlc_InitIntRunLevel func library_00140 lib_8c14a5f4
+0x8C14A784 mpvvlc_InitRunLevel func library_00140
 0x8C14A788 mpvvlc_SetDflPtr func library_00140 lib_8c14a788
 0x8C14A8B8 mpvvlc_SetupVlc func library_00140 lib_8c14a8b8
 0x8C14A8D2 mpvvlc_SetVlcRunLevel func library_00140 lib_8c14a8d2
@@ -4743,6 +5391,7 @@
 0x8C14B976 mwSndBufCreate func library_00140 lib_8c14b976
 0x8C14B99E mwSndBufDestroy func library_00140 lib_8c14b99e
 0x8C14B9A4 mwSndBufGetNo func library_00140 lib_8c14b9a4
+0x8C14B9A8 mwSndBufSetNo func library_00140
 0x8C14B9B4 sdHostCmdPrimBufFlush func library_00140 lib_8c14b9b4
 0x8C14BA28 sdHostCmdPrimBufFlushCallback func library_00140 lib_8c14ba28
 0x8C14BABC sdHostCmdPrimBufSet func library_00140 lib_8c14babc
@@ -4763,9 +5412,14 @@
 0x8C14C480 sdPstmGetCurAdrMw func library_00140 lib_8c14c480
 0x8C14C48C sdPstmOpenPortMw func library_00140 lib_8c14c48c
 0x8C14C728 sdPstmPlayMw func library_00140 lib_8c14c728
+0x8C14C754 sdPstmResetPrmMw func library_00140
 0x8C14C760 sdPstmSetBasePrmMw func library_00140 lib_8c14c760
+0x8C14C79C sdPstmSetDrctLevMw func library_00140
+0x8C14C7A8 sdPstmSetFxChMw func library_00140
 0x8C14C7B4 sdPstmSetPanMw func library_00140 lib_8c14c7b4
+0x8C14C7C0 sdPstmSetPitchMw func library_00140
 0x8C14C7CC sdPstmSetUseChMw func library_00140 lib_8c14c7cc
+0x8C14C7D8 sdPstmSetVolMw func library_00140
 0x8C14C7E4 sdPstmStopMw func library_00140 lib_8c14c7e4
 0x8C14C7F0 syIntChkDump func library_00140 lib_8c14c7f0
 0x8C14CA28 syIntAdrChk_dumpline func library_00140 lib_8c14ca28
@@ -4783,6 +5437,12 @@
 0x8C14CF76 lib_8c14cf76 func library_00140
 0x8C14CF98 buFbrExit func library_00140 func_8c14cf98
 0x8C14CFC4 buFbrDestroyServer func library_00140 lib_8c14cfc4
+0x8C14D002 buFbrEndFiber func library_00140
+0x8C14D03C buFbrKillFiber func library_00140
+0x8C14D06A buFbrKillFiberLevel func library_00140
+0x8C14D0AE buFbrWakeupFiber func library_00140
+0x8C14D0CA buFbrSleepFiber func library_00140
+0x8C14D108 buFbrSleepVFiber func library_00140
 0x8C14D10C buFbrExecFiberServer func library_00140 lib_8c14d10c
 0x8C14D1EC syBtFlGetInfo func library_00140 lib_8c14d1ec
 0x8C14D200 syBtFlRead func library_00140 lib_8c14d200
@@ -4834,9 +5494,13 @@
 0x8C1577B0 njCnkSimplePolygonDbClip func library_00150 lib_8c1577b0
 0x8C157B04 njCnkSimplePolygonDb func library_00150 lib_8c157b04
 0x8C157D90 njCnkSimplePolygonEnvClip func library_00150 lib_8c157d90
+0x8C15809C _njCnkSimplePolygonEnvClip func library_00150
 0x8C158308 njCnkSimplePolygonEnvDbClip func library_00150 lib_8c158308
+0x8C1589A8 _njCnkSimplePolygonEnvDbClip func library_00150
 0x8C158D4C njCnkSimplePolygonEnvDb func library_00150 lib_8c158d4c
+0x8C1590D0 _njCnkSimplePolygonEnvDb func library_00150
 0x8C159394 njCnkSimplePolygonEnv func library_00150 lib_8c159394
+0x8C1595F8 _njCnkSimplePolygonEnv func library_00150
 0x8C1597E4 njCnkSimplePolygon func library_00150 lib_8c1597e4
 0x8C159994 njCnkSimpleTextureBumpClip func library_00150 lib_8c159994
 0x8C159E7C njCnkSimpleTextureBumpNearClip func library_00150 lib_8c159e7c
@@ -4849,15 +5513,24 @@
 0x8C15B1E8 njCnkSimpleTextureD8EnvDbClip func library_00150 lib_8c15b1e8
 0x8C15B45C njCnkSimpleTextureD8EnvDb func library_00150 lib_8c15b45c
 0x8C15B5D0 njCnkSimpleTextureD8Env func library_00150 lib_8c15b5d0
+0x8C15B80C _njCnkSimpleTextureD8Env func library_00150
 0x8C15B9E0 njCnkSimpleTextureD8 func library_00150 lib_8c15b9e0
 0x8C15BBA0 njCnkSimpleTextureDbClip func library_00150 lib_8c15bba0
 0x8C15BF5C njCnkSimpleTextureDb func library_00150 lib_8c15bf5c
 0x8C15C22C njCnkSimpleTextureEnvClip func library_00150 lib_8c15c22c
+0x8C15C548 _njCnkSimpleTextureEnvClip func library_00150
 0x8C15C7B8 njCnkSimpleTextureEnvDbClip func library_00150 lib_8c15c7b8
+0x8C15CE6C _njCnkSimpleTextureEnvDbClip func library_00150
 0x8C15D214 njCnkSimpleTextureEnvDb func library_00150 lib_8c15d214
+0x8C15D5A8 _njCnkSimpleTextureEnvDb func library_00150
 0x8C15D874 njCnkSimpleTextureEnv func library_00150 lib_8c15d874
+0x8C15DAE0 _njCnkSimpleTextureEnv func library_00150
 0x8C15DCD8 njCnkSimpleTexture func library_00150 lib_8c15dcd8
 0x8C15DED0 njCnkSimpleVertexSHVN func library_00150 lib_8c15ded0
+0x8C15DF70 njCnkSimpleVertexSHV func library_00150
+0x8C15DFDC njCnkSimpleVertexV1 func library_00150
+0x8C15E048 njCnkSimpleVertexVD8 func library_00150
+0x8C15E0B4 njCnkSimpleVertexVI func library_00150
 0x8C15E14C njCnkSimpleVertexVN1 func library_00150 lib_8c15e14c
 0x8C15E1F4 njCnkSimpleVertexVND8 func library_00150 lib_8c15e1f4
 0x8C15E288 njCnkSimpleVertexVNI func library_00150 lib_8c15e288
@@ -4869,6 +5542,7 @@
 0x8C15E7D4 njCnkSimpleVertexVN func library_00150 lib_8c15e7d4
 0x8C15E878 njCnkSimpleVertexVS4 func library_00150 lib_8c15e878
 0x8C15E940 njCnkSimpleVertexVS5 func library_00150 lib_8c15e940
+0x8C15E9E8 njCnkSimpleVertexV func library_00150
 0x8C15EA54 njCnkSimpleMultiPolygonNearClip func library_00150 lib_8c15ea54
 0x8C15EE08 njCnkSimpleMultiTextureDiffEnvNearClip func library_00150 lib_8c15ee08
 0x8C15F3A0 njCnkSimpleMultiTextureDiffNearClip func library_00150 lib_8c15f3a0
@@ -4904,6 +5578,7 @@
 0x8C161D4E syIntAdrChk_prints func library_00160 lib_8c161d4e
 0x8C161D84 syIntAdrChk_printh func library_00160 lib_8c161d84
 0x8C161DC0 njCnkEasyBumpLight func library_00160 lib_8c161dc0,njCnkSimpleBumpLight
+0x8C161EAA njCnkSetEasyBumpLightColor func library_00160
 0x8C161F3C njCnkSimplePolygonD8DbNearClip func library_00160 lib_8c161f3c
 0x8C162354 njCnkSimplePolygonD8NearClip func library_00160 lib_8c162354
 0x8C1627BC njCnkSimplePolygonDbNearClip func library_00160 lib_8c1627bc
@@ -5639,15 +6314,21 @@
 0x8C172E64 MPVCMC_BpicSkipped func library_00170 lib_8c172e64
 0x8C172EA6 mpvcmc_CalcOfs func library_00170 lib_8c172ea6
 0x8C172EF4 mpvcmc_CalcMv func library_00170 lib_8c172ef4
+0x8C172F0C DCTAFZ_SparseDc func library_00170
 0x8C172F58 DCTAFZ_DenseCbp func library_00170 lib_8c172f58
 0x8C17323C MPVABDEC_IntraBlock func library_00170 lib_8c17323c
 0x8C1732DC MPVABDEC_NintraBlock func library_00170 lib_8c1732dc
+0x8C173490 mpvabdec_IntraAc func library_00170
 0x8C17360C MPVABDEC_EraseBlock6 func library_00170 lib_8c17360c
 0x8C173664 MPVACMC_OutputIntra6blk func library_00170 lib_8c173664
 0x8C173728 MPVACMC_OneMakeMbTaSub func library_00170 lib_8c173728
 0x8C173814 MPVACMC_OutputMbRfb func library_00170 lib_8c173814
 0x8C173A7C MPVACMC_BiMakeMbTaSub func library_00170 lib_8c173a7c
+0x8C173C50 MPVACMC_PpicSkipBlk func library_00170
+0x8C173CB4 MPVAMC_OneRef1 func library_00170
 0x8C173CC8 MPVAMC_OneRef1Byte func library_00170 lib_8c173cc8
+0x8C173D18 MPVAMC_OneRef1Word func library_00170
+0x8C173D40 MPVAMC_OneRef1Long func library_00170
 0x8C173D94 MPVAMC_OneRefV2 func library_00170 lib_8c173d94
 0x8C173E38 MPVAMC_OneRefH2 func library_00170 lib_8c173e38
 0x8C173EDC MPVAMC_OneRef4 func library_00170 lib_8c173edc

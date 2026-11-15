@@ -205,7 +205,8 @@ def classify(img, funcs, regions, txt=None, hidden_regions=None, overrides=None)
         if not new:
             break
         extra += new
-    hidden = find_hidden(img, cls, tables, trace, bounds, hidden_regions or [], txt or {}, overrides or {})
+    hidden = find_hidden(img, cls, tables, trace, bounds, hidden_regions or [], txt or {}, overrides or {},
+                         [b for b, e, m in extra])
     return cls, tables, extra, hidden
 
 
@@ -222,7 +223,60 @@ def _pop(op):
         op & 0xF0FF == 0xF0F9
 
 
-def find_hidden(img, cls, tables, trace, bounds, regions, txt, overrides):
+def _frame_epilogue(img, f):
+    """The epilogue SHC pairs with the prologue of the function at f (normalised: the pc-relative
+    displacement of `mov.w #big,r1` dropped): push rN -> pop rN, sts.l pr -> lds.l pr,
+    add #-n -> add #n, mov.w #big,r1; sub r1,r15 -> mov.w; add r1,r15, fmov push -> pop; then
+    rts; nop."""
+    pops, a = [], f
+    while True:
+        op = img.u16(a)
+        if op & 0xFF0F == 0x2F06:                         # mov.l rN,@-r15
+            pops.append(0x60F6 | (op & 0xF0) << 4)
+        elif op == 0x4F22:                                # sts.l pr,@-r15
+            pops.append(0x4F26)
+        elif op & 0xFF0F == 0xFF0B:                       # fmov.s frN,@-r15
+            pops.append(0xF0F9 | (op & 0xF0) << 4)
+        elif op >> 8 == 0x7F and op & 0x80:               # add #-n,r15
+            pops.append(0x7F00 | (-((op & 0xFF) - 256)) & 0xFF)
+        elif op >> 8 == 0x91 and img.u16(a + 2) == 0x3F18:  # mov.w #n,r1; sub r1,r15
+            pops.append(0x3F1C); pops.append(0x9100); a += 2
+        else:
+            break
+        a += 2
+    return pops[::-1] + [0x000B, 0x0009]
+
+
+def _empty_fn(img, cls, run, p, a, mod, fstart):
+    """`rts; nop` at p (inside the unreached run [run, a) of the function starting at fstart)
+    is an empty function `void f(void) {}` unless it is that function's dead epilogue. SHC emits
+    a dead epilogue (explicit trailing `return`) as the frame teardown that matches the
+    prologue + rts + nop, right after the code or after the literal pool dumped there (pool
+    words loaded with mova are not classified, so the run can start inside a pool). So the
+    halfwords ending at p+4 are a dead epilogue when they equal _frame_epilogue(fstart) and no rts
+    of the run comes before them. Anything else -- a second rts/nop after a dead epilogue, a bare
+    rts/nop after a framed function's code or pool -- is an empty function (master_0481c4,
+    menu3_063df0, pad_064ec0, sys_071984). The SDK runtime (hand asm) is skipped."""
+    if mod == 'crt' or p + 2 >= a or img.u16(p) != 0x000B or img.u16(p + 2) != 0x0009:
+        return False
+
+    x = run - 2                         # the enclosing function's last traced rts
+    while x > fstart and not (cls.get(x) == 'insn' and img.u16(x) == 0x000B):
+        x -= 2
+    if img.u16(x + 2) != 0x0009:
+        return False                    # delay slot filled: optimised code (pos_parse), not SHC -optimize=0
+
+    def norm(z):                        # pc-relative displacement of mov.w #big,r1 differs per copy
+        return img.u16(z) & 0xFF00 if img.u16(z) >> 8 == 0x91 else img.u16(z)
+    want = _frame_epilogue(img, fstart)
+    ws = p + 4 - 2 * len(want)
+    if ws >= run and [norm(z) for z in range(ws, p + 4, 2)] == want and \
+            0x000B not in [img.u16(z) for z in range(run, ws, 2)]:
+        return False                    # the dead epilogue
+    return True
+
+
+def find_hidden(img, cls, tables, trace, bounds, regions, txt, overrides, extra_starts=()):
     """Functions hidden inside another function's extent (functions.csv missed them): SHC never
     emits unreachable code except a dead epilogue (`return` at the end of a function), so code
     that the enclosing function's control flow does not reach, after its rts/bra + delay slot
@@ -234,7 +288,9 @@ def find_hidden(img, cls, tables, trace, bounds, regions, txt, overrides):
       * traces cleanly: every path ends in rts inside the extent, decodes, and never runs into
         the enclosing function's code or literal pools.
     Repeats until nothing new turns up (a hidden function's pool can hide the next one).
-    Returns [(address, end of its region, module, tier)] with tier call|prologue|leaf|override."""
+      * or it is an empty function: an unreached `rts; nop` that is not a dead epilogue
+        (_empty_fn; tier `empty`).
+    Returns [(address, end of its region, module, tier)] with tier call|prologue|leaf|empty|override."""
     refs = set()
     for a, c in list(cls.items()):
         if c == 'insn':
@@ -250,8 +306,10 @@ def find_hidden(img, cls, tables, trace, bounds, regions, txt, overrides):
             if 0x8C010000 <= v < 0x8C078468 and not v & 1:
                 refs.add(v)
     out = []
+    empties = False                    # empty functions last: they need every enclosing function's start
     while True:
         new = []
+        fstarts = sorted({b[0] for b in bounds} | set(extra_starts) | {h[0] for h in out})
         for start, end, mod in bounds:
             if not (0x8C010000 <= start < 0x8C078468):
                 continue
@@ -266,7 +324,9 @@ def find_hidden(img, cls, tables, trace, bounds, regions, txt, overrides):
                 for p in range(run, a, 2):
                     op = img.u16(p)
                     tier = 'override' if p in overrides else 'call' if p in refs else \
-                        'prologue' if is_prologue(op) else 'leaf' if lead and not _epi(op) else None
+                        'prologue' if is_prologue(op) else 'leaf' if lead and not _epi(op) else \
+                        'empty' if empties and _empty_fn(img, cls, run, p, a, mod, max(
+                            f for f in fstarts if f <= run)) else None
                     if not _epi(op):
                         lead = False
                     if not tier:
@@ -289,7 +349,10 @@ def find_hidden(img, cls, tables, trace, bounds, regions, txt, overrides):
                     new.append((p, end, mod, tier))
                     break
         if not new:
-            break
+            if empties:
+                break
+            empties = True
+            continue
         out += new
     return out
 
@@ -674,9 +737,23 @@ def main():
     overrides = read_hidden_overrides(root)
     cls, tables, extra, hidden = classify(img, funcs, code_regions, txt,
                                           [(s, e) for n, s, e, k in REGIONS if k == 'data'], overrides)
-    if extra or hidden:
+    # SDK functions identified byte for byte (config/lib_symbols.csv, exact/masked) that start
+    # inside another library function's extent (e.g. njPrintColor = njPrintSize+0xC, which game
+    # code calls): a function start of their own (a label in the library unit; the classification
+    # is left as it is), so references get the SDK name
+    have = {f[0] for f in funcs} | {b for b, e, m in extra} | {b for b, e, m, t in hidden}
+    sdk_inner = []
+    for r in csv.DictReader(open(os.path.join(root, 'config', 'lib_symbols.csv'))):
+        x = int(r['address'], 16)
+        if r['match_kind'] in ('exact', 'masked') and x not in have and not x & 1 and \
+                any(rs <= x < e and n != 'game_text' for rs, e, n in code_regions) and \
+                cls.get(x) in (None, 'insn'):
+            have.add(x)
+            sdk_inner.append((x, None, r['name'], next(f[3] for f in reversed(funcs) if f[0] < x)))
+    if extra or hidden or sdk_inner:
         allf = sorted(funcs + [(b, None, 'func_%08x' % b, mod) for b, e, mod in extra] +
-                      [(b, None, overrides.get(b) or '%s_%06x' % (mod, b & 0xFFFFFF), mod) for b, e, mod, t in hidden])
+                      [(b, None, overrides.get(b) or '%s_%06x' % (mod, b & 0xFFFFFF), mod) for b, e, mod, t in hidden] +
+                      sdk_inner)
         funcs = [(s, allf[i + 1][0] if i + 1 < len(allf) and any(rs <= allf[i + 1][0] < re_ and rs <= s < re_
                   for rs, re_, n in code_regions) else next(re_ for rs, re_, n in code_regions if rs <= s < re_), nm, mod)
                  for i, (s, e, nm, mod) in enumerate(allf)]
