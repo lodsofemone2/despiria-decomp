@@ -246,6 +246,24 @@ extern s16 B_8C2EC7AC;
 extern s16 battle_b_8C2EB9B0[];
 extern s16 battle_b_8C2EB9C0;
 extern s16 battle_b_8C2EB9BC;
+/* 8C2EB9E0: battle id, a battle-globals member (address re-fetched at each access) */
+typedef struct BtlGlobB9E0 {
+    s32 id;
+} BtlGlobB9E0;
+extern BtlGlobB9E0 battle_b_8C2EB9E0;
+extern s16 battle_b_8C2EDB4E;            /* enemy party id */
+extern s32 B_8C2EDB54;                   /* money reward */
+extern f32 B_8C2EDB74;                   /* victory fade */
+extern s16 battle_b_8C2EDDD6;            /* dropped item */
+extern char battle_b_8C2EDDDE[20];       /* dropped item name */
+
+/* enemy party record (92 bytes), *battle_b_8C6F4880 */
+typedef struct BtlParty {
+    u8  unk_00[0x4A];
+    s16 drops[3];                /* 0x4A */
+    u8  unk_50[0x0C];
+} BtlParty;
+extern BtlParty *battle_b_8C6F4880;
 /* 8C2EBA54: a battle-globals member (the ROM re-fetches its address at every access) */
 typedef struct BtlGlobA54 {
     Task *fx;                    /* 8C2EBA54 */
@@ -390,6 +408,9 @@ s32 battle_02f122(s32 a, s32 b);
 s16 text_center_x(char *s, s32 a, s32 w, s32 size);
 void battle_0419b2(Task *t);
 void battle_st_end(Task *t);
+void battle_st_rewards(Task *t);
+void gd_money_add(int n);
+void gd_item_add(int id, int n);
 s32 file_065d5c(void);
 void task_kill(Task *t);
 void gamedata_04b61a(s32 hp, u32 status, s32 exp);
@@ -2255,7 +2276,94 @@ void battle_st_escape(Task *t)
     gamedata_04b61a(g_battle_units[0].hp, g_battle_units[0].status, g_battle_units[0].exp);
     t->update = battle_st_end;
 }
-void battle_st_victory(Task * p0) { } /* STUB 0x8C04200C 1364 bytes */
+/* NEAR: instructions match; battle_044404 is a bsr while stubs sit between. */
+void battle_st_victory(Task *t)
+{
+    BtlEscWork *work;
+    s32 i;
+    s32 unused_04;
+    s32 r;
+
+    work = t->work;
+    battle_b_8C2EB9BC = 0;
+    if (file_065d5c() == 0) return;
+    for (i = 4; i < 6; i++) {
+        if (!(g_battle_units[i].status & 1)) {
+            g_battle_units[i].state = 4;
+            g_battle_units[i].status = 1;
+        }
+    }
+    if (((BtlFx *)work->panel->obj)->alpha > 0.0f) return;
+    for (i = 0; i < 2; i++) {
+        if (g_battle_units[3].active[i] == -1) continue;
+        if (work->gauge[i] && work->gauge[i]->kill != 1
+            && ((BtlFx *)work->gauge[i]->obj)->alpha > 0.0f) return;
+    }
+    if (B_8C2EDB74 >= 1.0f) {
+        for (i = 3; i < 6; i++) task_kill((Task *)g_battle_units[i].f_190);
+    }
+    if ((B_8C2EDB74 -= 0.01f) > 0.0f) return;
+    task_kill(work->panel);
+    for (i = 0; i < 2; i++) task_kill(work->gauge[i]);
+    if (battle_b_8C2EBA54.fx) task_kill(battle_b_8C2EBA54.fx);
+    battle_044404(g_battle_units, &g_battle_units[1], 0, 0);
+    battle_044404(g_battle_units, &g_battle_units[2], 1, 0);
+    battle_044404(g_battle_units, &g_battle_reserve_party[0], 0, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[1], 1, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[2], 2, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[3], 3, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[4], 4, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[5], 5, 1);
+    if (battle_b_8C2EB9E0.id != 34 && battle_b_8C2EB9E0.id != 42 && battle_b_8C2EB9E0.id != 110) {
+        gd_money_add(B_8C2EDB54);
+        t->update = battle_st_rewards;
+        battle_b_8C2EDDD6 = -1;
+        memset(battle_b_8C2EDDDE, 0, 20);
+        switch (g_battle_units[0].mood) {
+        case 1:
+            break;
+        case 2:
+            r = battle_rand_percent(0, 100);
+            if (r < 5) {
+                r = battle_rand_percent(0, 3);
+                battle_b_8C2EDDD6 = battle_b_8C6F4880[battle_b_8C2EDB4E].drops[r];
+                gd_item_add(battle_b_8C2EDDD6, 1);
+                strcpy(battle_b_8C2EDDDE, (char *)g_itemdata[battle_b_8C2EDDD6].name);
+            }
+            break;
+        case 3:
+            r = battle_rand_percent(0, 100);
+            if (r < 10) {
+                r = battle_rand_percent(0, 3);
+                battle_b_8C2EDDD6 = battle_b_8C6F4880[battle_b_8C2EDB4E].drops[r];
+                gd_item_add(battle_b_8C2EDDD6, 1);
+                strcpy(battle_b_8C2EDDDE, (char *)g_itemdata[battle_b_8C2EDDD6].name);
+            }
+            break;
+        case 4:
+            r = battle_rand_percent(0, 100);
+            if (r < 50) {
+                r = battle_rand_percent(0, 3);
+                battle_b_8C2EDDD6 = battle_b_8C6F4880[battle_b_8C2EDB4E].drops[r];
+                gd_item_add(battle_b_8C2EDDD6, 1);
+                strcpy(battle_b_8C2EDDDE, (char *)g_itemdata[battle_b_8C2EDDD6].name);
+            }
+            break;
+        case 5:
+            r = battle_rand_percent(0, 3);
+            battle_b_8C2EDDD6 = battle_b_8C6F4880[battle_b_8C2EDB4E].drops[r];
+            gd_item_add(battle_b_8C2EDDD6, 1);
+            strcpy(battle_b_8C2EDDDE, (char *)g_itemdata[battle_b_8C2EDDD6].name);
+            break;
+        }
+        g_battle_units[0].status = battle_044560(g_battle_units);
+        gamedata_04b61a(g_battle_units[0].hp, g_battle_units[0].status, g_battle_units[0].exp);
+    } else {
+        g_battle_units[0].status = battle_044560(g_battle_units);
+        gamedata_04b61a(g_battle_units[0].hp, g_battle_units[0].status, g_battle_units[0].exp);
+        t->update = battle_st_end;
+    }
+}
 void battle_st_rewards(Task * p0) { } /* STUB 0x8C042560 644 bytes */
 void battle_st_rewards_show(Task * p0) { } /* STUB 0x8C0427E4 1104 bytes */
 void battle_st_rewards_items(Task * p0) { } /* STUB 0x8C042C34 1192 bytes */
