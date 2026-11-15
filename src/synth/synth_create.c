@@ -51,12 +51,21 @@ typedef struct SynWork {
 
 /* model object (task->obj) */
 typedef struct ModelObj {
-    u8    unk_00[0x5C];
+    u8    unk_00[0x4C];
+    f32   alpha;                 /* 0x4C */
+    u8    unk_50[0xC];
     s32   visible;               /* 0x5C */
 } ModelObj;
 
+/* {family, score} pair sorted by util_073b74 (synth_052160) */
+typedef struct SynRank {
+    s32   family;
+    f32   score;
+} SynRank;
+
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
+extern s32 D_8C08B3B0[];                 /* per-family score bias (synth_052160) */
 
 void *memset(void *dst, int c, unsigned long n);
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
@@ -80,6 +89,11 @@ void model_set_pos(void *obj, float x, float y, float z);
 void tex_slot_free(s32 slot);
 void pad_064f0c(void);
 float dennou_058264(void);
+Task *model_create(Vec3f pos, float scale, s32 flags);
+s32 util_0745f8(s32 *genes);
+void util_073b74(s32 a, s32 n, void *list);
+s32 util_0745ce(s32 id, s32 n);
+s32 gamedata_04be6e(s32 id);
 float dennou_058270(void);
 void model_slot_free(s32 slot);
 
@@ -267,8 +281,76 @@ s32 synth_051fca(s32 *genes)
     }
     return sum;
 }
-void synth_052012(void) { } /* STUB 0x8C052012 334 bytes */
-void synth_052160(void) { } /* STUB 0x8C052160 420 bytes */
+s32 synth_052012(void)
+{
+    Task *obj;
+    Vec3f pos;
+
+    if (g_synth_work->load_handle) {
+        if (file_load_done(g_synth_work->load_handle) == 1) {
+            if (g_synth_work->side_view == 0) {
+                pos.x = 0.0f;
+                pos.y = 0.0f;
+                pos.z = -30.0f;
+                g_synth_work->mind_model_task = obj = model_create(pos, 1.0f, 0);
+                obj->scale.x = 1.5f;
+                obj->scale.y = 1.5f;
+                obj->scale.z = 1.5f;
+            } else {
+                pos.x = -8.5f;
+                pos.y = 1.0f;
+                pos.z = -5.0f;
+                g_synth_work->mind_model_task = obj = model_create(pos, 1.0f, 0);
+                obj->scale.x = 1.0f;
+                obj->scale.y = 1.0f;
+                obj->scale.z = 1.0f;
+            }
+            ((ModelObj *)obj->obj)->alpha = 1.0f;
+            g_synth_work->load_handle = 0;
+        } else {
+            return 0;
+        }
+    }
+    return 1;
+}
+s32 synth_052160(s32 *genes)
+{
+    s32 i;
+    s32 n;
+    s32 id;
+    s32 r;
+    SynRank rank[5];
+
+    memset(rank, 0, sizeof(rank));
+    id = util_0745f8(genes);
+    for (i = 0; i < 12; i++) {
+        rank[i / 3].family = i / 3;
+        rank[i / 3].score -= (float)genes[i];
+    }
+    rank[4].family = -1;
+    util_073b74(0, 4, rank);
+    n = 1;
+    for (i = 0; i < 11; i++) {
+        if (rank[i].score == rank[i + 1].score) {
+            n++;
+        } else {
+            break;
+        }
+    }
+    if (n > 1) {
+        for (i = 0; i < n; i++) {
+            rank[i].score += (float)D_8C08B3B0[rank[i].family];
+        }
+        util_073b74(0, n, rank);
+    }
+    for (i = 0; i < n; i++) {
+        r = util_0745ce(id, rank[i].family + 12);
+        if (!gamedata_04be6e(r)) {
+            return r;
+        }
+    }
+    return util_0745ce(id, rank[0].family + 12);
+}
 void synth_052304(void) { } /* STUB 0x8C052304 144 bytes */
 void synth_052394(void) { } /* STUB 0x8C052394 68 bytes */
 void synth_0523d8(void) { } /* STUB 0x8C0523D8 588 bytes */
