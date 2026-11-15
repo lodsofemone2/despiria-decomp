@@ -2591,8 +2591,59 @@ void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr)
 {
     draw_sprite_uv(q, tex, z, 0, attr, attr, attr, attr);
 }
-void func_8c01754a(void) { } /* STUB 0x8C01754A 366 bytes */
-void draw_line(u32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { } /* STUB 0x8C0176B8 200 bytes */
+/* a line through the point at t between the ends, coloured c0 / c1 / c2 */
+void func_8c01754a(int x0, int y0, int x1, int y1, float z, float t, Uint32 c0, Uint32 c1, Uint32 c2)
+{
+    NJS_POINT2COL pc;
+    NJS_POINT2 pts[3];
+    NJS_COLOR cols[3];
+    int i;
+    Uint32 attr;
+    int mx;
+    int my;
+
+    pc.p = pts;
+    pc.col = cols;
+    pc.tex = 0;
+    pc.num = 3;
+    i = 0;
+    mx = ((float)x1 - x0) * t + x0;
+    my = ((float)y1 - y0) * t + y0;
+    pts[i].x = x0;
+    pts[i].y = y0;
+    cols[i++].color = c0;
+    pts[i].x = mx;
+    pts[i].y = my;
+    cols[i++].color = c1;
+    pts[i].x = x1;
+    pts[i].y = y1;
+    cols[i++].color = c2;
+    attr = 66;
+    njDrawLine2D(&pc, pc.num, z, attr);
+}
+
+void draw_line(int x0, int y0, int x1, int y1, float z, Uint32 c0, Uint32 c1)
+{
+    NJS_POINT2COL pc;
+    NJS_POINT2 pts[2];
+    NJS_COLOR cols[2];
+    int i;
+    Uint32 attr;
+
+    pc.p = pts;
+    pc.col = cols;
+    pc.tex = 0;
+    pc.num = 2;
+    i = 0;
+    pts[i].x = x0;
+    pts[i].y = y0;
+    cols[i++].color = c0;
+    pts[i].x = x1;
+    pts[i].y = y1;
+    cols[i++].color = c1;
+    attr = 64;
+    njDrawLine2D(&pc, pc.num, z, attr);
+}
 void draw_window_frame(u32 p0, s32 * p1, s32 p2, s32 p3) { } /* STUB 0x8C017780 1044 bytes */
 void draw_window_frame_inset(u32 p0, s32 * p1, s32 p2, s32 p3) { } /* STUB 0x8C017B94 70 bytes */
 void sprite_anim_update2(s32 p0) { } /* STUB 0x8C017BDA 106 bytes */
