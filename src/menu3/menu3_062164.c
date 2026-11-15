@@ -99,9 +99,7 @@ typedef struct PtEntry {
 
 typedef struct PtWork {
     PtEntry ent[7];              /* 0x00 */
-    int f38;                     /* 0x38 */
-    int f3c;                     /* 0x3C */
-    int f40;                     /* 0x40 */
+    int sel[3];                  /* 0x38: cursors: main menu, mind list, yes/no */
     int f44;                     /* 0x44 */
     float f48;                   /* 0x48 */
     float f4c;                   /* 0x4C */
@@ -131,6 +129,8 @@ extern char *D_8C08B9BC[];
 extern char D_8C07A1A0[];
 extern char *D_8C08B9C0[];
 extern char D_8C07A1A8[];
+extern short B_8C2EDFBE;
+extern int B_8C2EDFB0;
 extern u8 B_8C2EDF90;            /* button config: one byte per action, 9 bytes */
 extern u8 B_8C2EDF91;
 extern u8 B_8C2EDF92;
@@ -214,6 +214,14 @@ void pad_064800(Task *task);
 void pad_064938(Task *task);
 void pad_064224(void);
 void menu3_063db4(Task *task);
+void pad_064a70(Task *task);
+void pad_06437e(void);
+void pad_064528(int item);
+void menu3_063f8c(void);
+void menu_draw_mind_card(int a, MindRecord *mind, int b);
+void menu_05ae08(int a, s16 *abil);
+int gamedata_04d200(void);
+void gd_money_add(int n);
 void menu_059518(M3Rect *rect, int style, u32 color, float alpha);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
@@ -1101,7 +1109,7 @@ int menu3_063f5c(void)
     }
     return v;
 }
-/* NEAR 11: one register at `if (B_8C2EF54C->f38 == 0)` (ROM evicts y's r2, ours x's r1; same
+/* NEAR 11: one register at `if (B_8C2EF54C->sel[0] == 0)` (ROM evicts y's r2, ours x's r1; same
  * kind as 063b00), the rest is pool placement. Tried short/long/unsigned w, h; as file head. */
 void menu3_063f8c(void)
 {
@@ -1123,11 +1131,11 @@ void menu3_063f8c(void)
     x = 320 - w / 2;
     y = 240 - h / 2;
     z = -10;
-    if (B_8C2EF54C->f38 == 0) {
+    if (B_8C2EF54C->sel[0] == 0) {
         val = menu3_063f5c();
         i = 0;
     } else {
-        i = B_8C2EF54C->ent[B_8C2EF54C->f3c].id;
+        i = B_8C2EF54C->ent[B_8C2EF54C->sel[1]].id;
         val = menu3_063ef4(g_minds[i].id);
         i = 1;
     }
@@ -1148,7 +1156,7 @@ void menu3_063f8c(void)
     print_text_desc(D_8C08B9BC[0], &desc);
     desc.y += 24.0f;
     draw_ascii_string(D_8C07A1A0, 272, desc.y, z, -1);
-    cur = B_8C2EF54C->f40;
+    cur = B_8C2EF54C->sel[2];
     menu_058c26(cur * 56 + 272, desc.y, z - 1, 48, 24);
     rect.x0 = x;
     rect.y0 = y;
@@ -1192,7 +1200,7 @@ void pad_064224(void)
     if (f != 1.0f) {
         return;
     }
-    menu_058c26(x, B_8C2EF54C->f38 * 24 + y, z - 2, 144, 24);
+    menu_058c26(x, B_8C2EF54C->sel[0] * 24 + y, z - 2, 144, 24);
     n = 2;
     desc.x = x;
     desc.y = y;
@@ -1239,7 +1247,7 @@ void pad_06437e(void)
     }
     x += 12;
     y += 12;
-    menu_058c26(x, y + B_8C2EF54C->f3c * 24, z - 1, 168, 24);
+    menu_058c26(x, y + B_8C2EF54C->sel[1] * 24, z - 1, 168, 24);
     desc.x = x;
     desc.y = y;
     desc.z = z;
@@ -1310,11 +1318,11 @@ void pad_0645f8(Task *task)
         v = 255.0f - B_8C2EF54C->f48 * 150.0f;
         objdraw_04e0f4(v << 16 | v << 8 | v | 0xFF000000);
     }
-    menu_05890c(&B_8C2EF54C->f38, 3, 0, 1);
+    menu_05890c(&B_8C2EF54C->sel[0], 3, 0, 1);
     cost = menu3_063f5c();
     pad_064224();
     if (g_pad->pressed & 4) {
-        switch (B_8C2EF54C->f38) {
+        switch (B_8C2EF54C->sel[0]) {
         case 0:
             if (gamedata_04b6ec() == 1) {
                 sound_06ff2a(27);
@@ -1345,9 +1353,80 @@ void pad_0645f8(Task *task)
         se_play(0x82);
     }
 }
-void pad_064800(Task *p0) { } /* STUB 0x8C064800 312 bytes */
-void pad_064938(Task *p0) { } /* STUB 0x8C064938 312 bytes */
-void pad_064a70(void) { } /* STUB 0x8C064A70 436 bytes */
+/* NEAR 39: ours sign-extends the roster entry (exts.w after `mov.w @(r0,r1)`) before storing it
+ * to id, the ROM does not (the rest is the shift plus open problem 1 in the else-if). Tried
+ * (int)/(s16) casts, *(p + i), long/unsigned/short id, assignment in the condition. */
+void pad_064800(Task *task)
+{
+    MindRecord *mind;
+    int i;
+    int id;
+    int n;
+    int sel;
+    int pad;
+    s16 *abil;
+
+    mind = 0;
+    n = 0;
+    for (i = 0; i < g_memory_size; i++) {
+        id = g_memory_roster[i];
+        if (id >= 0 && g_minds[id].dead == 1) {
+            B_8C2EF54C->ent[n++].id = id;
+        }
+    }
+    B_8C2EF54C->ent[n].id = -1;
+    menu_05890c(&B_8C2EF54C->sel[1], 3, 0, n - 1);
+    sel = B_8C2EF54C->ent[B_8C2EF54C->sel[1]].id;
+    pad_06437e();
+    mind = &g_minds[sel];
+    abil = mind->abilities;
+    menu_draw_mind_card(16, mind, 0);
+    menu_05ae08(15, abil);
+    if (g_pad->pressed & 4) {
+        se_play(0x81);
+        task->update = pad_064a70;
+    } else if (g_pad->pressed & 2) {
+        menu3_063df4(task, pad_0645f8);
+        se_play(0x82);
+    }
+}
+
+/* NEAR 48: the same roster exts.w as pad_064800, and the register choice that follows. */
+void pad_064938(Task *task)
+{
+    int cost;
+    int r;
+    int pad;
+    int i;
+    int id;
+
+    menu_05890c(&B_8C2EF54C->sel[2], 4, 0, 1);
+    pad_064224();
+    menu3_063f8c();
+    pad_064528(0);
+    cost = menu3_063f5c();
+    r = menu_059176(B_8C2EF54C->sel[2]);
+    switch (r) {
+    case 1:
+        B_8C2EDFBE = gamedata_04d200();
+        B_8C2EDFB0 = 0;
+        for (i = 0; i < g_memory_size; i++) {
+            id = g_memory_roster[i];
+            if (id >= 0 && g_minds[id].dead == 0) {
+                g_minds[id].hp = g_minds[id].hp_max;
+                g_minds[id].mp = g_minds[id].mp_max;
+            }
+        }
+        gd_money_add(-cost);
+        se_play(0xAA);
+        task->update = pad_0645f8;
+        break;
+    case 2:
+        se_play(0x82);
+        task->update = pad_0645f8;
+    }
+}
+void pad_064a70(Task *p0) { } /* STUB 0x8C064A70 436 bytes */
 void pad_064c24(void) { } /* STUB 0x8C064C24 512 bytes */
 void pad_read(void) { } /* STUB 0x8C064E24 160 bytes */
 void pad_064ec4(void) { } /* STUB 0x8C064EC4 72 bytes */
