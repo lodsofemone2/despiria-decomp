@@ -90,6 +90,8 @@ extern void draw_line(int x0, int y0, int x1, int y1, f32 pri, u32 c0, u32 c1);
 extern void print_text_desc(char *text, TextDesc *desc);
 extern Task *sprite_create_c(int id, f32 x, f32 y, f32 pri);
 
+/* NEAR 31 (17 with the proposed TU split): r1/r2/r3 rotation in rect.y1 and the two calls after
+ * it, and one in the item loop. Tried operand orders and a Rect struct (fixed the rest). */
 void draw_dialog_box(int n, int arg1)
 {
     int i;
@@ -180,6 +182,7 @@ int sys_070ea8(void)
 }
 /* not in symbols.txt: 0x8C070ED0, inside sys_070ea8's extent (proposal) */
 extern void mem_free(void *p);
+/* NEAR 4: loop condition registers (see task_create / mem_alloc) */
 void func_8c070ed0(void)
 {
     Task *prev;
@@ -400,7 +403,164 @@ void task_kill(Task *t)
         t->kill = 1;
     }
 }
-s32 task_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { return 0; } /* STUB 0x8C07154E 914 bytes */
+extern void *mem_alloc(int size, char *name);
+extern void obj_model_init(DrawObj *obj, int arg);
+extern void obj_sprite_init(DrawObj *obj, int arg);
+extern void objdraw_04e0b0(DrawObj *obj, int arg);
+extern void obj_color_init(DrawObj *obj, int arg);
+extern void obj_type8_init(DrawObj *obj, int arg);
+
+/* NEAR: only the `x == g_task_list` compares differ (orig loads the pool address into r1 and
+ * reloads g_task_list after the test; ours keeps the value), plus their knock-on. */
+Task *task_create(int priority, int work_size, TaskFunc update, TaskFunc destroy,
+                  int obj_type, int obj_arg, int user0, int user1)
+{
+    Task *p;
+    Task *next;
+    Task *task;
+    int hdr;
+    int wsize;
+    int osize;
+    int usize;
+    u8 *mem;
+
+    for (p = g_task_list;; p = p->next) {
+        next = p->next;
+        if (next == g_task_list) {
+            break;
+        }
+        if (p == g_task_list) {
+            if (next->priority > priority) {
+                break;
+            }
+        } else {
+            if (next->priority > priority && priority >= p->priority && next->priority > p->priority) {
+                break;
+            }
+        }
+    }
+    hdr = 96;
+    if (work_size > 0) {
+        wsize = (work_size + 15) & ~15;
+    } else {
+        wsize = 0;
+    }
+    switch (obj_type) {
+    case 0:
+        osize = 112;
+        break;
+    case 3:
+        osize = 0x90;
+        break;
+    case 1:
+    case 2:
+        osize = 0xB0;
+        break;
+    case 4:
+        osize = 0x80;
+        break;
+    case 7:
+        osize = 0x80;
+        break;
+    case 5:
+        osize = 0x90;
+        break;
+    case 6:
+        osize = 0x90;
+        break;
+    case 8:
+        osize = 0x90;
+        break;
+    default:
+        osize = 0;
+        break;
+    }
+    switch (user0) {
+    case 0:
+        usize = 16;
+    default:
+        usize = 0;
+        break;
+    }
+    if ((mem = mem_alloc(hdr + wsize + osize + usize, "task")) == 0) {
+        goto error;
+    }
+    task = (Task *)mem;
+    memset(mem, 0, hdr + wsize + osize + usize);
+    if (wsize != 0) {
+        task->work = mem + hdr;
+    } else {
+        task->work = 0;
+    }
+    if (osize != 0) {
+        task->obj = mem + hdr + wsize;
+        switch (obj_type) {
+        case 0:
+        case 5:
+        case 6:
+            break;
+        case 3:
+            obj_model_init(task->obj, obj_arg);
+            break;
+        case 1:
+        case 2:
+            obj_sprite_init(task->obj, obj_arg);
+            break;
+        case 4:
+            objdraw_04e0b0(task->obj, obj_arg);
+            break;
+        case 7:
+            obj_color_init(task->obj, obj_arg);
+            break;
+        case 8:
+            obj_type8_init(task->obj, obj_arg);
+            break;
+        default:
+            break;
+        }
+    } else {
+        task->obj = 0;
+    }
+    if (usize != 0) {
+        task->f_50 = (s32)(mem + hdr + wsize + osize);
+    } else {
+        task->f_50 = 0;
+    }
+    if (next == g_task_list) {
+        g_task_list->tail = task;
+    }
+    task->next = next;
+    p->next = task;
+    task->priority = priority;
+    task->update = update;
+    task->destroy = destroy;
+    if (task->obj != 0) {
+        ((DrawObj *)task->obj)->type = obj_type;
+        ((DrawObj *)task->obj)->f54 = obj_arg;
+        ((DrawObj *)task->obj)->r = 1.0f;
+        ((DrawObj *)task->obj)->g = 1.0f;
+        ((DrawObj *)task->obj)->b = 1.0f;
+        ((DrawObj *)task->obj)->a = 1.0f;
+        ((DrawObj *)task->obj)->flags = 0;
+    }
+    if (task->f_50 != 0) {
+        ((int *)task->f_50)[0] = user0;
+        ((int *)task->f_50)[1] = user1;
+    }
+    task->pos.x = 0.0f;
+    task->pos.y = 0.0f;
+    task->pos.z = 0.0f;
+    task->scale.x = 1.0f;
+    task->scale.y = 1.0f;
+    task->scale.z = 1.0f;
+    task->f_03C = 0.0f;
+    return task;
+error:
+    if (task != 0) {
+        mem_free(task);
+    }
+    return 0;
+}
 /* task iterator: first/next task of one priority */
 typedef struct TaskIter {
     Task *cur;
@@ -447,6 +607,7 @@ Task *func_8c071952(void)
 void func_8c071984(void)
 {
 }
+/* NEAR: loop condition registers only (see task_create) */
 int sys_071988(int type, int kill)
 {
     int unused10;
