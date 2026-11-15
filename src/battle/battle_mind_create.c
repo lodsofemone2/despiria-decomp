@@ -5451,8 +5451,71 @@ void battle_execute_action(BtlUnit *u, s16 kind)
         }
         break;
     case 7:
+        if (u->heal_amount) {
+            u->state = 21;
+            u->hp = u->hp_max;
+            u->pending_hit = 0;
+            u->status = 0;
+            u->f_09C = 0;
+            u->f_0BA = 1;
+            u->f_0C0 = 0;
+            u->f_094 = 0;
+            u->poison_dose = 0;
+            u->anim_speed = 1.0f;
+            battle_gauge_anim(&u->f_0F8, u->hp_max, u->hp_max, 1, 88);
+            u->atk = u->f_00C;
+            u->def = u->f_00E;
+            u->spd = u->f_010;
+            u->f_104 = u->f_100;
+            u->stat_resist = u->f_102;
+            u->f_174 = 0;
+            u->guarding = 0;
+        } else {
+            v = -1;
+            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 1, 0, kind, u->index);
+        }
         break;
     case 8:
+        f20 = u->f_052;
+        f16 = abs(u->f_052);
+        if (u->f_104 >= 99 && f20 > 0.0f) {
+            battle_damage_popup(0, 0, 0, 255, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 8, 0, kind, u->index);
+            break;
+        }
+        if (u->f_104 <= 0 && f20 < 0.0f) {
+            battle_damage_popup(0, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 8, 0, kind, u->index);
+            break;
+        }
+        if (f20 != 0.0f) {
+            f12 = u->f_100;
+            v = f16 / 100.0f * f12;
+            if (v > 99) {
+                v = 99;
+            }
+            if (v < 10) {
+                v = 10;
+            }
+            if (u->f_052 >= 0) {
+                u->f_104 += v;
+            } else {
+                u->f_104 -= v;
+            }
+            if (u->f_104 > 99) {
+                u->f_104 = 99;
+            }
+            if (u->f_104 < 0) {
+                u->f_104 = 0;
+            }
+            v = abs(u->f_104 - f12);
+            if (f20 < 0.0f) {
+                battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 8, 0, kind, u->index);
+            } else {
+                battle_damage_popup(v, 0, 0, 255, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 8, 0, kind, u->index);
+            }
+        } else {
+            v = -1;
+            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, -1, 0, kind, u->index);
+        }
         break;
     case 9:
         break;
