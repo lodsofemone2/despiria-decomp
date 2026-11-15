@@ -7,6 +7,7 @@
 #include "types.h"
 #include "task.h"
 #include "pad.h"
+#include "gamedata.h"
 
 /* BattleUnit (0x194), include/battle.h with the Mind roster at 0xA4 as an array (proposal) */
 typedef struct BattleUnit {
@@ -139,6 +140,26 @@ typedef struct BattleUnit {
     /* 0x18E */ s16 f_18E;                       /* (b) ld 28, st 12; also 1-byte */
     /* 0x190 */ s32 f_190;                       /* (b) ld 13, st 15 */
 } BattleUnit;
+
+/* 8C2EDFB0: the player status block (as include/gvars.h on main) */
+typedef struct BtlPlayerData {
+    s32 flags;
+    s16 lv;
+    s16 hp;
+    s16 f_08, f_0A, f_0C;
+    s16 exp;
+    s32 f_10, f_14;
+    s32 money;
+    s16 equip[4];
+    u8  discovered[9];
+    u8  unk_02D[1];
+    u16 mem_size;
+    s16 roster[6];               /* 0x30 g_memory_roster */
+    s16 field_minds[2];          /* 0x3C */
+    u8  unk_040[0x96];
+    MindRecord minds[66];        /* 0xD6 g_minds */
+} BtlPlayerData;
+extern BtlPlayerData menu_b_8C2EDFB0;
 
 /* HUD panel (12 bytes): position, size, depth; the tables at 8C08AD64.. and 8C08ADDC */
 typedef struct BtlPanel {
@@ -529,8 +550,12 @@ s32 battle_menu_prompt_mind(void);
 s32 battle_menu_select_mind(void);
 s32 battle_03f790(s8 sel);
 unsigned short *util_0742a2(s32 ability);
-void battle_043e40(s32 n);
-s32 battle_044058(BattleUnit *units, s32 slot);
+void battle_043e40(s16 side);
+void battle_043e98(s16 slot, s16 side);
+s16 battle_0440a8(s16 id, s16 mode);
+s16 battle_03c00c(BattleUnit *u, s32 kind);
+f32 battle_03a340(s16 n, s16 max, s32 width);
+s32 battle_044058(BattleUnit *u, s8 sel);
 void battle_044614(s32 x, s32 y, s32 w, s32 h, s32 sel);
 s32 battle_faint_check(BattleUnit *u);
 void battle_045928(BattleUnit *u);
@@ -2964,10 +2989,68 @@ s32 battle_043960(s32 idx)
     }
     return 0;
 }
-void battle_043e40(s32 n) { } /* STUB 0x8C043E40 88 bytes */
-void battle_043e98(void) { } /* STUB 0x8C043E98 448 bytes */
-s32 battle_044058(BattleUnit *p0, s32 p1) { return 0; } /* STUB 0x8C044058 80 bytes */
-void battle_0440a8(void) { } /* STUB 0x8C0440A8 144 bytes */
+void battle_043e40(s16 side)
+{
+    s32 i;
+
+    for (i = 0; i < battle_b_8C2EDB58; i++) {
+        if (g_battle_units[side].roster[i] != -1) battle_043e98(i, side);
+    }
+}
+void battle_043e98(s16 slot, s16 side)
+{
+    BattleUnit *u;
+    s16 n;
+
+    if (side == 0) {
+        u = &g_battle_reserve_party[slot];
+    } else {
+        u = &g_battle_reserve_enemy[slot];
+    }
+    u->guarding = 0;
+    if (!(u->status & 1) && !(u->status & 0x20)) {
+        u->status = 0;
+        u->poison_dose = 0;
+        u->f_0C8 = 0;
+        u->sealed_ability = -1;
+        n = battle_03c00c(u, 0);
+        u->hp += n;
+        u->f_0F8 += battle_03a340(n, u->hp_max, 88);
+        if (u->f_0F8 > 88.0f) u->f_0F8 = 88.0f;
+        if (u->hp > u->hp_max) u->hp = u->hp_max;
+        n = battle_03c00c(u, 1);
+        u->mp += n;
+        u->f_0FC += battle_03a340(n, u->mp_max, 88);
+        if (u->f_0FC > 88.0f) u->f_0FC = 88.0f;
+        if (u->mp > u->mp_max) u->mp = u->mp_max;
+        u->atk = u->f_012;
+        u->def = u->f_014;
+        u->spd = u->f_016;
+        u->f_104 = u->f_100;
+        u->stat_resist = u->f_102;
+    }
+}
+s32 battle_044058(BattleUnit *u, s8 sel)
+{
+    if ((u->status & 0x100) && sel == 1) return 1;
+    if ((u->status & 0x100) && sel == 2) return 1;
+    return 0;
+}
+s16 battle_0440a8(s16 id, s16 mode)
+{
+    s16 i;
+
+    if (mode == 0) {
+        for (i = 0; i < 6; i++) {
+            if (menu_b_8C2EDFB0.minds[menu_b_8C2EDFB0.roster[i]].id == id) break;
+        }
+    } else {
+        for (i = 0; i < 66; i++) {
+            if (menu_b_8C2EDFB0.minds[i].id == id) break;
+        }
+    }
+    return i;
+}
 s16 battle_044138(s32 a, s32 b, s32 c) { return 0; } /* STUB 0x8C044138 416 bytes */
 s16 battle_0442d8(s32 kind, s32 idx) { return 0; } /* STUB 0x8C0442D8 300 bytes */
 void battle_044404(BattleUnit *a, BattleUnit *b, s32 slot, s32 reserve) { } /* STUB 0x8C044404 348 bytes */
