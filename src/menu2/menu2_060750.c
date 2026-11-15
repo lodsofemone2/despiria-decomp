@@ -60,8 +60,12 @@ typedef struct M2Work {
     int load_buf;                /* 0x9B4 */
     int count;                   /* 0x9B8 */
     int msg_font;                /* 0x9BC */
-    int f9c0;                    /* 0x9C0 */
-    char pad9c4[0x9D8 - 0x9C4];
+    int f9c0;                    /* 0x9C0: show the stats page */
+    Task *model;                 /* 0x9C4 */
+    unsigned int motion;         /* 0x9C8 */
+    float rot_y;                 /* 0x9CC */
+    float rot_x;                 /* 0x9D0 */
+    float dist;                  /* 0x9D4 */
     int scroll;                  /* 0x9D8: rows left to scroll, signed */
     TaskFunc prev;               /* 0x9DC */
     TaskFunc next;               /* 0x9E0 */
@@ -141,6 +145,34 @@ void menu2_060f30(int item);
 void menu2_06111c(void);
 void menu2_0615b8(Task *task);
 void menu2_061cf8(Task *task);
+
+typedef struct M2Obj {
+    u8 pad00[0x4C];
+    float alpha;                 /* 0x4C */
+    u8 pad50[0x5C - 0x50];
+    int show;                    /* 0x5C */
+    u8 pad60[0x6C - 0x60];
+    int state;                   /* 0x6C: motion state */
+} M2Obj;
+
+typedef struct M2Mind {
+    u8 pad00[0x24];
+    short abil[22];              /* 0x24 */
+} M2Mind;                        /* 0x50 */
+
+extern M2Mind *B_8C6F4884;
+extern unsigned char D_8C079FB0[];
+void menu_05ae08(int a, short *abil);
+void menu_05aa7c(int a, M2Mind *m);
+void menu_05d094(int a, int id);
+Task *model_create(float scale, int a, Vec3f pos);
+void movie_072c3c(float x, float y, float z);
+void movie_072bfc(float ry, float rx, float dist);
+void movie_072c7c(void);
+void model_set_motion(M2Obj *obj, int motion);
+void model_slot_free(int slot);
+int abs(int n);
+void menu2_0614cc(int item);
 
 Task *menu2_060750(int *result)
 {
@@ -691,4 +723,106 @@ void menu2_061b44(Task *task)
         se_play(0x82);
     }
 }
-void menu2_061cf8(Task *p0) { } /* STUB 0x8C061CF8 1132 bytes */
+/* NEAR: only open problem 1 (g_pad variant): the ROM reloads &g_pad from the pool for
+ * `y = g_pad->f_022` right after `x = g_pad->f_020` and in each `else if (g_pad->...)` (three
+ * places); ours keeps the address register. Tried (&g_pad->f_020)[1], volatile g_pad. */
+void menu2_061cf8(Task *task)
+{
+    int x;
+    int y;
+    Task *model;
+
+    draw_dialog_box(8, 0);
+    if (g_menu2_work->f9c0) {
+        menu_05ae08(27, B_8C6F4884[g_menu2_work->msg_font].abil);
+        menu_05aa7c(28, &B_8C6F4884[g_menu2_work->msg_font]);
+        menu_05d094(21, g_menu2_work->msg_font);
+        menu2_0614cc(26);
+    }
+    if (g_menu2_work->load) {
+        if (file_load_done(g_menu2_work->load) == 1) {
+            Vec3f pos;
+
+            g_menu2_work->model = model = model_create(1.0f, 0, pos);
+            model->scale.x = 1.0f;
+            model->scale.y = 1.0f;
+            model->scale.z = 1.0f;
+            ((M2Obj *)model->obj)->alpha = 1.0f;
+            g_menu2_work->load = 0;
+            g_menu2_work->motion = 0;
+            movie_072c3c(model->pos.x, model->pos.y, model->pos.z);
+            g_menu2_work->rot_y = g_menu2_work->rot_x = 0.0f;
+            g_menu2_work->dist = 30.0f;
+        } else {
+            return;
+        }
+    }
+    model = g_menu2_work->model;
+    x = g_pad->f_020;
+    y = g_pad->f_022;
+    if (abs(x) <= 2) {
+        if (g_pad->held & 0x80) {
+            x = 50;
+        } else if (g_pad->held & 0x40) {
+            x = -50;
+        }
+    }
+    if (abs(y) <= 2) {
+        if (g_pad->held & 0x10) {
+            y = -50;
+        } else if (g_pad->held & 0x20) {
+            y = 50;
+        }
+    }
+    if (abs(x) >= 30) {
+        g_menu2_work->rot_y += x / 10.0f;
+        if (g_menu2_work->rot_y >= 360.0f) {
+            g_menu2_work->rot_y -= 360.0f;
+        }
+        if (g_menu2_work->rot_y < 0.0f) {
+            g_menu2_work->rot_y += 360.0f;
+        }
+    }
+    if (abs(y) >= 30) {
+        if (g_pad->held & 0x10000) {
+            g_menu2_work->dist += y / 40.0f;
+            if (g_menu2_work->dist > 50.0f) {
+                g_menu2_work->dist = 50.0f;
+            }
+            if (g_menu2_work->dist < 25.0f) {
+                g_menu2_work->dist = 25.0f;
+            }
+        } else {
+            g_menu2_work->rot_x += y / 20.0f;
+            if (g_menu2_work->rot_x > 50.0f) {
+                g_menu2_work->rot_x = 50.0f;
+            }
+            if (g_menu2_work->rot_x < -50.0f) {
+                g_menu2_work->rot_x = -50.0f;
+            }
+        }
+    }
+    movie_072bfc(g_menu2_work->rot_y, g_menu2_work->rot_x, g_menu2_work->dist);
+    if (g_pad->pressed & 0x200) {
+        g_menu2_work->f9c0 ^= 1;
+    }
+    if (g_pad->pressed & 4) {
+        M2Obj *obj;
+
+        obj = model->obj;
+        if (obj->state == 0 || obj->state == 3) {
+            g_menu2_work->motion++;
+            if (g_menu2_work->motion >= 5) {
+                g_menu2_work->motion = 0;
+            }
+            model_set_motion(obj, D_8C079FB0[g_menu2_work->motion]);
+        }
+    } else if (g_pad->pressed & 2) {
+        se_play(0x82);
+        ((M2Obj *)g_menu2_work->model->obj)->show = 0;
+        model_slot_free(0);
+        task_kill(g_menu2_work->model);
+        task->update = menu2_061b44;
+        movie_072c7c();
+    }
+}
