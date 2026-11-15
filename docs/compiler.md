@@ -231,9 +231,9 @@ Each line: the form that matches, what the other form does, where it was found.
 * **Dead code is compiled.** `if (1) { ... } else { ... }` keeps the else branch's code in the ROM
   (menu3_062164 debug switch); `return; call();` still makes SHC save pr (file_065f88).
 * **Explicit `default: break;`** produces the switch's dead `bra` + its dispatch target
-  (master_st_field; still NEAR 1 there: open problem 0).
+  (master_st_field; solved with `if (1) { break; } break;`, see the fix-branch idioms below).
 * **Nested `if` vs `&&`** compile differently (different block order): menu2_06185c needs nested
-  ifs. **Case bodies in source order**: SHC emits the bodies in the order written, the dispatch
+  ifs (finally `if (a && b) { if (c) }`, see the fix-branch idioms below). **Case bodies in source order**: SHC emits the bodies in the order written, the dispatch
   in case-value order.
 * **Operand order is visible**: `y + a * 24` and `a * 24 + y` differ (dennou_create).
 * **Float to colour byte**: `(Uint32)(f * 255.0f) & 0xFF` (objdraw_04e104); **int to float in a
@@ -272,7 +272,7 @@ Each line: the form that matches, what the other form does, where it was found.
   flash colour / alpha at 8C555CE8, the menu line colours at 8C2EDF90 (two ARGB words in a union
   with their bytes: menu3_0638dc edits `.light.argb.a` ...). The encounter globals at 8C2EBA24
   (area, enabled, last steps) are one struct: encounter_check reloads the pool word between
-  `last != 0` and `last + 30` (open problem 3, solved).
+  `last != 0` and `last + 30` (old open problem 3, solved).
 * **`if (x)` vs `if (x != 0)`** for an int also moves registers (draw_dialog_box needs
   `if (p->item[i])`). **Return type**: a function that returns a `char` value as `int` has the
   `exts.b` before `rts` (util_074738).
@@ -370,7 +370,7 @@ Each line: the form that matches, what the other form does, where it was found.
   (`if (a > 0) { if (a == K) ... }`) moved a dump from mid-statement to the next then-block;
   battle_unit_targets_mask (`if (a >= 0) { if (u->f[a] != -1) ...`), battle_pick_targets,
   battle_build_target_list (only the last two tests nested). Symptom: a pool dump earlier in the
-  original. Try nestings with a byte metric before calling it open problem 0.
+  original. Try nestings with a byte metric before calling it a pool-placement problem.
 * **`&&` keeps a compared constant's register live** for the next test or the body; a nested `if`
   frees it (battle_slot_is_set `i < 3 && p->on[i] == 1`, battle_status_tick_c).
 * **Empty `else { }`**: `if (c) { ... } else { }` emits the `bra next; nop` empty dump point the
@@ -417,66 +417,111 @@ Each line: the form that matches, what the other form does, where it was found.
   the ROM's `r1 ... r2` for task_create's args) is not a file head: it MATCHes after its real
   predecessor (battle_vars_reset); the file starts at battle_lights_setup.
 
+### Source forms that decide a match (fix branches after batch 4: battle-core, battle-menus, pool-placement, small-files; deduplicated)
+
+* **Unsigned index and count locals** (battle_032700, old open problem 6a): `unsigned int i, n;`
+  loads the index before the pointer (`mov.l @(i),r3; mov.l @(s),r0; mov.b @(r0,r3)`) and folds
+  `s + i` for `s[i + 1]`; with `int i` the pointer comes first. `i = n = 0` needs both of the same
+  type (mixed types load a second zero). battle_03b93c's `x + cx + n * 24` evaluates `x + cx` first
+  only with an unsigned `n` (old 6d).
+* **Dead `break;` after `return` in a case group** (battle_032ba8 / 032f14 / 033280, old 6b):
+  `case 6: return ids[pos]; break;` emits no code but changes the register choice of the next case
+  body (r1 instead of r2). Where the ROM varies "by position" between identical blocks, look for it.
+* **Nested `if` vs `&&` moves a forced (bra-over) pool dump, both ways.** Instructions stay
+  identical; only the pool position differs. More nesting (more internal labels) dumps EARLIER,
+  flattening into `&&` dumps LATER. ROM dump earlier than ours: split the nearest `&&` above it
+  (pad_064800 `if (id >= 0) { if (g_minds[id].dead == 1)`, battle_st_main `if (a != 6) { if (b >= 0
+  && b < 6)`); later: merge a nested `if` (menu2_06185c `if (a && b) { if (c) }`; neither fully flat
+  nor fully nested matched). Extends "Nesting moves literal-pool dump points" above.
+* **`if (1) { break; } break;` for the dead second `bra` at a switch end** (master_st_field,
+  msgwin_update, overlay_draw; the old "switch default" pool family). SHC drops a jump that follows
+  an unconditional jump unless a label is bound between them; `default: break;` binds one but the
+  dispatch then targets it. An unreferenced label between two breaks gives the ROM exactly
+  (default/out-of-range -> end, dead second `bra`, pool, end label): `if (1) { break; } break;`,
+  `break; lbl: break;`, `break; do { } while (0); break;`. Not natural C: probably a macro residue
+  or a constant-folded debug test. Rule: ROM `bra X; nop` followed by another `bra X` nothing jumps
+  to = a construct binding a label there.
+* **`bra next` before a pool dump: `goto l; l:` or `while (0) { }`** (file_load_service NEAR 48 ->
+  MATCH; saveload_06004c 102 -> 2): the ROM's dumps behind a `bra` to the next instruction come
+  from a label-binding no-op (also `if (1) { } else { }`); with them in place SHC also stops using
+  an earlier free dump point (it picks dump points knowing later ones exist).
+* **`!x` vs `x == 0`, term by term.** In a long `&&`/`||` chain each test can need its own form
+  (the register of the next global address follows it); vary one term at a time instead of the
+  whole chain (battle_execute_action case 16 `u->index == 0`, battle_damage_popup_update `!w->f20`,
+  battle_02dbd0 `!g`).
+* **Constant-index tables, not scalar globals**: `char *D_8C08AFD0[3]` ("HP"/"MP"/kind label,
+  battle_menu_mind_or_space NEAR 66 -> 36), `u32 D_8C08AE88[4]` colour table (separate from
+  `D_8C08AE78[]`), `D_8C08A4E0[13]`: one pool word + `mov.l @(k,rN)`, where separate globals load
+  each address.
+* **`&arr[0]` vs the decayed array** (util_074738): `p = &rec[i].f52[0]; return p[j];` keeps p in
+  r0 and loads j into r3; `p = rec[i].f52;` reloads p.
+* **`s32` vs `int` operands**: a long (`s32`) local loads the constant first in `480 + y`
+  (util_0737c0; `int y` loads y first); an `s32` index does not fold `pos[1] + 1` into the
+  displacement (`add #1`, shop_0507a0), `int` does (text_center_x). An explicit `(Uint32)` cast on
+  a global operand evaluates the global before the local (`ox + (Uint32)G`, func_8c0669c8 NEAR 7 ->
+  2); an implicit conversion does not.
+* **`register` at -optimize=1** (util_073e6c): `register int size` gives the original r5/r1
+  assignment (at -optimize=0 `register` changes nothing).
+* **`continue` inside if/else with statements after the else** (util_07330c, util_07322c):
+  `if (a && b) { continue; } else { started = 1; dst[j] = ...; } value -= ...; j++;`; a plain
+  `if (..) continue;` + body rotates every scratch register by one.
+* **Separate compound statement vs `(x += c) >= k`**: `if ((err += dx) >= dy)` reuses the sum, a
+  separate `err += dx;` reloads it (03a08c; see batch 4 above), as `x = e; if (x >= c)` vs
+  `if ((x = e) >= c)` keeps exts.w tracking (battle_033e00).
+* **Signed char global read as an array element** (battle_03f848): `s8 D_8C08A85B[]` loads
+  straight into r0 with no `extu.b` before `tst #32`; a scalar or unsigned declaration adds it.
+* **Unsigned arithmetic stops constant re-association**: `(int)(240U + x) - wob + 12` keeps
+  `240 + x` and `+ 12` apart (menu_05ba20 NEAR 24 -> 3) but loads 240 before x: not adopted
+  (implausible source, still NEAR). See open problem 2.
+
 ### Open problems
 
-0. **Literal-pool placement (the "switch default" family; map pass 3).** master_st_field (NEAR
-   1), msgwin_update (5), overlay_draw (1): the original's closing switch has its default jump
-   straight to the end and a dead `bra` over the pool after the last case. That `bra` is SHC's
-   bra-over-pool at a *reachable* point, with the switch end label bound after the pool; our SHC
-   only produces the shape with an explicit `default: break;` (dispatch then targets the bra).
-   ~30 source forms tried (default first/last/shared/empty/braced, `default: ;`, no default,
-   break-less last case, double break, `;`/`return;`/a label after the switch, do-while(0),
-   for/while wrappers, `if (1)`, if/else instead of the switch, braced case bodies), and two
-   SHC sweeps (40 code sizes x 2 forms of a final switch under literal-range pressure; returns
-   inside loops/switches): our SHC never emits a bra-over at a switch end; it dumps after the last
-   case's `bra` instead. The same placement difference shows elsewhere, in both directions:
-   file_load_service (the original skips the free dump point after the AFS error `return` and
-   dumps mid-block with a bra-over later), movie_072ac0 (the original dumps after the first
-   if/else `bra`, ours later), menu2_06185c and pad_064800 (the original dumps mid-statement),
-   overlay_draw (an *empty* bra-over), saveload_06004c (problem 2). Probably a pool-placement
-   heuristic of another SHC release (cf. problem 1), not a source form.
-1. **Pointer-global compare in mem.c / task code.** `blk != D_8C08C29C`, `t != g_task_list`:
-   the original emits pool address -> value -> local with the address in r1 and the LOCAL in r3
-   (allocated first, emitted last): mem_alloc at 0x8C070062 `mov.l pool,r1; mov.l @r1,r2;
-   mov.l @r15,r3; cmp/eq r2,r3`; ours gives r3/r2/r1, i.e. the original allocates ascending
-   where our SHC allocates descending. Ruled out (batch 1 + map passes): loop forms, operand swap,
-   void*/int/char* casts, volatile, array and `*&` forms, `(a!=b)!=0`, stand-in and real
-   predecessors (sound_06ff60..sound_06ffe0 match before it), a constant-address macro,
-   `register`, `b - G == 0`, the head as a struct member at offset 0 (NEAR 11), **as a member at
-   offset 0x10 of the neighbouring data (D_8C08C28C, NEAR 11), at offset 0 of a larger struct
-   (NEAR 11), as element [4] of an array (NEAR 14), volatile member**, and per-file flags
-   `-cpu=sh2/sh3/sh3e`, `-fpu=double`, `-string=data`, `-speed` (map pass 2). The ROM has the
-   sequence 16 times (15 in mem/task code 0x8C06FFF8-0x8C0719E0, 1 in sc_msg_close); the head is
-   an initialised `.data` pointer (D_8C08C29C = &sentinel in BSS), not BSS like g_pad. Unsolved;
-   the mem/task files may have been built with another SHC release or option set.
-   The **g_pad variant** of this problem (game_frame, draw_dialog_box, the `else if (g_pad->...)`
-   reloads) is solved: see struct-member globals above. draw_dialog_box's NEAR 17 is a separate
-   r1/r2/r3 rotation.
-2. **Empty pool-dump point before a switch** (saveload_06004c): the original has `bra next; nop`
-   with an empty dump right before the switch and keeps r0 = &B_8C2EF534 across it; ours has
-   none. Tried default first/last, do-while(0), goto label.
-3. ~~encounter_check: an address reload~~ **solved in map pass 3**: the three encounter globals
-   at 8C2EBA24 are one struct (all three as members; only the reloaded one as a member is not
-   enough).
-4. **Value reuse across a conditional branch** (pad batch 2): script_task_update (15),
-   script_run (6), script_op_command (8): after a `tst; bt` the original reloads a value it had in
-   a register (a loaded pointer or address); ours reuses it. sys_066c78 is solved (map pass 3:
-   the work pointer points to a struct, `->state` instead of `[1]`); func_8c0669c8 is down to an
-   operand-load order in `NJM_LOCATION(ox + D_8C08BAF4, ...)` (NEAR 7). The debug-cursor globals
-   D_8C08BAF4.. as struct members make it worse.
-5. **-optimize=1 register allocation** (util_073e6c, the LZSS decoder): control flow, pools and
-   loop shapes match, the register assignment does not (util_073e6c NEAR 13, pos_parse NEAR 120);
-   declaration order, parameter use and `-speed` do not move it.
-6. **Battle core leftovers (batch 4).** (a) battle_032700: in `while (s[i] != 0 && s[i + 1] != 0)`
-   the ROM loads the index before the pointer (`mov.l @(4),r3; mov.l @(12),r0; mov.b @(r0,r3)`,
-   then `add r3,r0; mov.b @(1,r0)`); text_center_x, same source form, loads the pointer first and
-   MATCHes. ~15 forms tried (pointer arithmetic, casts, index types, K&R definition). It blocks the
-   link of battle_02e3b4 after text_center_x. (b) battle_032ba8 / 032f14 / 033280: textually
-   identical `case 4: if (units[pos] != 0)` blocks compile in place (`mov.b @r1,r1`) in some loops
-   and via r2 in others, varying by position (032ba8 loops 3-4, 032f14 all four, 033280 three):
-   probably compiler state, like problem 1. (c) battle_02dbd0: `g_battle_units[3].f_087 |= 1` is
-   value-first (`mov.b @(r0,r3),r0; or #1,r0`, store address recomputed) in the ROM; ours keeps
-   the address. (d) battle_03b93c: `x + cx + n * 24` evaluates `x + cx` first in the ROM.
+Solved since the last list (idioms above): the switch-default / pool-placement family (old 0),
+saveload_06004c's empty dump down to NEAR 2 (old 2), encounter_check (old 3), battle core
+032700 / 032ba8 / 03b93c (old 6a, 6b, 6d). Unsolved functions no longer block anything else:
+`/* link: islands */` links every MATCH function around them (docs/WORKFLOW.md).
+
+1. **List-head compare (mem / task / sc_msg_close).** `blk != D_8C08C29C`, `t != g_task_list`:
+   the ROM emits pool address -> value -> local with (pool, value, local) registers (1,2,3) x9,
+   (1,3,2) x6, (2,1,3) x1, all in mem/task code 0x8C06FFF8-0x8C0719E0 and sc_msg_close; ours gives
+   (3,2,1) / (2,3,1) there. Our (3,2,1) also occurs in the ROM elsewhere (battle 0x8C02B1DA), so it
+   is the register-rotation state at the loop-condition label, not a fixed operand order. Ruled out
+   (batch 1, map passes 2-3, small-files bench of ~35 forms): loop forms (while/goto/for(;;)),
+   operand swap, void*/int/char*/long/unsigned casts, const/volatile, `!(b == H)`, `(b != H) != 0`,
+   comma, ternary, array / `*&` / `&H[0]` forms, the head as a struct member (offset 0 / 0x10 of
+   D_8C08C28C / element [4]), real and stand-in predecessors, `register`, unsigned locals, per-file
+   flags `-cpu=sh2/sh3/sh3e`, `-fpu=double`, `-string=data`, `-speed`. Probably what holds
+   mem_alloc (mem_alloc NEAR 8, func_8c070184 4, mem_0701ea 23), sys_070ea8 (sys_070ed0 4,
+   task_run_all 32, task_create 36, func_8c0718e0 4, sys_071952 2, sys_071988 12) and sc_msg_close
+   (11). The g_pad variant is solved (struct-member globals).
+2. **The unfolded constant** (dennou_create: menu_05ba20 NEAR 24, menu_05c600 NEAR 22): the ROM
+   keeps `240 + x` and `+ 12` apart where our SHC re-associates the constants; unsigned arithmetic
+   separates them but loads 240 first (NEAR 3). No natural form found.
+3. **pos_parse at -optimize=1** (util_073e6c, NEAR 120): control flow, pools and loop shapes
+   match, the register assignment does not; declaration order, parameter use, `-speed` do not move
+   it (`register` fixed util_073e6c itself, which is EQUIV until pos_parse after it is fixed;
+   util_073e9e likewise).
+4. **Residual NEARs** (2026-11-15, `make progress`; the EQUIVs next to them follow from their size):
+   * battle_02dbd0 (53, file head): `g_battle_units[3].f_087 |= 1` is value-first in the ROM
+     (`mov.b @(r0,r3),r0; or #1,r0; mov.w #0x87,r1; add r3,r1; mov.b r0,@r1`); ~10 forms tried
+     (`x = 1 | x`, `|= 1U`, `(char)`/`(s8)` casts, `*(u8 *)&x |= 1`, `(&f_085)[2] |= 1`, a separate
+     extern of the unit).
+   * battle_03c480: battle_03f848 3, battle_0402d6 24, battle_menu_abilities 529, battle_st_exp_wait
+     5 / battle_st_exp 6 (not a file head: a hand-cut file starting there stays NEAR).
+     battle_lights_setup: battle_enemy_model_update 104.
+   * dennou_create: menu_05da10 54 (+ problem 2).
+   * pad_065208: file_load_name 7, file_load_afs 8, file_load_done 9, sys_0660fa 15.
+   * saveload_06004c 2: r0 = &B_8C2EF534 kept across the ROM's `bra next; nop`; no label-binding
+     form keeps it, so that empty dump may be SHC-internal.
+   * script_get_string: script_msg_show 7 (`sc->work[0]--` with sc in r0; ~12 forms tried), sc_choice_run 8,
+     script_portrait_load 50, script_06cb16 10, battle_ai_update 7, battle_ai_06ced2 24 (+ problem 1
+     for sc_msg_close).
+   * sys_0664b4: value reuse across a conditional branch (the ROM reloads after `tst; bt` what ours
+     keeps): script_task_update 15, script_run 6, script_op_command 8; also func_8c0669c8 2 (after
+     the `(Uint32)` cast), sys_0670e8 6, script_system_create 4, func_8c06745c 2,
+     script_decode_operand 6.
+   * sys_071bdc: movie_072ac0 218 (entry register r2 vs r3, not a pool issue), movie_072db8 22,
+     movie_072e7e 6.
 
 ## Tools
 
@@ -523,8 +568,11 @@ Each line: the form that matches, what the other form does, where it was found.
   literal pool at the end of a file. A function whose pool the whole file defers into the next
   function (EQUIV in TU context) can therefore MATCH as the end of a linked prefix; `match.py`
   judges the linkable prefix that way (sound_06f920).
-* Functions after a stub are judged in TU context anyway (`match.py`: EQUIV / NEAR / "after stub"),
-  so out-of-order work is visible but only a matched prefix is linked.
+* Functions after a stub are judged in TU context anyway (`match.py`: EQUIV / NEAR / "after stub").
+* What works better: **asm islands** (`/* link: islands */`, tools/islands.py, docs/WORKFLOW.md):
+  the whole file is compiled once, every function that MATCHes in it is linked from C at its
+  original address, the others from their asm objects. Since 2026-11-15 this links every MATCH
+  function (886 -> 1,222 functions); prefixes remain for the cut-file case above.
 * String literals and `const` data, including tables of pointers / initialised local arrays
   (`void *bufs[3] = {...}` in bgm_chan_init), are placed where their bytes are in the original
   (`tu.py place_data` resolves the relocated words through symbols.txt).

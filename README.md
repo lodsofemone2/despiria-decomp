@@ -85,9 +85,10 @@ at its original address. Touching one `.s` reassembles only that object and reli
 ### C path
 
 Game C is written per translation unit: `src/<module>/<tu>.c` holds every function of a TU from
-`config/tu.csv`, in order. A `/* link: all */` (or `/* link: <function> */` for a matched prefix)
-directive makes `make` compile it with SHC (`tools/tu.py cc`) and link it in place of those
-functions' asm objects; ASSERTs check every address, the sha1 the bytes. Workers: see
+`config/tu.csv`, in order. `/* link: islands */` makes `make` compile it with SHC (`tools/tu.py
+cc`) and link every function that MATCHes from C, the others from their asm objects
+(`tools/islands.py`); `/* link: all */` / `/* link: <function> */` link the whole file or a matched
+prefix. ASSERTs check every address, `tools/objects.py verify` each C function, the sha1 the bytes. Workers: see
 [docs/WORKFLOW.md](docs/WORKFLOW.md). `tools/cpath_roundtrip.sh [fn]` still proves the hand-asm
 slot (`config/c_functions.txt` + `src/<module>/<fn>.s`).
 

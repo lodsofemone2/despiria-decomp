@@ -20,6 +20,7 @@ functions`. Prefer small TUs and high/medium confidence. `python3 tools/tu.py in
 lists its functions, sizes and the joins where a C file may stop (`cut ok`).
 
     python3 tools/tu.py new <tu>      # writes src/<module>/<tu>.c: every function as a one-line STUB
+                                      # then add /* link: islands */ to it (see Done)
     python3 tools/tu.py sync <tu>     # after a map change: adds STUBs for functions the file lacks
 
 Every function, including ones hidden inside another's old extent (found by `tools/split.py`
@@ -62,13 +63,16 @@ match.py, the link and objdiff use them.
 
     python3 tools/match.py <function>    # one function in TU context; prints a diff when it differs
     python3 tools/match.py <tu>          # every function of the TU + what is linkable
+    make                                  # links every MATCH function from C; sha1 OK
 
 Verdicts: **MATCH** (bytes identical), **EQUIV** (instructions and every loaded constant identical, layout differs: usually a
 stub before it, a pool shared with a stubbed neighbour, or a `bsr` whose distance differs because a
 function between caller and callee has another size), **NEAR n** (n differing halfwords),
-**STUB**. The linkable prefix is judged the way the link compiles it (file cut after the prefix),
-so a function that is EQUIV in the whole file but MATCHes as the end of the prefix is reported
-MATCH `(as the linked prefix ...)`. `(after stub)`: an earlier function is still a stub, so register state and pools are not
+**STUB**. With `/* link: islands */` every function that is MATCH in the whole file is linked
+from C, wherever it sits: no matching prefix is needed, and NEAR/EQUIV/STUB functions before or
+between keep their asm. A function counts when it is MATCH and linked (`make progress`).
+`(as the linked prefix ...)`: a function that is EQUIV in the whole file but MATCHes as the end of
+a cut prefix (file cut after it); only a prefix directive links that one. `(after stub)`: an earlier function is still a stub, so register state and pools are not
 the original's -- work **from the TU head forward**. One run takes ~0.7 s; 5 workers can run it in
 parallel (shared Wine prefix, tested 5 x 10 concurrent runs; the tool retries Wine server races).
 Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), `-d` (all diffs),
@@ -90,21 +94,29 @@ Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), 
 7. `char` parameters/fields: signed; `mov #-96` for a colour byte means `char`, not `Uint8`.
 8. A function that only matches as the first function of a file starts a TU: propose the split.
 9. Before more tries on a NEAR function, check docs/compiler.md "Source forms that decide a match"
-   (batch 1 and 2) and "Open problems" (the `local != pointer-global` register order in the
-   mem/task files is known and unsolved: do not spend tries on it).
+   (every batch) and "Open problems" (the list-head compare `local != pointer-global` in the
+   mem/task files is known and unsolved: do not spend tries on it). A NEAR function no longer
+   holds back the MATCHes after it (islands), so move on sooner.
 10. Hidden empty functions: an unreached `rts; nop` that is not a dead epilogue is a function of
    its own (`void f(void) {}`); tools/split.py finds them (find_hidden, tier `empty`).
 
 ## Done
 
-* Every function of the TU MATCHes (`tools/match.py <tu>` ends `linkable: /* link: all */`), then
-  add `/* link: all */` to the file. A finished prefix may be linked earlier with
-  `/* link: <last function> */` when that join is `cut ok`. `make progress` lists, per TU file,
-  the first non-MATCH function and whether a longer directive is possible.
+* Every TU file carries `/* link: islands */` from its first MATCH on (one per file): `make`
+  compiles the whole file once, links each run of MATCH functions from C at its original address
+  and takes the other functions ("islands") from their asm objects. No matching prefix and no cut
+  point are needed; a NEAR head no longer holds back the matched functions after it. When every
+  function MATCHes, `islands` already links the whole TU (`/* link: all */` does the same).
+  `make` fails loudly if a function it links from C is not byte-identical after the link.
+* Prefix directives (`/* link: <last function> */`, cut ok) still work; they are only worth it
+  for a function that MATCHes as the end of a cut file but not in the whole file. `make progress`
+  lists, per TU file not linked whole, how it is linked and anything matched but not linked.
 * `const` tables and initialised local arrays (also arrays of pointers) are fine in C: the link
   places them where their bytes are in the original data region.
-* `make` prints `build/1ST_READ.BIN: OK` (the link ASSERTs every function's address and the C
-  extent; the sha1 proves the bytes). `make progress` counts matched (TU context) and linked.
+* `make` prints `verify: N functions linked from C are byte-identical` and
+  `build/1ST_READ.BIN: OK` (the link ASSERTs every function's address and each C run's extent;
+  the verify step and the sha1 prove the bytes). `make progress` counts matched (TU context) and
+  linked (bytes from C in the final link).
 * Functions that stay NEAR after ~3 tries for small / ~8 for large: leave the best C in place,
   add a comment `/* NEAR n: <what differs> */` above it, move on.
 
@@ -133,9 +145,29 @@ Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), 
 
 ## How linking works (for reference)
 
-`make` compiles each TU file that has a link directive with `tools/tu.py cc` (SHC 5.1 + elfcnv,
-file cut after the last linked function), places its `.text` at the TU start, drops the asm
-objects of those functions, and generates `name = _name` / `_X = X` aliases (SHC prefixes C
-symbols with `_`). `#pragma inline_asm` placeholders are not used: SHC accepts them only with
-`-code=asmcode`, and even then wraps them in its own frame, `BRA` pool dump, `.ALIGN 4` and
-`RTS/NOP` (docs/compiler.md, *Partially decompiled TUs*), so a TU is linked as a matched prefix.
+`make` compiles each TU file that has a link directive with `tools/tu.py cc` (SHC 5.1 + elfcnv)
+and generates `name = _name` / `_X = X` aliases (SHC prefixes C symbols with `_`).
+
+* `/* link: islands */` (tools/islands.py): the whole file is compiled once and every function is
+  judged on that object exactly as `tools/match.py` does in whole-file context. Each maximal run
+  of consecutive MATCH functions becomes its own section of `build/src/<module>/<tu>.o`
+  (`.text.c.<first function>`), placed at the run's original address; the other functions are
+  linked from `build/asm/<module>/<fn>.o` at theirs (`build/game_link.rsp` lists the objects ld
+  really links). Why this is byte-identical: MATCH means the function's compiled extent has the
+  original length and, after relocation, the original bytes over its whole extent (instructions,
+  pool words, padding); the asm islands are the original bytes. Pools are owned by address range,
+  so a run loading from a pool inside an island (or the reverse) reads the original word. Only the
+  relocations inside runs are kept; a reference to the compiled `.text` is re-based on the
+  function owning the target (`_owner` + offset, the rule match.py resolves it with), so a
+  reference into an island resolves to the asm function. `.rodata`/`.data` are placed where
+  match.py placed them (all bytes and pointer words equal to the original) and not linked when
+  they do not place. Checks: ld ASSERTs per run (end address) and per function (address), then
+  `tools/objects.py verify` compares every C function with the original before the sha1.
+  `build/src/<module>/<tu>.islands.json` records verdicts and runs; `build/game_link.json` what the
+  final link takes from C (read by `make progress` and `make objdiff`).
+* `/* link: all */`, `/* link: <function> */`: the file cut after the last linked function, its
+  `.text` placed at the TU start in place of the asm objects of those functions.
+
+`#pragma inline_asm` placeholders are not used: SHC accepts them only with `-code=asmcode`, and
+even then wraps them in its own frame, `BRA` pool dump, `.ALIGN 4` and `RTS/NOP`
+(docs/compiler.md, *Partially decompiled TUs*); islands take the asm from separate objects instead.
