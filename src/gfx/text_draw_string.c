@@ -426,7 +426,11 @@ typedef struct TextDesc {
     float x, y, z;
     int color;
     int f10;
+    float scale;             /* 0x14 */
 } TextDesc;
+
+unsigned long strlen(const char *s);
+char *strcpy(char *dst, const char *src);
 
 void text_render_desc(char *s, TextDesc *desc, float scale);
 void text_render_at(char *s, int x, int y, int z, float scale, int color, int f10);
@@ -465,10 +469,70 @@ void print_number(short code, int x, int y, int color, int f10)
     text_render_at(buf, x, y, z, 1.0f, color, f10);
     return;
 }
-s32 print_text_wrapped(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C012204 224 bytes */
-s32 print_text_wrapped_center(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C0122E4 276 bytes */
-s32 print_text_wrapped_desc(u32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C0123F8 256 bytes */
-void print_text_wrapped0(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C0124F8 46 bytes */
+int print_text_wrapped(char *s, int x, int y, int z, int color, int f10, int n)
+{
+    int len;
+    char buf[128];
+
+    len = (int)strlen(s) / 2;
+    while (len > 0) {
+        strcpy(buf, s);
+        buf[n * 2] = 0;
+        print_text_ex(buf, x, y, z, color, f10);
+        s += n * 2;
+        len -= n;
+        y += 24;
+    }
+    return 1;
+}
+
+int print_text_wrapped_center(char *s, int x, int y, int z, int color, int f10, int n)
+{
+    int len;
+    int w;
+    char buf[64];
+
+    len = (int)strlen(s) / 2;
+    while (len > 0) {
+        strcpy(buf, s);
+        buf[n * 2] = 0;
+        if ((w = strlen(buf)) < n * 2) {
+            w = (n * 2 - w) / 2 * 24 / 2;
+        } else {
+            w = 0;
+        }
+        print_text_ex(buf, x + w, y, z, color, f10);
+        s += n * 2;
+        len -= n;
+        y += 24;
+    }
+    return 1;
+}
+
+int print_text_wrapped_desc(char *s, TextDesc *desc, int n)
+{
+    int len;
+    int y0;
+    char buf[128];
+
+    len = (int)strlen(s) / 2;
+    y0 = desc->y;
+    while (len > 0) {
+        strcpy(buf, s);
+        buf[n * 2] = 0;
+        text_render_desc(buf, desc, desc->scale);
+        s += n * 2;
+        len -= n;
+        desc->y += desc->scale * 24.0f;
+    }
+    desc->y = y0;
+    return 1;
+}
+
+void print_text_wrapped0(char *s, int x, int y, int color, int f10, int n)
+{
+    print_text_wrapped(s, x, y, 0, color, f10, n);
+}
 void text_render(char *s, TextDesc *desc, float scale, int flag) { } /* STUB 0x8C012526 478 bytes */
 void text_render_desc(char *s, TextDesc *desc, float scale)
 {
@@ -477,7 +541,6 @@ void text_render_desc(char *s, TextDesc *desc, float scale)
 
 void text_render_at(char *s, int x, int y, int z, float scale, int color, int f10)
 {
-    int unused;
     TextDesc desc;
 
     desc.x = x;
