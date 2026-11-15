@@ -294,6 +294,7 @@ void battle_status_tick_b(BtlUnit *u);
 void model_set_motion(BtlModel *obj, s32 motion);
 void battle_execute_action(BtlUnit *u, s32 kind);
 s32 battle_msg_slot_any(void);
+void battle_unit_fx_update(Task *t, BtlUnit *u);
 void print_text(char *s, s32 x, s32 y, s32 a);
 extern char *battle_d_8C08AFAC[];
 extern s16 battle_b_8C2EB9BE;
@@ -3320,9 +3321,103 @@ dead:
         u->hud_t = 0.0f;
         battle_icons_hide(u);
         return;
-    case 5: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
+    case 5:
+        if (g_battle_units[3].state != 11) {
+            battle_unit_fx_update(t, u);
+        }
+        u->hud_t += 0.02f;
+        battle_icons_fade_in(u);
+        if (u->hud_t > 1.0f) {
+            u->hud_t = 1.0f;
+        }
+        if (((BtlModel *)t->obj)->alpha <= 0.0f) {
+            if (g_battle_units[3].state == 11) {
+                sound_06ed00(0x87, battle_d_8C08A5F6[u->index]);
+            } else {
+                sound_06ed00(0x86, battle_d_8C08A5F6[u->index]);
+            }
+        }
+        if (u->status & 1) {
+            if (g_battle_units[3].state == 11) {
+                g_battle_units[3].state = 12;
+                g_battle_units[3].action_timer = 0.0f;
+                g_battle_units[3].action_step = 0.0f;
+            }
+            u->phase = 3;
+            u->state = 27;
+        } else {
+            ((BtlModel *)t->obj)->alpha += 0.02f;
+            if (g_battle_units[3].state == 11) {
+                t->rot.y += 45.0f;
+                if (t->rot.y >= 360.0f) {
+                    t->rot.y = 0.0f;
+                }
+                t->scale.x += 0.02f;
+                t->scale.y += 0.02f;
+                t->scale.z += 0.02f;
+                if (t->scale.x >= 1.0f) {
+                    t->scale.x = 1.0f;
+                }
+                if (t->scale.y >= 1.0f) {
+                    t->scale.y = 1.0f;
+                }
+                if (t->scale.z >= 1.0f) {
+                    t->scale.z = 1.0f;
+                }
+            }
+            if (((BtlModel *)t->obj)->alpha >= 1.0f) {
+                ((BtlModel *)t->obj)->alpha = 1.0f;
+                if (t->rot.y == 0.0f) {
+                    if (g_battle_units[3].state == 11) {
+                        g_battle_units[3].state = 12;
+                        g_battle_units[3].action_timer = 0.0f;
+                        g_battle_units[3].action_step = 0.0f;
+                        u->state = 27;
+                        u->phase = 3;
+                        break;
+                    }
+                    u->state = 0;
+                    u->phase = 0;
+                }
+            }
+        }
         break;
-    case 19: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
+    case 19:
+        u->hud_t -= 0.02f;
+        battle_icons_fade_out(u);
+        if (u->hud_t < 0.0f) {
+            u->hud_t = 0.0f;
+        }
+        if (u->status & 1) {
+            u->state = 0;
+            u->phase = 0;
+        } else {
+            if (((BtlModel *)t->obj)->alpha >= 1.0f) {
+                sound_06ed00(0x88, battle_d_8C08A5F6[u->index]);
+            }
+            ((BtlModel *)t->obj)->alpha -= 0.02f;
+            t->rot.y += 45.0f;
+            if (t->rot.y >= 360.0f) {
+                t->rot.y = 0.0f;
+            }
+            t->scale.x -= 0.02f;
+            t->scale.y -= 0.02f;
+            t->scale.z -= 0.02f;
+            if (t->scale.x <= 0.0f) {
+                t->scale.x = 0.0f;
+            }
+            if (t->scale.y <= 0.0f) {
+                t->scale.y = 0.0f;
+            }
+            if (t->scale.z <= 0.0f) {
+                t->scale.z = 0.0f;
+            }
+            if (((BtlModel *)t->obj)->alpha <= 0.0f) {
+                ((BtlModel *)t->obj)->alpha = 0.0f;
+                u->state = 0;
+                u->phase = 0;
+            }
+        }
         break;
     case 11: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
         break;
@@ -3420,4 +3515,4 @@ s32 battle_status_message(BtlUnit *p0) { return 0; } /* STUB 0x8C02BBCE 502 byte
 void battle_model_set_pos(BtlModel *p0, BtlUnit *p1) { } /* STUB 0x8C02BDC4 52 bytes */
 void battle_model_follow_unit(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BDF8 82 bytes */
 void battle_unit_fx_init(s32 p0, s32 p1) { } /* STUB 0x8C02BE4A 152 bytes */
-void battle_unit_fx_update(s32 p0, s32 p1) { } /* STUB 0x8C02BEE2 754 bytes */
+void battle_unit_fx_update(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BEE2 754 bytes */
