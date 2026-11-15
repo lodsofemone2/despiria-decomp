@@ -39,7 +39,19 @@ typedef struct SpriteObj {
     u8 pad50[0x5C - 0x50];
     int show;                    /* 0x5C */
     u32 flags;                   /* 0x60 */
+    u8 pad64[0xA0 - 0x64];
+    float scale;                 /* 0xA0 */
+    short fa4;                   /* 0xA4 */
 } SpriteObj;
+
+/* LvWork: 0x18 bytes, task work of levelup_create (the level-up screen) */
+typedef struct LvWork {
+    int load;                    /* 0x00: tex_slot_load_afs handle */
+    Task *text[4];               /* 0x04: levelup_051594 */
+    int f14;                     /* 0x14 */
+} LvWork;
+
+extern int B_8C2EDFC4;
 
 extern M3Work *B_8C2EF540;
 extern M3Arrow D_8C08B914[];
@@ -49,6 +61,12 @@ M3Pos *script_0674d0(void);
 void menu3_062884(Task *task);
 void draw_dialog_box(int a, int b);
 int se_play(short id);
+int battle_03a218(int a, int level, short *stats);
+void file_065b90(int handle, int a);
+void bgm_volume_fade(int a, int b, int c);
+void menu3_062de0(Task *task);
+void menu3_062e10(Task *task);
+void menu3_062ed8(Task *task);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -360,10 +378,63 @@ void menu3_0628dc(Task *task)
     }
     B_8C2EF540->zoom = B_8C2EF540->t * 1.0f + 1.0f;
 }
-s32 ** levelup_create(s32 * p0) { return 0; } /* STUB 0x8C062CF8 232 bytes */
-void menu3_062de0(void) { } /* STUB 0x8C062DE0 48 bytes */
-void menu3_062e10(void) { } /* STUB 0x8C062E10 200 bytes */
-void menu3_062ed8(void) { } /* STUB 0x8C062ED8 200 bytes */
+Task *levelup_create(int *done)
+{
+    Task *task;
+    LvWork *work;
+    short stats[8];
+
+    if (battle_03a218(B_8C2EDFC4, g_alua_level, stats) == 0) {
+        *done = 1;
+        return 0;
+    }
+    tex_slot_free(32);
+    task = task_create(0, sizeof(LvWork), menu3_062e10, menu3_062de0, 1, 32, 3, 0);
+    if (task == 0) {
+        return 0;
+    }
+    task->user_ptr = done;
+    work = task->work;
+    *done = 0;
+    work->load = tex_slot_load_afs(8, 13, 32);
+    file_065b90(work->load, 1);
+    bgm_volume_fade(2, 0, 500);
+    return task;
+}
+
+void menu3_062de0(Task *task)
+{
+    int i;
+
+    if (task->user_ptr) {
+        *(int *)task->user_ptr = 1;
+    }
+    tex_slot_free(32);
+}
+
+void menu3_062e10(Task *task)
+{
+    SpriteObj *obj;
+    LvWork *work;
+
+    work = task->work;
+    if (file_load_done(work->load) == 1) {
+        task->update = menu3_062ed8;
+        task->scale.x = 2.7f;
+        task->scale.y = 2.7f;
+        task->scale.z = 0.0f;
+        task->pos.x = -20.0f;
+        task->pos.y = -20.0f;
+        task->pos.z = -50.0f;
+        ((SpriteObj *)task->obj)->show = 1;
+        ((SpriteObj *)task->obj)->alpha = 0.0f;
+        ((SpriteObj *)task->obj)->flags |= 0x20;
+        obj = task->obj;
+        obj->scale = 16.0f;
+        obj->fa4 = 4;
+    }
+}
+void menu3_062ed8(Task *p0) { } /* STUB 0x8C062ED8 200 bytes */
 void menu3_062fa0(void) { } /* STUB 0x8C062FA0 412 bytes */
 void menu3_06313c(void) { } /* STUB 0x8C06313C 200 bytes */
 void menu3_063204(void) { } /* STUB 0x8C063204 220 bytes */
