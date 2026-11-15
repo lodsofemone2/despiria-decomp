@@ -44,8 +44,17 @@ extern MasterGlobals B_8C2EDF68;
 
 /* task object (task->obj) */
 typedef struct TaskObj {
-    char pad00[0x5C];
+    char pad00[0x40];
+    float f40;                  /* 0x40: position */
+    float f44;
+    float f48;
+    float f4C;                  /* 0x4C */
+    char pad50[0x0C];
     int f5C;                    /* 0x5C */
+    char pad60[0x24];
+    float f84;                  /* 0x84 */
+    char pad88[0x18];
+    float fA0;                  /* 0xA0 */
 } TaskObj;
 
 extern BattleUnit g_battle_units[6];
@@ -82,6 +91,8 @@ typedef struct BattleDebugItem {
     s32   max;
 } BattleDebugItem;
 extern BattleDebugItem D_8C08A7B0[];
+extern Vec3f battle_d_8C08A81C[];              /* enemy camera targets by Mind count */
+extern s32 D_8C08A818;
 extern s32 D_8C08A810;                         /* debug menu on */
 extern s32 D_8C08A814;                         /* debug menu cursor */
 extern char D_8C078E68[];                      /* ">" */
@@ -143,6 +154,7 @@ int menu_05890c(int *p, int a, int b, int c);
 void njPrint(unsigned int loc, const char *fmt, ...);
 void battle_set_anim_speed(int a, int b);
 u32 battle_02d950(int kind);
+float crt_075164(float a);
 int tex_slot_load_afs(int dir, int file, int slot);
 int model_slot_load0(int model, int slot);
 int file_load_done(int handle);
@@ -868,7 +880,96 @@ void battle_02d9ec(void)
         }
     }
 }
-void battle_02dbd0(void) { } /* STUB 0x8C02DBD0 1112 bytes */
+/* NEAR 77 (as the first function of a file; 82+ after battle_02d9ec): (1) the ROM compiles
+ * `obj->f4C += c` with obj = task->obj at the same offset 0x4C as `mov.l @(28),r3; mov #76,r0;
+ * mov.l @(r0,r3),r2; mov #76,r0`, ours folds the shared 76 (`mov.l @(28),r0; mov #76,r2`), 4 bytes
+ * shorter; (2) `f_087 |= 1` is `mov.b @(r0,r3),r0; or #1,r0; add r3,r1; mov.b r0,@r1` in the ROM
+ * (looks like a char bitfield or u8 field; neither a cast to u8 nor a bitfield reproduced it). */
+void battle_02dbd0(Task *task)
+{
+    TaskObj *obj;
+    float frac;
+    float *w;
+    s32 unused0;
+    s32 i;
+    s32 n;
+    s32 unused1;
+
+    obj = task->obj;
+    frac = obj->f84 - (float)(int)obj->f84;
+    w = task->work;
+    i = 0;
+    n = 0;
+    if (battle_b_8C2EB9BC == 0) {
+        ((TaskObj *)task->obj)->f4C += 1.0f / 10.0f;
+        if (((TaskObj *)task->obj)->f4C > 1.0f) {
+            ((TaskObj *)task->obj)->f4C = 1.0f;
+        }
+    } else {
+        ((TaskObj *)task->obj)->f4C -= 1.0f / 20.0f;
+        if (((TaskObj *)task->obj)->f4C < 0.0f) {
+            ((TaskObj *)task->obj)->f4C = 0.0f;
+        }
+    }
+    if (g_battle_units[4].f_0BA == 1 && !(g_battle_units[4].status & 1)) {
+        n++;
+    }
+    if (g_battle_units[5].f_0BA == 1 && !(g_battle_units[5].status & 1)) {
+        n++;
+    }
+    if (g_battle_units[3].f_088 != n) {
+        if (((TaskObj *)task->obj)->f40 > battle_d_8C08A81C[n].x) {
+            ((TaskObj *)task->obj)->f40 -= 1.0f / 50.0f;
+            if (((TaskObj *)task->obj)->f40 <= battle_d_8C08A81C[n].x) {
+                ((TaskObj *)task->obj)->f40 = battle_d_8C08A81C[n].x;
+            }
+        } else if (((TaskObj *)task->obj)->f40 < battle_d_8C08A81C[n].x) {
+            ((TaskObj *)task->obj)->f40 += 1.0f / 50.0f;
+            if (((TaskObj *)task->obj)->f40 >= battle_d_8C08A81C[n].x) {
+                ((TaskObj *)task->obj)->f40 = battle_d_8C08A81C[n].x;
+            }
+        } else {
+            g_battle_units[3].f_087 |= 1;
+        }
+        if (((TaskObj *)task->obj)->f44 > battle_d_8C08A81C[n].y) {
+            ((TaskObj *)task->obj)->f44 -= 1.0f / 50.0f;
+            if (((TaskObj *)task->obj)->f44 <= battle_d_8C08A81C[n].y) {
+                ((TaskObj *)task->obj)->f44 = battle_d_8C08A81C[n].y;
+            }
+        } else if (((TaskObj *)task->obj)->f44 < battle_d_8C08A81C[n].y) {
+            ((TaskObj *)task->obj)->f44 += 1.0f / 50.0f;
+            if (((TaskObj *)task->obj)->f44 >= battle_d_8C08A81C[n].y) {
+                ((TaskObj *)task->obj)->f44 = battle_d_8C08A81C[n].y;
+            }
+        } else {
+            g_battle_units[3].f_087 |= 2;
+        }
+        if (((TaskObj *)task->obj)->f48 > battle_d_8C08A81C[n].z) {
+            ((TaskObj *)task->obj)->f48 -= 1.0f / 50.0f;
+            if (((TaskObj *)task->obj)->f48 <= battle_d_8C08A81C[n].z) {
+                ((TaskObj *)task->obj)->f48 = battle_d_8C08A81C[n].z;
+            }
+        } else if (((TaskObj *)task->obj)->f48 < battle_d_8C08A81C[n].z) {
+            ((TaskObj *)task->obj)->f48 += 1.0f / 50.0f;
+            if (((TaskObj *)task->obj)->f48 >= battle_d_8C08A81C[n].z) {
+                ((TaskObj *)task->obj)->f48 = battle_d_8C08A81C[n].z;
+            }
+        } else {
+            g_battle_units[3].f_087 |= 4;
+        }
+        if (g_battle_units[3].f_087 == 7) {
+            g_battle_units[3].f_088 = n;
+            g_battle_units[3].f_087 = 0;
+        }
+    }
+    if (D_8C08A818) {
+        obj->fA0 += crt_075164(*w) * 4.0f;
+        *w += 0.005f;
+        if (*w >= 65536.0f) {
+            *w = 0.0f;
+        }
+    }
+}
 void battle_02e028(void) { } /* STUB 0x8C02E028 112 bytes */
 void battle_02e098(void) { } /* STUB 0x8C02E098 534 bytes */
 Task *battle_02e2ae(BattleTask *w) { return 0; } /* STUB 0x8C02E2AE 218 bytes */
