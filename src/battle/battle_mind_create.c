@@ -186,6 +186,21 @@ typedef struct BtlSlots {
     char  cur;
 } BtlSlots;
 
+/* damage popup task work (task->work, 44 bytes) */
+typedef struct BtlPopup {
+    Vec3f pos;                   /* 0x00 */
+    f32   t;                     /* 0x0C */
+    f32   speed;                 /* 0x10 */
+    s32   value;                 /* 0x14 */
+    u8    r, g, b;               /* 0x18 */
+    u8    a;                     /* 0x1B */
+    u8    unk_1c[4];
+    s16   f20, f22, f24;         /* 0x20 */
+    s16   slot;                  /* 0x26 */
+    s16   f28;                   /* 0x28 */
+    s16   idx;                   /* 0x2A */
+} BtlPopup;
+
 /* model object (task->obj) */
 typedef struct BtlModel {
     u8    unk_00[0x40];
@@ -280,9 +295,11 @@ typedef struct BtlHud {
     u8    unk_00[4];
     s16   hp_a, mp_a;            /* 0x04 */
     s16   hp_b, mp_b;            /* 0x08 */
-    u8    unk_0C[4];
-    Task *etasks[4];             /* 0x10: enemy model tasks */
-    Task *tasks[6];              /* 0x20: party model tasks */
+    Task *t3;                    /* 0x0C: unit slot 3 */
+    Task *etasks[2];             /* 0x10: unit slots 4, 5 */
+    u8    unk_18[4];
+    Task *t0;                    /* 0x1C: unit slot 0 */
+    Task *tasks[2];              /* 0x20: unit slots 1, 2 */
 } BtlHud;
 
 extern Task *battle_b_8C2EBCE4;
@@ -302,6 +319,8 @@ void battle_status_tick_b(BtlUnit *u);
 void model_set_motion(BtlModel *obj, s32 motion);
 void battle_execute_action(BtlUnit *u, s32 kind);
 s32 battle_msg_slot_any(void);
+s16 battle_msg_slot_alloc(void);
+void battle_damage_popup_update(Task *t);
 s16 battle_effect_tex_cache(s32 effect);
 int tex_slot_ready(int slot);
 u8 battle_03c0fe(s32 a, s16 b);
@@ -454,7 +473,7 @@ extern s16 battle_b_8C2EC7AE;
 int sound_06ed00(short se, short vol);
 s16 battle_0325fe(s16 slot);
 s32 battle_gauge_anim(void *gauge, s16 delta, s16 max, s16 a, s16 b);
-s32 battle_damage_popup(s32 value, u8 r, u8 g, u8 b, f32 scale, Vec3f pos, s32 a, s32 c, s32 d, s32 e, s32 f, s16 idx);
+Task *battle_damage_popup(s32 value, u8 r, u8 g, u8 b, f32 scale, Vec3f pos, u8 a, s16 c, s16 d, s16 e, s16 f, s16 idx);
 s32 battle_status_panel_create(s16 kind, BtlUnit *u, s16 a, s16 b, Vec3f pos, s16 c, s16 d, s16 e, s16 f, s16 g, s16 h);
 
 extern s16 battle_d_8C08A5F6[];
@@ -4131,10 +4150,80 @@ Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos,
     w->vol = battle_d_8C08A5F6[target];
     return t;
 }
-void battle_damage_popup_update(Task * p0) { } /* STUB 0x8C02557E 3946 bytes */
-s32 battle_damage_popup(s32 p0, u8 p1, u8 p2, u8 p3, f32 p4, Vec3f p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10, s16 p11) { return 0; } /* STUB 0x8C0264E8 318 bytes */
-s32 battle_get_unit_task(s32 p0) { return 0; } /* STUB 0x8C026626 124 bytes */
-BtlUnit *battle_unit_index(s32 p0) { return 0; } /* STUB 0x8C0266A2 112 bytes */
+void battle_damage_popup_update(Task *p0) { } /* STUB 0x8C02557E 3946 bytes */
+Task *battle_damage_popup(s32 value, u8 r, u8 g, u8 b, f32 scale, Vec3f pos, u8 a, s16 c, s16 d, s16 e, s16 f, s16 idx)
+{
+    Task *t;
+    BtlPopup *w;
+
+    t = task_create(4, 44, battle_damage_popup_update, 0, 9, 0, 3, 0);
+    if (t == 0) {
+        return 0;
+    }
+    w = t->work;
+    w->pos.x = pos.x;
+    w->pos.y = pos.y;
+    w->pos.z = pos.z;
+    w->pos.z = -1.0f;
+    w->t = 0.0f;
+    if (f == 0) {
+        w->speed = scale;
+    } else {
+        w->speed = 1.0f / 60.0f;
+    }
+    w->value = value;
+    w->r = r;
+    w->g = g;
+    w->b = b;
+    w->a = a;
+    w->f20 = c;
+    w->f22 = d;
+    w->f24 = e;
+    w->slot = battle_msg_slot_alloc();
+    w->f28 = f;
+    w->idx = idx;
+    return t;
+}
+
+Task *battle_get_unit_task(s32 slot)
+{
+    BtlHud *hud;
+
+    hud = battle_b_8C2EBCE4->work;
+    switch (slot) {
+    case 4:
+        return hud->etasks[0];
+    case 5:
+        return hud->etasks[1];
+    case 3:
+        return hud->t3;
+    case 1:
+        return hud->tasks[0];
+    case 2:
+        return hud->tasks[1];
+    case 0:
+        return hud->t0;
+    }
+    return 0;
+}
+
+BtlUnit *battle_unit_index(s32 slot)
+{
+    switch (slot) {
+    case 0:
+        return &g_battle_units[4];
+    case 2:
+        return &g_battle_units[5];
+    case 1:
+        return &g_battle_units[3];
+    case 3:
+        return &g_battle_units[1];
+    case 4:
+        return &g_battle_units[0];
+    case 5:
+        return &g_battle_units[2];
+    }
+}
 void battle_icons_fade_in(BtlUnit *p0) { } /* STUB 0x8C026712 114 bytes */
 void battle_icons_fade_out(BtlUnit *p0) { } /* STUB 0x8C026784 112 bytes */
 void battle_icons_hide(BtlUnit *p0) { } /* STUB 0x8C0267F4 50 bytes */
@@ -4159,7 +4248,7 @@ s32 battle_build_target_list(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 
 s16 battle_effect_tex_cache(s32 p0) { return 0; } /* STUB 0x8C02B410 192 bytes */
 void battle_gauge_anim_update(Task * p0) { } /* STUB 0x8C02B4D0 216 bytes */
 s32 battle_gauge_anim(void *p0, s16 p1, s16 p2, s16 p3, s16 p4) { return 0; } /* STUB 0x8C02B5A8 184 bytes */
-s32 battle_msg_slot_alloc(void) { return 0; } /* STUB 0x8C02B660 76 bytes */
+s16 battle_msg_slot_alloc(void) { return 0; } /* STUB 0x8C02B660 76 bytes */
 s32 battle_msg_slot_any(void) { return 0; } /* STUB 0x8C02B6AC 72 bytes */
 void battle_gauge_step(BtlUnit *p0, BtlAluaState *p1) { } /* STUB 0x8C02B6F4 744 bytes */
 s32 battle_check_morale(BtlUnit *p0) { return 0; } /* STUB 0x8C02B9DC 498 bytes */
