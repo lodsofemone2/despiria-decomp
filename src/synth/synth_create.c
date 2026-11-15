@@ -5,10 +5,17 @@
 #include "types.h"
 #include "task.h"
 #include "gamedata.h"
+#include "pad.h"
+
+/* bank list entry */
+typedef struct SynBank {
+    s32   slot;
+    f32   key;
+} SynBank;
 
 /* synth task work area (0xA78 bytes), task->work; include/menu.h SynthWork */
 typedef struct SynWork {
-    s32   bank[134];             /* 0x000 */
+    SynBank bank[67];            /* 0x000: ended by {-1, -1.0} */
     u8    unk_218[1704];         /* 0x218 */
     s32   cursor[8];             /* 0x8C0 */
     s32   cursor_target[8];      /* 0x8E0 */
@@ -65,7 +72,13 @@ typedef struct SynRank {
 
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
-extern s32 D_8C08B3B0[];                 /* per-family score bias (synth_052160) */
+extern s32 D_8C08B3B0[];
+extern s32 D_8C08B3C0[];                 /* movie frame counts (synth_052304) */
+extern s32 D_8C08B3D0[];                 /* synth_052394 */
+extern u32 g_movie_flags;                /* 8C2EDF74 */
+extern PadState *g_pad;                  /* 8C2EF608 */
+extern u16 g_memory_size;                /* 8C2EDFDE */
+extern s16 g_memory_roster[6];           /* 8C2EDFE0 */                 /* per-family score bias (synth_052160) */
 
 void *memset(void *dst, int c, unsigned long n);
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
@@ -94,6 +107,16 @@ s32 util_0745f8(s32 *genes);
 void util_073b74(s32 a, s32 n, void *list);
 s32 util_0745ce(s32 id, s32 n);
 s32 gamedata_04be6e(s32 id);
+void sound_06f278(s32 a, s32 b);
+void movie_play_afs(s32 a, s32 b, s32 c, s32 d);
+void movie_07257e(s32 a, s32 b);
+void movie_07271c(s32 a, s32 b);
+s32 util_074498(s32 id);
+s32 menu_058dd4(SynBank *w, s32 mode);
+void gamedata_04bb46(SynBank *w, s32 n);
+void se_play(s32 id);
+s32 menu_05890c(s32 *cur, s32 a, s32 lo, s32 hi);
+s32 menu_0589e4(s32 *cur, s32 *target, s32 a, s32 b, s32 c, s32 d, s32 lo, s32 hi);
 float dennou_058270(void);
 void model_slot_free(s32 slot);
 
@@ -351,9 +374,69 @@ s32 synth_052160(s32 *genes)
     }
     return util_0745ce(id, rank[0].family + 12);
 }
-void synth_052304(void) { } /* STUB 0x8C052304 144 bytes */
-void synth_052394(void) { } /* STUB 0x8C052394 68 bytes */
-void synth_0523d8(void) { } /* STUB 0x8C0523D8 588 bytes */
+void synth_052304(void)
+{
+    s32 movie;
+
+    switch (g_synth_work->cursor[0]) {
+    case 0:
+        movie = 3;
+        break;
+    case 1:
+        if (g_synth_work->special == 1) {
+            movie = 2;
+        } else {
+            movie = 0;
+        }
+        break;
+    }
+    sound_06f278(0, 1);
+    sound_06f278(1, 1);
+    movie_play_afs(0, 14, movie, D_8C08B3C0[movie]);
+    movie_07257e(0, 0);
+    movie_07271c(0, 1);
+    g_movie_flags |= 1;
+}
+s32 synth_052394(s32 id)
+{
+    return D_8C08B3D0[util_074498(id)];
+}
+s32 synth_0523d8(void)
+{
+    s32 tmp;
+    float pos;
+
+    g_synth_work->cursor_aux[7] = menu_058dd4(g_synth_work->bank, 0x1000);
+    if (g_synth_work->side_anim > 0.0f) {
+        g_synth_work->side_anim -= 0.125f;
+        if (g_synth_work->side_anim <= 0.0f) {
+            g_synth_work->side_anim = 0.0f;
+        }
+        pos = ((float)g_synth_work->cursor[5] - (float)g_synth_work->cursor_target[5]) * g_synth_work->side_anim + (float)g_synth_work->cursor_target[5];
+        if (g_synth_work->side_anim <= 0.5f) {
+            g_synth_work->cursor[5] = g_synth_work->cursor_target[5];
+        }
+    } else if (g_synth_work->cursor[5] == 1 && (g_pad->pressed & 0x20000)) {
+        if (++g_synth_work->sort_mode == 8) {
+            g_synth_work->sort_mode = 1;
+        }
+        g_synth_work->sort_label_frames = 20;
+        tmp = menu_058dd4(g_synth_work->bank, g_synth_work->sort_mode);
+        gamedata_04bb46(g_synth_work->bank, tmp);
+        menu_058dd4(g_synth_work->bank, g_synth_work->sort_mode | 0x1000);
+        se_play(0x81);
+    } else if (menu_05890c(&g_synth_work->cursor_target[5], 4, 0, 1)) {
+        g_synth_work->side_anim = 1.0f;
+    } else if (g_synth_work->cursor[5] == 0) {
+        menu_05890c(&g_synth_work->cursor[6], 3, 0, g_memory_size - 1);
+    } else if (g_synth_work->cursor_aux[7]) {
+        menu_0589e4(&g_synth_work->cursor[7], &g_synth_work->cursor_target[7], 32, 16, 0, 5, 0, g_synth_work->cursor_aux[7] - 1);
+    }
+    if (g_synth_work->cursor[5] == 0) {
+        return g_memory_roster[g_synth_work->cursor[6]];
+    }
+    return g_synth_work->bank[g_synth_work->cursor_target[7]].slot;
+}
 void synth_052624(void) { } /* STUB 0x8C052624 200 bytes */
 void synth_0526ec(void) { } /* STUB 0x8C0526EC 188 bytes */
 void synth_0527a8(void) { } /* STUB 0x8C0527A8 188 bytes */
