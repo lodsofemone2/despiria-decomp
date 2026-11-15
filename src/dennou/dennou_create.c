@@ -306,10 +306,6 @@ void menu_05d35c(Task *task);
 
 /* from src/menu/menu_05b580.c */
 
-typedef struct MenuState {
-    char pad000[0xAE0];
-    int cursor;              /* 0xAE0 */
-} MenuState;
 
 extern char *D_8C08B480[];
 
@@ -320,23 +316,8 @@ void menu_058c00(int x, int y, int w, int h);
 int gamedata_04dffe(void);
 /* from src/menu/menu_05c600.c */
 
-typedef struct ItemSlot {
-    int id;
-    int num;
-} ItemSlot;
 
-typedef struct ItemMenu {
-    ItemSlot items[349];     /* 0x000 */
-    int fAE8;
-    int cursor;              /* 0xAEC */
-    int kind;                /* 0xAF0 */
-    int fAF4[16];
-    int scroll;              /* 0xB34 */
-    int fB38[17];
-    int count;               /* 0xB7C */
-} ItemMenu;
 
-extern int B_8C2EDFB0;
 extern unsigned int B_8C555CE8;   /* frame counter */
 extern char *D_8C08B87C[];
 extern char *D_8C08B480[];        /* menu strings */
@@ -1815,7 +1796,7 @@ void menu_05b580(int item)
     print_text_desc(D_8C08B480[12], &desc);
     desc.y += 24.0f;
     desc.flags = 1;
-    menu_058c00(x, desc.y + ((MenuState *)g_menu_work)->cursor * 24, 96, 24);
+    menu_058c00(x, desc.y + g_menu_work->cursor[0] * 24, 96, 24);
     for (i = 0; i < n; i++) {
         desc.color = -1;
         if (i == 3 && gamedata_04dffe() == 0) {
@@ -2159,9 +2140,10 @@ void menu_05c504(int item, int id)
     }
 }
 
+/* NEAR: same constant fold as menu_05ba20 (`240 + x - wob + 12`). */
 void menu_05c600(int item)
 {
-    int *gd;
+    PlayerStatus *gd;
     int x;
     int y;
     int unused0;
@@ -2176,37 +2158,37 @@ void menu_05c600(int item)
     TextDesc desc;
     int wob;
 
-    gd = &B_8C2EDFB0;
+    gd = &menu_b_8C2EDFB0;
     menu_05861c(item, &x, &y);
     y += 12;
     flags = 0;
     wob = nj_sin(B_8C555CE8 * 12 * 65536.0f / 360.0f) * 3.0f;
     sprite_create_c(6, wob + x + 36, y, -20.0f);
     sprite_create_c(7, 240 + x - wob + 12, y, -20.0f);
-    print_text_c(D_8C08B87C[((ItemMenu *)g_menu_work)->kind], x + 60, y, flags, -1);
+    print_text_c(D_8C08B87C[g_menu_work->cursor[4]], x + 60, y, flags, -1);
     x += 36;
     y += 24;
-    menu_058c00(x - 24, ((ItemMenu *)g_menu_work)->cursor * 24 + y, 272, 24);
-    top = ((ItemMenu *)g_menu_work)->scroll - ((ItemMenu *)g_menu_work)->cursor;
+    menu_058c00(x - 24, y + g_menu_work->cursor[3] * 24, 272, 24);
+    top = g_menu_work->scroll[3] - g_menu_work->cursor[3];
     color = -1;
-    menu_058680(x + 264, y, 240, top, ((ItemMenu *)g_menu_work)->count, 10);
+    menu_058680(x + 264, y, 240, top, g_menu_work->f_B70[3], 10);
     desc.x = x;
     desc.y = y;
     desc.z = -20.0f;
     desc.flags = 1;
     desc.color = -1;
-    if (((ItemMenu *)g_menu_work)->items[0].id != -1) {
+    if (g_menu_work->items[0].id != -1) {
         for (i = 0; i < 10; i++) {
-            if (i + top >= ((ItemMenu *)g_menu_work)->count) {
+            if (i + top >= g_menu_work->f_B70[3]) {
                 break;
             }
-            id = ((ItemMenu *)g_menu_work)->items[i + top].id;
+            id = g_menu_work->items[i + top].id;
             sprite_create_c(menu_0591bc(id), x - 24, desc.y, -20.0f);
             if (gamedata_04cfc0(id) == 1) {
                 sprite_create_c(19, x - 24, desc.y, -19.5f);
             }
             print_text_desc(util_074088(id), &desc);
-            sprintf(buf, D_8C0799AC, gd_item_get(id));
+            sprintf(buf, "%2d", gd_item_get(id));
             draw_ascii_string(buf, x + 216, desc.y, -20, color);
             desc.y += 24.0f;
         }
