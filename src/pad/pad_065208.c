@@ -180,7 +180,7 @@ typedef struct ScVm {
     short f_000;            /* 0x0: event file (AFS 9 entry) */
     short f_002;            /* 0x2: entry index */
     void *data;             /* 0x04: loaded event file */
-    char *f_008;            /* 0x08 */
+    short *sp;              /* 0x08: call stack (into stack[]) */
     unsigned char *code;    /* 0x0C */
     short *entry;           /* 0x10: start pc of the event */
     short *labels;          /* 0x14 */
@@ -191,7 +191,7 @@ typedef struct ScVm {
     unsigned short pc;      /* 0x168 */
     char pad16A[2];
     unsigned short id;      /* 0x16C */
-    char buf16E[0x370 - 0x16E];
+    short stack[257];       /* 0x16E */
     int f_370;              /* 0x370 */
     int pad374;
     unsigned short f_378;   /* 0x378 */
@@ -235,6 +235,9 @@ extern char D_8C07A7FC[];
 void script_task_update(Task *task);
 void script_ctx_init(ScVm *vm, unsigned short id);
 void script_free(ScVm *vm);
+void script_op_arith(ScVm *vm);
+void script_op_compare(ScVm *vm);
+void script_op_command(ScVm *vm);
 void script_067f9a(ScVm *vm);
 void script_067ffc(ScVm *vm);
 Task *fade_create(int frames, char r, char g, char b, char a, char to_r, char to_g, char to_b, char to_a,
@@ -1471,7 +1474,7 @@ void script_on_loaded(ScVm *vm)
 
     hdr = file_load_get_ptr(vm->load_req);
     vm->data = hdr;
-    vm->f_008 = vm->buf16E;
+    vm->sp = vm->stack;
     base = (char *)hdr;
     vm->code = (unsigned char *)(base + hdr->code);
     vm->entry = (short *)(base + hdr->entry);
@@ -1491,9 +1494,65 @@ void script_free(ScVm *vm)
         sys_free(vm->data);
     }
 }
-void script_run(ScVm *vm) { } /* STUB 0x8C067860 444 bytes */
+/* NEAR 6: (1) the switch's compare-chain default jumps to a `bra` at the switch end (0x8C0679FC)
+ * in the original; ours threads it straight to the loop end (tried `default: break;`, cases
+ * with `continue`); (2) the g_field_task reload in case 62 takes r1 where ours takes r3 (the
+ * conditional-branch register family, see func_8c0669c8). */
+void script_run(ScVm *vm)
+{
+    unsigned char op;
+    unsigned char *code;
+    int unused1;
+    int unused2;
+
+    if (vm->f_370 > 0) {
+        vm->f_370--;
+        return;
+    }
+    code = vm->code;
+    for (;;) {
+        if (vm->flags & 2) {
+            vm->flags ^= 2;
+            return;
+        }
+        op = code[vm->pc];
+        if (op < 22) {
+            script_op_arith(vm);
+        } else if (op < 38) {
+            script_op_compare(vm);
+        } else if (op >= 64) {
+            script_op_command(vm);
+        } else {
+            switch (op) {
+            case 46:
+                vm->pc = vm->labels[*(unsigned short *)(code + vm->pc + 2)];
+                break;
+            case 47:
+                *vm->sp++ = vm->pc + 4;
+                vm->pc = vm->entry[*(unsigned short *)(code + vm->pc + 2)];
+                break;
+            case 48:
+                vm->sp--;
+                vm->pc = *vm->sp;
+                break;
+            case 50:
+                vm->f_370 = code[vm->pc + 1];
+                vm->pc += 2;
+                vm->flags = 2;
+                break;
+            case 62:
+                vm->pc += 2;
+                vm->flags = 10;
+                if (vm->id != 999 && g_field_task) {
+                    *(int *)g_field_task->work = 1;
+                }
+                break;
+            }
+        }
+    }
+}
 void script_decode_operand(ScVm *vm, ScOperand *opnd) { } /* STUB 0x8C067A1C 98 bytes */
-void script_op_arith(s32 p0) { } /* STUB 0x8C067A7E 428 bytes */
+void script_op_arith(ScVm *vm) { } /* STUB 0x8C067A7E 428 bytes */
 void script_op_compare(ScVm *vm)
 {
     ScOperand opnd;
@@ -1530,7 +1589,7 @@ void script_op_compare(ScVm *vm)
         vm->pc += 2;
     }
 }
-void script_op_command(s32 p0) { } /* STUB 0x8C067D18 266 bytes */
+void script_op_command(ScVm *vm) { } /* STUB 0x8C067D18 266 bytes */
 void script_decode_args(s32 p0) { } /* STUB 0x8C067E22 230 bytes */
 void script_operand_value(s32 p0, s32 * p1, u16 p2, s32 p3) { } /* STUB 0x8C067F08 146 bytes */
 void script_067f9a(ScVm *vm) { } /* STUB 0x8C067F9A 98 bytes */
