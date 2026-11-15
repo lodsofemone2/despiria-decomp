@@ -4,7 +4,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: util_074708 */
+/* link: all */
 
 #include "types.h"
 
@@ -334,20 +334,15 @@ short util_074708(int i, int j)
 {
     return battle_b_8C6F4880[i].f4a[j];
 }
-/* NEAR 4: returns int (the ROM's exts.b after the load; with `char` it is missing). Left: the
- * original keeps p in r0 and loads j into r3 for mov.b @(r0,r3); ours reloads p into r3 and j into
- * r0. Tried *(p + j), *(j + p), (int)p[j], signed char *p, assignment inside the index, a char
- * local in place of `unused` (map pass 3). Its register state also shifts func_8c074768. */
+/* Returns int (exts.b). `&rec.f52[0]` (not the decayed array) keeps p in r0. */
 int util_074738(int i, int j)
 {
     int unused;
     char *p;
 
-    p = battle_b_8C6F4880[i].f52;
+    p = &battle_b_8C6F4880[i].f52[0];
     return p[j];
 }
-/* NEAR 23: first allocations only (r2/r1 vs r3/r2 in the prologue); instruction-identical
- * when compiled without util_074738 before it, so it follows util_074738's NEAR. */
 void func_8c074768(int i, int *out)
 {
     BattleRec *p;
@@ -514,3 +509,4 @@ int crt_074d10(int i)
 {
     return D_8C07B3DC[i];
 }
+
