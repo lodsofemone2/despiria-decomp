@@ -125,7 +125,8 @@ typedef struct TexSlotR {
 /* title screen work, 0x50 bytes (title_create) */
 typedef struct TitleWork {
     Task *task[3];              /* 0x00 */
-    int f0C[10];                /* 0x0C */
+    int sel;                    /* 0x0C: menu cursor */
+    int f10[9];                 /* 0x10 */
     void *buf;                  /* 0x34: syCfg work buffer */
     int f38[6];                 /* 0x38 */
 } TitleWork;
@@ -245,6 +246,7 @@ int master_047fac(void);
 void field_04a118(Task *task);
 void field_04a14c(int on);
 void script_system_create(void);
+Task *sprite_create_child(int a, int b, float x, float y, float z, unsigned int color, float sx, float sy);
 void master_st_boot(Task *task);
 void master_st_field_init(Task *task);
 void master_st_field_load(Task *task);
@@ -1282,7 +1284,30 @@ void field_04a14c(int on)
         ((FieldObj *)B_8C2EDFAC->task[1]->obj)->f5C = on;
     }
 }
-void field_04a1a8(void) { } /* STUB 0x8C04A1A8 248 bytes */
+void field_04a1a8(void)
+{
+    int i;
+    unsigned int color;
+    int x;
+    int y;
+    int z;
+    float s;
+
+    x = 320;
+    y = 312;
+    z = -30;
+    for (i = 0; i < 3; i++) {
+        if (i == B_8C2EDFAC->sel) {
+            color = ((int)(njCos((float)(B_8C555CE8 * 6) * 65536.0f / 360.0f) * 63.0f) + 192) << 24 | 0xFFFFFF;
+            s = 1.0f;
+        } else {
+            color = 0xFF505050;
+            s = 0.8f;
+        }
+        sprite_create_child(26, i, x, y, z + 1, color, 1.0f, s);
+        y += 32;
+    }
+}
 void title_update(Task * p0) { } /* STUB 0x8C04A2A0 2596 bytes */
 void title_04acc4(void) { } /* STUB 0x8C04ACC4 704 bytes */
 void title_04af84(void) { } /* STUB 0x8C04AF84 324 bytes */
