@@ -468,10 +468,10 @@ void sys_066974(void)
         D_8C08BAF0 = 0;
     }
 }
-/* NEAR 7: the pad reloads match (g_pad_work.cur). Left: `NJM_LOCATION(ox + D_8C08BAF4, ...)` --
- * the ROM loads the global before the local (D_8C08BAF4 -> r3, ox -> r4; D_8C08BAF8 via r0/r2), ours
- * loads ox first. Same code for either operand order, unsigned / Sint32 ox, oy, the macro written
- * out; the cursor globals as struct members give NEAR 66 (map pass 3). */
+/* NEAR 2: the (Uint32) casts give the ROM's global-before-local order in NJM_LOCATION (NEAR 7
+ * without them); left: the y half loads D_8C08BAF8 into r2 in the ROM, r3 here. Declaring the
+ * cursor globals unsigned matches this block exactly but breaks the `< 0` clamps; s32/long,
+ * unsigned ox/oy, (unsigned)(ox + G) and operand swaps do not (fix/small-files). */
 void func_8c0669c8(void)
 {
     int j;
@@ -519,7 +519,7 @@ void func_8c0669c8(void)
     ox = 64 / D_8C08BAFC;
     oy = 64 / D_8C08BAFC;
     njPrintSize(D_8C08BAFC);
-    njPrint(NJM_LOCATION(ox + D_8C08BAF4, oy + D_8C08BAF8), "_");
+    njPrint(NJM_LOCATION(ox + (Uint32)D_8C08BAF4, oy + (Uint32)D_8C08BAF8), "_");
     for (i = 0; i < 32; i++) {
         for (j = 0; j < 48; j++) {
             if (D_8C08C9F0[i * 48 + j]) {
