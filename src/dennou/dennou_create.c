@@ -70,6 +70,10 @@ typedef struct MRect {
     int x0, y0, x1, y1;
 } MRect;
 
+typedef struct MBox {
+    int x, y, w, h;
+} MBox;
+
 /* gauge layout table at 8C08B828: 16 bytes per entry */
 typedef struct GaugeDef {
     int f_00, f_04, f_08, f_0C;
@@ -164,6 +168,8 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void draw_window_frame_inset(MRect *rect, int style, float z, int color);
+void menu_0592ec(MRect *rect, int style, int color);
 int util_0740d6(int id);
 int util_0741fc(int id);
 void bgm_stop(int ch);
@@ -849,10 +855,35 @@ void menu_059268(Task *task)
     }
 }
 
-void menu_0592ec(void) { } /* STUB 0x8C0592EC 76 bytes */
-void menu_059338(void) { } /* STUB 0x8C059338 76 bytes */
-void menu_059384(void) { } /* STUB 0x8C059384 80 bytes */
-void menu_0593d4(void) { } /* STUB 0x8C0593D4 64 bytes */
+void menu_0592ec(MRect *rect, int style, int color)
+{
+    draw_rect_4color(rect, -40.0f, color, color, color, color);
+    draw_window_frame_inset(rect, style, -30.0f, -1);
+}
+
+void menu_059338(MRect *rect, float z, int style, int color)
+{
+    draw_rect_4color(rect, z, color, color, color, color);
+    draw_window_frame_inset(rect, style, z + 1.0f, -1);
+}
+
+void menu_059384(MRect *rect, float z, int style, int color, int frame)
+{
+    draw_rect_4color(rect, z, color, color, color, color);
+    draw_window_frame_inset(rect, style, z + 1.0f, frame);
+}
+
+void menu_0593d4(MBox *box, int style, int color)
+{
+    MRect rect;
+
+    rect.x0 = box->x;
+    rect.y0 = box->y;
+    rect.x1 = box->x + box->w;
+    rect.y1 = box->y + box->h;
+    menu_0592ec(&rect, style, color);
+}
+
 void menu_059414(void) { } /* STUB 0x8C059414 260 bytes */
 void menu_059518(void) { } /* STUB 0x8C059518 40 bytes */
 void menu_059540(void) { } /* STUB 0x8C059540 104 bytes */
