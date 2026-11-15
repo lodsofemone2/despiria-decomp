@@ -11,6 +11,12 @@
            byte-identical. Without a build: the prefix directives only (a note says so)
   waiting  matched but not linked, with the reason per TU (no directive, prefix directive,
            MATCH only as a cut prefix, build older than the source)
+  library  not decompiled: the bytes come from an SDK library object (SHC runtime members of
+           sh4nlfzn.lib, config/crt_lib.csv, tools/crtlib.py; build/game_link.json lib_functions)
+  asm      neither: still split assembly
+
+The three link categories partition the game code: C (decompiled) + library + asm = all. The
+headline "matched / linked from C" counts C only; library code never counts as decompiled.
 
   python3 tools/progress.py [--json] [--no-match]
 """
@@ -85,6 +91,7 @@ def main():
     if os.path.exists(lj):
         man = json.load(open(lj))
         linked = {f for f, t in man['c_functions']}
+        libf = {f for f, m in man.get('lib_functions', [])}
         newer = [os.path.basename(p) for p in glob.glob(os.path.join(ROOT, 'src', '*', '*.c'))
                  if os.path.getmtime(p) > os.path.getmtime(lj)]
         if newer:
@@ -92,9 +99,11 @@ def main():
                 len(newer), ', '.join(sorted(newer)[:4]) + (' ...' if len(newer) > 4 else ''))
     else:
         linked = {f for part in prefix.values() for f in part}
+        libf = set()
         note = 'no build/game_link.json: linked counts prefix directives only; run make'
     size = {n: e - s for n, m, s, e, o in funcs}
-    tot = collections.defaultdict(lambda: [0] * 8)   # funcs, bytes, matched f/b, linked f/b, waiting f/b
+    # funcs, bytes, matched f/b, linked (C) f/b, waiting f/b, library f/b, asm f/b
+    tot = collections.defaultdict(lambda: [0] * 12)
     for n, m, s, e, o in funcs:
         for k in (m, 'ALL'):
             t = tot[k]
@@ -105,6 +114,10 @@ def main():
                 t[4] += 1; t[5] += e - s
             if n in matched and n not in linked:
                 t[6] += 1; t[7] += e - s
+            if n in libf:
+                t[8] += 1; t[9] += e - s
+            elif n not in linked:
+                t[10] += 1; t[11] += e - s
     # per TU: how it is linked and why matched functions are not
     rows, queue, modes = [], [], collections.Counter()
     whole = []
@@ -135,22 +148,25 @@ def main():
         rows.append((k, nl, nm, len(wait), len(fns), why))
     if a.json:
         json.dump({'modules': {k: dict(zip(('functions', 'bytes', 'matched_functions', 'matched_bytes',
-                                            'linked_functions', 'linked_bytes', 'waiting_functions', 'waiting_bytes'), v))
+                                            'linked_functions', 'linked_bytes', 'waiting_functions', 'waiting_bytes',
+                                            'library_functions', 'library_bytes', 'asm_functions', 'asm_bytes'), v))
                                for k, v in tot.items()},
                    'tu_link_modes': dict(modes), 'note': note,
                    'waiting': [dict(zip(('waiting_bytes', 'waiting_functions', 'tu', 'link'), q))
                                for q in sorted(queue, reverse=True)]}, sys.stdout, indent=1)
         print()
         return
-    print('%-10s %20s %22s %22s %22s' % ('module', 'functions / bytes', 'matched (strict)', 'linked',
-                                          'matched, not linked'))
+    print('%-10s %20s %22s %22s %22s %22s %22s' % ('module', 'functions / bytes', 'matched (strict)',
+                                                   'C (decompiled, linked)', 'library (SDK objects)', 'asm',
+                                                   'matched, not linked'))
     keys = sorted(k for k in tot if k != 'ALL') + ['ALL']
     for k in keys:
-        f, b, mf, mb, lf, lb, wf, wb = tot[k]
+        f, b, mf, mb, lf, lb, wf, wb, yf, yb, af, ab = tot[k]
         if k == 'ALL':
-            print('-' * 102)
-        print('%-10s %7d / %9d %5d %8d %6.2f%% %5d %8d %6.2f%% %5d %8d %6.2f%%' % (
-            k, f, b, mf, mb, 100.0 * mb / b, lf, lb, 100.0 * lb / b, wf, wb, 100.0 * wb / b))
+            print('-' * 148)
+        print('%-10s %7d / %9d' % (k, f, b) + ''.join(' %5d %8d %6.2f%%' % (x, y, 100.0 * y / b) for x, y in (
+            (mf, mb), (lf, lb), (yf, yb), (af, ab), (wf, wb))))
+    print('C + library + asm = all game functions; "matched"/"C" never count library code.')
     # per TU file not linked whole: how it is linked
     print()
     print('%-22s %9s %9s %7s  %s' % ('TU file', 'linked', 'matched', 'waiting', 'link mode; note'))
