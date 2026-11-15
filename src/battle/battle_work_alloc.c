@@ -359,6 +359,8 @@ extern s8 D_8C08A88C[4][4];                    /* element multiplier x10 */
 extern s8 D_8C08A89C[4][4];                    /* element hit rate % */
 int battle_03c1bc();                           /* other worker's range */
 void battle_034acc(s16 kind, s16 target);
+void battle_035a28(s16 kind, s16 side, s16 abil);
+extern s16 B_8C2EC83E;
 extern BattleUnit *battle_b_8C2EC790[];      /* target units, 0-ended */
 void battle_0387a8();                          /* (BattleUnit *), other worker's range */
 int battle_03bf4e();                           /* (s16 se) */
@@ -4462,8 +4464,24 @@ void battle_034fd8(BattleUnit *user, s16 mode, s16 item)
     }
 }
 
-void battle_035990(void) { } /* STUB 0x8C035990 152 bytes */
-void battle_035a28(void) { } /* STUB 0x8C035A28 1584 bytes */
+void battle_035990(BattleUnit *u, s16 abil, s16 side)
+{
+    int r;
+
+    B_8C2EC83E = side;
+    if (u->status & 2) {
+        r = battle_rand_percent(0, 3);
+        if (r > 0) {
+            side = 1;
+        } else {
+            side = 0;
+        }
+        g_battle_targets[0] = battle_03c1bc();
+        g_battle_targets[1] = -1;
+    }
+    battle_035a28(g_abidata[abil].f_3A, side, abil);
+}
+void battle_035a28(s16 kind, s16 side, s16 abil) { } /* STUB 0x8C035A28 1584 bytes */
 void battle_036058(void) { } /* STUB 0x8C036058 4956 bytes */
 void battle_0373b4(void) { } /* STUB 0x8C0373B4 910 bytes */
 void battle_037742(void) { } /* STUB 0x8C037742 394 bytes */
