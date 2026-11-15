@@ -70,6 +70,10 @@ typedef struct DialogItem {
     int line_y;     /* 0x18 */
 } DialogItem;
 
+typedef struct Rect {
+    int x0, y0, x1, y1;
+} Rect;
+
 typedef struct SpriteObj {
     u8 pad[0x60];
     u32 flags;      /* 0x60 */
@@ -78,8 +82,8 @@ typedef struct SpriteObj {
 extern DialogItem D_8C08C328[];
 extern char D_8C07B018[];
 extern void pad_064f0c(void);
-extern void draw_rect_4color(int *rect, f32 pri, u32 c0, u32 c1, u32 c2, u32 c3);
-extern void draw_window_frame_inset(int *rect, int style, f32 pri, u32 color);
+extern void draw_rect_4color(Rect *rect, f32 pri, u32 c0, u32 c1, u32 c2, u32 c3);
+extern void draw_window_frame_inset(Rect *rect, int style, f32 pri, u32 color);
 extern void draw_line(int x0, int y0, int x1, int y1, f32 pri, u32 c0, u32 c1);
 extern void print_text_desc(char *text, TextDesc *desc);
 extern Task *sprite_create_c(int id, f32 x, f32 y, f32 pri);
@@ -99,7 +103,7 @@ void draw_dialog_box(int n, int arg1)
     TextDesc desc;
     u32 color;
     u32 line_color;
-    int rect[4];
+    Rect rect;
     int style;
     DialogDef *p;
     int unused10[8];
@@ -122,12 +126,12 @@ void draw_dialog_box(int n, int arg1)
         sys_0709bc(n, &w, &h);
         x0 = 320 - w / 2;
         y0 = 240 - h / 2;
-        rect[0] = x0 - 12;
-        rect[1] = y0 - 12;
-        rect[2] = x0 + w + 12;
-        rect[3] = y0 + h + 12;
-        draw_rect_4color(rect, pri - 3, color, color, color, color);
-        draw_window_frame_inset(rect, style, pri - 1, 0xFFFFFFFF);
+        rect.x0 = x0 - 12;
+        rect.y0 = y0 - 12;
+        rect.x1 = x0 + w + 12;
+        rect.y1 = y0 + h + 12;
+        draw_rect_4color(&rect, pri - 3, color, color, color, color);
+        draw_window_frame_inset(&rect, style, pri - 1, 0xFFFFFFFF);
         desc.x = x0;
         desc.y = y0;
         desc.pri = pri - 0.5f;
