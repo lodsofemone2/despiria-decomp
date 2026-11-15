@@ -205,6 +205,7 @@ char *strcat(char *dst, const char *src);
 int util_073432(char *text, int w);
 void menu_059338(M3Rect *rect, float z, int style, u32 color);
 float dennou_05824e(void);
+char *util_0743ca(int id);
 void menu_059518(M3Rect *rect, int style, u32 color, float alpha);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
@@ -1195,7 +1196,55 @@ void pad_064224(void)
         desc.y += 24.0f;
     }
 }
-void pad_06437e(void) { } /* STUB 0x8C06437E 426 bytes */
+void pad_06437e(void)
+{
+    int x;
+    int y;
+    int w;
+    int n;
+    int z;
+    int i;
+    int id;
+    int pad1;
+    int pad2;
+    TextDesc desc;
+    M3Rect rect;
+    float f;
+
+    w = 192;
+    x = 64;
+    y = 128;
+    z = -20;
+    for (n = 0; ; n++) {
+        if (B_8C2EF54C->ent[n].id == -1) {
+            break;
+        }
+    }
+    f = dennou_05824e();
+    rect.x0 = x;
+    rect.y0 = y;
+    rect.x1 = w;
+    rect.y1 = (n + 1) * 24;
+    menu_059518(&rect, 1, 0xC0020202, f);
+    if (n == 0 || f != 1.0f) {
+        return;
+    }
+    x += 12;
+    y += 12;
+    menu_058c26(x, y + B_8C2EF54C->f3c * 24, z - 1, 168, 24);
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 1;
+    desc.color = -1;
+    for (i = 0; i < g_memory_size; i++) {
+        if ((id = B_8C2EF54C->ent[i].id) == -1) {
+            break;
+        }
+        desc.y = i * 24 + y;
+        print_text_desc(util_0743ca(g_minds[id].id), &desc);
+    }
+}
 void pad_064528(void) { } /* STUB 0x8C064528 208 bytes */
 void pad_0645f8(Task *p0) { } /* STUB 0x8C0645F8 520 bytes */
 void pad_064800(void) { } /* STUB 0x8C064800 312 bytes */
