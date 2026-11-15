@@ -4710,7 +4710,35 @@ void battle_pick_targets(void)
         }
     }
 }
-s16 battle_unit_targets_mask(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02AE3C 160 bytes */
+s16 battle_unit_targets_mask(BtlUnit *u, s16 a, s16 b)
+{
+    s16 mask;
+    s16 res;
+
+    mask = 0;
+    res = 0;
+    if (a >= 0 && u->f_0A0[a] != -1) {
+        mask |= 1;
+    }
+    if (b >= 0 && u->f_0A4[b] != -1) {
+        mask |= 2;
+    }
+    switch (mask) {
+    case 0:
+        res = -1;
+        break;
+    case 1:
+        res = 1;
+        break;
+    case 2:
+        res = 2;
+        break;
+    case 3:
+        res = 0;
+        break;
+    }
+    return res;
+}
 s16 battle_get_unit_pos(s16 p0, Vec3f *p1, s16 p2) { return 0; } /* STUB 0x8C02AEDC 252 bytes */
 void battle_spawn_hit_fx(s16 p0) { } /* STUB 0x8C02AFD8 92 bytes */
 s32 battle_build_target_list(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02B034 988 bytes */
