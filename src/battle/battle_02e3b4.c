@@ -1,7 +1,7 @@
 /* battle_02e3b4.c -- translation unit battle_02e3b4 (battle), 0x8C02E3B4-0x8C03C480, 105 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: battle_03b7f8 */
+/* link: all */
 
 #include "types.h"
 #include "task.h"
@@ -5563,14 +5563,12 @@ s16 battle_03b7f8(s16 x, s16 y, s16 w, s16 h, s16 z, char *s, char *prefix)
     print_text(s, x + cx + 24, y + 4, 1);
     return x + cx;
 }
-/* NEAR 15: print_text_c x argument -- ROM evaluates (x + cx) before n * 24, ours n * 24 first; tried 24 * n,
- * casts on either side, parens, int/short n, int cx */
 s16 battle_03b93c(s16 x, s16 y, s16 w, s16 h, s16 z, char *s, char *suffix)
 {
     Rect r;
     char buf[64];
     s16 cx;
-    s32 n;
+    unsigned int n;
 
     r.x0 = x;
     r.y0 = y;
