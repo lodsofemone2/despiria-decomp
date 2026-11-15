@@ -6,6 +6,12 @@
 #include "task.h"
 #include "pad.h"
 
+typedef struct TextDesc {
+    float x, y, z;
+    int flags;               /* 0x0C */
+    int color;               /* 0x10 */
+} TextDesc;
+
 /* dennou work: 12 bytes, pointer at 8C2EF520 */
 typedef struct DennouWork {
     int tex;                 /* 0x00: texture load mask */
@@ -123,6 +129,31 @@ typedef struct MemoryRoster {
     short roster[6];         /* 8C2EDFE0 */
 } MemoryRoster;
 extern MemoryRoster g_memory_size;
+/* player status at 8C2EDFB0 */
+typedef struct PlayerStatus {
+    int flags;               /* 0x00: 0x200 = ... */
+    short lv;                /* 0x04 */
+    short hp;                /* 0x06 */
+    short f_08;
+    short f_0A;
+    short f_0C;
+    short exp;               /* 0x0E */
+    int f_10;
+    int f_14;                /* 0x14 */
+    int f_18;                /* 0x18 */
+} PlayerStatus;
+
+typedef struct StatPair {
+    short f_00;
+    short a;                 /* 0x02 */
+    short b;                 /* 0x04 */
+    short f_06[5];
+} StatPair;
+
+extern PlayerStatus menu_b_8C2EDFB0;
+extern char *D_8C08B494[];
+extern char D_8C0798A4[], D_8C0798B4[], D_8C0798BC[], D_8C0798C4[], D_8C0798C8[], D_8C0798D8[];
+extern char D_8C0798E8[], D_8C0798F8[], D_8C079900[], D_8C079908[], D_8C07990C[], D_8C079914[];
 extern GaugeDef D_8C08B828[];
 /* menu line colours at 8C2EDF90 (reloaded per access: struct members) */
 typedef struct MenuLineColors {
@@ -175,6 +206,18 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void gamedata_04d1be(char *buf);
+void gamedata_04d10a(char *buf);
+void gamedata_04d31a(char *a, char *b, StatPair *out);
+void gamedata_04d45a(char *a, short *out);
+int gamedata_04d200(void);
+void print_text(char *text, int x, int y, int flags);
+void draw_ascii_string_desc(char *text, TextDesc *desc);
+void sprite_create_child_a(int a, int b, float x, float y, float z, int color);
+char *battle_03a2be(int lv);
+int strlen(char *s);
+char *strcpy(char *d, char *s);
+void menu_058d4c(float x, float y, float z, float val, int idx);
 void draw_line(int x0, int y0, int x1, int y1, float z, int c0, int c1);
 void format_playtime(char *buf, int t);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
@@ -200,11 +243,6 @@ void menu_05d284(Task *task);
 void menu_05d35c(Task *task);
 
 /* from src/menu/menu_05b580.c */
-typedef struct TextDesc {
-    float x, y, z;
-    int flags;               /* 0x0C */
-    int color;               /* 0x10 */
-} TextDesc;
 
 typedef struct MenuState {
     char pad000[0xAE0];
@@ -1025,7 +1063,115 @@ void menu_059748(int item)
     menu_059724(item);
 }
 
-void menu_status_page(s32 p0, s32 p1) { } /* STUB 0x8C0597AC 1440 bytes */
+void menu_status_page(int item)
+{
+    int unused0;
+    int unused1;
+    int unused2;
+    int unused3;
+    PlayerStatus *st;
+    char b24[8];
+    char b34[16];
+    StatPair b44;
+    short b54[8];
+    char text[32];
+    int x;
+    int y;
+    int z;
+    int w;
+    int unused4;
+    int line;
+    int gap;
+    int ca;
+    int cb;
+    int maxexp;
+    int unused5;
+    TextDesc desc;
+    float fscale;
+    int ix;
+    int iy;
+    int icon;
+
+    st = &menu_b_8C2EDFB0;
+    menu_059724(item);
+    menu_05861c(item, &x, &y);
+    w = menu_d_8C08B4E4[item].w - 24;
+    x += 12;
+    y += 12;
+    gamedata_04d1be(b34);
+    gamedata_04d10a(b24);
+    gamedata_04d31a(b24, b34, &b44);
+    gamedata_04d45a(b24, b54);
+    line = 24;
+    gap = 20;
+    z = -20;
+    fscale = gap / 24.0f;
+    print_text(D_8C08B494[0], x + w - 96, y, 1);
+    y += line;
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 1;
+    desc.color = -1;
+    ca = 0xFFFFFF;
+    cb = 0x60FFFFFF;
+    sprintf(text, D_8C0798A4, st->lv);
+    draw_ascii_string_desc(text, &desc);
+    desc.y += line;
+    sprintf(text, D_8C0798B4);
+    draw_ascii_string_desc(text, &desc);
+    sprintf(text, D_8C0798BC, st->hp, b54[0]);
+    desc.x = x - strlen(text) * 16 + 200;
+    sprintf(text, D_8C0798C4, st->hp);
+    draw_ascii_string_desc(text, &desc);
+    sprintf(text, D_8C0798C4, b54[0]);
+    desc.x = x - strlen(text) * 16 + 208;
+    draw_ascii_string_desc(text, &desc);
+    desc.x -= 24.0f;
+    sprite_create_c(2, desc.x, desc.y, desc.z);
+    desc.x = x;
+    desc.y += line;
+    sprintf(text, D_8C0798C8, b44.a);
+    draw_ascii_string_desc(text, &desc);
+    desc.y += line;
+    sprintf(text, D_8C0798D8, b44.b);
+    draw_ascii_string_desc(text, &desc);
+    desc.y += line;
+    maxexp = gamedata_04d200();
+    sprintf(text, D_8C0798E8, st->exp, maxexp);
+    draw_ascii_string_desc(text, &desc);
+    desc.y += line;
+    if (st->flags != 0) {
+        ix = desc.x + 32.0f;
+        iy = desc.y + 10.0f;
+        sprite_create_child_a(6, 31, ix, iy, desc.z, 0x60FFFFFF);
+        if ((B_8C555CE8 & 63) > 31) {
+            if (st->flags == 0x200) {
+                icon = 32;
+            } else {
+                icon = 33;
+            }
+            sprite_create_child_a(6, icon, ix, iy, desc.z + 1.0f, 0xFFA0A0A0);
+        }
+    }
+    desc.color = -1;
+    menu_058d4c(x + 96, desc.y, z, (float)st->exp / maxexp, 0);
+    desc.y += gap;
+    draw_ascii_string_desc(D_8C0798F8, &desc);
+    desc.y += gap;
+    sprintf(text, D_8C079900, st->f_14);
+    if (st->lv < 99) {
+        sprintf(&text[6], D_8C079908, battle_03a2be(st->lv));
+    } else {
+        strcpy(&text[6], D_8C07990C);
+    }
+    draw_ascii_string(text, x + 32, desc.y, z, -1);
+    desc.y += gap;
+    sprintf(text, D_8C079914, st->f_18);
+    draw_ascii_string_desc(text, &desc);
+    desc.y += line;
+}
+
 void menu_059d4c(void) { } /* STUB 0x8C059D4C 84 bytes */
 void func_8c059da0(void) { } /* STUB 0x8C059DA0 160 bytes */
 void menu_059e02(void) { } /* STUB 0x8C059E02 62 bytes */
