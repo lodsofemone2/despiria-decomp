@@ -1,0 +1,1262 @@
+address,name,size,type,source,pool_refs,functions,split_symbol
+0x8C2EC790,battle_b_8C2EC790,0x1C,void *[7] (indexed; count = span to next symbol),"width: asm accesses (386 ld, 10 st); module of most users",378,8,B_8C2EC790
+0x8C2EF608,g_pad,0x4,PadState *,semantic: NOTES.md Pad,262,84,B_8C2EF608
+0x8C2EF51C,g_synth_work,0x4,SynthWork *,semantic: synth_create; decomp-notes-synth.md,238,41,B_8C2EF51C
+0x8C2EBCEC,g_battle_units,0x978,BattleUnit[6],semantic: NOTES.md battle,200,57,B_8C2EBCEC
+0x8C2EDB40,g_battle_targets,0x2,s32[],"semantic: docs/battle_scene.md target list, -1 terminated",167,21,B_8C2EDB40
+0x8C2EC800,battle_b_8C2EC800,0x4,void *,"width: asm accesses (88 ld, 77 st); module of most users",131,4,B_8C2EC800
+0x8C2EF524,g_menu_work,0x4,MenuWork *,semantic: menu_create,99,25,B_8C2EF524
+0x8C6F487C,g_abidata,0x4,void *,semantic: docs/menu_layout.md effect records 0x58,86,31,B_8C6F487C
+0x8C2EF514,g_shop_work,0x4,ShopWork *,semantic: shop_create,79,25,B_8C2EF514
+0x8C2EF53C,g_menu2_work,0x4,Menu2Work *,semantic: menu2_060750,78,13,B_8C2EF53C
+0x8C2EE086,g_minds,0xFFC,MindRecord[66],semantic: decomp-notes-synth.md 0.1,74,45,B_8C2EE086
+0x8C2EF534,saveload_b_8C2EF534,0x4,void *,"width: asm accesses (100 ld, 1 st); module of most users",73,22,B_8C2EF534
+0x8C2EC1A8,g_battle_units[3].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EBCEC stride 0x194,69,24,B_8C2EC1A8
+0x8C2EBDA6,g_battle_units[0].f_0BA,0x2,member of BattleUnit: s16 f_0BA,inside struct array 8C2EBCEC stride 0x194,67,26,B_8C2EBDA6
+0x8C2EC668,g_battle_pos_rows,0x4,f32[],semantic: docs/battle_scene.md position rows (row per slot),66,9,B_8C2EC668
+0x8C2EBD84,g_battle_units[0].status,0x4,member of BattleUnit: u32 status,inside struct array 8C2EBCEC stride 0x194,63,26,B_8C2EBD84
+0x8C2EBD28,g_battle_units[0].state,0x4,member of BattleUnit: s32 state,inside struct array 8C2EBCEC stride 0x194,61,12,B_8C2EBD28
+0x8C2EDFB0,menu_b_8C2EDFB0,0x4,s32,"width: asm accesses (5 ld, 6 st); module of most users",55,54,B_8C2EDFB0
+0x8C2EB9E0,battle_b_8C2EB9E0,0x44,s32,"width: asm accesses (51 ld, 2 st); module of most users",54,11,B_8C2EB9E0
+0x8C2EBC44,battle_b_8C2EBC44,0x2,s16,"width: asm accesses (37 ld, 38 st); module of most users",54,5,B_8C2EBC44
+0x8C2EBE80,g_battle_units[1].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EBCEC stride 0x194,54,23,B_8C2EBE80
+0x8C2EC014,g_battle_units[2].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EBCEC stride 0x194,53,22,B_8C2EC014
+0x8C2EDFAC,title_b_8C2EDFAC,0x4,void *,"width: asm accesses (79 ld, 1 st); module of most users",47,9,B_8C2EDFAC
+0x8C6F4878,g_itemdata,0x4,void *,semantic: docs/menu_layout.md item records 0x50,45,20,B_8C6F4878
+0x8C6F4880,battle_b_8C6F4880,0x4,s32,"width: asm accesses (49 ld, 0 st); module of most users",44,8,B_8C6F4880
+0x8C2EF540,menu3_b_8C2EF540,0x8,void *,"width: asm accesses (76 ld, 1 st); module of most users",42,7,B_8C2EF540
+0x8C08A5F4,battle_d_8C08A5F4,0x2,s8,"width: asm accesses (22 ld, 33 st); module of most users",37,3,D_8C08A5F4
+0x8C2EDFE0,g_memory_roster,0xC,s16[6],semantic: decomp-notes-synth.md,37,22,B_8C2EDFE0
+0x8C2EC33C,g_battle_units[4].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EBCEC stride 0x194,34,18,B_8C2EC33C
+0x8C2EC4D0,g_battle_units[5].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EBCEC stride 0x194,34,18,B_8C2EC4D0
+0x8C2EDB88,battle_b_8C2EDB88,0x1,s8,"width: asm accesses (22 ld, 15 st); module of most users",33,3,B_8C2EDB88
+0x8C555CE8,menu_b_8C555CE8,0x4,void *,"width: asm accesses (31 ld, 1 st); module of most users",31,28,B_8C555CE8
+0x8C08AD58,battle_d_8C08AD58,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (9 ld, 0 st); module of most users",30,3,D_8C08AD58
+0x8C2EC7AE,battle_b_8C2EC7AE,0x2,s16,"width: asm accesses (8 ld, 22 st); module of most users",30,13,B_8C2EC7AE
+0x8C2EDF6C,g_field_task,0x4,Task *,semantic: field module (work at +0x40 is FieldWork),30,25,B_8C2EDF6C
+0x8C6F4884,util_b_8C6F4884,0x4,void *,"width: asm accesses (40 ld, 0 st); module of most users",30,12,B_8C6F4884
+0x8C2EBA5C,battle_b_8C2EBA5C,0x1,s8,"width: asm accesses (8 ld, 0 st); module of most users",29,11,B_8C2EBA5C
+0x8C6F48A0,crt_b_8C6F48A0,0x20,s32,"width: asm accesses (0 ld, 29 st); module of most users",29,14,B_8C6F48A0
+0x8C2EC74C,battle_b_8C2EC74C,0x2,s16[1] (indexed; count = span to next symbol),"width: asm accesses (8 ld, 20 st); module of most users",28,2,B_8C2EC74C
+0x8C2EBA50,battle_b_8C2EBA50,0x4,s16,"width: asm accesses (8 ld, 19 st); module of most users",27,9,B_8C2EBA50
+0x8C2EC74E,battle_b_8C2EC74E,0x1A,s16[13] (indexed; count = span to next symbol),"width: asm accesses (7 ld, 19 st); module of most users",27,3,B_8C2EC74E
+0x8C2EC8E8,g_battle_reserve_party[0].status,0x4,member of BattleUnit: u32 status,inside struct array 8C2EC850 stride 0x194,27,7,B_8C2EC8E8
+0x8C2EF54C,pad_b_8C2EF54C,0x4,void *,"width: asm accesses (39 ld, 1 st); module of most users",27,10,B_8C2EF54C
+0x8C6F4888,battle_b_8C6F4888,0x4,void *,"width: asm accesses (26 ld, 0 st); module of most users",26,6,B_8C6F4888
+0x8C2EC81C,battle_b_8C2EC81C,0x4,f32,"width: asm accesses (24 ld, 8 st); module of most users",25,4,B_8C2EC81C
+0x8C17A60C,g_tex_slots[0].f_00C,0x4,member of TexSlot: s32 f_00C,inside struct array 8C17A600 stride 0x28,24,11,B_8C17A60C
+0x8C2EDBAC,battle_b_8C2EDBAC,0x1,s8,"width: asm accesses (19 ld, 9 st); module of most users",24,2,B_8C2EDBAC
+0x8C08AD7C,battle_d_8C08AD7C,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (11 ld, 0 st); module of most users",23,1,D_8C08AD7C
+0x8C2EC804,battle_b_8C2EC804,0x18,void *[6] (indexed; count = span to next symbol),"width: asm accesses (16 ld, 12 st); module of most users",23,2,B_8C2EC804
+0x8C2EDFDE,g_memory_size,0x2,u16,semantic: decomp-notes-synth.md,23,17,B_8C2EDFDE
+0x8C08C408,g_task_list,0x4,Task *,semantic: NOTES.md task system,22,7,D_8C08C408
+0x8C2EDB86,battle_b_8C2EDB86,0x2,s16,"width: asm accesses (20 ld, 11 st); module of most users",22,3,B_8C2EDB86
+0x8C2EDD60,battle_b_8C2EDD60,0x1,s8,"width: asm accesses (19 ld, 9 st); module of most users",22,2,B_8C2EDD60
+0x8C2EDFBE,gamedata_b_8C2EDFBE,0x6,"u8[6] (struct/array; 3 offsets, +0 as s16)","width: asm accesses (16 ld, 15 st); module of most users",22,11,B_8C2EDFBE
+0x8C2EBA60,battle_b_8C2EBA60,0x2,s16,"width: asm accesses (18 ld, 8 st); module of most users",21,8,B_8C2EBA60
+0x8C08A5F6,battle_d_8C08A5F6,0x6,s16[3] (indexed; count = span to next symbol),"width: asm accesses (20 ld, 0 st); module of most users",20,4,D_8C08A5F6
+0x8C2EBC8C,battle_b_8C2EBC8C,0x28,u8[40] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",20,2,B_8C2EBC8C
+0x8C2EBCE8,g_battle_work,0x4,BattleWork *,semantic: battle_work_alloc,20,4,B_8C2EBCE8
+0x8C08ADC4,battle_d_8C08ADC4,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (7 ld, 0 st); module of most users",19,2,D_8C08ADC4
+0x8C2EC88C,g_battle_reserve_party[0].state,0x4,member of BattleUnit: s32 state,inside struct array 8C2EC850 stride 0x194,19,5,B_8C2EC88C
+0x8C2EDB72,battle_b_8C2EDB72,0x2,s16,"width: asm accesses (2 ld, 17 st); module of most users",19,10,B_8C2EDB72
+0x8C2EBA62,battle_b_8C2EBA62,0x2,s16,"width: asm accesses (16 ld, 7 st); module of most users",18,8,B_8C2EBA62
+0x8C2EC850,g_battle_reserve_party,0x978,BattleUnit[6],semantic: Rust battle.rs,18,10,B_8C2EC850
+0x8C2EDB58,battle_b_8C2EDB58,0x2,s16,"width: asm accesses (17 ld, 1 st); module of most users",18,11,B_8C2EDB58
+0x8C2EDBAF,battle_b_8C2EDBAF,0x1,s8,"width: asm accesses (2 ld, 16 st); module of most users",18,2,B_8C2EDBAF
+0x8C2EDDF2,battle_b_8C2EDDF2,0x1,s8,"width: asm accesses (15 ld, 16 st); module of most users",18,3,B_8C2EDDF2
+0x8C555CF0,g_flash_alpha,0x4,f32,semantic: decomp-notes-synth.md,18,6,B_8C555CF0
+0x8C6F3628,g_model_slots,0xF78,ModelSlot[15],semantic: NOTES.md Models; stride 0x108,18,17,B_8C6F3628
+0x8C08AD70,battle_d_8C08AD70,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (7 ld, 0 st); module of most users",17,1,D_8C08AD70
+0x8C08AD88,battle_d_8C08AD88,0x18,"u8[24] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (7 ld, 0 st); module of most users",17,1,D_8C08AD88
+0x8C2EC7FA,battle_b_8C2EC7FA,0x2,s8,"width: asm accesses (4 ld, 13 st); module of most users",17,5,B_8C2EC7FA
+0x8C2EDB42,battle_b_8C2EDB42,0xC,s16,"width: asm accesses (1 ld, 16 st); module of most users",17,12,B_8C2EDB42
+0x8C2EDBB0,battle_b_8C2EDBB0,0x1,s8,"width: asm accesses (6 ld, 17 st); module of most users",17,2,B_8C2EDBB0
+0x8C2EDD88,battle_b_8C2EDD88,0x1,s8,"width: asm accesses (7 ld, 10 st); module of most users",17,2,B_8C2EDD88
+0x8C2EF520,dennou_b_8C2EF520,0x4,void *,"width: asm accesses (32 ld, 1 st); module of most users",17,2,B_8C2EF520
+0x8C08AFFC,battle_d_8C08AFFC,0x18,s32[6] (indexed; count = span to next symbol),"width: asm accesses (16 ld, 0 st); module of most users",16,1,D_8C08AFFC
+0x8C2EC820,battle_b_8C2EC820,0x4,f32,"width: asm accesses (12 ld, 8 st); module of most users",16,4,B_8C2EC820
+0x8C2EDB4E,battle_b_8C2EDB4E,0x2,s16,"width: asm accesses (15 ld, 2 st); module of most users",16,6,B_8C2EDB4E
+0x8C2EDBA0,battle_b_8C2EDBA0,0x1,s8,"width: asm accesses (3 ld, 13 st); module of most users",16,2,B_8C2EDBA0
+0x8C2EDD6C,battle_b_8C2EDD6C,0x4,void *,"width: asm accesses (11 ld, 9 st); module of most users",16,2,B_8C2EDD6C
+0x8C2EDFEC,g_field_minds,0x4,s16[2],semantic: decomp-notes-synth.md,16,8,B_8C2EDFEC
+0x8C0810A4,sprite_d_8C0810A4,0x4,u8[4] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",15,13,D_8C0810A4
+0x8C08AC08,battle_d_8C08AC08,0x30,s16[24] (indexed; count = span to next symbol),"width: asm accesses (15 ld, 0 st); module of most users",15,2,D_8C08AC08
+0x8C08B4E4,menu_d_8C08B4E4,0x2,s16[1] (indexed; count = span to next symbol),"width: asm accesses (8 ld, 0 st); module of most users",15,13,D_8C08B4E4
+0x8C2EB9BE,battle_b_8C2EB9BE,0x2,s16,"width: asm accesses (11 ld, 4 st); module of most users",15,9,B_8C2EB9BE
+0x8C2ED260,g_battle_reserve_enemy[0].status,0x4,member of BattleUnit: u32 status,inside struct array 8C2ED1C8 stride 0x194,15,4,B_8C2ED260
+0x8C2EDB9C,battle_b_8C2EDB9C,0x1,s8,"width: asm accesses (1 ld, 14 st); module of most users",15,2,B_8C2EDB9C
+0x8C2EDB9D,battle_b_8C2EDB9D,0x1,s8,"width: asm accesses (1 ld, 14 st); module of most users",15,2,B_8C2EDB9D
+0x8C2EDBB8,battle_b_8C2EDBB8,0x198,void *,"width: asm accesses (13 ld, 11 st); module of most users",15,2,B_8C2EDBB8
+0x8C2EBA54,battle_b_8C2EBA54,0x4,s32,"width: asm accesses (11 ld, 3 st); module of most users",14,6,B_8C2EBA54
+0x8C2EBE7C,g_battle_units[0].f_190,0x4,member of BattleUnit: s32 f_190,inside struct array 8C2EBCEC stride 0x194,14,9,B_8C2EBE7C
+0x8C2EC7B0,battle_b_8C2EC7B0,0x2,s16,"width: asm accesses (1 ld, 13 st); module of most users",14,6,B_8C2EC7B0
+0x8C2ED1C8,g_battle_reserve_enemy,0x978,BattleUnit[6],semantic: Rust battle.rs,14,7,B_8C2ED1C8
+0x8C2EDB89,battle_b_8C2EDB89,0x1,s8,"width: asm accesses (12 ld, 9 st); module of most users",14,3,B_8C2EDB89
+0x8C2EDEE0,battle_b_8C2EDEE0,0x4,f32,"width: asm accesses (9 ld, 8 st); module of most users",14,1,B_8C2EDEE0
+0x8C2EDF68,g_master_state,0x4,s32,semantic: NOTES.md game flow,14,6,B_8C2EDF68
+0x8C2EDF90,menu_b_8C2EDF90,0x1,"u8[1] (struct/array; 1 offsets, +0 as s32)","width: asm accesses (12 ld, 2 st); module of most users",14,6,B_8C2EDF90
+0x8C08ADA0,battle_d_8C08ADA0,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (5 ld, 0 st); module of most users",13,1,D_8C08ADA0
+0x8C17A624,g_tex_slots[0].f_024,0x2,member of TexSlot: s16 f_024,inside struct array 8C17A600 stride 0x28,13,11,B_8C17A624
+0x8C2EC664,battle_b_8C2EC664,0x4,s16,"width: asm accesses (13 ld, 9 st); module of most users",13,5,B_8C2EC664
+0x8C2EDDD6,battle_b_8C2EDDD6,0x2,s16,"width: asm accesses (12 ld, 5 st); module of most users",13,2,B_8C2EDDD6
+0x8C2EDF94,menu_b_8C2EDF94,0x1,s32,"width: asm accesses (11 ld, 2 st); module of most users",13,5,B_8C2EDF94
+0x8C08AD4C,battle_d_8C08AD4C,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (3 ld, 0 st); module of most users",12,2,D_8C08AD4C
+0x8C2EB9C0,battle_b_8C2EB9C0,0x4,s16,"width: asm accesses (9 ld, 3 st); module of most users",12,6,B_8C2EB9C0
+0x8C2EBDD4,g_battle_units[0].f_0E8,0x2,member of BattleUnit: s16 f_0E8,inside struct array 8C2EBCEC stride 0x194,12,5,B_8C2EBDD4
+0x8C2EC824,battle_b_8C2EC824,0x4,s16,"width: asm accesses (4 ld, 8 st); module of most users",12,4,B_8C2EC824
+0x8C2EC95A,g_battle_reserve_party[0].f_10A,0x2,member of BattleUnit: s16 f_10A,inside struct array 8C2EC850 stride 0x194,12,3,B_8C2EC95A
+0x8C2EDDDC,battle_b_8C2EDDDC,0x2,s16,"width: asm accesses (11 ld, 1 st); module of most users",12,2,B_8C2EDDDC
+0x8C2EDED0,battle_b_8C2EDED0,0x4,f32,"width: asm accesses (8 ld, 6 st); module of most users",12,1,B_8C2EDED0
+0x8C2EDFC8,g_money,0x4,s32,semantic: NOTES.md game data,12,8,B_8C2EDFC8
+0x8C2EE090,g_minds[0].hp,0x2,member of MindRecord: s16 hp,inside struct array 8C2EE086 stride 0x3E,12,8,B_8C2EE090
+0x8C2EE09A,g_minds[0].abilities,0xA,member of MindRecord: s16[5] abilities,inside struct array 8C2EE086 stride 0x3E,12,12,B_8C2EE09A
+0x8C555CFC,sys_b_8C555CFC,0x4,s32,"width: asm accesses (12 ld, 10 st); module of most users",12,8,B_8C555CFC
+0x8C6F488C,battle_b_8C6F488C,0x4,s32,"width: asm accesses (12 ld, 0 st); module of most users",12,5,B_8C6F488C
+0x8C08A85C,battle_d_8C08A85C,0x10,"u8[16] (struct/array; 4 offsets, +0 as s32)","width: asm accesses (11 ld, 0 st); module of most users",11,2,D_8C08A85C
+0x8C17A618,g_tex_slots[0].f_018,0x4,member of TexSlot: s32 f_018,inside struct array 8C17A600 stride 0x28,11,5,B_8C17A618
+0x8C2EB9B0,battle_b_8C2EB9B0,0x2,s16[1] (indexed; count = span to next symbol),"width: asm accesses (9 ld, 1 st); module of most users",11,6,B_8C2EB9B0
+0x8C2EBCF0,g_battle_units[0].hp,0x2,member of BattleUnit: s16 hp,inside struct array 8C2EBCEC stride 0x194,11,5,B_8C2EBCF0
+0x8C2EBD24,g_battle_units[0].phase,0x4,member of BattleUnit: s32 phase,inside struct array 8C2EBCEC stride 0x194,11,5,B_8C2EBD24
+0x8C2EC748,battle_b_8C2EC748,0x4,void *,"width: asm accesses (17 ld, 1 st); module of most users",11,1,B_8C2EC748
+0x8C2EDB68,battle_b_8C2EDB68,0xA,s16[5] (indexed; count = span to next symbol),"width: asm accesses (3 ld, 8 st); module of most users",11,2,B_8C2EDB68
+0x8C2EDB8A,battle_b_8C2EDB8A,0x1,s8,"width: asm accesses (1 ld, 10 st); module of most users",11,3,B_8C2EDB8A
+0x8C2EDBB1,battle_b_8C2EDBB1,0x1,s8,"width: asm accesses (2 ld, 9 st); module of most users",11,2,B_8C2EDBB1
+0x8C2EDD61,battle_b_8C2EDD61,0x1,s8,"width: asm accesses (7 ld, 4 st); module of most users",11,2,B_8C2EDD61
+0x8C2EDD89,battle_b_8C2EDD89,0x1,s8,"width: asm accesses (2 ld, 9 st); module of most users",11,1,B_8C2EDD89
+0x8C2EDE73,battle_b_8C2EDE73,0x40,u8[64] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",11,3,B_8C2EDE73
+0x8C2EDF40,battle_b_8C2EDF40,0x4,void *,"width: asm accesses (7 ld, 7 st); module of most users",11,3,B_8C2EDF40
+0x8C2EDF8C,master_b_8C2EDF8C,0x4,s32,"width: asm accesses (9 ld, 9 st); module of most users",11,3,B_8C2EDF8C
+0x8C2EF548,menu3_b_8C2EF548,0x4,void *,"width: asm accesses (11 ld, 1 st); module of most users",11,8,B_8C2EF548
+0x8C2EF620,g_file_ring_head,0x4,s32,semantic: file.c file_load_afs (wraps at 0x20),11,4,B_8C2EF620
+0x8C452A40,sound_b_8C452A40,0x4,s32[1] (indexed; count = span to next symbol),"width: asm accesses (12 ld, 0 st); module of most users",11,11,B_8C452A40
+0x8C555CA0,movie_b_8C555CA0,0x40,u8[64] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",11,3,B_8C555CA0
+0x8C08A86C,battle_d_8C08A86C,0x10,"u8[16] (struct/array; 4 offsets, +0 as s32)","width: asm accesses (10 ld, 0 st); module of most users",10,2,D_8C08A86C
+0x8C08B8E8,saveload_d_8C08B8E8,0x4,"u8[4] (struct/array; 2 offsets, +0 as s16)","width: asm accesses (10 ld, 0 st); module of most users",10,10,D_8C08B8E8
+0x8C2EBCE4,battle_b_8C2EBCE4,0x4,void *,"width: asm accesses (9 ld, 1 st); module of most users",10,9,B_8C2EBCE4
+0x8C2EC6B0,battle_b_8C2EC6B0,0x4,f32[1] (indexed; count = span to next symbol),"width: asm accesses (8 ld, 0 st); module of most users",10,5,B_8C2EC6B0
+0x8C2EC7FC,battle_b_8C2EC7FC,0x4,void *,"width: asm accesses (6 ld, 7 st); module of most users",10,4,B_8C2EC7FC
+0x8C2EDB5B,battle_b_8C2EDB5B,0x1,s8,"width: asm accesses (4 ld, 7 st); module of most users",10,4,B_8C2EDB5B
+0x8C2EDB8B,battle_b_8C2EDB8B,0x11,s8,"width: asm accesses (3 ld, 9 st); module of most users",10,3,B_8C2EDB8B
+0x8C2EDBAD,battle_b_8C2EDBAD,0x1,s8,"width: asm accesses (6 ld, 4 st); module of most users",10,2,B_8C2EDBAD
+0x8C2EDBB2,battle_b_8C2EDBB2,0x2,s8,"width: asm accesses (3 ld, 10 st); module of most users",10,2,B_8C2EDBB2
+0x8C2EDDDA,battle_b_8C2EDDDA,0x2,s16,"width: asm accesses (9 ld, 1 st); module of most users",10,2,B_8C2EDDDA
+0x8C2EDEC2,battle_b_8C2EDEC2,0x2,s16,"width: asm accesses (5 ld, 7 st); module of most users",10,1,B_8C2EDEC2
+0x8C2F0428,script_b_8C2F0428,0x4,void *[1] (indexed; count = span to next symbol),"width: asm accesses (8 ld, 2 st); module of most users",10,8,B_8C2F0428
+0x8C446DCC,battle_b_8C446DCC,0x4,void *,"width: asm accesses (11 ld, 2 st); module of most users",10,3,B_8C446DCC
+0x8C452C60,sound_b_8C452C60,0x4,s32[1] (indexed; count = span to next symbol),"width: asm accesses (5 ld, 8 st); module of most users",10,10,B_8C452C60
+0x8C71F4B0,model_b_8C71F4B0,0x4,s32,"width: asm accesses (10 ld, 0 st); module of most users",10,7,B_8C71F4B0
+0x8C08AA7C,battle_d_8C08AA7C,0x2,s16[1] (indexed; count = span to next symbol),"width: asm accesses (5 ld, 0 st); module of most users",9,2,D_8C08AA7C
+0x8C08ADAC,battle_d_8C08ADAC,0x18,"u8[24] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (3 ld, 0 st); module of most users",9,1,D_8C08ADAC
+0x8C17AF40,overlay_b_8C17AF40,0x30,s32,"width: asm accesses (9 ld, 1 st); module of most users",9,2,B_8C17AF40
+0x8C2EB9BC,battle_b_8C2EB9BC,0x2,s16,"width: asm accesses (1 ld, 8 st); module of most users",9,9,B_8C2EB9BC
+0x8C2EBCDE,battle_b_8C2EBCDE,0x2,s16,"width: asm accesses (8 ld, 5 st); module of most users",9,1,B_8C2EBCDE
+0x8C2EC82C,battle_b_8C2EC82C,0x4,s16,"width: asm accesses (3 ld, 6 st); module of most users",9,1,B_8C2EC82C
+0x8C2EDD64,battle_b_8C2EDD64,0x4,void *,"width: asm accesses (4 ld, 6 st); module of most users",9,1,B_8C2EDD64
+0x8C2EDEC6,battle_b_8C2EDEC6,0x2,s16,"width: asm accesses (5 ld, 6 st); module of most users",9,1,B_8C2EDEC6
+0x8C2EDF9C,g_options,0x4,u32,semantic: HANDOFF.md (bit0 hide arrows),9,7,B_8C2EDF9C
+0x8C2EE08E,g_minds[0].hp_max,0x2,member of MindRecord: s16 hp_max,inside struct array 8C2EE086 stride 0x3E,9,8,B_8C2EE08E
+0x8C2EE094,g_minds[0].mp,0x2,member of MindRecord: s16 mp,inside struct array 8C2EE086 stride 0x3E,9,7,B_8C2EE094
+0x8C2EF1A4,g_items,0x240,s32[],semantic: NOTES.md item table,9,2,B_8C2EF1A4
+0x8C555CE0,g_soft_reset,0x4,s32,semantic: NOTES.md main loop,9,7,B_8C555CE0
+0x8C0898FC,model_d_8C0898FC,0x90,"u8[144] (struct/array; 2 offsets, +0 as s32)","width: asm accesses (0 ld, 1 st); module of most users",8,8,D_8C0898FC
+0x8C08B428,synth_d_8C08B428,0x20,s32[8] (indexed; count = span to next symbol),"width: asm accesses (8 ld, 0 st); module of most users",8,1,D_8C08B428
+0x8C08B4E6,menu3_d_8C08B4E6,0x2,s16[1] (indexed; count = span to next symbol),"width: asm accesses (9 ld, 2 st); module of most users",8,7,D_8C08B4E6
+0x8C08BAF4,func_d_8C08BAF4,0x4,void *,"width: asm accesses (6 ld, 4 st); module of most users",8,1,D_8C08BAF4
+0x8C08BAF8,func_d_8C08BAF8,0x4,void *,"width: asm accesses (6 ld, 4 st); module of most users",8,1,D_8C08BAF8
+0x8C08BAFC,func_d_8C08BAFC,0x4,void *,"width: asm accesses (6 ld, 4 st); module of most users",8,1,D_8C08BAFC
+0x8C17A600,g_tex_slots,0x938,TexSlot[59],semantic: NOTES.md Textures,8,8,B_8C17A600
+0x8C2EB9B2,battle_b_8C2EB9B2,0x2,s16,"width: asm accesses (8 ld, 0 st); module of most users",8,3,B_8C2EB9B2
+0x8C2EB9B4,battle_b_8C2EB9B4,0x2,s16,"width: asm accesses (8 ld, 0 st); module of most users",8,3,B_8C2EB9B4
+0x8C2EB9B6,battle_b_8C2EB9B6,0x2,s16,"width: asm accesses (8 ld, 0 st); module of most users",8,3,B_8C2EB9B6
+0x8C2EB9B8,battle_b_8C2EB9B8,0x2,s16,"width: asm accesses (8 ld, 0 st); module of most users",8,3,B_8C2EB9B8
+0x8C2EB9D0,battle_b_8C2EB9D0,0x4,s32,"width: asm accesses (6 ld, 2 st); module of most users",8,4,B_8C2EB9D0
+0x8C2EB9D8,battle_b_8C2EB9D8,0x4,s32,"width: asm accesses (6 ld, 2 st); module of most users",8,6,B_8C2EB9D8
+0x8C2EBA5D,battle_b_8C2EBA5D,0x1,s8,"width: asm accesses (8 ld, 0 st); module of most users",8,3,B_8C2EBA5D
+0x8C2EBA5E,battle_b_8C2EBA5E,0x2,s8,"width: asm accesses (8 ld, 0 st); module of most users",8,3,B_8C2EBA5E
+0x8C2EBA70,battle_b_8C2EBA70,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",8,2,B_8C2EBA70
+0x8C2EBA7C,battle_b_8C2EBA7C,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",8,2,B_8C2EBA7C
+0x8C2EBC5A,battle_b_8C2EBC5A,0x32,u8[50] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",8,2,B_8C2EBC5A
+0x8C2EBD60,g_battle_units[0].unk_074,0x11,member of BattleUnit: u8[17] unk_074,inside struct array 8C2EBCEC stride 0x194,8,4,B_8C2EBD60
+0x8C2EBE58,g_battle_units[0].redirect,0x2,member of BattleUnit: s16 redirect,inside struct array 8C2EBCEC stride 0x194,8,4,B_8C2EBE58
+0x8C2EC6B4,battle_b_8C2EC6B4,0x14,f32[5] (indexed; count = span to next symbol),"width: asm accesses (9 ld, 1 st); module of most users",8,4,B_8C2EC6B4
+0x8C2EC834,battle_b_8C2EC834,0x4,s16,"width: asm accesses (2 ld, 6 st); module of most users",8,1,B_8C2EC834
+0x8C2EC83C,battle_b_8C2EC83C,0x2,s16,"width: asm accesses (2 ld, 6 st); module of most users",8,1,B_8C2EC83C
+0x8C2EDB84,battle_b_8C2EDB84,0x2,s16,"width: asm accesses (4 ld, 6 st); module of most users",8,2,B_8C2EDB84
+0x8C2EDD8B,battle_b_8C2EDD8B,0x1,s8,"width: asm accesses (5 ld, 7 st); module of most users",8,2,B_8C2EDD8B
+0x8C2EDDF3,battle_b_8C2EDDF3,0x40,u8[64] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",8,3,B_8C2EDDF3
+0x8C2EDE33,battle_b_8C2EDE33,0x40,u8[64] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",8,3,B_8C2EDE33
+0x8C2EDECA,battle_b_8C2EDECA,0x2,s16,"width: asm accesses (5 ld, 5 st); module of most users",8,1,B_8C2EDECA
+0x8C2EDEDC,battle_b_8C2EDEDC,0x2,s16,"width: asm accesses (3 ld, 7 st); module of most users",8,1,B_8C2EDEDC
+0x8C2EDFB4,g_alua_level,0x2,s16,semantic: decomp-notes-synth.md 0.3,8,7,B_8C2EDFB4
+0x8C2EE092,g_minds[0].mp_max,0x2,member of MindRecord: s16 mp_max,inside struct array 8C2EE086 stride 0x3E,8,7,B_8C2EE092
+0x8C2EE0C0,g_minds[0].dead,0x2,member of MindRecord: s16 dead,inside struct array 8C2EE086 stride 0x3E,8,8,B_8C2EE0C0
+0x8C446DA4,script_b_8C446DA4,0x4,s32,"width: asm accesses (7 ld, 2 st); module of most users",8,1,B_8C446DA4
+0x8C0799A0,menu_d_8C0799A0,0x4,u8[4] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",7,4,D_8C0799A0
+0x8C08B8A4,save_d_8C08B8A4,0xB,u8[11] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",7,5,D_8C08B8A4
+0x8C08B8AF,save_d_8C08B8AF,0x5,s8,"width: asm accesses (0 ld, 7 st); module of most users",7,5,D_8C08B8AF
+0x8C08BB84,func_d_8C08BB84,0x4,void *,"width: asm accesses (5 ld, 4 st); module of most users",7,1,D_8C08BB84
+0x8C08BB88,func_d_8C08BB88,0x1C,void *,"width: asm accesses (5 ld, 4 st); module of most users",7,1,D_8C08BB88
+0x8C17A604,g_tex_slots[0].f_004,0x4,member of TexSlot: s32 f_004,inside struct array 8C17A600 stride 0x28,7,7,B_8C17A604
+0x8C2EBAA8,battle_b_8C2EBAA8,0x2,s16,"width: asm accesses (5 ld, 3 st); module of most users",7,2,B_8C2EBAA8
+0x8C2EBAAC,battle_b_8C2EBAAC,0x4,s16,"width: asm accesses (2 ld, 5 st); module of most users",7,2,B_8C2EBAAC
+0x8C2EBDAE,g_battle_units[0].index,0x2,member of BattleUnit: s16 index,inside struct array 8C2EBCEC stride 0x194,7,4,B_8C2EBDAE
+0x8C2EC6FC,battle_b_8C2EC6FC,0x4,f32[1] (indexed; count = span to next symbol),"width: asm accesses (6 ld, 0 st); module of most users",7,5,B_8C2EC6FC
+0x8C2EC77C,battle_b_8C2EC77C,0x4,void *,"width: asm accesses (6 ld, 6 st); module of most users",7,1,B_8C2EC77C
+0x8C2EC780,battle_b_8C2EC780,0x4,void *,"width: asm accesses (6 ld, 6 st); module of most users",7,1,B_8C2EC780
+0x8C2ED282,g_battle_reserve_enemy[0].f_0BA,0x2,member of BattleUnit: s16 f_0BA,inside struct array 8C2ED1C8 stride 0x194,7,4,B_8C2ED282
+0x8C2ED2D2,g_battle_reserve_enemy[0].f_10A,0x2,member of BattleUnit: s16 f_10A,inside struct array 8C2ED1C8 stride 0x194,7,1,B_8C2ED2D2
+0x8C2EDD69,battle_b_8C2EDD69,0x3,s8,"width: asm accesses (3 ld, 6 st); module of most users",7,2,B_8C2EDD69
+0x8C2EDD70,battle_b_8C2EDD70,0x1,s8,"width: asm accesses (3 ld, 6 st); module of most users",7,2,B_8C2EDD70
+0x8C2EDDCC,battle_b_8C2EDDCC,0x2,s16,"width: asm accesses (8 ld, 2 st); module of most users",7,2,B_8C2EDDCC
+0x8C2EDDD0,battle_b_8C2EDDD0,0x2,s16,"width: asm accesses (8 ld, 5 st); module of most users",7,1,B_8C2EDDD0
+0x8C2EDED4,battle_b_8C2EDED4,0x2,s16,"width: asm accesses (3 ld, 6 st); module of most users",7,1,B_8C2EDED4
+0x8C2EDED8,battle_b_8C2EDED8,0x2,s16,"width: asm accesses (3 ld, 6 st); module of most users",7,1,B_8C2EDED8
+0x8C2EDEE8,battle_b_8C2EDEE8,0x2,s16,"width: asm accesses (7 ld, 3 st); module of most users",7,1,B_8C2EDEE8
+0x8C2EDFC4,menu3_b_8C2EDFC4,0x4,s32,"width: asm accesses (6 ld, 3 st); module of most users",7,5,B_8C2EDFC4
+0x8C2EF3F0,g_bitflags16,0x80,u16[64],semantic: NOTES.md,7,3,B_8C2EF3F0
+0x8C2EF628,g_file_ring,0xE00,FileRequest[32],semantic: NOTES.md Files,7,7,B_8C2EF628
+0x8C446DA8,script_b_8C446DA8,0x4,s32,"width: asm accesses (2 ld, 5 st); module of most users",7,1,B_8C446DA8
+0x8C4529AC,sc_b_8C4529AC,0x4,s32[1] (indexed; count = span to next symbol),"width: asm accesses (1 ld, 3 st); module of most users",7,2,B_8C4529AC
+0x8C078A80,battle_d_8C078A80,0x4,u8[4] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",6,3,D_8C078A80
+0x8C07E1E8,crt_d_8C07E1E8,0x4,f32,"width: asm accesses (6 ld, 0 st); module of most users",6,6,D_8C07E1E8
+0x8C08A5B4,battle_d_8C08A5B4,0x40,s16[32] (indexed; count = span to next symbol),"width: asm accesses (6 ld, 0 st); module of most users",6,5,D_8C08A5B4
+0x8C08A81C,battle_d_8C08A81C,0x4,f32[1] (indexed; count = span to next symbol),"width: asm accesses (6 ld, 0 st); module of most users",6,1,D_8C08A81C
+0x8C08A820,battle_d_8C08A820,0x4,f32[1] (indexed; count = span to next symbol),"width: asm accesses (6 ld, 0 st); module of most users",6,1,D_8C08A820
+0x8C08A824,battle_d_8C08A824,0x37,"u8[55] (struct/array; 1 offsets, +0 as f32)","width: asm accesses (6 ld, 0 st); module of most users",6,1,D_8C08A824
+0x8C08AFAC,battle_d_8C08AFAC,0x4,s32,"width: asm accesses (6 ld, 0 st); module of most users",6,2,D_8C08AFAC
+0x8C08B2A4,shop_d_8C08B2A4,0x2,s16[1] (indexed; count = span to next symbol),"width: asm accesses (6 ld, 0 st); module of most users",6,6,D_8C08B2A4
+0x8C08B4E8,menu_d_8C08B4E8,0x2,s16[1] (indexed; count = span to next symbol),"width: asm accesses (11 ld, 0 st); module of most users",6,6,D_8C08B4E8
+0x8C08B4EA,menu_d_8C08B4EA,0x4,"u8[4] (struct/array; 2 offsets, +0 as s16)","width: asm accesses (5 ld, 2 st); module of most users",6,5,D_8C08B4EA
+0x8C08C29C,mem_d_8C08C29C,0x4,void *,"width: asm accesses (14 ld, 0 st); module of most users",6,4,D_8C08C29C
+0x8C2EBCB8,battle_b_8C2EBCB8,0x4,s32,"width: asm accesses (4 ld, 2 st); module of most users",6,2,B_8C2EBCB8
+0x8C2EBCC8,battle_b_8C2EBCC8,0x2,s16,"width: asm accesses (5 ld, 1 st); module of most users",6,1,B_8C2EBCC8
+0x8C2EBCD8,battle_b_8C2EBCD8,0x2,s16,"width: asm accesses (5 ld, 1 st); module of most users",6,1,B_8C2EBCD8
+0x8C2EBDB4,g_battle_units[0].f_0C8,0x2,member of BattleUnit: s16 f_0C8,inside struct array 8C2EBCEC stride 0x194,6,4,B_8C2EBDB4
+0x8C2EC76C,battle_b_8C2EC76C,0x4,f32,"width: asm accesses (3 ld, 5 st); module of most users",6,3,B_8C2EC76C
+0x8C2EC8EC,g_battle_reserve_party[0].f_09C,0x4,member of BattleUnit: s32 f_09C,inside struct array 8C2EC850 stride 0x194,6,2,B_8C2EC8EC
+0x8C2EC90A,g_battle_reserve_party[0].f_0BA,0x2,member of BattleUnit: s16 f_0BA,inside struct array 8C2EC850 stride 0x194,6,3,B_8C2EC90A
+0x8C2EC938,g_battle_reserve_party[0].f_0E8,0x2,member of BattleUnit: s16 f_0E8,inside struct array 8C2EC850 stride 0x194,6,3,B_8C2EC938
+0x8C2ED264,g_battle_reserve_enemy[0].f_09C,0x4,member of BattleUnit: s32 f_09C,inside struct array 8C2ED1C8 stride 0x194,6,2,B_8C2ED264
+0x8C2ED358,g_battle_reserve_enemy[0].f_190,0x4,member of BattleUnit: s32 f_190,inside struct array 8C2ED1C8 stride 0x194,6,6,B_8C2ED358
+0x8C2EDB50,battle_b_8C2EDB50,0x4,s32,"width: asm accesses (5 ld, 3 st); module of most users",6,5,B_8C2EDB50
+0x8C2EDBA4,battle_b_8C2EDBA4,0x4,s32,"width: asm accesses (4 ld, 3 st); module of most users",6,1,B_8C2EDBA4
+0x8C2EDBAE,battle_b_8C2EDBAE,0x1,s8,"width: asm accesses (1 ld, 5 st); module of most users",6,2,B_8C2EDBAE
+0x8C2EDD50,battle_b_8C2EDD50,0x4,void *,"width: asm accesses (3 ld, 3 st); module of most users",6,1,B_8C2EDD50
+0x8C2EDD54,battle_b_8C2EDD54,0x1,s8,"width: asm accesses (2 ld, 5 st); module of most users",6,2,B_8C2EDD54
+0x8C2EDD56,battle_b_8C2EDD56,0x1,s8,"width: asm accesses (2 ld, 5 st); module of most users",6,2,B_8C2EDD56
+0x8C2EDD58,battle_b_8C2EDD58,0x4,s32,"width: asm accesses (4 ld, 3 st); module of most users",6,1,B_8C2EDD58
+0x8C2EDD62,battle_b_8C2EDD62,0x1,s8,"width: asm accesses (1 ld, 5 st); module of most users",6,2,B_8C2EDD62
+0x8C2EDDDE,battle_b_8C2EDDDE,0x14,u8[20] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",6,2,B_8C2EDDDE
+0x8C2EDF3C,battle_b_8C2EDF3C,0x4,f32,"width: asm accesses (3 ld, 5 st); module of most users",6,2,B_8C2EDF3C
+0x8C2EDF70,battle_b_8C2EDF70,0x4,void *,"width: asm accesses (3 ld, 3 st); module of most users",6,3,B_8C2EDF70
+0x8C2F049C,title_b_8C2F049C,0x84,void *[33] (indexed; count = span to next symbol),"width: asm accesses (4 ld, 2 st); module of most users",6,5,B_8C2F049C
+0x8C452950,battle_b_8C452950,0xC,s16[6] (indexed; count = span to next symbol),"width: asm accesses (5 ld, 2 st); module of most users",6,4,B_8C452950
+0x8C45295C,battle_b_8C45295C,0x6,s16[3] (indexed; count = span to next symbol),"width: asm accesses (2 ld, 2 st); module of most users",6,4,B_8C45295C
+0x8C07E1F4,crt_d_8C07E1F4,0x4,f32,"width: asm accesses (5 ld, 0 st); module of most users",5,4,D_8C07E1F4
+0x8C08A3CC,field_d_8C08A3CC,0x10,s32[4] (indexed; count = span to next symbol),"width: asm accesses (1 ld, 1 st); module of most users",5,3,D_8C08A3CC
+0x8C08A5AC,battle_d_8C08A5AC,0x2,s16[1] (indexed; count = span to next symbol),"width: asm accesses (5 ld, 0 st); module of most users",5,5,D_8C08A5AC
+0x8C08A5AE,battle_d_8C08A5AE,0x2,s16[1] (indexed; count = span to next symbol),"width: asm accesses (5 ld, 0 st); module of most users",5,5,D_8C08A5AE
+0x8C08AAA0,battle_d_8C08AAA0,0x30,"u8[48] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08AAA0
+0x8C08AAD0,battle_d_8C08AAD0,0x30,"u8[48] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08AAD0
+0x8C08AB00,battle_d_8C08AB00,0x54,"u8[84] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08AB00
+0x8C08AB54,battle_d_8C08AB54,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08AB54
+0x8C08AB60,battle_d_8C08AB60,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08AB60
+0x8C08AB6C,battle_d_8C08AB6C,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08AB6C
+0x8C08AB78,battle_d_8C08AB78,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08AB78
+0x8C08AB84,battle_d_8C08AB84,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08AB84
+0x8C08AB90,battle_d_8C08AB90,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08AB90
+0x8C08AB9C,battle_d_8C08AB9C,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08AB9C
+0x8C08ABA8,battle_d_8C08ABA8,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08ABA8
+0x8C08ABB4,battle_d_8C08ABB4,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08ABB4
+0x8C08ABC0,battle_d_8C08ABC0,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08ABC0
+0x8C08ABCC,battle_d_8C08ABCC,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08ABCC
+0x8C08ABD8,battle_d_8C08ABD8,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08ABD8
+0x8C08ABE4,battle_d_8C08ABE4,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,1,D_8C08ABE4
+0x8C08AD3C,battle_d_8C08AD3C,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD3C
+0x8C08AD3D,battle_d_8C08AD3D,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD3D
+0x8C08AD3E,battle_d_8C08AD3E,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD3E
+0x8C08AD3F,battle_d_8C08AD3F,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD3F
+0x8C08AD40,battle_d_8C08AD40,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD40
+0x8C08AD41,battle_d_8C08AD41,0x1,u8,"width: asm accesses (4 ld, 0 st); module of most users",5,1,D_8C08AD41
+0x8C08AD42,battle_d_8C08AD42,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD42
+0x8C08AD43,battle_d_8C08AD43,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD43
+0x8C08AD44,battle_d_8C08AD44,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD44
+0x8C08AD45,battle_d_8C08AD45,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD45
+0x8C08AD46,battle_d_8C08AD46,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD46
+0x8C08AD47,battle_d_8C08AD47,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD47
+0x8C08AD48,battle_d_8C08AD48,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD48
+0x8C08AD49,battle_d_8C08AD49,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD49
+0x8C08AD4A,battle_d_8C08AD4A,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD4A
+0x8C08AD4B,battle_d_8C08AD4B,0x1,u8,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AD4B
+0x8C08AD64,battle_d_8C08AD64,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (1 ld, 0 st); module of most users",5,2,D_8C08AD64
+0x8C08ADD0,battle_d_8C08ADD0,0xC,"u8[12] (struct/array; 5 offsets, +0 as s16)","width: asm accesses (4 ld, 0 st); module of most users",5,1,D_8C08ADD0
+0x8C08AFA0,battle_d_8C08AFA0,0x4,s32,"width: asm accesses (5 ld, 0 st); module of most users",5,1,D_8C08AFA0
+0x8C17A626,g_tex_slots[0].f_026,0x2,member of TexSlot: s16 f_026,inside struct array 8C17A600 stride 0x28,5,4,B_8C17A626
+0x8C2EBA28,sc_b_8C2EBA28,0x4,s32,"width: asm accesses (1 ld, 4 st); module of most users",5,4,B_8C2EBA28
+0x8C2EBA88,battle_b_8C2EBA88,0x2,s16[1] (indexed; count = span to next symbol),"width: asm accesses (3 ld, 1 st); module of most users",5,2,B_8C2EBA88
+0x8C2EBC46,battle_b_8C2EBC46,0x14,u8[20] (address taken only),"width: asm accesses (0 ld, 0 st); module of most users",5,3,B_8C2EBC46
+0x8C2EBCCA,battle_b_8C2EBCCA,0x2,s16,"width: asm accesses (3 ld, 2 st); module of most users",5,1,B_8C2EBCCA
+0x8C2EBCDC,battle_b_8C2EBCDC,0x2,s16,"width: asm accesses (5 ld, 1 st); module of most users",5,1,B_8C2EBCDC
+0x8C2EBDF0,g_battle_units[0].f_104,0x2,member of BattleUnit: s16 f_104,inside struct array 8C2EBCEC stride 0x194,5,2,B_8C2EBDF0
+0x8C2EBDF2,g_battle_units[0].stat_resist,0x2,member of BattleUnit: s16 stat_resist,inside struct array 8C2EBCEC stride 0x194,5,2,B_8C2EBDF2
+0x8C2EC66C,,0x4,,,5,3,B_8C2EC66C
+0x8C2EC774,,0x4,,,5,3,B_8C2EC774
+0x8C2EC912,g_battle_reserve_party[0].index,0x2,member of BattleUnit: s16 index,inside struct array 8C2EC850 stride 0x194,5,2,B_8C2EC912
+0x8C2EC914,g_battle_reserve_party[0].pos_slot,0x2,member of BattleUnit: s16 pos_slot,inside struct array 8C2EC850 stride 0x194,5,2,B_8C2EC914
+0x8C2ED28A,g_battle_reserve_enemy[0].index,0x2,member of BattleUnit: s16 index,inside struct array 8C2ED1C8 stride 0x194,5,2,B_8C2ED28A
+0x8C2ED28C,g_battle_reserve_enemy[0].pos_slot,0x2,member of BattleUnit: s16 pos_slot,inside struct array 8C2ED1C8 stride 0x194,5,2,B_8C2ED28C
+0x8C2ED2B0,g_battle_reserve_enemy[0].f_0E8,0x2,member of BattleUnit: s16 f_0E8,inside struct array 8C2ED1C8 stride 0x194,5,2,B_8C2ED2B0
+0x8C2EDB54,,0x4,,,5,5,B_8C2EDB54
+0x8C2EDD8C,,0x40,,,5,1,B_8C2EDD8C
+0x8C2EDEBF,,0x1,,,5,2,B_8C2EDEBF
+0x8C2EDEC4,,0x2,,,5,1,B_8C2EDEC4
+0x8C2EDF74,g_movie_flags,0x4,u32,semantic: decomp-notes-synth.md (bit0 = movie playing),5,4,B_8C2EDF74
+0x8C2EDF78,,0x4,,,5,3,B_8C2EDF78
+0x8C2EDFA8,,0x4,,,5,2,B_8C2EDFA8
+0x8C2EF3E8,g_play_time,0x4,s32,semantic: NOTES.md,5,3,B_8C2EF3E8
+0x8C2EF528,g_dennou_slide,0x4,f32,semantic: decomp-notes-synth.md 1.3,5,4,B_8C2EF528
+0x8C2EF550,g_pad_state,0xB8,PadState[2],semantic: pad.c pad_read_port,5,3,B_8C2EF550
+0x8C386228,,0x10,,,5,5,B_8C386228
+0x8C386508,,0x4,,,5,2,B_8C386508
+0x8C38650C,g_script_ctx,0x14,ScriptCtx *[5],semantic: script_task_update,5,3,B_8C38650C
+0x8C452962,,0x6,,,5,3,B_8C452962
+0x8C452968,,0xE,,,5,3,B_8C452968
+0x8C555C78,,0x28,,,5,4,B_8C555C78
+0x8C078A6C,,0x8,,,4,4,D_8C078A6C
+0x8C078A74,,0x8,,,4,2,D_8C078A74
+0x8C078A7C,,0x4,,,4,3,D_8C078A7C
+0x8C07913C,,0x10,,,4,2,D_8C07913C
+0x8C07914C,,0x4,,,4,1,D_8C07914C
+0x8C07B220,,0x20,,,4,2,D_8C07B220
+0x8C07E098,,0x100,,,4,1,D_8C07E098
+0x8C07E214,,0x4,,,4,2,D_8C07E214
+0x8C08AA7E,,0x2,,,4,2,D_8C08AA7E
+0x8C08AA80,,0x2,,,4,2,D_8C08AA80
+0x8C08AA82,,0x2,,,4,2,D_8C08AA82
+0x8C08AA84,,0x1C,,,4,2,D_8C08AA84
+0x8C08ADDC,,0x2,,,4,2,D_8C08ADDC
+0x8C08AE90,,0x4,,,4,2,D_8C08AE90
+0x8C08AE98,,0xC,,,4,1,D_8C08AE98
+0x8C08AEA4,,0xC,,,4,1,D_8C08AEA4
+0x8C08AFA8,,0x4,,,4,1,D_8C08AFA8
+0x8C08B2A6,,0x6,,,4,4,D_8C08B2A6
+0x8C08B4C4,,0x4,,,4,4,D_8C08B4C4
+0x8C08B4C8,,0x4,,,4,1,D_8C08B4C8
+0x8C08B8E4,,0x4,,,4,1,D_8C08B8E4
+0x8C17A608,g_tex_slots[0].f_008,0x4,member of TexSlot: s32 f_008,inside struct array 8C17A600 stride 0x28,4,4,B_8C17A608
+0x8C2EB9C4,,0x4,,,4,4,B_8C2EB9C4
+0x8C2EBA24,,0x4,,,4,3,B_8C2EBA24
+0x8C2EBA2C,,0x4,,,4,2,B_8C2EBA2C
+0x8C2EBA30,,0x4,,,4,3,B_8C2EBA30
+0x8C2EBA64,,0x6,,,4,4,B_8C2EBA64
+0x8C2EBAAA,,0x2,,,4,2,B_8C2EBAAA
+0x8C2EBAB0,,0xC2,,,4,2,B_8C2EBAB0
+0x8C2EBCBC,,0xC,,,4,1,B_8C2EBCBC
+0x8C2EBCDA,,0x2,,,4,1,B_8C2EBCDA
+0x8C2EBDB0,g_battle_units[0].pos_slot,0x2,member of BattleUnit: s16 pos_slot,inside struct array 8C2EBCEC stride 0x194,4,2,B_8C2EBDB0
+0x8C2EBE0C,g_battle_units[0].cheer,0x2,member of BattleUnit: s16 cheer,inside struct array 8C2EBCEC stride 0x194,4,3,B_8C2EBE0C
+0x8C2EC670,,0x40,,,4,2,B_8C2EC670
+0x8C2EC700,,0x4,,,4,2,B_8C2EC700
+0x8C2EC704,,0x4,,,4,2,B_8C2EC704
+0x8C2EC730,,0x4,,,4,2,B_8C2EC730
+0x8C2EC734,,0x4,,,4,2,B_8C2EC734
+0x8C2EC900,g_battle_reserve_party[0].abilities,0xA,member of BattleUnit: s16[5] abilities,inside struct array 8C2EC850 stride 0x194,4,2,B_8C2EC900
+0x8C2EC90C,g_battle_reserve_party[0].element,0x2,member of BattleUnit: s16 element,inside struct array 8C2EC850 stride 0x194,4,2,B_8C2EC90C
+0x8C2EC9E4,g_battle_reserve_party[1].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EC850 stride 0x194,4,4,B_8C2EC9E4
+0x8C2ECB78,g_battle_reserve_party[2].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EC850 stride 0x194,4,4,B_8C2ECB78
+0x8C2ECD0C,g_battle_reserve_party[3].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EC850 stride 0x194,4,4,B_8C2ECD0C
+0x8C2ECEA0,g_battle_reserve_party[4].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EC850 stride 0x194,4,4,B_8C2ECEA0
+0x8C2ED034,g_battle_reserve_party[5].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EC850 stride 0x194,4,4,B_8C2ED034
+0x8C2EDB5A,,0x1,,,4,3,B_8C2EDB5A
+0x8C2EDB64,,0x2,,,4,2,B_8C2EDB64
+0x8C2EDB74,,0x4,,,4,2,B_8C2EDB74
+0x8C2EDB9F,,0x1,,,4,2,B_8C2EDB9F
+0x8C2EDBA1,,0x1,,,4,2,B_8C2EDBA1
+0x8C2EDBA2,,0x2,,,4,2,B_8C2EDBA2
+0x8C2EDBB4,,0x4,,,4,2,B_8C2EDBB4
+0x8C2EDD55,,0x1,,,4,2,B_8C2EDD55
+0x8C2EDD57,,0x1,,,4,2,B_8C2EDD57
+0x8C2EDD63,,0x1,,,4,2,B_8C2EDD63
+0x8C2EDDD2,,0x2,,,4,1,B_8C2EDDD2
+0x8C2EDDD8,,0x2,,,4,1,B_8C2EDDD8
+0x8C2EDEC0,,0x1,,,4,2,B_8C2EDEC0
+0x8C2EDEC1,,0x1,,,4,2,B_8C2EDEC1
+0x8C2EDEC8,,0x2,,,4,1,B_8C2EDEC8
+0x8C2EDEE4,,0x4,,,4,2,B_8C2EDEE4
+0x8C2EDF28,,0x4,,,4,3,B_8C2EDF28
+0x8C2EDF45,,0x1,,,4,2,B_8C2EDF45
+0x8C2EE0A4,g_minds[0].genes,0x18,member of MindRecord: s16[12] genes,inside struct array 8C2EE086 stride 0x3E,4,4,B_8C2EE0A4
+0x8C2EF084,g_story_flags,0x100,u8[256],semantic: NOTES.md story flags,4,4,B_8C2EF084
+0x8C2EF5AC,g_pad_state[1].flags,0x4,member of PadState: u32 flags,inside struct array 8C2EF550 stride 0x5C,4,1,B_8C2EF5AC
+0x8C2EF60C,g_pad_port_init,0x4,s32,semantic: pad.c pad_read (-1 = probe ports),4,2,B_8C2EF60C
+0x8C446DA0,,0x4,,,4,2,B_8C446DA0
+0x8C452976,,0xE,,,4,3,B_8C452976
+0x8C452A34,,0x4,,,4,3,B_8C452A34
+0x8C452A38,,0x4,,,4,1,B_8C452A38
+0x8C555CEC,g_flash_color,0x4,u32,semantic: decomp-notes-synth.md,4,4,B_8C555CEC
+0x8C078DE8,,0x8,,,3,2,D_8C078DE8
+0x8C079158,,0x8,,,3,1,D_8C079158
+0x8C07945C,,0x4,,,3,3,D_8C07945C
+0x8C0795C0,,0x4,,,3,2,D_8C0795C0
+0x8C07E1EC,,0x4,,,3,3,D_8C07E1EC
+0x8C07E210,,0x4,,,3,3,D_8C07E210
+0x8C0810A8,,0xB30,,,3,3,D_8C0810A8
+0x8C08AEB0,,0xC,,,3,1,D_8C08AEB0
+0x8C08AFF0,,0x4,,,3,1,D_8C08AFF0
+0x8C08B448,,0x10,,,3,1,D_8C08B448
+0x8C08B4C0,,0x4,,,3,3,D_8C08B4C0
+0x8C08BEC0,,0xF0,,,3,2,D_8C08BEC0
+0x8C08C260,,0x8,,,3,3,D_8C08C260
+0x8C08C514,,0x468,,,3,3,D_8C08C514
+0x8C165C10,,0xC,,,3,1,D_8C165C10
+0x8C16B5FC,,0x4,,,3,2,D_8C16B5FC
+0x8C17AF3C,,0x4,,,3,2,B_8C17AF3C
+0x8C17D020,,0x1,,,3,2,B_8C17D020
+0x8C2EB594,,0x4,,,3,3,B_8C2EB594
+0x8C2EB9CC,,0x4,,,3,3,B_8C2EB9CC
+0x8C2EB9D4,,0x4,,,3,3,B_8C2EB9D4
+0x8C2EB9DC,,0x4,,,3,2,B_8C2EB9DC
+0x8C2EBA34,,0x4,,,3,2,B_8C2EBA34
+0x8C2EBA38,,0x8,,,3,3,B_8C2EBA38
+0x8C2EBA40,,0x10,,,3,3,B_8C2EBA40
+0x8C2EBA6A,,0x6,,,3,3,B_8C2EBA6A
+0x8C2EBCCC,,0xC,,,3,1,B_8C2EBCCC
+0x8C2EBCE0,,0x4,,,3,1,B_8C2EBCE0
+0x8C2EBCF2,g_battle_units[0].mp,0x2,member of BattleUnit: s16 mp,inside struct array 8C2EBCEC stride 0x194,3,2,B_8C2EBCF2
+0x8C2EBD2C,g_battle_units[0].pending_hit,0x2,member of BattleUnit: s16 pending_hit,inside struct array 8C2EBCEC stride 0x194,3,3,B_8C2EBD2C
+0x8C2EBDA8,g_battle_units[0].element,0x2,member of BattleUnit: s16 element,inside struct array 8C2EBCEC stride 0x194,3,3,B_8C2EBDA8
+0x8C2EBE52,g_battle_units[0].rage,0x2,member of BattleUnit: s16 rage,inside struct array 8C2EBCEC stride 0x194,3,3,B_8C2EBE52
+0x8C2EBE54,g_battle_units[0].power_down,0x2,member of BattleUnit: s16 power_down,inside struct array 8C2EBCEC stride 0x194,3,3,B_8C2EBE54
+0x8C2EC768,,0x4,,,3,2,B_8C2EC768
+0x8C2EC784,,0x4,,,3,2,B_8C2EC784
+0x8C2EC788,,0x4,,,3,2,B_8C2EC788
+0x8C2EC7F2,,0x2,,,3,3,B_8C2EC7F2
+0x8C2EC7F4,,0x2,,,3,3,B_8C2EC7F4
+0x8C2EC7F6,,0x2,,,3,3,B_8C2EC7F6
+0x8C2EC7F8,,0x2,,,3,3,B_8C2EC7F8
+0x8C2EC838,,0x4,,,3,1,B_8C2EC838
+0x8C2EC83E,,0xE,,,3,2,B_8C2EC83E
+0x8C2EC84C,,0x4,,,3,2,B_8C2EC84C
+0x8C2EDB60,,0x4,,,3,2,B_8C2EDB60
+0x8C2EDB78,,0x8,,,3,2,B_8C2EDB78
+0x8C2EDB80,,0x4,,,3,2,B_8C2EDB80
+0x8C2EDD68,,0x1,,,3,2,B_8C2EDD68
+0x8C2EDD71,,0x1,,,3,2,B_8C2EDD71
+0x8C2EDDD4,,0x2,,,3,1,B_8C2EDDD4
+0x8C2EDECC,,0x4,,,3,1,B_8C2EDECC
+0x8C2EDEDA,,0x2,,,3,1,B_8C2EDEDA
+0x8C2EDEDE,,0x2,,,3,1,B_8C2EDEDE
+0x8C2EDF38,,0x4,,,3,1,B_8C2EDF38
+0x8C2EDF44,,0x1,,,3,1,B_8C2EDF44
+0x8C2EDF46,,0x3,,,3,2,B_8C2EDF46
+0x8C2EDF5C,,0x4,,,3,1,B_8C2EDF5C
+0x8C2EDF98,,0x4,,,3,2,B_8C2EDF98
+0x8C2EDFA0,,0x4,,,3,1,B_8C2EDFA0
+0x8C2EDFA4,,0x4,,,3,1,B_8C2EDFA4
+0x8C2EDFD4,g_mind_discovered,0x9,u8[9],semantic: decomp-notes-synth.md 0.2,3,3,B_8C2EDFD4
+0x8C2EDFF0,,0x96,,,3,2,B_8C2EDFF0
+0x8C2EF3E4,g_mode_bits,0x4,u32,semantic: NOTES.md,3,3,B_8C2EF3E4
+0x8C2EF518,,0x4,,,3,3,B_8C2EF518
+0x8C2EF530,,0x4,,,3,2,B_8C2EF530
+0x8C2EF538,,0x4,,,3,1,B_8C2EF538
+0x8C386534,,0x4,,,3,3,B_8C386534
+0x8C38657C,,0x4,,,3,1,B_8C38657C
+0x8C3865A0,,0xC0800,,,3,2,B_8C3865A0
+0x8C452984,,0xE,,,3,1,B_8C452984
+0x8C452992,,0xE,,,3,1,B_8C452992
+0x8C4529A2,,0x2,,,3,2,B_8C4529A2
+0x8C4529A6,,0x2,,,3,2,B_8C4529A6
+0x8C555C70,,0x4,,,3,2,B_8C555C70
+0x8C555CF4,,0x4,,,3,3,B_8C555CF4
+0x8C555CF8,,0x4,,,3,3,B_8C555CF8
+0x8C555D00,,0x158,,,3,2,B_8C555D00
+0x8C6F35B8,,0x8,,,3,1,B_8C6F35B8
+0x8C71F388,,0x4,,,3,3,B_8C71F388
+0x8C078A84,,0x4,,,2,2,D_8C078A84
+0x8C078A90,,0x8,,,2,2,D_8C078A90
+0x8C078A98,,0x14,,,2,2,D_8C078A98
+0x8C078AAC,,0x8,,,2,2,D_8C078AAC
+0x8C078AD0,,0x8,,,2,1,D_8C078AD0
+0x8C078DF8,,0x10,,,2,1,D_8C078DF8
+0x8C078F24,,0x8,,,2,1,D_8C078F24
+0x8C078F2C,,0x8,,,2,1,D_8C078F2C
+0x8C078F34,,0x4,,,2,1,D_8C078F34
+0x8C078F38,,0x8,,,2,1,D_8C078F38
+0x8C078F40,,0x8,,,2,1,D_8C078F40
+0x8C078F48,,0x8,,,2,1,D_8C078F48
+0x8C078F50,,0x8,,,2,1,D_8C078F50
+0x8C078F58,,0x8,,,2,1,D_8C078F58
+0x8C078F60,,0x8,,,2,1,D_8C078F60
+0x8C078F68,,0x8,,,2,1,D_8C078F68
+0x8C078F70,,0x8,,,2,1,D_8C078F70
+0x8C078F78,,0x8,,,2,1,D_8C078F78
+0x8C078F80,,0x8,,,2,1,D_8C078F80
+0x8C078F88,,0xC,,,2,1,D_8C078F88
+0x8C078F94,,0x8,,,2,1,D_8C078F94
+0x8C078F9C,,0x8,,,2,1,D_8C078F9C
+0x8C079150,,0x8,,,2,1,D_8C079150
+0x8C079460,,0x4,,,2,1,D_8C079460
+0x8C0798C4,,0x4,,,2,1,D_8C0798C4
+0x8C0798E8,,0x10,,,2,2,D_8C0798E8
+0x8C079920,,0x8,,,2,2,D_8C079920
+0x8C079928,,0x4,,,2,2,D_8C079928
+0x8C079948,,0x8,,,2,2,D_8C079948
+0x8C079950,,0x8,,,2,2,D_8C079950
+0x8C079958,,0x8,,,2,2,D_8C079958
+0x8C0799A4,,0x8,,,2,1,D_8C0799A4
+0x8C0799B0,,0x8,,,2,1,D_8C0799B0
+0x8C07AAC4,,0x420,,,2,2,D_8C07AAC4
+0x8C07AEE8,,0x130,,,2,2,D_8C07AEE8
+0x8C07B276,,0xF,,,2,2,D_8C07B276
+0x8C07B285,,0x4,,,2,2,D_8C07B285
+0x8C07B289,,0xF,,,2,2,D_8C07B289
+0x8C07E1F0,,0x4,,,2,2,D_8C07E1F0
+0x8C07E1F8,,0x10,,,2,2,D_8C07E1F8
+0x8C07E220,,0x4,,,2,2,D_8C07E220
+0x8C07E224,,0x4,,,2,1,D_8C07E224
+0x8C081088,,0x1C,,,2,1,D_8C081088
+0x8C0894CC,,0x2,,,2,1,D_8C0894CC
+0x8C08A4C8,,0x18,,,2,1,D_8C08A4C8
+0x8C08A4E0,,0xC,,,2,1,D_8C08A4E0
+0x8C08A4EC,,0x20,,,2,1,D_8C08A4EC
+0x8C08A578,,0x11,,,2,2,D_8C08A578
+0x8C08A604,,0x18,,,2,2,D_8C08A604
+0x8C08A6A8,,0x4,,,2,1,D_8C08A6A8
+0x8C08A6F0,,0x4,,,2,1,D_8C08A6F0
+0x8C08A738,,0x48,,,2,1,D_8C08A738
+0x8C08A87C,,0x10,,,2,1,D_8C08A87C
+0x8C08A8EC,,0x190,,,2,2,D_8C08A8EC
+0x8C08ABF0,,0xC,,,2,1,D_8C08ABF0
+0x8C08ABFC,,0xC,,,2,1,D_8C08ABFC
+0x8C08ADDE,,0x22,,,2,2,D_8C08ADDE
+0x8C08AE00,,0x2,,,2,1,D_8C08AE00
+0x8C08AE02,,0x2,,,2,1,D_8C08AE02
+0x8C08AE04,,0x2,,,2,1,D_8C08AE04
+0x8C08AE06,,0x2,,,2,1,D_8C08AE06
+0x8C08AE08,,0x34,,,2,1,D_8C08AE08
+0x8C08AE78,,0x10,,,2,2,D_8C08AE78
+0x8C08AE88,,0x4,,,2,2,D_8C08AE88
+0x8C08AE8C,,0x4,,,2,2,D_8C08AE8C
+0x8C08AE94,,0x4,,,2,2,D_8C08AE94
+0x8C08AEC8,,0x25,,,2,2,D_8C08AEC8
+0x8C08AEED,,0x17,,,2,2,D_8C08AEED
+0x8C08AF04,,0x1D,,,2,1,D_8C08AF04
+0x8C08AF9C,,0x4,,,2,1,D_8C08AF9C
+0x8C08AFA4,,0x4,,,2,1,D_8C08AFA4
+0x8C08AFD0,,0x4,,,2,1,D_8C08AFD0
+0x8C08AFD4,,0x4,,,2,1,D_8C08AFD4
+0x8C08AFD8,,0x4,,,2,1,D_8C08AFD8
+0x8C08B018,,0x4,,,2,1,D_8C08B018
+0x8C08B036,,0x6,,,2,1,D_8C08B036
+0x8C08B03C,,0x60,,,2,1,D_8C08B03C
+0x8C08B0DC,,0x38,,,2,1,D_8C08B0DC
+0x8C08B200,,0x2,,,2,1,D_8C08B200
+0x8C08B264,,0x4,,,2,2,D_8C08B264
+0x8C08B268,,0x4,,,2,2,D_8C08B268
+0x8C08B270,,0x4,,,2,2,D_8C08B270
+0x8C08B274,,0x4,,,2,2,D_8C08B274
+0x8C08B27C,,0x4,,,2,2,D_8C08B27C
+0x8C08B280,,0x4,,,2,1,D_8C08B280
+0x8C08B284,,0x4,,,2,1,D_8C08B284
+0x8C08B290,,0x4,,,2,1,D_8C08B290
+0x8C08B294,,0x4,,,2,1,D_8C08B294
+0x8C08B2A0,,0x4,,,2,1,D_8C08B2A0
+0x8C08B2AC,,0x2,,,2,1,D_8C08B2AC
+0x8C08B2AE,,0xA6,,,2,1,D_8C08B2AE
+0x8C08B358,,0x4,,,2,2,D_8C08B358
+0x8C08B364,,0x4,,,2,2,D_8C08B364
+0x8C08B36C,,0x8,,,2,2,D_8C08B36C
+0x8C08B414,,0x14,,,2,1,D_8C08B414
+0x8C08B458,,0x4,,,2,1,D_8C08B458
+0x8C08B45C,,0x4,,,2,1,D_8C08B45C
+0x8C08B460,,0x20,,,2,1,D_8C08B460
+0x8C08B494,,0x10,,,2,2,D_8C08B494
+0x8C08B4D0,,0x4,,,2,2,D_8C08B4D0
+0x8C08B4D8,,0x4,,,2,2,D_8C08B4D8
+0x8C08B4DC,,0x4,,,2,1,D_8C08B4DC
+0x8C08B4E0,,0x4,,,2,1,D_8C08B4E0
+0x8C08B954,,0x10,,,2,1,D_8C08B954
+0x8C08B964,,0x14,,,2,2,D_8C08B964
+0x8C08B980,,0xC,,,2,1,D_8C08B980
+0x8C08B9B0,,0x8,,,2,1,D_8C08B9B0
+0x8C08B9BC,,0x4,,,2,1,D_8C08B9BC
+0x8C08B9C8,,0x24,,,2,2,D_8C08B9C8
+0x8C08BB00,,0xC,,,2,1,D_8C08BB00
+0x8C08BB0C,,0x18,,,2,1,D_8C08BB0C
+0x8C08BBA4,,0x270,,,2,1,D_8C08BBA4
+0x8C08BE30,,0x90,,,2,2,D_8C08BE30
+0x8C08C004,,0x54,,,2,2,D_8C08C004
+0x8C08C058,,0x6C,,,2,2,D_8C08C058
+0x8C08C0C4,,0x180,,,2,1,D_8C08C0C4
+0x8C08C25C,,0x4,,,2,2,D_8C08C25C
+0x8C08C2A0,,0x4,,,2,2,D_8C08C2A0
+0x8C08C2A4,,0x4,,,2,2,D_8C08C2A4
+0x8C08C2A8,,0x80,,,2,2,D_8C08C2A8
+0x8C08C328,,0x1C,,,2,1,D_8C08C328
+0x8C08C9F0,,0x602,,,2,1,D_8C08C9F0
+0x8C0C49E0,,0xA11FC,,,2,2,D_8C0C49E0
+0x8C16B600,,0x4,,,2,2,D_8C16B600
+0x8C17A610,g_tex_slots[0].f_010,0x4,member of TexSlot: s32 f_010,inside struct array 8C17A600 stride 0x28,2,1,B_8C17A610
+0x8C17A614,g_tex_slots[0].f_014,0x4,member of TexSlot: s32 f_014,inside struct array 8C17A600 stride 0x28,2,1,B_8C17A614
+0x8C17A61C,g_tex_slots[0].f_01C,0x4,member of TexSlot: s32 f_01C,inside struct array 8C17A600 stride 0x28,2,1,B_8C17A61C
+0x8C17A620,g_tex_slots[0].f_020,0x4,member of TexSlot: s32 f_020,inside struct array 8C17A600 stride 0x28,2,1,B_8C17A620
+0x8C17AF70,,0x20B0,,,2,2,B_8C17AF70
+0x8C29D020,,0x20,,,2,1,B_8C29D020
+0x8C2EB598,,0x4,,,2,2,B_8C2EB598
+0x8C2EB59C,,0x414,,,2,2,B_8C2EB59C
+0x8C2EBA58,,0x4,,,2,2,B_8C2EBA58
+0x8C2EBA98,,0x10,,,2,1,B_8C2EBA98
+0x8C2EBB72,,0x2,,,2,2,B_8C2EBB72
+0x8C2EBB74,,0xD0,,,2,2,B_8C2EBB74
+0x8C2EBD20,g_battle_units[0].f_034,0x2,member of BattleUnit: s16 f_034,inside struct array 8C2EBCEC stride 0x194,2,2,B_8C2EBD20
+0x8C2EBD88,g_battle_units[0].f_09C,0x4,member of BattleUnit: s32 f_09C,inside struct array 8C2EBCEC stride 0x194,2,2,B_8C2EBD88
+0x8C2EBDAC,g_battle_units[0].f_0C0,0x2,member of BattleUnit: s16 f_0C0,inside struct array 8C2EBCEC stride 0x194,2,2,B_8C2EBDAC
+0x8C2EBDB6,g_battle_units[0].f_0CA,0x2,member of BattleUnit: s16 f_0CA,inside struct array 8C2EBCEC stride 0x194,2,2,B_8C2EBDB6
+0x8C2EBDD8,g_battle_units[0].f_0EC,0x4,member of BattleUnit: f32 f_0EC,inside struct array 8C2EBCEC stride 0x194,2,1,B_8C2EBDD8
+0x8C2EBDDC,g_battle_units[0].f_0F0,0x4,member of BattleUnit: f32 f_0F0,inside struct array 8C2EBCEC stride 0x194,2,1,B_8C2EBDDC
+0x8C2EBDE0,g_battle_units[0].f_0F4,0x4,member of BattleUnit: f32 f_0F4,inside struct array 8C2EBCEC stride 0x194,2,1,B_8C2EBDE0
+0x8C2EBE5A,g_battle_units[0].f_16E,0x2,member of BattleUnit: s16 f_16E,inside struct array 8C2EBCEC stride 0x194,2,2,B_8C2EBE5A
+0x8C2EC6F8,,0x4,,,2,2,B_8C2EC6F8
+0x8C2EC708,,0xC,,,2,2,B_8C2EC708
+0x8C2EC714,,0xC,,,2,2,B_8C2EC714
+0x8C2EC720,,0xC,,,2,2,B_8C2EC720
+0x8C2EC72C,,0x4,,,2,2,B_8C2EC72C
+0x8C2EC738,,0x4,,,2,1,B_8C2EC738
+0x8C2EC73C,,0x4,,,2,1,B_8C2EC73C
+0x8C2EC740,,0x4,,,2,1,B_8C2EC740
+0x8C2EC744,,0x4,,,2,2,B_8C2EC744
+0x8C2EC770,,0x4,,,2,2,B_8C2EC770
+0x8C2EC778,,0x4,,,2,2,B_8C2EC778
+0x8C2EC78C,,0x4,,,2,2,B_8C2EC78C
+0x8C2EC7AC,,0x2,,,2,2,B_8C2EC7AC
+0x8C2EC7B2,,0x40,,,2,2,B_8C2EC7B2
+0x8C2EC828,,0x4,,,2,1,B_8C2EC828
+0x8C2EC854,g_battle_reserve_party[0].hp,0x2,member of BattleUnit: s16 hp,inside struct array 8C2EC850 stride 0x194,2,2,B_8C2EC854
+0x8C2EC858,g_battle_reserve_party[0].hp_max,0x2,member of BattleUnit: s16 hp_max,inside struct array 8C2EC850 stride 0x194,2,2,B_8C2EC858
+0x8C2EC85A,g_battle_reserve_party[0].mp_max,0x2,member of BattleUnit: s16 mp_max,inside struct array 8C2EC850 stride 0x194,2,2,B_8C2EC85A
+0x8C2ED1CC,g_battle_reserve_enemy[0].hp,0x2,member of BattleUnit: s16 hp,inside struct array 8C2ED1C8 stride 0x194,2,1,B_8C2ED1CC
+0x8C2EDB9E,,0x1,,,2,2,B_8C2EDB9E
+0x8C2EDBA8,,0x4,,,2,1,B_8C2EDBA8
+0x8C2EDD5C,,0x4,,,2,1,B_8C2EDD5C
+0x8C2EDD72,,0x2,,,2,2,B_8C2EDD72
+0x8C2EDD8A,,0x1,,,2,1,B_8C2EDD8A
+0x8C2EDDCE,,0x2,,,2,1,B_8C2EDDCE
+0x8C2EDEB3,,0x4,,,2,1,B_8C2EDEB3
+0x8C2EDEB7,,0x8,,,2,1,B_8C2EDEB7
+0x8C2EDED6,,0x2,,,2,1,B_8C2EDED6
+0x8C2EDEEC,,0x1E,,,2,1,B_8C2EDEEC
+0x8C2EDF49,,0xF,,,2,2,B_8C2EDF49
+0x8C2EDF58,,0x4,,,2,1,B_8C2EDF58
+0x8C2EDF60,,0x8,,,2,1,B_8C2EDF60
+0x8C2EDF7C,,0x4,,,2,2,B_8C2EDF7C
+0x8C2EDF91,,0x1,,,2,1,B_8C2EDF91
+0x8C2EDF92,,0x1,,,2,1,B_8C2EDF92
+0x8C2EDF93,,0x1,,,2,1,B_8C2EDF93
+0x8C2EDF95,,0x1,,,2,1,B_8C2EDF95
+0x8C2EDF96,,0x1,,,2,1,B_8C2EDF96
+0x8C2EDF97,,0x1,,,2,1,B_8C2EDF97
+0x8C2EF184,g_gvars,0x20,s32[8],semantic: NOTES.md game variables,2,2,B_8C2EF184
+0x8C2EF3EC,,0x4,,,2,2,B_8C2EF3EC
+0x8C2EF510,,0x4,,,2,2,B_8C2EF510
+0x8C2EF624,,0x4,,,2,2,B_8C2EF624
+0x8C2EF630,g_file_ring[0].state,0x4,member of FileRequest: s32 state,inside struct array 8C2EF628 stride 0x70,2,2,B_8C2EF630
+0x8C2F042C,,0x70,,,2,2,B_8C2F042C
+0x8C360520,,0x24B00,,,2,2,B_8C360520
+0x8C386560,,0x4,,,2,1,B_8C386560
+0x8C386564,,0x4,,,2,1,B_8C386564
+0x8C386574,,0x4,,,2,1,B_8C386574
+0x8C386580,,0x4,,,2,1,B_8C386580
+0x8C386590,,0x4,,,2,2,B_8C386590
+0x8C386594,,0x4,,,2,2,B_8C386594
+0x8C386598,,0x4,,,2,2,B_8C386598
+0x8C38659C,,0x4,,,2,2,B_8C38659C
+0x8C446DAC,,0x4,,,2,1,B_8C446DAC
+0x8C446DB0,,0x4,,,2,1,B_8C446DB0
+0x8C446DB4,,0x4,,,2,1,B_8C446DB4
+0x8C446DC4,,0x4,,,2,1,B_8C446DC4
+0x8C446DD0,,0x2,,,2,2,B_8C446DD0
+0x8C446DD2,,0x1,,,2,2,B_8C446DD2
+0x8C4529A0,,0x2,,,2,2,B_8C4529A0
+0x8C4529A4,,0x2,,,2,2,B_8C4529A4
+0x8C452A3C,,0x4,,,2,1,B_8C452A3C
+0x8C452A44,,0x10,,,2,2,B_8C452A44
+0x8C452C64,,0x38,,,2,2,B_8C452C64
+0x8C452C9C,,0xDC0E4,,,2,2,B_8C452C9C
+0x8C555C74,,0x4,,,2,2,B_8C555C74
+0x8C655FF0,,0x190,,,2,1,B_8C655FF0
+0x8C6F3580,,0x2C,,,2,1,B_8C6F3580
+0x8C6F35AC,,0xC,,,2,1,B_8C6F35AC
+0x8C6F35C0,,0x68,,,2,1,B_8C6F35C0
+0x8C6F3838,g_model_slots[2].f_000,0x4,member of ModelSlot: void * f_000,inside struct array 8C6F3628 stride 0x108,2,2,B_8C6F3838
+0x8C6F4898,,0x4,,,2,2,B_8C6F4898
+0x8C6F489C,,0x4,,,2,2,B_8C6F489C
+0x8C0784B0,,0x10,,,1,1,D_8C0784B0
+0x8C0784C0,,0x4,,,1,1,D_8C0784C0
+0x8C0784C4,,0xC,,,1,1,D_8C0784C4
+0x8C0784D0,,0x60,,,1,1,D_8C0784D0
+0x8C078530,,0x138,,,1,1,D_8C078530
+0x8C078668,,0x10,,,1,1,D_8C078668
+0x8C078678,,0x10,,,1,1,D_8C078678
+0x8C078688,,0xC,,,1,1,D_8C078688
+0x8C078694,,0xC,,,1,1,D_8C078694
+0x8C0786A0,,0xC8,,,1,1,D_8C0786A0
+0x8C078768,,0x2FC,,,1,1,D_8C078768
+0x8C078A64,,0x8,,,1,1,D_8C078A64
+0x8C078A88,,0x8,,,1,1,D_8C078A88
+0x8C078AB4,,0x4,,,1,1,D_8C078AB4
+0x8C078AB8,,0x4,,,1,1,D_8C078AB8
+0x8C078ABC,,0x8,,,1,1,D_8C078ABC
+0x8C078AC4,,0x4,,,1,1,D_8C078AC4
+0x8C078AC8,,0x4,,,1,1,D_8C078AC8
+0x8C078ACC,,0x4,,,1,1,D_8C078ACC
+0x8C078AD8,,0x4,,,1,1,D_8C078AD8
+0x8C078ADC,,0x4,,,1,1,D_8C078ADC
+0x8C078AE0,,0x308,,,1,1,D_8C078AE0
+0x8C078DF0,,0x8,,,1,1,D_8C078DF0
+0x8C078E08,,0x18,,,1,1,D_8C078E08
+0x8C078E20,,0x78,,,1,1,D_8C078E20
+0x8C078E98,,0x9,,,1,1,D_8C078E98
+0x8C078EA1,,0x6,,,1,1,D_8C078EA1
+0x8C078EA7,,0x6,,,1,1,D_8C078EA7
+0x8C078EAD,,0x6,,,1,1,D_8C078EAD
+0x8C078EB3,,0x6,,,1,1,D_8C078EB3
+0x8C078EB9,,0x6,,,1,1,D_8C078EB9
+0x8C078EBF,,0x9,,,1,1,D_8C078EBF
+0x8C078ECC,,0x14,,,1,1,D_8C078ECC
+0x8C078EE0,,0x4,,,1,1,D_8C078EE0
+0x8C078EE4,,0x4,,,1,1,D_8C078EE4
+0x8C078EE8,,0x4,,,1,1,D_8C078EE8
+0x8C078EEC,,0x4,,,1,1,D_8C078EEC
+0x8C078EF0,,0x4,,,1,1,D_8C078EF0
+0x8C078EF4,,0x4,,,1,1,D_8C078EF4
+0x8C078EF8,,0x4,,,1,1,D_8C078EF8
+0x8C078EFC,,0x4,,,1,1,D_8C078EFC
+0x8C078F00,,0x4,,,1,1,D_8C078F00
+0x8C078F04,,0x4,,,1,1,D_8C078F04
+0x8C078F08,,0x4,,,1,1,D_8C078F08
+0x8C078F0C,,0x4,,,1,1,D_8C078F0C
+0x8C078F10,,0x4,,,1,1,D_8C078F10
+0x8C078F14,,0x4,,,1,1,D_8C078F14
+0x8C078F18,,0x4,,,1,1,D_8C078F18
+0x8C078F1C,,0x4,,,1,1,D_8C078F1C
+0x8C078F20,,0x4,,,1,1,D_8C078F20
+0x8C078FA4,,0x198,,,1,1,D_8C078FA4
+0x8C079160,,0x4,,,1,1,D_8C079160
+0x8C079164,,0x8,,,1,1,D_8C079164
+0x8C07916C,,0xC,,,1,1,D_8C07916C
+0x8C079178,,0xC,,,1,1,D_8C079178
+0x8C079184,,0xC,,,1,1,D_8C079184
+0x8C079190,,0xC,,,1,1,D_8C079190
+0x8C07919C,,0xC,,,1,1,D_8C07919C
+0x8C0791A8,,0x10,,,1,1,D_8C0791A8
+0x8C0791B8,,0x148,,,1,1,D_8C0791B8
+0x8C079300,,0xC,,,1,1,D_8C079300
+0x8C07930C,,0x8,,,1,1,D_8C07930C
+0x8C079314,,0x10,,,1,1,D_8C079314
+0x8C079324,,0x4,,,1,1,D_8C079324
+0x8C079328,,0x8,,,1,1,D_8C079328
+0x8C079330,,0x8,,,1,1,D_8C079330
+0x8C079338,,0xC,,,1,1,D_8C079338
+0x8C079344,,0x84,,,1,1,D_8C079344
+0x8C0793C8,,0x5C,,,1,1,D_8C0793C8
+0x8C079424,,0x24,,,1,1,D_8C079424
+0x8C079448,,0x8,,,1,1,D_8C079448
+0x8C079450,,0xC,,,1,1,D_8C079450
+0x8C079464,,0x8,,,1,1,D_8C079464
+0x8C07946C,,0x8,,,1,1,D_8C07946C
+0x8C079474,,0x4,,,1,1,D_8C079474
+0x8C079478,,0x4,,,1,1,D_8C079478
+0x8C07947C,,0x4,,,1,1,D_8C07947C
+0x8C079480,,0x4,,,1,1,D_8C079480
+0x8C079484,,0x8,,,1,1,D_8C079484
+0x8C07948C,,0x100,,,1,1,D_8C07948C
+0x8C07958C,,0x8,,,1,1,D_8C07958C
+0x8C079594,,0x4,,,1,1,D_8C079594
+0x8C079598,,0x4,,,1,1,D_8C079598
+0x8C07959C,,0x8,,,1,1,D_8C07959C
+0x8C0795A4,,0x8,,,1,1,D_8C0795A4
+0x8C0795AC,,0x8,,,1,1,D_8C0795AC
+0x8C0795B4,,0x8,,,1,1,D_8C0795B4
+0x8C0795BC,,0x4,,,1,1,D_8C0795BC
+0x8C0795C4,,0xC,,,1,1,D_8C0795C4
+0x8C0795D0,,0x4,,,1,1,D_8C0795D0
+0x8C0795D4,,0x8,,,1,1,D_8C0795D4
+0x8C0795DC,,0x8,,,1,1,D_8C0795DC
+0x8C0795E4,,0x10,,,1,1,D_8C0795E4
+0x8C0795F4,,0x18,,,1,1,D_8C0795F4
+0x8C07960C,,0x28C,,,1,1,D_8C07960C
+0x8C079898,,0xC,,,1,1,D_8C079898
+0x8C0798A4,,0x10,,,1,1,D_8C0798A4
+0x8C0798B4,,0x8,,,1,1,D_8C0798B4
+0x8C0798BC,,0x8,,,1,1,D_8C0798BC
+0x8C0798C8,,0x10,,,1,1,D_8C0798C8
+0x8C0798D8,,0x10,,,1,1,D_8C0798D8
+0x8C0798F8,,0x8,,,1,1,D_8C0798F8
+0x8C079900,,0x8,,,1,1,D_8C079900
+0x8C079908,,0x4,,,1,1,D_8C079908
+0x8C07990C,,0x8,,,1,1,D_8C07990C
+0x8C079914,,0xC,,,1,1,D_8C079914
+0x8C07992C,,0x1C,,,1,1,D_8C07992C
+0x8C079960,,0x10,,,1,1,D_8C079960
+0x8C079970,,0x8,,,1,1,D_8C079970
+0x8C079978,,0x8,,,1,1,D_8C079978
+0x8C079980,,0x10,,,1,1,D_8C079980
+0x8C079990,,0x10,,,1,1,D_8C079990
+0x8C0799AC,,0x4,,,1,1,D_8C0799AC
+0x8C0799B8,,0x4,,,1,1,D_8C0799B8
+0x8C0799BC,,0x4,,,1,1,D_8C0799BC
+0x8C0799C0,,0x4,,,1,1,D_8C0799C0
+0x8C0799C4,,0x4,,,1,1,D_8C0799C4
+0x8C0799C8,,0x6,,,1,1,D_8C0799C8
+0x8C0799CE,,0xA,,,1,1,D_8C0799CE
+0x8C0799D8,,0x22C,,,1,1,D_8C0799D8
+0x8C079C04,,0x2,,,1,1,D_8C079C04
+0x8C079C06,,0x2,,,1,1,D_8C079C06
+0x8C079C08,,0x4,,,1,1,D_8C079C08
+0x8C079C0C,,0xD0,,,1,1,D_8C079C0C
+0x8C079CDC,,0xC,,,1,1,D_8C079CDC
+0x8C079CE8,,0xC,,,1,1,D_8C079CE8
+0x8C079CF4,,0x8,,,1,1,D_8C079CF4
+0x8C079CFC,,0x8,,,1,1,D_8C079CFC
+0x8C079D04,,0x8,,,1,1,D_8C079D04
+0x8C079D0C,,0x260,,,1,1,D_8C079D0C
+0x8C079F6C,,0x1C,,,1,1,D_8C079F6C
+0x8C079F88,,0x8,,,1,1,D_8C079F88
+0x8C079F90,,0x10,,,1,1,D_8C079F90
+0x8C079FA0,,0x10,,,1,1,D_8C079FA0
+0x8C079FB0,,0x60,,,1,1,D_8C079FB0
+0x8C07A010,,0x10,,,1,1,D_8C07A010
+0x8C07A020,,0x24,,,1,1,D_8C07A020
+0x8C07A044,,0x8,,,1,1,D_8C07A044
+0x8C07A04C,,0x8,,,1,1,D_8C07A04C
+0x8C07A054,,0x24,,,1,1,D_8C07A054
+0x8C07A078,,0x4,,,1,1,D_8C07A078
+0x8C07A07C,,0x124,,,1,1,D_8C07A07C
+0x8C07A1A0,,0x8,,,1,1,D_8C07A1A0
+0x8C07A208,,0x180,,,1,1,D_8C07A208
+0x8C07A388,,0x4,,,1,1,D_8C07A388
+0x8C07A38C,,0x33C,,,1,1,D_8C07A38C
+0x8C07A6C8,,0x8,,,1,1,D_8C07A6C8
+0x8C07A6D0,,0x8,,,1,1,D_8C07A6D0
+0x8C07A6D8,,0xC,,,1,1,D_8C07A6D8
+0x8C07A6E4,,0xC,,,1,1,D_8C07A6E4
+0x8C07A6F0,,0xC,,,1,1,D_8C07A6F0
+0x8C07A6FC,,0x4,,,1,1,D_8C07A6FC
+0x8C07A700,,0x4,,,1,1,D_8C07A700
+0x8C07A7FC,,0x8,,,1,1,D_8C07A7FC
+0x8C07A804,,0xC,,,1,1,D_8C07A804
+0x8C07A810,,0xA0,,,1,1,D_8C07A810
+0x8C07A8B0,,0x1C0,,,1,1,D_8C07A8B0
+0x8C07AA70,,0xC,,,1,1,D_8C07AA70
+0x8C07AA7C,,0xC,,,1,1,D_8C07AA7C
+0x8C07AA88,,0x24,,,1,1,D_8C07AA88
+0x8C07AAAC,,0x8,,,1,1,D_8C07AAAC
+0x8C07AAB4,,0x8,,,1,1,D_8C07AAB4
+0x8C07AABC,,0x8,,,1,1,D_8C07AABC
+0x8C07AEE4,,0x4,,,1,1,D_8C07AEE4
+0x8C07B018,,0x1C8,,,1,1,D_8C07B018
+0x8C07B1E0,,0x8,,,1,1,D_8C07B1E0
+0x8C07B1E8,,0x38,,,1,1,D_8C07B1E8
+0x8C07B240,,0x10,,,1,1,D_8C07B240
+0x8C07B250,,0xC,,,1,1,D_8C07B250
+0x8C07B25C,,0xA,,,1,1,D_8C07B25C
+0x8C07B266,,0x6,,,1,1,D_8C07B266
+0x8C07B26C,,0xA,,,1,1,D_8C07B26C
+0x8C07B298,,0x5,,,1,1,D_8C07B298
+0x8C07B29D,,0x2B,,,1,1,D_8C07B29D
+0x8C07B2C8,,0x3C,,,1,1,D_8C07B2C8
+0x8C07B304,,0xA8,,,1,1,D_8C07B304
+0x8C07B3DC,,0xCBC,,,1,1,D_8C07B3DC
+0x8C07C098,,0x2000,,,1,1,D_8C07C098
+0x8C07E198,,0x1C,,,1,1,D_8C07E198
+0x8C07E1B4,,0x1C,,,1,1,D_8C07E1B4
+0x8C07E1D0,,0x4,,,1,1,D_8C07E1D0
+0x8C07E1D4,,0x4,,,1,1,D_8C07E1D4
+0x8C07E1D8,,0x4,,,1,1,D_8C07E1D8
+0x8C07E1DC,,0x4,,,1,1,D_8C07E1DC
+0x8C07E1E0,,0x4,,,1,1,D_8C07E1E0
+0x8C07E1E4,,0x4,,,1,1,D_8C07E1E4
+0x8C07E208,,0x8,,,1,1,D_8C07E208
+0x8C07E218,,0x4,,,1,1,D_8C07E218
+0x8C07E21C,,0x4,,,1,1,D_8C07E21C
+0x8C07E228,,0x4,,,1,1,D_8C07E228
+0x8C07E22C,,0xC,,,1,1,D_8C07E22C
+0x8C07E238,,0xC,,,1,1,D_8C07E238
+0x8C07E244,,0x20,,,1,1,D_8C07E244
+0x8C07E264,,0x88,,,1,1,D_8C07E264
+0x8C07E2EC,,0x4,,,1,1,D_8C07E2EC
+0x8C07E2F0,,0x4,,,1,1,D_8C07E2F0
+0x8C07E2F4,,0x20,,,1,1,D_8C07E2F4
+0x8C07E314,,0xE0,,,1,1,D_8C07E314
+0x8C07E3F4,,0x40,,,1,1,D_8C07E3F4
+0x8C07E434,,0x40,,,1,1,D_8C07E434
+0x8C07E474,,0x10,,,1,1,D_8C07E474
+0x8C07E484,,0x10,,,1,1,D_8C07E484
+0x8C07E494,,0xC,,,1,1,D_8C07E494
+0x8C07E4A0,,0x1B6C,,,1,1,D_8C07E4A0
+0x8C08000C,,0xCBC,,,1,1,D_8C08000C
+0x8C080CC8,,0x2A4,,,1,1,D_8C080CC8
+0x8C080F6C,,0x11C,,,1,1,D_8C080F6C
+0x8C081BD8,,0x8C,,,1,1,D_8C081BD8
+0x8C081C64,,0x8C,,,1,1,D_8C081C64
+0x8C081CF0,,0x8C,,,1,1,D_8C081CF0
+0x8C081D7C,,0x64,,,1,1,D_8C081D7C
+0x8C081DE0,,0x64,,,1,1,D_8C081DE0
+0x8C081E44,,0x7688,,,1,1,D_8C081E44
+0x8C0894CE,,0xE,,,1,1,D_8C0894CE
+0x8C0894DC,,0x4,,,1,1,D_8C0894DC
+0x8C0894E0,,0x2AC,,,1,1,D_8C0894E0
+0x8C08978C,,0x90,,,1,1,D_8C08978C
+0x8C08981C,,0xDC,,,1,1,D_8C08981C
+0x8C0898F8,,0x4,,,1,1,D_8C0898F8
+0x8C08998C,,0x24,,,1,1,D_8C08998C
+0x8C0899B0,,0xA1C,,,1,1,D_8C0899B0
+0x8C08A3DC,,0x4,,,1,1,D_8C08A3DC
+0x8C08A3E0,,0x4,,,1,1,D_8C08A3E0
+0x8C08A3E4,,0xE4,,,1,1,D_8C08A3E4
+0x8C08A50C,,0x4,,,1,1,D_8C08A50C
+0x8C08A510,,0x4,,,1,1,D_8C08A510
+0x8C08A514,,0x4,,,1,1,D_8C08A514
+0x8C08A518,,0x4,,,1,1,D_8C08A518
+0x8C08A51C,,0x4,,,1,1,D_8C08A51C
+0x8C08A520,,0x4,,,1,1,D_8C08A520
+0x8C08A524,,0x4,,,1,1,D_8C08A524
+0x8C08A528,,0x4,,,1,1,D_8C08A528
+0x8C08A52C,,0x4,,,1,1,D_8C08A52C
+0x8C08A530,,0x4,,,1,1,D_8C08A530
+0x8C08A534,,0x4,,,1,1,D_8C08A534
+0x8C08A538,,0x4,,,1,1,D_8C08A538
+0x8C08A53C,,0x4,,,1,1,D_8C08A53C
+0x8C08A540,,0x4,,,1,1,D_8C08A540
+0x8C08A544,,0x4,,,1,1,D_8C08A544
+0x8C08A548,,0x15,,,1,1,D_8C08A548
+0x8C08A55D,,0x1B,,,1,1,D_8C08A55D
+0x8C08A589,,0x11,,,1,1,D_8C08A589
+0x8C08A59A,,0x12,,,1,1,D_8C08A59A
+0x8C08A5B0,,0x2,,,1,1,D_8C08A5B0
+0x8C08A5B2,,0x2,,,1,1,D_8C08A5B2
+0x8C08A5FC,,0x8,,,1,1,D_8C08A5FC
+0x8C08A61C,,0x4,,,1,1,D_8C08A61C
+0x8C08A620,,0x4,,,1,1,D_8C08A620
+0x8C08A624,,0x80,,,1,1,D_8C08A624
+0x8C08A6A4,,0x4,,,1,1,D_8C08A6A4
+0x8C08A6AC,,0x20,,,1,1,D_8C08A6AC
+0x8C08A6CC,,0x24,,,1,1,D_8C08A6CC
+0x8C08A6F4,,0x20,,,1,1,D_8C08A6F4
+0x8C08A714,,0x24,,,1,1,D_8C08A714
+0x8C08A780,,0x98,,,1,1,D_8C08A780
+0x8C08A818,,0x4,,,1,1,D_8C08A818
+0x8C08A85B,,0x1,,,1,1,D_8C08A85B
+0x8C08A89C,,0x10,,,1,1,D_8C08A89C
+0x8C08A8AC,,0x4,,,1,1,D_8C08A8AC
+0x8C08A8B0,,0x4,,,1,1,D_8C08A8B0
+0x8C08A8B4,,0x4,,,1,1,D_8C08A8B4
+0x8C08A8B8,,0x4,,,1,1,D_8C08A8B8
+0x8C08A8BC,,0x4,,,1,1,D_8C08A8BC
+0x8C08A8C0,,0x4,,,1,1,D_8C08A8C0
+0x8C08A8C4,,0x4,,,1,1,D_8C08A8C4
+0x8C08A8C8,,0x4,,,1,1,D_8C08A8C8
+0x8C08A8CC,,0x4,,,1,1,D_8C08A8CC
+0x8C08A8D0,,0x4,,,1,1,D_8C08A8D0
+0x8C08A8D4,,0x4,,,1,1,D_8C08A8D4
+0x8C08A8D8,,0x4,,,1,1,D_8C08A8D8
+0x8C08A8DC,,0x4,,,1,1,D_8C08A8DC
+0x8C08A8E0,,0x4,,,1,1,D_8C08A8E0
+0x8C08A8E4,,0x4,,,1,1,D_8C08A8E4
+0x8C08A8E8,,0x4,,,1,1,D_8C08A8E8
+0x8C08AC38,,0x4,,,1,1,D_8C08AC38
+0x8C08AC3C,,0x4,,,1,1,D_8C08AC3C
+0x8C08AC40,,0x1,,,1,1,D_8C08AC40
+0x8C08AC41,,0x1,,,1,1,D_8C08AC41
+0x8C08AC42,,0x8,,,1,1,D_8C08AC42
+0x8C08AC4A,,0x32,,,1,1,D_8C08AC4A
+0x8C08AC7C,,0x4,,,1,1,D_8C08AC7C
+0x8C08AC80,,0x4,,,1,1,D_8C08AC80
+0x8C08AC84,,0x58,,,1,1,D_8C08AC84
+0x8C08ACDC,,0x4,,,1,1,D_8C08ACDC
+0x8C08ACE0,,0x4,,,1,1,D_8C08ACE0
+0x8C08ACE4,,0x58,,,1,1,D_8C08ACE4
+0x8C08AE3C,,0x2,,,1,1,D_8C08AE3C
+0x8C08AE3E,,0x2,,,1,1,D_8C08AE3E
+0x8C08AE40,,0x2,,,1,1,D_8C08AE40
+0x8C08AE42,,0x2,,,1,1,D_8C08AE42
+0x8C08AE44,,0x34,,,1,1,D_8C08AE44
+0x8C08AEBC,,0xC,,,1,1,D_8C08AEBC
+0x8C08AF21,,0xF,,,1,1,D_8C08AF21
+0x8C08AF30,,0x2A,,,1,1,D_8C08AF30
+0x8C08AF5A,,0x15,,,1,1,D_8C08AF5A
+0x8C08AF6F,,0x16,,,1,1,D_8C08AF6F
+0x8C08AF85,,0x17,,,1,1,D_8C08AF85
+0x8C08AFB0,,0x20,,,1,1,D_8C08AFB0
+0x8C08AFDC,,0x6,,,1,1,D_8C08AFDC
+0x8C08AFE2,,0x1,,,1,1,D_8C08AFE2
+0x8C08AFE3,,0x1,,,1,1,D_8C08AFE3
+0x8C08AFE4,,0xC,,,1,1,D_8C08AFE4
+0x8C08AFF4,,0x4,,,1,1,D_8C08AFF4
+0x8C08AFF8,,0x4,,,1,1,D_8C08AFF8
+0x8C08B014,,0x4,,,1,1,D_8C08B014
+0x8C08B01C,,0x4,,,1,1,D_8C08B01C
+0x8C08B020,,0x4,,,1,1,D_8C08B020
+0x8C08B024,,0x12,,,1,1,D_8C08B024
+0x8C08B09C,,0x20,,,1,1,D_8C08B09C
+0x8C08B0BC,,0x20,,,1,1,D_8C08B0BC
+0x8C08B114,,0x10,,,1,1,D_8C08B114
+0x8C08B124,,0x60,,,1,1,D_8C08B124
+0x8C08B184,,0x6C,,,1,1,D_8C08B184
+0x8C08B1F0,,0x4,,,1,1,D_8C08B1F0
+0x8C08B1F4,,0x4,,,1,1,D_8C08B1F4
+0x8C08B1F8,,0x4,,,1,1,D_8C08B1F8
+0x8C08B1FC,,0x4,,,1,1,D_8C08B1FC
+0x8C08B202,,0x2,,,1,1,D_8C08B202
+0x8C08B204,,0x2,,,1,1,D_8C08B204
+0x8C08B206,,0xE,,,1,1,D_8C08B206
+0x8C08B214,,0x4,,,1,1,D_8C08B214
+0x8C08B218,,0x8,,,1,1,D_8C08B218
+0x8C08B220,,0x18,,,1,1,D_8C08B220
+0x8C08B238,,0x10,,,1,1,D_8C08B238
+0x8C08B248,,0x1C,,,1,1,D_8C08B248
+0x8C08B26C,,0x4,,,1,1,D_8C08B26C
+0x8C08B278,,0x4,,,1,1,D_8C08B278
+0x8C08B288,,0x8,,,1,1,D_8C08B288
+0x8C08B298,,0x4,,,1,1,D_8C08B298
+0x8C08B29C,,0x4,,,1,1,D_8C08B29C
+0x8C08B354,,0x4,,,1,1,D_8C08B354
+0x8C08B35C,,0x4,,,1,1,D_8C08B35C
+0x8C08B360,,0x4,,,1,1,D_8C08B360
+0x8C08B368,,0x4,,,1,1,D_8C08B368
+0x8C08B374,,0x4,,,1,1,D_8C08B374
+0x8C08B378,,0x10,,,1,1,D_8C08B378
+0x8C08B388,,0xC,,,1,1,D_8C08B388
+0x8C08B394,,0x4,,,1,1,D_8C08B394
+0x8C08B398,,0x4,,,1,1,D_8C08B398
+0x8C08B39C,,0x4,,,1,1,D_8C08B39C
+0x8C08B3A0,,0x8,,,1,1,D_8C08B3A0
+0x8C08B3A8,,0x4,,,1,1,D_8C08B3A8
+0x8C08B3AC,,0x4,,,1,1,D_8C08B3AC
+0x8C08B3B0,,0x10,,,1,1,D_8C08B3B0
+0x8C08B3D0,,0x34,,,1,1,D_8C08B3D0
+0x8C08B404,,0x10,,,1,1,D_8C08B404
+0x8C08B480,,0x14,,,1,1,D_8C08B480
+0x8C08B4A4,,0x8,,,1,1,D_8C08B4A4
+0x8C08B4AC,,0x4,,,1,1,D_8C08B4AC
+0x8C08B4B0,,0x4,,,1,1,D_8C08B4B0
+0x8C08B4B4,,0x4,,,1,1,D_8C08B4B4
+0x8C08B4B8,,0x4,,,1,1,D_8C08B4B8
+0x8C08B4BC,,0x4,,,1,1,D_8C08B4BC
+0x8C08B4CC,,0x4,,,1,1,D_8C08B4CC
+0x8C08B4D4,,0x4,,,1,1,D_8C08B4D4
+0x8C08B4EE,,0x226,,,1,1,D_8C08B4EE
+0x8C08B714,,0x114,,,1,1,D_8C08B714
+0x8C08B828,,0x40,,,1,1,D_8C08B828
+0x8C08B868,,0x14,,,1,1,D_8C08B868
+0x8C08B87C,,0x14,,,1,1,D_8C08B87C
+0x8C08B890,,0x14,,,1,1,D_8C08B890
+0x8C08B8B4,,0x20,,,1,1,D_8C08B8B4
+0x8C08B8D4,,0x4,,,1,1,D_8C08B8D4
+0x8C08B8D8,,0xC,,,1,1,D_8C08B8D8
+0x8C08B8EC,,0x8,,,1,1,D_8C08B8EC
+0x8C08B8F4,,0x8,,,1,1,D_8C08B8F4
+0x8C08B900,,0x4,,,1,1,D_8C08B900
+0x8C08B904,,0x4,,,1,1,D_8C08B904
+0x8C08B908,,0xC,,,1,1,D_8C08B908
+0x8C08B914,,0x40,,,1,1,D_8C08B914
+0x8C08B978,,0x4,,,1,1,D_8C08B978
+0x8C08B97C,,0x4,,,1,1,D_8C08B97C
+0x8C08B98C,,0x24,,,1,1,D_8C08B98C
+0x8C08B9B8,,0x4,,,1,1,D_8C08B9B8
+0x8C08B9EC,,0x74,,,1,1,D_8C08B9EC
+0x8C08BA60,,0x90,,,1,1,D_8C08BA60
+0x8C08BAF0,,0x4,,,1,1,D_8C08BAF0
+0x8C08BB54,,0x30,,,1,1,D_8C08BB54
+0x8C08BE14,,0x1C,,,1,1,D_8C08BE14
+0x8C08BFB0,,0xC,,,1,1,D_8C08BFB0
+0x8C08BFBC,,0x4,,,1,1,D_8C08BFBC
+0x8C08BFC0,,0xB,,,1,1,D_8C08BFC0
+0x8C08BFCB,,0xD,,,1,1,D_8C08BFCB
+0x8C08BFD8,,0x2C,,,1,1,D_8C08BFD8
+0x8C08C244,,0x4,,,1,1,D_8C08C244
+0x8C08C248,,0x4,,,1,1,D_8C08C248
+0x8C08C24C,,0x4,,,1,1,D_8C08C24C
+0x8C08C250,,0x8,,,1,1,D_8C08C250
+0x8C08C258,,0x4,,,1,1,D_8C08C258
+0x8C08C268,,0x24,,,1,1,D_8C08C268
+0x8C08C28C,,0x10,,,1,1,D_8C08C28C
+0x8C08C344,,0xC4,,,1,1,D_8C08C344
+0x8C08C40C,,0x4,,,1,1,D_8C08C40C
+0x8C08C410,,0x4,,,1,1,D_8C08C410
+0x8C08C414,,0x100,,,1,1,D_8C08C414
+0x8C08C97C,,0x74,,,1,1,D_8C08C97C
+0x8C08CFF2,,0x20,,,1,1,D_8C08CFF2
+0x8C08D012,,0x202,,,1,1,D_8C08D012
+0x8C08D214,,0x40,,,1,1,D_8C08D214
+0x8C08D254,,0x4C,,,1,1,D_8C08D254
+0x8C08D2A0,,0x270,,,1,1,D_8C08D2A0
+0x8C08D510,,0x3742C,,,1,1,D_8C08D510
+0x8C0C493C,,0x30,,,1,1,D_8C0C493C
+0x8C0C496C,,0x74,,,1,1,D_8C0C496C
+0x8C17AAD8,g_tex_slots[31].f_000,0x4,member of TexSlot: s32 f_000,inside struct array 8C17A600 stride 0x28,1,1,B_8C17AAD8
+0x8C17D021,,0x11FFFF,,,1,1,B_8C17D021
+0x8C29D040,,0x4E554,,,1,1,B_8C29D040
+0x8C2EB9C8,,0x4,,,1,1,B_8C2EB9C8
+0x8C2EBA8A,,0x2,,,1,1,B_8C2EBA8A
+0x8C2EBA8C,,0x2,,,1,1,B_8C2EBA8C
+0x8C2EBA8E,,0x2,,,1,1,B_8C2EBA8E
+0x8C2EBA90,,0x2,,,1,1,B_8C2EBA90
+0x8C2EBA92,,0x2,,,1,1,B_8C2EBA92
+0x8C2EBA94,,0x2,,,1,1,B_8C2EBA94
+0x8C2EBA96,,0x2,,,1,1,B_8C2EBA96
+0x8C2EBCB4,,0x4,,,1,1,B_8C2EBCB4
+0x8C2EBCF4,g_battle_units[0].hp_max,0x2,member of BattleUnit: s16 hp_max,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBCF4
+0x8C2EBCF6,g_battle_units[0].mp_max,0x2,member of BattleUnit: s16 mp_max,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBCF6
+0x8C2EBCF8,g_battle_units[0].f_00C,0x2,member of BattleUnit: s16 f_00C,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBCF8
+0x8C2EBCFA,g_battle_units[0].f_00E,0x2,member of BattleUnit: s16 f_00E,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBCFA
+0x8C2EBCFC,g_battle_units[0].f_010,0x2,member of BattleUnit: s16 f_010,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBCFC
+0x8C2EBCFE,g_battle_units[0].f_012,0x2,member of BattleUnit: s16 f_012,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBCFE
+0x8C2EBD00,g_battle_units[0].f_014,0x2,member of BattleUnit: s16 f_014,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD00
+0x8C2EBD02,g_battle_units[0].f_016,0x2,member of BattleUnit: s16 f_016,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD02
+0x8C2EBD04,g_battle_units[0].f_018,0x2,member of BattleUnit: s16 f_018,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD04
+0x8C2EBD06,g_battle_units[0].f_01A,0x2,member of BattleUnit: s16 f_01A,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD06
+0x8C2EBD08,g_battle_units[0].f_01C,0x2,member of BattleUnit: s16 f_01C,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD08
+0x8C2EBD0A,g_battle_units[0].atk,0x2,member of BattleUnit: s16 atk,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD0A
+0x8C2EBD0C,g_battle_units[0].def,0x2,member of BattleUnit: s16 def,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD0C
+0x8C2EBD0E,g_battle_units[0].spd,0x2,member of BattleUnit: s16 spd,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD0E
+0x8C2EBD4C,g_battle_units[0].action_timer,0x4,member of BattleUnit: f32 action_timer,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD4C
+0x8C2EBD50,g_battle_units[0].action_step,0x4,member of BattleUnit: f32 action_step,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD50
+0x8C2EBD7E,g_battle_units[0].rank,0x2,member of BattleUnit: s16 rank,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD7E
+0x8C2EBD90,g_battle_units[0].f_0A4,0x2,member of BattleUnit: s16 f_0A4,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD90
+0x8C2EBD9C,g_battle_units[0].abilities,0xA,member of BattleUnit: s16[5] abilities,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD9C
+0x8C2EBD9E,g_battle_units[0].abilities+0x2,0x8,member of BattleUnit: s16[5] abilities +0x2,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBD9E
+0x8C2EBDA0,g_battle_units[0].abilities+0x4,0x6,member of BattleUnit: s16[5] abilities +0x4,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBDA0
+0x8C2EBDA2,g_battle_units[0].abilities+0x6,0x4,member of BattleUnit: s16[5] abilities +0x6,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBDA2
+0x8C2EBDA4,g_battle_units[0].abilities+0x8,0x2,member of BattleUnit: s16[5] abilities +0x8,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBDA4
+0x8C2EBDEC,g_battle_units[0].f_100,0x2,member of BattleUnit: s16 f_100,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBDEC
+0x8C2EBDEE,g_battle_units[0].f_102,0x2,member of BattleUnit: s16 f_102,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBDEE
+0x8C2EBE06,g_battle_units[0].hit_delay,0x2,member of BattleUnit: s16 hit_delay,inside struct array 8C2EBCEC stride 0x194,1,1,B_8C2EBE06
+0x8C2EC6C8,,0x30,,,1,1,B_8C2EC6C8
+0x8C2EC830,,0x4,,,1,1,B_8C2EC830
+0x8C2EC856,g_battle_reserve_party[0].mp,0x2,member of BattleUnit: s16 mp,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC856
+0x8C2EC85C,g_battle_reserve_party[0].f_00C,0x2,member of BattleUnit: s16 f_00C,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC85C
+0x8C2EC85E,g_battle_reserve_party[0].f_00E,0x2,member of BattleUnit: s16 f_00E,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC85E
+0x8C2EC860,g_battle_reserve_party[0].f_010,0x2,member of BattleUnit: s16 f_010,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC860
+0x8C2EC862,g_battle_reserve_party[0].f_012,0x2,member of BattleUnit: s16 f_012,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC862
+0x8C2EC864,g_battle_reserve_party[0].f_014,0x2,member of BattleUnit: s16 f_014,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC864
+0x8C2EC866,g_battle_reserve_party[0].f_016,0x2,member of BattleUnit: s16 f_016,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC866
+0x8C2EC868,g_battle_reserve_party[0].f_018,0x2,member of BattleUnit: s16 f_018,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC868
+0x8C2EC86A,g_battle_reserve_party[0].f_01A,0x2,member of BattleUnit: s16 f_01A,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC86A
+0x8C2EC86C,g_battle_reserve_party[0].f_01C,0x2,member of BattleUnit: s16 f_01C,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC86C
+0x8C2EC86E,g_battle_reserve_party[0].atk,0x2,member of BattleUnit: s16 atk,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC86E
+0x8C2EC870,g_battle_reserve_party[0].def,0x2,member of BattleUnit: s16 def,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC870
+0x8C2EC872,g_battle_reserve_party[0].spd,0x2,member of BattleUnit: s16 spd,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC872
+0x8C2EC902,g_battle_reserve_party[0].abilities+0x2,0x8,member of BattleUnit: s16[5] abilities +0x2,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC902
+0x8C2EC904,g_battle_reserve_party[0].abilities+0x4,0x6,member of BattleUnit: s16[5] abilities +0x4,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC904
+0x8C2EC906,g_battle_reserve_party[0].abilities+0x6,0x4,member of BattleUnit: s16[5] abilities +0x6,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC906
+0x8C2EC908,g_battle_reserve_party[0].abilities+0x8,0x2,member of BattleUnit: s16[5] abilities +0x8,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC908
+0x8C2EC948,g_battle_reserve_party[0].f_0F8,0x4,member of BattleUnit: f32 f_0F8,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC948
+0x8C2EC950,g_battle_reserve_party[0].f_100,0x2,member of BattleUnit: s16 f_100,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC950
+0x8C2EC952,g_battle_reserve_party[0].f_102,0x2,member of BattleUnit: s16 f_102,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC952
+0x8C2EC954,g_battle_reserve_party[0].f_104,0x2,member of BattleUnit: s16 f_104,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC954
+0x8C2EC956,g_battle_reserve_party[0].stat_resist,0x2,member of BattleUnit: s16 stat_resist,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC956
+0x8C2EC9E0,g_battle_reserve_party[0].f_190,0x4,member of BattleUnit: s32 f_190,inside struct array 8C2EC850 stride 0x194,1,1,B_8C2EC9E0
+0x8C2ED2C0,g_battle_reserve_enemy[0].f_0F8,0x4,member of BattleUnit: f32 f_0F8,inside struct array 8C2ED1C8 stride 0x194,1,1,B_8C2ED2C0
+0x8C2ED35C,g_battle_reserve_enemy[1].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2ED1C8 stride 0x194,1,1,B_8C2ED35C
+0x8C2ED4F0,g_battle_reserve_enemy[2].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2ED1C8 stride 0x194,1,1,B_8C2ED4F0
+0x8C2ED684,g_battle_reserve_enemy[3].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2ED1C8 stride 0x194,1,1,B_8C2ED684
+0x8C2ED818,g_battle_reserve_enemy[4].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2ED1C8 stride 0x194,1,1,B_8C2ED818
+0x8C2ED9AC,g_battle_reserve_enemy[5].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2ED1C8 stride 0x194,1,1,B_8C2ED9AC
+0x8C2EDB5C,,0x4,,,1,1,B_8C2EDB5C
+0x8C2EDB66,,0x2,,,1,1,B_8C2EDB66
+0x8C2EDD80,,0x4,,,1,1,B_8C2EDD80
+0x8C2EDD84,,0x4,,,1,1,B_8C2EDD84
+0x8C2EDEEA,,0x2,,,1,1,B_8C2EDEEA
+0x8C2EDF0A,,0x1E,,,1,1,B_8C2EDF0A
+0x8C2EDF2C,,0x4,,,1,1,B_8C2EDF2C
+0x8C2EDF30,,0x4,,,1,1,B_8C2EDF30
+0x8C2EDF34,,0x4,,,1,1,B_8C2EDF34
+0x8C2EDF80,,0x4,,,1,1,B_8C2EDF80
+0x8C2EDF84,,0x2,,,1,1,B_8C2EDF84
+0x8C2EDF86,,0x2,,,1,1,B_8C2EDF86
+0x8C2EDF88,,0x2,,,1,1,B_8C2EDF88
+0x8C2EDF8A,,0x2,,,1,1,B_8C2EDF8A
+0x8C2EDFB6,,0x2,,,1,1,B_8C2EDFB6
+0x8C2EDFB8,,0x2,,,1,1,B_8C2EDFB8
+0x8C2EDFBA,,0x2,,,1,1,B_8C2EDFBA
+0x8C2EDFBC,,0x2,,,1,1,B_8C2EDFBC
+0x8C2EDFCC,,0x8,,,1,1,B_8C2EDFCC
+0x8C2EE088,g_minds[0].atk,0x2,member of MindRecord: s16 atk,inside struct array 8C2EE086 stride 0x3E,1,1,B_8C2EE088
+0x8C2EE08A,g_minds[0].def,0x2,member of MindRecord: s16 def,inside struct array 8C2EE086 stride 0x3E,1,1,B_8C2EE08A
+0x8C2EE08C,g_minds[0].spd,0x2,member of MindRecord: s16 spd,inside struct array 8C2EE086 stride 0x3E,1,1,B_8C2EE08C
+0x8C2EE096,g_minds[0].resist,0x4,member of MindRecord: s16[2] resist,inside struct array 8C2EE086 stride 0x3E,1,1,B_8C2EE096
+0x8C2EE098,g_minds[0].resist+0x2,0x2,member of MindRecord: s16[2] resist +0x2,inside struct array 8C2EE086 stride 0x3E,1,1,B_8C2EE098
+0x8C2EF044,g_minds[65].id,0x2,member of MindRecord: s16 id,inside struct array 8C2EE086 stride 0x3E,1,1,B_8C2EF044
+0x8C2EF52C,g_dennou_slide_speed,0x4,f32,semantic: decomp-notes-synth.md 1.3,1,1,B_8C2EF52C
+0x8C2EF554,g_pad_state[0].held,0x4,member of PadState: u32 held,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF554
+0x8C2EF558,g_pad_state[0].f_008,0x4,member of PadState: s32 f_008,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF558
+0x8C2EF55C,g_pad_state[0].pressed,0x4,member of PadState: u32 pressed,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF55C
+0x8C2EF560,g_pad_state[0].f_010,0x4,member of PadState: s32 f_010,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF560
+0x8C2EF564,g_pad_state[0].repeat,0x4,member of PadState: u32 repeat,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF564
+0x8C2EF568,g_pad_state[0].f_018,0x2,member of PadState: s16 f_018,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF568
+0x8C2EF56A,g_pad_state[0].f_01A,0x2,member of PadState: s16 f_01A,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF56A
+0x8C2EF56C,g_pad_state[0].f_01C,0x2,member of PadState: s16 f_01C,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF56C
+0x8C2EF56E,g_pad_state[0].f_01E,0x2,member of PadState: s16 f_01E,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF56E
+0x8C2EF570,g_pad_state[0].f_020,0x2,member of PadState: s16 f_020,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF570
+0x8C2EF572,g_pad_state[0].f_022,0x2,member of PadState: s16 f_022,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF572
+0x8C2EF574,g_pad_state[0].f_024,0x2,member of PadState: s16 f_024,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF574
+0x8C2EF576,g_pad_state[0].f_026,0x2,member of PadState: s16 f_026,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF576
+0x8C2EF578,g_pad_state[0].f_028,0x2,member of PadState: s16 f_028,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF578
+0x8C2EF57A,g_pad_state[0].f_02A,0x2,member of PadState: s16 f_02A,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF57A
+0x8C2EF57C,g_pad_state[0].f_02C,0x2,member of PadState: s16 f_02C,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF57C
+0x8C2EF57E,g_pad_state[0].f_02E,0x2,member of PadState: s16 f_02E,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF57E
+0x8C2EF580,g_pad_state[0].f_030,0x2,member of PadState: u16 f_030,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF580
+0x8C2EF582,g_pad_state[0].f_032,0x2,member of PadState: s16 f_032,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF582
+0x8C2EF584,g_pad_state[0].f_034,0x2,member of PadState: u16 f_034,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF584
+0x8C2EF588,g_pad_state[0].mask,0x4,member of PadState: u32 mask,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF588
+0x8C2EF58C,g_pad_state[0].f_03C,0x4,member of PadState: s32 f_03C,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF58C
+0x8C2EF590,g_pad_state[0].f_040,0x4,member of PadState: s32 f_040,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF590
+0x8C2EF594,g_pad_state[0].f_044,0x4,member of PadState: s32 f_044,inside struct array 8C2EF550 stride 0x5C,1,1,B_8C2EF594
+0x8C2EF664,g_file_ring[0].data,0x4,member of FileRequest: void * data,inside struct array 8C2EF628 stride 0x70,1,1,B_8C2EF664
+0x8C2EF668,g_file_ring[0].size,0x4,member of FileRequest: s32 size,inside struct array 8C2EF628 stride 0x70,1,1,B_8C2EF668
+0x8C2EF674,g_file_ring[0].param,0x4,member of FileRequest: s32 param,inside struct array 8C2EF628 stride 0x70,1,1,B_8C2EF674
+0x8C2EF68C,g_file_ring[0].packed,0x4,member of FileRequest: s32 packed,inside struct array 8C2EF628 stride 0x70,1,1,B_8C2EF68C
+0x8C2EF690,g_file_ring[0].f_068,0x4,member of FileRequest: s32 f_068,inside struct array 8C2EF628 stride 0x70,1,1,B_8C2EF690
+0x8C2F0520,,0x70000,,,1,1,B_8C2F0520
+0x8C385020,,0x1204,,,1,1,B_8C385020
+0x8C386224,,0x4,,,1,1,B_8C386224
+0x8C386238,,0x2D0,,,1,1,B_8C386238
+0x8C386520,,0x14,,,1,1,B_8C386520
+0x8C386538,,0x4,,,1,1,B_8C386538
+0x8C38653C,,0x24,,,1,1,B_8C38653C
+0x8C386568,,0x4,,,1,1,B_8C386568
+0x8C38656C,,0x4,,,1,1,B_8C38656C
+0x8C386570,,0x4,,,1,1,B_8C386570
+0x8C386584,,0x4,,,1,1,B_8C386584
+0x8C386588,,0x4,,,1,1,B_8C386588
+0x8C38658C,,0x4,,,1,1,B_8C38658C
+0x8C446DB8,,0x4,,,1,1,B_8C446DB8
+0x8C446DBC,g_synth_done,0x4,s32,semantic: decomp-notes-synth.md 1.1,1,1,B_8C446DBC
+0x8C446DC8,,0x4,,,1,1,B_8C446DC8
+0x8C446DD3,,0x1,,,1,1,B_8C446DD3
+0x8C446DD4,,0xC,,,1,1,B_8C446DD4
+0x8C446DE0,,0x8,,,1,1,B_8C446DE0
+0x8C446DE8,,0xBB68,,,1,1,B_8C446DE8
+0x8C4529A8,,0x4,,,1,1,B_8C4529A8
+0x8C4529B0,,0x84,,,1,1,B_8C4529B0
+0x8C452A54,,0x20C,,,1,1,B_8C452A54
+0x8C52ED80,,0xC124,,,1,1,B_8C52ED80
+0x8C53AEA4,,0xC020,,,1,1,B_8C53AEA4
+0x8C546EC4,,0xC020,,,1,1,B_8C546EC4
+0x8C552EE4,,0x1394,,,1,1,B_8C552EE4
+0x8C554278,,0x19F8,,,1,1,B_8C554278
+0x8C555E58,,0x100000,,,1,1,B_8C555E58
+0x8C655E58,,0x198,,,1,1,B_8C655E58
+0x8C656180,,0x1000,,,1,1,B_8C656180
+0x8C657180,,0x9C400,,,1,1,B_8C657180
+0x8C6F3658,g_model_slots[0].f_030,0x4,member of ModelSlot: s32 f_030,inside struct array 8C6F3628 stride 0x108,1,1,B_8C6F3658
+0x8C6F3674,g_model_slots[0].f_04C,0x4,member of ModelSlot: s32 f_04C,inside struct array 8C6F3628 stride 0x108,1,1,B_8C6F3674
+0x8C6F3678,g_model_slots[0].f_050,0x4,member of ModelSlot: f32 f_050,inside struct array 8C6F3628 stride 0x108,1,1,B_8C6F3678
+0x8C6F383C,g_model_slots[2].f_004,0x4,member of ModelSlot: s32 f_004,inside struct array 8C6F3628 stride 0x108,1,1,B_8C6F383C
+0x8C6F3840,g_model_slots[2].f_008,0x4,member of ModelSlot: s32 f_008,inside struct array 8C6F3628 stride 0x108,1,1,B_8C6F3840
+0x8C6F4854,,0x4,,,1,1,B_8C6F4854
+0x8C6F4858,,0x20,,,1,1,B_8C6F4858
+0x8C6F4890,,0x4,,,1,1,B_8C6F4890
+0x8C6F4894,,0x4,,,1,1,B_8C6F4894
