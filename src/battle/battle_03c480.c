@@ -223,7 +223,7 @@ int se_play(int id);
 void print_text(char *text, int x, int y, int flags);
 void print_text_small(unsigned short *s, int x, int y, int a, unsigned int color);
 void draw_color_quad_f(char *s, float x, float y, float z, float r, float g, float b, float a);
-void battle_draw_bar(s32 x, s32 y, s32 w, s32 h, s32 z, s32 c0, s32 c1, s32 c2, s32 c3);
+void battle_draw_bar(s32 x, s32 y, s32 w, s32 h, s16 z, s32 c0, s32 c1, s32 c2, s32 c3);
 u32 battle_03baa0(s32 ability);
 char *util_07427a(s32 ability);
 void battle_037742(s32 kind, char *out);
@@ -559,6 +559,9 @@ s32 battle_menu_prompt_mind_space(void)
     }
     return 0;
 }
+/* NEAR 224: instructions match; the scratch registers differ from the first statement of the
+ * outer else on (the original allocates r0,r1,r2,r3 ascending there, ours r0,r3,...), which then
+ * shows as r2/r3 swaps through the rest of the function. Not moved by struct-member flags. */
 s32 battle_menu_mind_or_space(void)
 {
     BattleUnit *u;
@@ -701,30 +704,30 @@ s32 battle_menu_mind_or_space(void)
         if (battle_b_8C2EDBAC == i) {
             if (g_battle_units->roster[i] == -1) {
                 print_text_small((unsigned short *)D_8C07913C, battle_d_8C08AD70[0].x + 12,
-                                 i * 24 + battle_d_8C08AD70[0].y + 12, 1, D_8C08AE90);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE90);
             } else if (!(g_battle_reserve_party[i].status & 1)
                        && !(g_battle_reserve_party[i].status & 0x20)
                        && g_battle_reserve_party[i].state != 17) {
                 elem = g_battle_reserve_party[i].element - 12;
                 print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
-                                 i * 24 + battle_d_8C08AD70[0].y + 12, 1, D_8C08AE90);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE90);
             } else {
                 print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
-                                 i * 24 + battle_d_8C08AD70[0].y + 12, 1, D_8C08AE8C);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE8C);
             }
         } else {
             if (g_battle_units->roster[i] == -1) {
                 print_text_small((unsigned short *)D_8C07913C, battle_d_8C08AD70[0].x + 12,
-                                 i * 24 + battle_d_8C08AD70[0].y + 12, 1, D_8C08AE88);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88);
             } else if (!(g_battle_reserve_party[i].status & 1)
                        && !(g_battle_reserve_party[i].status & 0x20)
                        && g_battle_reserve_party[i].state != 17) {
                 elem = g_battle_reserve_party[i].element - 12;
                 print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
-                                 i * 24 + battle_d_8C08AD70[0].y + 12, 1, D_8C08AE78[elem]);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE78[elem]);
             } else {
                 print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
-                                 i * 24 + battle_d_8C08AD70[0].y + 12, 1, D_8C08AE94);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE94);
             }
         }
     }
