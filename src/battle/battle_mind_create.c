@@ -4740,7 +4740,133 @@ void battle_status_update(BtlUnit *u, s16 phase)
         }
     }
 }
-void battle_execute_action(BtlUnit *p0, s16 p1) { } /* STUB 0x8C0281F2 10740 bytes */
+void battle_execute_action(BtlUnit *u, s16 kind)
+{
+    f32 f20;
+    f32 f16;
+    f32 f12;
+    s16 v;
+    s16 l8;
+    s16 l6;
+    s16 l4;
+    s16 l2;
+
+    if (u->hit_delay-- > 0) {
+        return;
+    }
+    battle_b_8C2EBA50 = 0;
+    switch (u->pending_kind) {
+    case 1:
+        if (u->heal_amount > 999) {
+            u->heal_amount = 999;
+        }
+        u->hp += u->heal_amount;
+        battle_gauge_anim(&u->f_0F8, u->heal_amount, u->hp_max, 1, 88);
+        battle_damage_popup(u->heal_amount, 0, 255, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 1, 0, kind, u->index);
+        if (u->hp > u->hp_max) {
+            u->hp = u->hp_max;
+        }
+        u->f_0E0 -= u->heal_amount;
+        if (u->f_0E0 < 0) {
+            u->f_0E0 = 0;
+        }
+        break;
+    case 2:
+        if (u->index != 0 && u->index != 3) {
+            if (u->heal_amount > 999) {
+                u->heal_amount = 999;
+            }
+            u->mp += u->heal_amount;
+            battle_gauge_anim(&u->f_0FC, u->heal_amount, u->mp_max, 1, 88);
+            battle_damage_popup(u->heal_amount, 0, 0, 255, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 2, 0, kind, u->index);
+            if (u->mp > u->mp_max) {
+                u->mp = u->mp_max;
+            }
+        } else {
+            battle_damage_popup(-1, 0, 0, 255, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 2, 0, kind, u->index);
+        }
+        break;
+    case 3:
+        if (!(u->status & 1)) {
+            if (u->index != 3) {
+                u->anim_speed = 1.0f;
+            }
+            u->status &= 0xFFFFFEC1;
+            u->f_09C = 0;
+            u->confuse_turns = 0;
+            u->bleed_turns = 0;
+            u->poison_dose = 0;
+            u->sealed_ability = -1;
+        }
+        break;
+    case 16:
+        if (!(u->status & 1)) {
+            u->status &= 0xFFF879FF;
+            u->f_09C = 0;
+            u->confuse_turns = 0;
+            u->bleed_turns = 0;
+            if (u->index == 0) {
+                if (battle_b_8C2EBA60 != -1) {
+                    B_8C2EC88C[battle_b_8C2EBA60].on = 0;
+                }
+                if (battle_b_8C2EBA62 != -1) {
+                    B_8C2EC88C[battle_b_8C2EBA62].on = 0;
+                }
+                battle_b_8C2EBA60 = -1;
+                battle_b_8C2EBA62 = -1;
+            }
+        }
+        break;
+    case 18:
+        if (!(u->status & 1)) {
+            if (u->index != 3) {
+                u->anim_speed = 1.0f;
+            }
+            u->status = 0;
+            u->f_09C = 0;
+            u->confuse_turns = 0;
+            u->bleed_turns = 0;
+            u->poison_dose = 0;
+            u->sealed_ability = -1;
+            if (u->index == 0) {
+                if (battle_b_8C2EBA60 != -1) {
+                    B_8C2EC88C[battle_b_8C2EBA60].on = 0;
+                }
+                if (battle_b_8C2EBA62 != -1) {
+                    B_8C2EC88C[battle_b_8C2EBA62].on = 0;
+                }
+            }
+        }
+        break;
+    case 12:
+        break;
+    case 4:
+        break;
+    case 5:
+        break;
+    case 6:
+        break;
+    case 7:
+        break;
+    case 8:
+        break;
+    case 9:
+        break;
+    case 10:
+        break;
+    case 11:
+        break;
+    case 13:
+        break;
+    case 14:
+        break;
+    case 15:
+        break;
+    case 17:
+        /* FILL */
+        break;
+    }
+}
 void battle_unit_set_dead(BtlUnit *p0) { } /* STUB 0x8C02ABE6 86 bytes */
 void battle_pick_targets(void) { } /* STUB 0x8C02AC3C 512 bytes */
 s16 battle_unit_targets_mask(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02AE3C 160 bytes */
