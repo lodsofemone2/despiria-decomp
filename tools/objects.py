@@ -32,6 +32,7 @@ import argparse, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tu as T  # noqa: E402
+import crtlib  # noqa: E402
 
 
 def read_tsv(path):
@@ -137,6 +138,92 @@ def run_lines(tu, run, syms):
     return L
 
 
+def lib_map(funcs):
+    """{function: member} for the crt functions linked from sh4nlfzn.lib members
+    (config/crt_lib.csv, tools/crtlib.py)."""
+    out = {}
+    for m, rows in crtlib.linked_members().items():
+        for r in rows:
+            for f in r['functions'].split():
+                out[f] = m
+    known = {f[0] for f in funcs}
+    bad = sorted(set(out) - known)
+    if bad:
+        sys.exit('%s: not game functions: %s' % (crtlib.CONF, ' '.join(bad)))
+    return out
+
+
+def lib_lines(member, syms, fstart, libdefs, assigned):
+    """Linker script lines of one library member: each section at its address from
+    config/crt_lib.csv, ASSERTs on the code extent and on every global symbol, the
+    symbols.txt names of the functions it covers (`_divls = __divls;`, statics:
+    `crt_075c84 = ADDR(...) + off;`) and the symbols.txt names of what it imports.
+    Returns (lines, verify ranges [[start, end]])."""
+    obj = crtlib.object_path(member)
+    elf = T.Elf(obj)
+    rows = crtlib.linked_members()[member]
+    L, ranges, out = ['    /* %s.lib member %s */' % (crtlib.LIBNAME, member)], [], {}
+    idx = {s['name']: i for i, s in enumerate(elf.sh)}
+    for i, s in enumerate(elf.sh):
+        if s['flags'] & 2 and s['size'] and not any(r['section'] == s['name'] for r in rows):
+            sys.exit('%s: section %s (%d bytes) has no placement in %s' % (obj, s['name'], s['size'], crtlib.CONF))
+    for r in rows:
+        i = idx.get(r['section'])
+        if i is None or elf.sh[i]['size'] != int(r['size']):
+            sys.exit('%s: no section %s of %s bytes (%s says so): rerun tools/crtlib.py scan'
+                     % (obj, r['section'], r['size'], crtlib.CONF))
+        a, end = int(r['address'], 16), int(r['end'], 16)
+        sec = '%s.lib_%s' % (r['section'], member)
+        out[i] = (sec, a)
+        nobits = elf.sh[i]['type'] == 8
+        L.append('    %s 0x%08X%s : { %s(%s) }' % (sec, a, ' (NOLOAD)' if nobits else '', obj, r['section']))
+        if r['functions']:
+            L.append('    ASSERT(ALIGN(ADDR(%s) + SIZEOF(%s), 4) == 0x%08X, "%s: %s does not end at 0x%08X")'
+                     % (sec, sec, end, member, r['section'], end))
+            ranges.append([a, end])
+        elif not nobits:
+            ranges.append([a, a + int(r['size'])])
+    defs = {}
+    for y in elf.syms:
+        if y['bind'] == 1 and y['shndx'] in out:
+            sec, a = out[y['shndx']]
+            defs[y['value'] + a] = defs.get(y['value'] + a, []) + [y['name']]
+            L.append('    ASSERT(%s == 0x%08X, "%s (%s) is not at its original address")'
+                     % (y['name'], y['value'] + a, y['name'], member))
+    for r in rows:
+        if not r['functions']:
+            continue
+        sec, a = out[idx[r['section']]]
+        for f in r['functions'].split():
+            fa = syms.addr[f]
+            names = defs.get(fa, [])
+            if f in names:
+                continue
+            if names:
+                L.append('    %s = %s;' % (f, names[0]))
+            else:
+                L.append('    %s = ADDR(%s) + 0x%X;' % (f, sec, fa - a))
+            assigned.add(f)
+    for u in elf.undefined():
+        if u in libdefs or u in assigned:
+            continue
+        x = crtlib.gnames(u[len(crtlib.PREFIX):])
+        if x is None or x not in syms.addr:
+            sys.exit('%s: undefined symbol %s (no %s in symbols.txt)' % (obj, u, x))
+        L.append('    %s = %s;' % (u, syms.primary[x]))
+        assigned.add(u)
+    return L, ranges
+
+
+def lib_globals(members):
+    """Object symbols the linked members define."""
+    out = set()
+    for m in members:
+        elf = T.Elf(crtlib.object_path(m))
+        out |= {y['name'] for y in elf.syms if y['bind'] == 1 and 0 < y['shndx'] < 0xFF00}
+    return out
+
+
 def verify(binary, manifest):
     """Compare every function linked from C with the original bytes."""
     rom = T.rom()
@@ -152,16 +239,31 @@ def verify(binary, manifest):
             n = sum(1 for i in range(b - a) if out[a + i] != rom[a + i])
             bad.append('%s (TU %s, linked from C as MATCH): %d bytes differ from the original, first at 0x%08X'
                        % (f, tu, n, s + k))
+    nb = 0
+    for m, ranges in man.get('lib_members', {}).items():
+        for s, e in ranges:
+            a, b = s - T.BASE, e - T.BASE
+            nb += b - a
+            if out[a:b] != rom[a:b]:
+                k = next(i for i in range(b - a) if out[a + i] != rom[a + i])
+                n = sum(1 for i in range(b - a) if out[a + i] != rom[a + i])
+                bad.append('%s.lib member %s (0x%08X..0x%08X): %d bytes differ from the original, first at 0x%08X'
+                           % (crtlib.LIBNAME, m, s, e, n, s + k))
     if bad:
-        print('ERROR: functions linked from C are not byte-identical after the link:', file=sys.stderr)
+        print('ERROR: functions linked from C / library members are not byte-identical after the link:',
+              file=sys.stderr)
         for l in bad:
             print('  ' + l, file=sys.stderr)
         sys.exit(1)
-    print('verify: %d functions linked from C are byte-identical (%d TUs)' % (
-        len(man['c_functions']), len(man['tus'])))
+    print('verify: %d functions linked from C are byte-identical (%d TUs); %d library members '
+          '(%d functions, %d bytes) byte-identical' % (len(man['c_functions']), len(man['tus']),
+                                                       len(man.get('lib_members', {})),
+                                                       len(man.get('lib_functions', [])), nb))
 
 
-def obj_of(n, m, cset, lmap):
+def obj_of(n, m, cset, lmap, libmap=None):
+    if libmap and n in libmap:
+        return crtlib.object_path(libmap[n])
     if n in lmap:
         return lmap[n][1]
     return ('build/src/%s/%s.o' if n in cset else 'build/asm/%s/%s.o') % (m, n)
@@ -262,12 +364,16 @@ def main():
     cset = read_cfuncs(a.cfuncs, funcs)
     lmap = linked(funcs)
     imap = islands_map()
+    libmap = lib_map(funcs)
+    clash = sorted(f for f in libmap if f in lmap or f in imap or f in cset)
+    if clash:
+        sys.exit('%s: functions also linked from C / hand asm: %s' % (crtlib.CONF, ' '.join(clash)))
     L = []
     if a.mode == 'mk':
         L.append('# generated by tools/objects.py -- do not edit')
         objs = []
         for n, m, s, e, o in funcs:
-            obs = [obj_of(n, m, cset, lmap)]
+            obs = [obj_of(n, m, cset, lmap, libmap)]
             if n in imap:       # islands: the TU object + every asm object (ld links what it needs)
                 obs = [T.object_path(imap[n]), obj_of(n, m, cset, {})]
             for ob in obs:
@@ -280,6 +386,14 @@ def main():
         L.append('GAME_TU_OBJS := %s' % ' '.join(tuobjs))
         L.append('GAME_ASM_OBJS := $(filter build/asm/%,$(GAME_OBJS))')
         L.append('GAME_SRC_OBJS := $(filter-out $(GAME_TU_OBJS),$(filter build/src/%,$(GAME_OBJS)))')
+        # SHC runtime members (tools/crtlib.py extract: sh4nlfzn.lib -> elfcnv), one stamp for all
+        libobjs = sorted({crtlib.object_path(x) for x in libmap.values()})
+        stamp = os.path.join(crtlib.OUT, 'members.stamp')
+        L.append('GAME_LIB_OBJS := %s' % ' '.join(libobjs))
+        if libobjs:
+            L.append('$(GAME_LIB_OBJS): %s ;' % stamp)
+            L.append('%s: %s tools/crtlib.py' % (stamp, crtlib.CONF))
+            L.append('\t$(PY) tools/crtlib.py extract')
         for ob in tuobjs:
             L.append('%s: %s $(wildcard include/*.h) tools/tu.py tools/islands.py tools/match.py symbols.txt'
                      % (ob, ob.replace('build/', '', 1)[:-2] + '.c'))
@@ -309,10 +423,22 @@ def main():
         for tu in {t['tu']: t for t in imap.values()}.values():
             mans[tu['tu']] = load_manifest(tu)
             cdefined |= set(mans[tu['tu']]['c_functions'])
+        libdefs = lib_globals(set(libmap.values()))   # prefixed: no clash with C/asm names
         L.append('/* generated by tools/objects.py -- game code placement: asm functions + linked TUs */')
         done, used = set(), []
         cfuncs, tumode = [], {}
+        fstart = {s: n for n, m, s, e, o in funcs}
+        libranges, libfuncs, assigned = {}, [], set()
         for n, m, s, e, o in funcs:
+            if n in libmap:
+                mem = libmap[n]
+                obj = crtlib.object_path(mem)
+                if obj not in done:
+                    done.add(obj); used.append(obj)
+                    ll, libranges[mem] = lib_lines(mem, syms, fstart, libdefs, assigned)
+                    L += ll
+                libfuncs.append([n, mem])
+                continue
             if n in lmap:
                 tu, obj, part = lmap[n]
                 if obj not in done:
@@ -354,7 +480,8 @@ def main():
         with open(os.path.join(d, 'game_link.rsp'), 'w') as fh:
             fh.write('\n'.join(used) + '\n')
         with open(os.path.join(d, 'game_link.json'), 'w') as fh:
-            json.dump({'tus': tumode, 'c_functions': cfuncs}, fh, indent=0)
+            json.dump({'tus': tumode, 'c_functions': cfuncs, 'lib_members': libranges,
+                       'lib_functions': libfuncs}, fh, indent=0)
 
 
 if __name__ == '__main__':

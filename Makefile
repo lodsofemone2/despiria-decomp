@@ -38,13 +38,17 @@ all: check
 # asm objects of the prefix (docs/WORKFLOW.md, tools/tu.py). tools/objects.py ld writes the
 # placement (build/game_text.ld) and the objects ld really links (build/game_link.rsp); `check`
 # verifies every C function byte for byte before the sha1. config/c_functions.txt: hand-asm slot.
+# SHC runtime (module crt): the functions config/crt_lib.csv links (tools/crtlib.py scan) come from
+# the members of $(KATANA_SDK)/Lib/sh4nlfzn.lib, taken out of the Hitachi library and converted
+# with elfcnv into build/lib/sh4nlfzn/ (tools/crtlib.py extract, rule in build/objects.mk), placed
+# at their addresses with ASSERTs and byte-checked by `verify` like the C functions.
 NO_OBJS_GOALS := split clean distclean baserom-check
 ifeq ($(filter $(NO_OBJS_GOALS),$(MAKECMDGOALS)),)
 -include $(BUILD)/objects.mk
 endif
 
 $(BUILD)/objects.mk: $(FUNC_TSV) $(wildcard $(C_FUNCS)) $(wildcard src/*/*.c) tools/objects.py tools/tu.py \
-		config/tu.csv config/tu_joins.csv
+		config/tu.csv config/tu_joins.csv config/crt_lib.csv tools/crtlib.py
 	$(PY) tools/objects.py mk $@ --tsv $(FUNC_TSV) --cfuncs $(C_FUNCS)
 
 $(BUILD)/game_text.ld: $(GAME_OBJS) $(BUILD)/objects.mk tools/objects.py symbols.txt
