@@ -53,7 +53,12 @@ typedef struct Rec4884 {
 
 /* 0x5C-byte records behind battle_b_8C6F4880 */
 typedef struct BattleRec {
-    u8 pad00[0x4A];
+    u8 pad00[0x20];
+    short f20;                  /* 0x20 */
+    short f22[6];               /* 0x22: -1 = empty */
+    short f2e[2];               /* 0x2E */
+    short f32[8];               /* 0x32: -1 = empty */
+    u8 pad42[8];
     short f4a[4];               /* 0x4A */
     char f52[3];                /* 0x52 */
     char f55;                   /* 0x55 */
@@ -72,6 +77,7 @@ void util_073b74(int from, int n, SortEnt *ent);
 extern int D_8C08D214[];
 extern int D_8C08D254[];
 int toupper(int c);
+int rand(void);
 int strcmp(const char *a, const char *b);
 extern Rec4884 *util_b_8C6F4884;
 extern char D_8C07B276[];        /* "\x81\x40\x81\x40\x81H\x81H\x81H\x81\x40\x81\x40" (fullwidth "  ???  ") */
@@ -81,6 +87,9 @@ extern AbiData *g_abidata;
 
 extern char D_8C07B25C[];        /* "00/07/28A" (build date) */
 extern char D_8C07B266[];        /* "FIN" */
+extern char D_8C07B26C[];        /* "VER %s %s" */
+extern char D_8C07B2FC[];        /* "PVR" */
+extern char D_8C07B300[];        /* "SFD" */
 
 void njPrint(unsigned int loc, const char *fmt, ...);
 short util_074312(int i);
@@ -94,7 +103,7 @@ void util_073e9e(void) { } /* STUB 0x8C073E9E 6 bytes */
 s32 pos_parse(void) { return 0; } /* STUB 0x8C073EA4 352 bytes */
 void func_8c074004(int x, int y)
 {
-    njPrint(((x) << 16) | (y), "VER %s %s", D_8C07B25C, D_8C07B266);
+    njPrint(((x) << 16) | (y), D_8C07B26C, D_8C07B25C, D_8C07B266);
 }
 int util_074040(int i)
 {
@@ -319,7 +328,8 @@ short util_074708(int i, int j)
     return battle_b_8C6F4880[i].f4a[j];
 }
 /* NEAR 3: original keeps p in r0 and loads j into r3 for mov.b @(r0,r3); ours reloads p
- * (tried *(p + j), int return, assignment inside the index) */
+ * and has an exts.b after the load (tried *(p + j), int return, assignment inside the index,
+ * unsigned char *p). Its register state also shifts func_8c074768 (EQUIV on its own). */
 char util_074738(int i, int j)
 {
     int unused;
@@ -328,7 +338,47 @@ char util_074738(int i, int j)
     p = battle_b_8C6F4880[i].f52;
     return p[j];
 }
-void func_8c074768(void) { } /* STUB 0x8C074768 538 bytes */
+/* NEAR 23: first allocations only (r2/r1 vs r3/r2 in the prologue); instruction-identical
+ * when compiled without util_074738 before it, so it follows util_074738's NEAR. */
+void func_8c074768(int i, int *out)
+{
+    BattleRec *p;
+    int cnt;
+    int n2;
+    int n1;
+    int k;
+    SortEnt ent2[8];
+    SortEnt ent1[6];
+
+    p = &battle_b_8C6F4880[i];
+    cnt = n1 = 0;
+    for (k = 0; k < 6; k++) {
+        if (p->f22[k] != -1) {
+            out[k] = p->f22[k];
+            cnt++;
+        } else {
+            out[k] = -1;
+            ent1[n1].idx = k;
+            ent1[n1++].val = rand();
+        }
+    }
+    if (cnt >= p->f20) {
+        return;
+    }
+    util_073b74(0, n1, ent1);
+    n2 = 0;
+    for (k = 0; k < 8; k++) {
+        if (p->f32[k] != -1) {
+            ent2[n2].idx = p->f32[k];
+            ent2[n2++].val = rand();
+        }
+    }
+    util_073b74(0, n2, ent2);
+    cnt = p->f20 - cnt;
+    for (k = 0; k < cnt; k++) {
+        out[ent1[k].idx] = ent2[k].idx;
+    }
+}
 int func_8c074982(int i)
 {
     return D_8C08D214[i];
@@ -343,7 +393,7 @@ int util_0749ba(char *name)
     char ext[12];
     int i;
 
-    while (1) {
+    for (;;) {
         if (*name++ == '.') {
             break;
         }
@@ -355,10 +405,10 @@ int util_0749ba(char *name)
         }
     }
     ext[i] = 0;
-    if (strcmp(ext, "PVR") == 0) {
+    if (strcmp(ext, D_8C07B2FC) == 0) {
         return 0;
     }
-    if (strcmp(ext, "SFD") == 0) {
+    if (strcmp(ext, D_8C07B300) == 0) {
         return 1;
     }
 }
