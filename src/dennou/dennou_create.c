@@ -12,6 +12,12 @@ typedef struct TextDesc {
     int color;               /* 0x10 */
 } TextDesc;
 
+/* sort entry used by the Mind lists: id + sort key */
+typedef struct MindSort {
+    int id;
+    float key;
+} MindSort;
+
 /* dennou work: 12 bytes, pointer at 8C2EF520 */
 typedef struct DennouWork {
     int tex;                 /* 0x00: texture load mask */
@@ -37,7 +43,7 @@ typedef struct MenuSlot {
 
 typedef struct MenuWork {
     MenuSlot items[280];     /* 0x000: item list (id, count) */
-    MenuSlot use[68];        /* 0x8C0 */
+    MindSort use[68];        /* 0x8C0: (mind, amount) */
     int cursor[18];          /* 0xAE0: per-panel cursor */
     int scroll[18];          /* 0xB28: per-panel scroll */
     int f_B70[18];           /* 0xB70 */
@@ -136,11 +142,6 @@ typedef struct MindDef {
     short element;           /* 0x48 */
 } MindDef;
 
-/* sort entry used by the Mind lists: id + sort key */
-typedef struct MindSort {
-    int id;
-    float key;
-} MindSort;
 
 extern Mind g_minds[66];
 /* player status at 8C2EDFB0 */
@@ -231,6 +232,8 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int util_074190(int item);
+int util_074100(int item);
 int util_074148(int item);
 int gamedata_04c28e(int id);
 int gamedata_04c2de(int id);
@@ -1858,7 +1861,58 @@ int menu_05b6a4(int item)
     return 0;
 }
 
-void menu_05b820(void) { } /* STUB 0x8C05B820 512 bytes */
+void menu_05b820(int item, int mind)
+{
+    int unused;
+    int i;
+    int kind;
+    int sub;
+    int amount;
+    int cur;
+
+    kind = util_074148(item);
+    sub = util_074190(item);
+    amount = util_074100(item) * 0.5f;
+    g_menu_work->f_BE0 = amount / 10;
+    if (g_menu_work->f_BE0 > 30) {
+        g_menu_work->f_BE0 = 30;
+    }
+    cur = g_menu_work->cursor[9];
+    i = 0;
+    switch (kind) {
+    case 10:
+        if (sub == 3) {
+            for (i = 0; i < menu_b_8C2EDFB0.mem_size + 1; i++) {
+                if (g_menu_work->use[i].id >= 0) {
+                    g_menu_work->use[i].key = amount;
+                }
+            }
+        } else {
+            g_menu_work->use[cur].key = amount;
+        }
+        break;
+    case 11:
+        if (sub == 3 || sub == 2) {
+            for (i = 1; i < menu_b_8C2EDFB0.mem_size + 1; i++) {
+                if (g_menu_work->use[i].id >= 0) {
+                    g_menu_work->use[i].key = amount;
+                }
+            }
+        } else {
+            g_menu_work->use[cur].key = amount;
+        }
+        break;
+    case 15:
+        menu_b_8C2EDFB0.flags = 0;
+        break;
+    case 14:
+        menu_b_8C2EDFB0.minds[mind].dead = 0;
+        menu_b_8C2EDFB0.minds[mind].hp = menu_b_8C2EDFB0.minds[mind].hp_max;
+        break;
+    }
+    se_play(170);
+}
+
 void menu_05ba20(void) { } /* STUB 0x8C05BA20 900 bytes */
 void menu_05bda4(void) { } /* STUB 0x8C05BDA4 272 bytes */
 void menu_05beb4(void) { } /* STUB 0x8C05BEB4 1616 bytes */
