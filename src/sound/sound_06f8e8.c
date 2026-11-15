@@ -6,6 +6,7 @@
 
 #include "types.h"
 #include "globals.h"
+#include <machine.h>
 
 void sound_06ea08(void);
 void sound_06eff4(void);
@@ -33,6 +34,31 @@ void lib_8c0d0594(void);
 void sys_07045c(void);
 void game_reset_init(void);
 void *memset(void *p, int c, unsigned int n);
+int gdFsInit(int files, unsigned char *work, int buffers, unsigned char *curdir);
+void sys_06647a(void);
+void syHwInit(void);
+void syHwInit2(void);
+void syHwFinish(void);
+void lib_8c0ce2bc(void *heap, unsigned int size);
+void njSetTextureMemorySize(unsigned int size);
+void njInitSystem(int mode, int frame, int count);
+void njExitSystem(void);
+void pdInitPeripheral(int logic, unsigned char *recvbuf, unsigned char *sendbuf);
+void pdExitPeripheral(void);
+void syRtcInit(void);
+void syRtcFinish(void);
+void gdFsFinish(void);
+void sound_06fc00(void);
+void sound_06fb26(void);
+void sound_06fa9c(void);
+
+extern unsigned char *_BSG32_BGN;
+extern unsigned char B_8C552EE4[];   /* gdfswork */
+extern unsigned char B_8C554278[];   /* gdfscurdir */
+extern unsigned char B_8C53AEA4[];   /* gMapleRecvBuf */
+extern unsigned char B_8C546EC4[];   /* gMapleSendBuf */
+extern s32 B_8C555C70;
+extern s32 B_8C555C74;
 
 extern s32 B_8C2EDF78;
 extern s32 sys_b_8C555CFC;
@@ -98,11 +124,64 @@ void main(void)
         lib_8c0d0594();
     }
 }
-void sound_06fa9c(void) { } /* STUB 0x8C06FA9C 138 bytes */
-void sound_06fb26(void) { } /* STUB 0x8C06FB26 86 bytes */
-void sound_06fb7c(void) { } /* STUB 0x8C06FB7C 132 bytes */
-void sound_06fc00(void) { } /* STUB 0x8C06FC00 80 bytes */
-void sound_06fc50(void) { } /* STUB 0x8C06FC50 24 bytes */
+void sound_06fa9c(void)
+{
+    unsigned char *wk;
+    unsigned char *dir;
+    int err;
+    int i;
+
+    wk = (unsigned char *)(((unsigned int)B_8C552EE4 & 0xffffffe0) + 0x20);
+    dir = (unsigned char *)(((unsigned int)B_8C554278 & 0xffffffe0) + 0x20);
+    for (i = 8; i > 0; i--) {
+        err = gdFsInit(8, wk, 150, dir);
+        if (err == -23 || err == -33) {
+            sound_06fc00();
+            lib_8c0d0594();
+        } else if (err == 0) {
+            break;
+        }
+    }
+    if (i == 0) {
+        sound_06fc00();
+        lib_8c0d0594();
+    }
+    sys_06647a();
+}
+void sound_06fb26(void)
+{
+    lib_8c0ce2bc((void *)((((unsigned int)_BSG32_BGN | 0x80000000) & 0xffffffe0) + 0x20),
+                 (((unsigned int)_BSG32_BGN & 0xe0000000) | 0x0d000000)
+                     - ((((unsigned int)_BSG32_BGN | 0x80000000) & 0xffffffe0) + 0x20));
+}
+void sound_06fb7c(int mode, int frame, int count)
+{
+    set_imask(15);
+    syHwInit();
+    sound_06fb26();
+    njSetTextureMemorySize(0x15C000);
+    njInitSystem(mode, frame, count);
+    syHwInit2();
+    pdInitPeripheral(0, B_8C53AEA4, B_8C546EC4);
+    syRtcInit();
+    set_imask(0);
+    sound_06fa9c();
+}
+void sound_06fc00(void)
+{
+    gdFsFinish();
+    syRtcFinish();
+    pdExitPeripheral();
+    njExitSystem();
+    lib_8c0ce316();
+    syHwFinish();
+    set_imask(15);
+}
+void sound_06fc50(void)
+{
+    B_8C555C70 = 0;
+    B_8C555C74 = 0;
+}
 void error_display(void) { } /* STUB 0x8C06FC68 132 bytes */
 void error_report(s32 p0, s32 p1) { } /* STUB 0x8C06FCEC 24 bytes */
 void sound_06fd04(void) { } /* STUB 0x8C06FD04 24 bytes */
