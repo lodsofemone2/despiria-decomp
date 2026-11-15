@@ -18,9 +18,9 @@ void sprite_anim_update2(Task *task);
 
 typedef struct FieldSprite {
     u8 pad00[0x40];
-    f32 sx;                     /* 0x40 */
-    f32 sy;                     /* 0x44 */
-    f32 sz;                     /* 0x48 */
+    f32 r;                      /* 0x40 */
+    f32 g;                      /* 0x44 */
+    f32 b;                      /* 0x48 */
     f32 alpha;                  /* 0x4C */
     u8 pad50[0x5C - 0x50];
     s32 visible;                /* 0x5C */
@@ -29,8 +29,8 @@ typedef struct FieldSprite {
 
 typedef struct BounceWork {
     u8 pad00[0x80];
-    f32 v[8];                   /* 0x80 */
-    u8 padA0[0xCC - 0xA0];
+    f32 v[10];                  /* 0x80 */
+    u8 padA8[0xCC - 0xA8];
     s32 step;                   /* 0xCC */
 } BounceWork;
 
@@ -277,9 +277,9 @@ void field_046acc(Task *task)
         task->pos.z = w->v[2] + (w->v[5] - w->v[2]) * ((FieldSprite *)task->obj)->alpha;
         scale = 1.0f + (task->pos.z + 50.0f) / 50.0f * 0.8f;
         scale /= 2.0f;
-        ((FieldSprite *)task->obj)->sx = scale;
-        ((FieldSprite *)task->obj)->sy = scale;
-        ((FieldSprite *)task->obj)->sz = scale;
+        ((FieldSprite *)task->obj)->r = scale;
+        ((FieldSprite *)task->obj)->g = scale;
+        ((FieldSprite *)task->obj)->b = scale;
         break;
     case 1:
         w->v[5] = 15.0f;
@@ -500,9 +500,53 @@ void func_8c0475e0(Task *task)
         task->user_int--;
     }
 }
-void field_047620(void) { } /* STUB 0x8C047620 282 bytes */
-void field_04773a(void) { } /* STUB 0x8C04773A 244 bytes */
-void func_8c04782e(void) { } /* STUB 0x8C04782E 46 bytes */
+/* colour fade: v[0..3] target a,r,g,b, v[4..7] start, v[8] step, v[9] t */
+void field_047620(Task *task, int frames, u32 color)
+{
+    BounceWork *w;
+
+    w = task->work;
+    w->v[0] = (color >> 24 & 0xFF) / 255.0f;
+    w->v[1] = (color >> 16 & 0xFF) / 255.0f;
+    w->v[2] = (color >> 8 & 0xFF) / 255.0f;
+    w->v[3] = (color & 0xFF) / 255.0f;
+    w->v[4] = ((FieldSprite *)task->obj)->alpha;
+    w->v[5] = ((FieldSprite *)task->obj)->r;
+    w->v[6] = ((FieldSprite *)task->obj)->g;
+    w->v[7] = ((FieldSprite *)task->obj)->b;
+    if (frames == 0) {
+        frames = 1;
+    }
+    w->v[8] = 1.0f / frames;
+    w->v[9] = 0.0f;
+}
+void field_04773a(Task *task)
+{
+    BounceWork *w;
+    float t;
+
+    w = task->work;
+    if (w->v[8]) {
+        w->v[9] += w->v[8];
+        if (w->v[9] >= 1.0f) {
+            w->v[9] = 1.0f;
+            w->v[8] = 0.0f;
+        }
+        t = w->v[9];
+        ((FieldSprite *)task->obj)->alpha = w->v[4] + (w->v[0] - w->v[4]) * t;
+        ((FieldSprite *)task->obj)->r = w->v[5] + (w->v[1] - w->v[5]) * t;
+        ((FieldSprite *)task->obj)->g = w->v[6] + (w->v[2] - w->v[6]) * t;
+        ((FieldSprite *)task->obj)->b = w->v[7] + (w->v[3] - w->v[7]) * t;
+    }
+}
+void func_8c04782e(Task *task)
+{
+    if (task->user_int == 0) {
+        ((FieldSprite *)task->obj)->visible = 1;
+    } else {
+        task->user_int--;
+    }
+}
 void field_04785c(void) { } /* STUB 0x8C04785C 88 bytes */
 void field_0478b4(void) { } /* STUB 0x8C0478B4 112 bytes */
 void field_047924(void) { } /* STUB 0x8C047924 368 bytes */
