@@ -1,6 +1,9 @@
 /* script_get_string.c -- translation unit script_get_string (script), 0x8C06810C-0x8C06E638, 156 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
- * Workflow: docs/WORKFLOW.md. */
+ * Workflow: docs/WORKFLOW.md.
+ * The 0x37C counters are an int array (work[]): constant-index elements reuse a register that
+ * already holds the scaled index (portrait_load `work[1] = ...` adds r3 = 4). */
+/* link: script_get_string */
 
 #include "types.h"
 #include "task.h"
