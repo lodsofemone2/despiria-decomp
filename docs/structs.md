@@ -69,6 +69,17 @@ Note: the game's pad struct is its own 0x5C record, not `PDS_PERIPHERAL`.
 |---|---|---|---|---|---|---|
 | 0x194 | 176 B (44%) | 126 B (31%) | 102 B (25%) | 113 | 113 | NOTES.md (6 x 0x194 at 8C2EBCEC); Rust battle.rs / docs/battle_scene.md (reserve arrays 8C2EC850, 8C2ED1C8) |
 
+One layout for every battle file (map pass 4): battle_lights_setup.c (linked) uses this struct.
+Divergent local copy still in src/battle/battle_03c480.c (owned by a worker, not changed): 0x04A
+`s16 stat_delta[3]` and 0x0CE `s16 action_param[4]` as arrays (here three/four named fields: the
+battle file needs named members, `&u->swap_mind` is one constant and `mov #74,r0; mov.w` stores
+delta_atk; 03c480 indexes only with constants, so the named form is expected to compile the same --
+untested), 0x0A0/0x0A4 named `active`/`roster` (same arrays as `mind_model`/`roster_model`),
+0x052..0x055 `unk_052[4]`, 0x074 `unk_074[17]`, 0x0E4 `unk_0E4[2]`, 0x134/0x158 the old
+`unk_134[36]` / `s16 status_anim`, 0x190 `s32 f_190` like the header (all battle files cast it to `Task *`). If a file
+ever needs the array shape, add a second typedef of identical layout next to this one (C89/SHC
+have no anonymous unions) and assert both in tools/check_headers.py.
+
 ## BattleWork (0x320 bytes, `include/battle.h`)
 
 | size | named (a/c) | width-only (b) | unknown | fields | accessed offsets | evidence |

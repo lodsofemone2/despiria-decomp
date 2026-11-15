@@ -122,9 +122,9 @@ typedef struct BattleUnit {
     /* 0x123 */ u8 unk_123[1];                   /* (-) */
     /* 0x124 */ f32 tint[3];                     /* (a) no asm access seen */
     /* 0x130 */ s32 tint_class;                  /* (a) asm 4 */
-    /* 0x134 */ u8 unk_134[36];                  /* (-) */
-    /* 0x158 */ s16 status_anim;                 /* (a) no asm access seen */
-    /* 0x15A */ u8 unk_15A[8];                   /* (-) */
+    /* 0x134 */ f32 icon_a[9];                   /* (c) status icon alphas (battle_icons_*, linked C) */
+    /* 0x158 */ char icon_on[9];                 /* (c) status icons shown, -1 = off (battle_icons_*, linked C; NOTES.md: status_anim) */
+    /* 0x161 */ u8 unk_161[1];                   /* (-) */
     /* 0x162 */ s16 f_162;                       /* (b) st 2; sign? */
     /* 0x164 */ s16 no_guard;                    /* (a) asm 2 */
     /* 0x166 */ s16 rage;                        /* (a) asm 2 */
@@ -144,7 +144,7 @@ typedef struct BattleUnit {
     /* 0x188 */ f32 lunge;                       /* (a) asm 4 */
     /* 0x18C */ s16 f_18C;                       /* (b) ld 2, st 1 */
     /* 0x18E */ s16 f_18E;                       /* (b) ld 28, st 12; also 1-byte */
-    /* 0x190 */ s32 f_190;                       /* (b) ld 13, st 15 */
+    /* 0x190 */ s32 f_190;                       /* (c) enemy AI task (battle_ai_create; a Task * cast at each use in the battle files) */
 } BattleUnit;
 
 /* BattleWork: 0x320 bytes. battle_work_alloc: task_create(4, 0x320, 0, 0); work pointer stored at 8C2EBCE8 */

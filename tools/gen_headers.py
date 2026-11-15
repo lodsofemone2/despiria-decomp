@@ -148,10 +148,24 @@ STRUCTS = [
              0xE4: ('f_0E4', 's16', C, 'st 2 (battle_030020)'), 0xE6: ('mood', 's16', T),
              0x106: ('stat_resist', 's16', T), 0x108: ('sealed_ability', 's16', T), 0x10C: ('hud_alpha', 's16', T), 0x110: ('hud_t', 'f32', T),
              0x114: ('icon_x', 's16', T), 0x116: ('icon_y', 's16', T), 0x11A: ('hit_delay', 's16', T), 0x120: ('cheer', 's16', T),
-             0x124: ('tint', 'f32[3]', T), 0x130: ('tint_class', 's32', T), 0x158: ('status_anim', 's16', T), 0x164: ('no_guard', 's16', T),
+             0x124: ('tint', 'f32[3]', T), 0x130: ('tint_class', 's32', T),
+             0x134: ('icon_a', 'f32[9]', C, 'status icon alphas (battle_icons_*, linked C)'),
+             0x158: ('icon_on', 'char[9]', C, 'status icons shown, -1 = off (battle_icons_*, linked C; NOTES.md: status_anim)'),
+             0x164: ('no_guard', 's16', T),
              0x166: ('rage', 's16', T), 0x168: ('power_down', 's16', T), 0x16A: ('morale_mark', 's16', T), 0x16C: ('redirect', 's16', T),
              0x178: ('mp_drain', 'f32', T), 0x17C: ('mp_drain_step', 'f32', T), 0x180: ('hit_se', 's16', T), 0x182: ('death_se', 's16[2]', T),
-             0x188: ('lunge', 'f32', T)}),
+             0x188: ('lunge', 'f32', T),
+             0x190: ('f_190', 's32', C, 'enemy AI task (battle_ai_create; a Task * cast at each use in the battle files)')},
+      notes=['One layout for every battle file (map pass 4): battle_lights_setup.c (linked) uses this struct.',
+             'Divergent local copy still in src/battle/battle_03c480.c (owned by a worker, not changed): 0x04A',
+             '`s16 stat_delta[3]` and 0x0CE `s16 action_param[4]` as arrays (here three/four named fields: the',
+             'battle file needs named members, `&u->swap_mind` is one constant and `mov #74,r0; mov.w` stores',
+             'delta_atk; 03c480 indexes only with constants, so the named form is expected to compile the same --',
+             'untested), 0x0A0/0x0A4 named `active`/`roster` (same arrays as `mind_model`/`roster_model`),',
+             '0x052..0x055 `unk_052[4]`, 0x074 `unk_074[17]`, 0x0E4 `unk_0E4[2]`, 0x134/0x158 the old',
+             '`unk_134[36]` / `s16 status_anim`, 0x190 `s32 f_190` like the header (all battle files cast it to `Task *`). If a file',
+             'ever needs the array shape, add a second typedef of identical layout next to this one (C89/SHC',
+             'have no anonymous unions) and assert both in tools/check_headers.py.']),
  dict(name='BattleWork', size=0x320, header='battle.h', keys={'*(abs+0x8c2ebce8)'},
       evidence='battle_work_alloc: task_create(4, 0x320, 0, 0); work pointer stored at 8C2EBCE8',
       names={0x000: ('entries', 's32[200]', C, '100 x 8-byte {s32 id, key} list: idx*8 + base (battle.c), party_get_member / util_073b74 sort buffer')}),
@@ -754,6 +768,8 @@ def emit_docs(results, dsym):
               '| 0x%X | %d B (%.0f%%) | %d B (%.0f%%) | %d B (%.0f%%) | %d | %d | %s |' % (
                   size, named, 100.0 * named / size, typed, 100.0 * typed / size, unk, 100.0 * unk / size,
                   sum(1 for f in fields if f[4] != '-'), len(offs), spec['evidence']), '']
+        if spec.get('notes'):
+            L += spec['notes'] + ['']
         if outside:
             L += ['%d traced accesses fell outside 0..0x%X and were dropped (source keys too wide or a larger object).' % (outside, size), '']
     open(os.path.join(ROOT, 'docs', 'structs.md'), 'w').write('\n'.join(L))
