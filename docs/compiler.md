@@ -118,7 +118,9 @@ mostly that runtime library, not game C.
   `return expr;` gets one more unreachable epilogue at the end (`.word 0x7F0C 0x4F26 0x000B 0x0009`
   in split's output). That shows whether the original had a trailing return. Example:
   `pad_065726` has one, `mem_free` has none.
-* **`bsr` means the callee is defined in the same file** (even later in the file). Every other call is
+* **`bsr` means the callee is defined in the same file** (even later in the file) **and within bsr
+  range** (tested: a same-file callee more than 4 KB away is called with `jsr`, e.g. gfx
+  `letterbox_update` -> `draw_rect_4color`). Every other call is
   `mov.l @pool,rN; jsr @rN`. The bsr graph therefore marks translation-unit boundaries.
 * **Literal pools** are dumped lazily after an unconditional branch, when range demands it, and
   shared across functions. A function's pool can sit after its successor, and it can hold a
@@ -158,45 +160,38 @@ mostly that runtime library, not game C.
   `WINEPREFIX=/mnt/tforce/despiria/wineprefix-shc`. Linux paths are translated. **SHC rejects any
   `-` in a path** ("Invalid command parameter"), so the wrapper reaches each directory through a
   hyphen-free symlink in a per-call temp dir. File names themselves must not contain `-`.
-* `tools/match.py <fn>`: compiles the file under `src/` that defines `<fn>` with `SHC_FLAGS`, converts
-  it with elfcnv, places `.text` so that the first known function of the file sits at its original
-  address, resolves `R_SH_DIR32` relocations by name via symbols.txt, and compares the function's
-  extent (up to the next symbol) with the base ROM. The result is one of:
-  * `MATCH`: bytes identical. `bsr` to a same-file function is compared **by callee name** (like a
-    relocation), because its displacement depends on where the callee sits in *our* file.
-  * `EQUIV`: identical instruction stream once layout is factored out: pool words and alignment
-    padding dropped, PC-relative loads compared by loaded value, branches by target instruction. This
-    means the C is right and the file needs its original neighbours (pools shared with
-    neighbours, address ≡ 2 mod 4).
-  * `DIFF`: side-by-side disassembly (`<` original only, `>` ours only, `|` changed).
-  * `--prefix 'C text'` prepends a stand-in predecessor, for the register-context diagnosis.
-    `--asm` prints SHC's listing. `--all` (`make match`) checks every function under `src/`, except
-    definitions marked `/* placeholder */`. Those are empty stand-ins for same-TU callees, so that SHC
-    emits `bsr`.
+* `tools/match.py <fn|tu>` (rewritten in the integration step): compiles the function's whole TU
+  file `src/<module>/<tu>.c` (real C + one-line stubs, `tools/tu.py`) and prints MATCH / EQUIV /
+  NEAR n per function. Workflow: `docs/WORKFLOW.md`. The `bsr`-by-name and EQUIV logic above stay.
 * `tools/sample20.py`: the scripted go/no-go sample (`docs/sample-20.md`).
 
-## What phase 3 needs
+## Phase 3 integration (done)
 
-* **Object format**: SHC writes SYSROF. `elfcnv` converts a *relocatable* object to ELF32-SH
-  (`.text`/`.data`/`.bss` from sections P/D/B; C, the `-string=const` literal section, untested).
-  Relocations come out as `.rela.text` `R_SH_DIR32`, with the **addend stored in place and
-  r_addend = 0**.
-* **GNU ld links elfcnv objects**: `sh-elf-ld -Ttext=0x8C010080` on the `obj_color.c` object
-  reproduces 0x8C010080–0x8C0101DE byte for byte (tested). The Hitachi linker is therefore not
-  needed, and the existing GNU link can stay.
-* **Symbol names**: SHC prefixes C names with `_` (`_mem_alloc`). The split asm defines `mem_alloc`.
-  GNU sh-elf strips one `_` when it *prints* names, but `--defsym`/linker scripts use the raw name
-  (`__quick_evn_mvn`). Phase 3 needs aliases (`_foo = foo;` in the linker script, or `_`-prefixed
-  labels in the asm) and the two runtime renames above.
-* **Granularity is the translation unit.** bsr displacements, pool placement and register state are
-  all decided inside one SHC file. A C file must start at a TU head (or carry its real predecessors)
-  and contain every same-TU callee of its functions, at the right positions. The placeholders used
-  here are fine for measuring but cannot go into the linked build. Options: decompile TU by TU from
-  its head (TU heads: 4-byte aligned, bsr-graph clusters, module boundaries in functions.csv), or
-  test whether SHC `#pragma inline_asm` can carry not-yet-decompiled functions as exact-size
-  placeholders (untested).
-* Per-function objdiff (phase 3 plan) therefore needs TU-level units, with `match.py`'s
-  by-name bsr and EQUIV logic for partially done TUs.
+* Object format, symbol names, relocations: as described here, now in the build: a TU file with a
+  `/* link: ... */` directive is compiled by `tools/tu.py cc` and linked in place of its functions'
+  asm objects (`tools/objects.py`: `name = _name`, `_X = X` aliases, ASSERTs per function). The two
+  runtime helpers are named from the SDK (`_quick_evn_mvn`, `_slow_mvn`; `__quick_evn_mvn` in objects).
+* Translation units: `config/tu.csv` from `tools/tu_map.py` (pools, `bsr`, 2-mod-4 starts, linker
+  padding, `jsr` in bsr range, SDK runtime objects; experiments in `config/tu_overrides.csv`).
+
+### Partially decompiled TUs
+
+* `#pragma inline_asm` placeholders do not work. With object output SHC rejects the pragma
+  (error 2808 "Illegal option for #pragma inline_asm"); it is only accepted with
+  `-code=asmcode`. There, a function whose body calls an inline_asm function holding the original
+  bytes of `draw_rect_4color` (406 bytes) gets SHC's own frame and parameter spills (7
+  instructions), a `BRA/NOP` around a literal-pool dump before the body, `.ALIGN 4` and an
+  `ADD/RTS/NOP` epilogue after it, so everything after it moves. Register state after such a
+  placeholder is not the original's either: in a test file the function after an inline_asm
+  function got R0/R1, continuing the allocation of the function before the placeholder.
+* What works: **TU prefixes**. A C file holding the TU from its head up to function f compiles to
+  the original bytes of that prefix when nothing in the prefix reaches past f (no forward pool load
+  or `bsr`: `cut=ok` in `config/tu_joins.csv`). The rest of the TU stays asm. Proven in the build:
+  gfx `obj_color_init` was linked through `draw_box_shaded` (9 of 17 functions) before the whole TU,
+  `encounter_pick` is linked through `encounter_050fd4` (4 of 5), `color_rgba_to_argb` through
+  `util_073024` (2 of 25).
+* Functions after a stub are judged in TU context anyway (`match.py`: EQUIV / NEAR / "after stub"),
+  so out-of-order work is visible but only a matched prefix is linked.
 
 ## Not verified
 
@@ -206,4 +201,6 @@ mostly that runtime library, not game C.
 * String literals in section C, `static` data and initialised data from C (all sources here use
   `extern` symbols from symbols.txt).
 * Whether `-loop`/`-rtnext`/`-macsave` matter in other code (tested on one file only).
-* `#pragma inline_asm` placeholders, and linking C objects into the full build (phase 3).
+* String literals and `const` data from C are placed by searching the game data region for their
+  bytes (`tools/tu.py place_data`); no linked TU has any yet. C-defined `static`/initialised
+  variables and `.bss` are refused by the link (globals stay in asm).

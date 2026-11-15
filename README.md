@@ -42,12 +42,16 @@ generated or local, and gitignored.
 | `asm/lib_text.s`, `lib_text2.s` | library code regions; they `.include` the functions in address order (one assembly unit per region) |
 | `asm/game_functions.tsv` | game functions (one object each): name, module, start, end, symbol offset in its section |
 | `include/macro.inc` | `xbsr`/`xbra`: branches out of a per-function object as `.word` + explicit `R_SH_IND12W` |
-| `config/c_functions.txt` | functions linked from the C path (empty for now) |
-| `tools/objects.py` | object list (`build/objects.mk`) + per-function placement (`build/game_text.ld`) |
+| `config/tu.csv`, `config/tu_joins.csv`, `config/tu_overrides.csv` | translation units (original source files) and the evidence per function join (`tools/tu_map.py`, `make tumap`) |
+| `src/<module>/<tu>.c` | one file per TU: real C + `/* STUB */` one-liners, in original order; `/* link: ... */` links it ([docs/WORKFLOW.md](docs/WORKFLOW.md)) |
+| `tools/tu.py`, `tools/match.py` | TU helpers + SHC compile (`cc`, `new`, `info`, `linked`); judge functions in TU context |
+| `config/lib_symbols.csv`, `config/data_symbols.csv` | SDK library names (`tools/libid.py`), game globals (`tools/gen_headers.py`); applied by split.py |
+| `config/c_functions.txt` | hand-asm slot: functions assembled from `src/<module>/<fn>.s` |
+| `tools/objects.py` | object list (`build/objects.mk`) + placement of asm functions and linked TUs (`build/game_text.ld`) |
 | `tools/objdiff_config.py`, `tools/elf_swap.py`, `tools/progress.py`, `tools/cpath_roundtrip.sh` | see below |
 | `asm/{game,lib}_data.s` | data regions: a global `D_xxxxxxxx` label at every address code refers to, `.incbin` between labels |
 | `linkers/1ST_READ.ld` | regions at their original addresses + BSS symbols (`B_xxxxxxxx`) |
-| `symbols.txt` | address, name, kind (func/data/bss), module |
+| `symbols.txt` | address, name, kind (func/data/bss), module, aliases (older names of the same address) |
 
 Memory map: game code `8C010000-8C078468`, game data `-8C0C4A00`, library code `-8C165BB8`,
 library data `-8C1725E0`, library code again `-8C17A5E4` (34 functions in the nominal data range), BSS after.
@@ -80,28 +84,28 @@ at its original address. Touching one `.s` reassembles only that object and reli
 
 ### C path
 
-List a function in `config/c_functions.txt` and add `src/<module>/<fn>.c` (or `.s`): `make`
-then links `build/src/<module>/<fn>.o` instead of the asm object. Any ELF `.o` that defines
-the global `<fn>` in a code section (and no other allocated section) fits; `tools/objects.py`
-reads the symbol's offset in its section and places it on the original address. The `.c`
-rule is the **SHC HOOK** block in the `Makefile` (`SHC_CC`, `SHC_TO_ELF`, empty until phase 2
-has the compiler). `tools/cpath_roundtrip.sh [fn]` proves the slot: it copies a function's asm
-to `src/`, links it through the C path, checks the sha1 and objdiff, and restores the tree.
+Game C is written per translation unit: `src/<module>/<tu>.c` holds every function of a TU from
+`config/tu.csv`, in order. A `/* link: all */` (or `/* link: <function> */` for a matched prefix)
+directive makes `make` compile it with SHC (`tools/tu.py cc`) and link it in place of those
+functions' asm objects; ASSERTs check every address, the sha1 the bytes. Workers: see
+[docs/WORKFLOW.md](docs/WORKFLOW.md). `tools/cpath_roundtrip.sh [fn]` still proves the hand-asm
+slot (`config/c_functions.txt` + `src/<module>/<fn>.s`).
 
 ### objdiff and progress
 
     make objdiff     # objdiff.json + big-endian copies under build/objdiff/
-    make progress    # matched functions / bytes per module (tools/progress.py, --json)
+    make progress    # matched (tools/match.py, TU context) and linked functions / bytes per module
+    make check-headers   # include/*.h under host gcc and SHC 5.1 (+ SDK headers)
 
-One objdiff unit per function (`<module>/<fn>`); target = asm object, base = C-path object
-(only when a source exists). objdiff 3.8's SuperH backend decodes big-endian only, so both
+One objdiff unit per TU (`<module>/<tu>`); target = the TU's asm objects (`ld -r`), base = the
+whole TU file compiled with SHC (only when it exists). objdiff 3.8's SuperH backend decodes big-endian only, so both
 sides are converted by `tools/elf_swap.py` (code halfword-swapped; 32-bit literals show
 halfword-swapped, equally on both sides). `objdiff-cli` 3.8.3 goes in `~/.local/bin`:
 
     curl -fsSL -o ~/.local/bin/objdiff-cli \
         https://github.com/encounter/objdiff/releases/download/v3.8.3/objdiff-cli-linux-x86_64
     chmod +x ~/.local/bin/objdiff-cli
-    objdiff-cli diff -p . -u gfx/print_number print_number
+    objdiff-cli diff -p . -u gfx/obj_color_init draw_hgradient
 
 ## Phases
 
@@ -109,8 +113,10 @@ halfword-swapped, equally on both sides). `objdiff-cli` 3.8.3 goes in `~/.local/
 2. **SHC identification** (done): Hitachi SHC 5.1 (Katana SDK R10.1) at `-optimize=0 -size`; see
    `docs/compiler.md` and `docs/sample-20.md`. `make match` (needs the SDK and Wine, see
    `tools/shc/hitachi`) compiles `src/**/*.c` and compares each function with the original.
-3. **objdiff loop** (done): per-function objects, objdiff config, progress report.
-4. **Headers**: structs, globals and prototypes from the analysis.
-5. **Game functions**: replace asm functions with C one at a time, keeping the build matching.
-6. **Library**: identify / match the Sega and CRI SDK libraries.
+3. **objdiff loop** (done): per-function objects, objdiff config, progress report; TU map and
+   TU-based C path (`docs/WORKFLOW.md`, `docs/compiler.md` *Phase 3 integration*).
+4. **Headers** (done, checked under SHC): structs, globals and prototypes from the analysis.
+5. **Game functions** (running): convert TUs to C; first TUs linked: gfx `obj_color_init` (whole),
+   encounter `encounter_050ec4` (whole), `encounter_pick` and util `color_rgba_to_argb` (prefixes).
+6. **Library**: SDK names applied (`docs/library.md`); matching the Sega and CRI libraries.
 7. **Data**: turn the `.incbin` data into real data and symbols; make the image shiftable.
