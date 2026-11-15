@@ -2615,7 +2615,36 @@ void script_06c6f0(Task *t)
     t->pos.y = 240.0f;
 }
 
-void script_bg_update(Task *t) { } /* STUB 0x8C06C804 644 bytes */
+void script_bg_update(Task *t)
+{
+    int unused0;
+    FxWork *w;
+    FxSprite *sp;
+    int unused1;
+    int unused2;
+    int unused3;
+    int unused4;
+    int base;
+    int amp;
+
+    w = t->work;
+    ((ObjWork *)t->obj)->alpha = w->f20 * 0.01f;
+    t->pos.x = 320.0f;
+    t->pos.y = 240.0f;
+    sp = &w->u.spr;
+    w->ang[0] += w->f24;
+    w->ang[1] += w->f28;
+    w->ang[2] += w->f2c;
+    w->ang[3] += w->f30;
+    w->ang[4]++;
+    base = 80;
+    amp = 60;
+    sp->u = njCos(w->ang[0] * 65536.0f / 360.0f) * (base + njCos((w->ang[4] + 270) * 65536.0f / 360.0f) * amp) + 0.0f;
+    sp->v = njSin(w->ang[1] * 65536.0f / 360.0f) * (base + njCos((w->ang[4] + 180) * 65536.0f / 360.0f) * amp) + 0.0f;
+    sp->uw = njCos(w->ang[2] * 65536.0f / 360.0f) * (base + njCos((w->ang[4] + 90) * 65536.0f / 360.0f) * amp) + 255.0f;
+    sp->vh = njSin(w->ang[3] * 65536.0f / 360.0f) * (base + njCos(w->ang[4] * 65536.0f / 360.0f) * amp) + 255.0f;
+}
+
 void script_06ca88(Task *t)
 {
     Task *mt;
