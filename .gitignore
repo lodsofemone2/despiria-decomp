@@ -7,3 +7,4 @@
 *.o
 *.elf
 __pycache__/
+/objdiff.json

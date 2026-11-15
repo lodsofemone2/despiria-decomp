@@ -3,8 +3,7 @@ OUTPUT_ARCH(sh)
 ENTRY(gfx_010000)
 SECTIONS
 {
-    .game_text 0x8C010000 : { build/asm/game_text.o(.text) }
-    ASSERT(ADDR(.game_text) + SIZEOF(.game_text) == 0x8C078468, "game_text size mismatch")
+    INCLUDE build/game_text.ld  /* one output section per function: tools/objects.py */
     .game_data 0x8C078468 : { build/asm/game_data.o(.data) }
     ASSERT(ADDR(.game_data) + SIZEOF(.game_data) == 0x8C0C4A00, "game_data size mismatch")
     .lib_text 0x8C0C4A00 : { build/asm/lib_text.o(.text) }

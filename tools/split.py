@@ -3,7 +3,9 @@
 
 Inputs : the original binary, config/functions.csv, config/names_all.json
 Outputs: asm/<module>/<function>.s   one file per function (global symbol + .size)
-         asm/game_text.s, asm/lib_text.s   region units that .include the functions in order
+         asm/lib_text.s, asm/lib_text2.s   library region units that .include the functions in order
+         asm/game_functions.tsv            game functions: each one is its own object (section
+                                           .text.<name>, see gen() and README "Per-function objects")
          asm/game_data.s, asm/lib_data.s   data regions: labels + .incbin chunks
          linkers/1ST_READ.ld               linker script (regions at their original addresses,
                                            BSS symbols as absolute assignments)
@@ -29,7 +31,7 @@ REGIONS = [  # name, start, end, kind
     ('lib_data',  0x8C165BB8, 0x8C17A5E4, 'data'),
 ]
 BSS_END = 0x8D000000  # 16 MB main RAM
-ASFLAGS = ['-little', '--isa=sh4']
+ASFLAGS = ['-little', '--isa=sh4', '--no-pad-sections']
 
 
 def sext(v, bits):
@@ -231,15 +233,27 @@ def lab(a):
     return '.L%08X' % a
 
 
+PEROBJ_UNITS = ('game_text',)   # regions whose functions are assembled as one object each
+
+
 def gen(img, funcs, cls, tables, txt, raw_force, syms, unit_of, outdir):
-    """Write per-function sources. Returns stats + per-unit include lists."""
+    """Write per-function sources. Returns stats + per-unit include lists.
+
+    Functions of a PEROBJ_UNITS region are written as standalone objects (section
+    .text.<name>, see the module docstring); everything they reference outside their own
+    address range is resolved by the linker or encoded raw:
+      bra/bsr          -> xbra/xbsr macro (include/macro.inc): .word + explicit R_SH_IND12W
+      mov.l/mov.w/mova, bt/bf, jump-table entries -> .word 0xNNNN /* mnemonic */ (st 'xraw')
+    """
     st = collections.Counter()
     fstart = {f[0]: f[2] for f in funcs}
+    lines_of = {}    # path -> {line number: address}
     # first pass: decide items and collect label targets
     items_by_func = []
     labels = set()
     for start, end, name, mod in funcs:
         items = []   # (addr, size, kind, payload)
+        per = unit_of(start) in PEROBJ_UNITS
         a = start
         while a < end:
             c = cls.get(a)
@@ -256,12 +270,22 @@ def gen(img, funcs, cls, tables, txt, raw_force, syms, unit_of, outdir):
                     tgt = pr[1]
                 elif f and f[0] in ('bra', 'bsr', 'bc', 'bcs'):
                     tgt = f[1]
-                if tgt is not None and unit_of(tgt) != unit_of(a):
+                if per and ok and tgt is not None and not start <= tgt < end:
+                    e = syms.expr(tgt, img.end) if f and f[0] in ('bra', 'bsr') else None
+                    if e and any(s <= tgt < e_ for _, s, e_, k in REGIONS if k == 'code'):
+                        items.append((a, 2, 'xbr', (f[0], e))); a += 2; continue
+                    if unit_of(tgt) == unit_of(a):
+                        st['xraw'] += 1          # symbolic in a region unit, raw as an object
+                    ok = False
+                elif tgt is not None and unit_of(tgt) != unit_of(a):
                     ok = False
                 if ok:
                     items.append((a, 2, 'insn', tgt)); a += 2; continue
                 items.append((a, 2, 'rawinsn', None)); a += 2; continue
             if c == 'table':
+                if per and not all(start <= x < end for x in tables[a]):
+                    st['xraw'] += 1
+                    items.append((a, 2, 'pool2', None)); a += 2; continue
                 items.append((a, 2, 'table', tables[a])); a += 2; continue
             if c == 'pool2':
                 items.append((a, 2, 'pool2', None)); a += 2; continue
@@ -280,11 +304,20 @@ def gen(img, funcs, cls, tables, txt, raw_force, syms, unit_of, outdir):
     units = collections.defaultdict(list)
     numeric = symbolic = 0
     for (start, end, name, mod), items in zip(funcs, items_by_func):
-        L = ['/* %s  0x%08X..0x%08X  module %s */' % (name, start, end, mod),
-             '\t.global %s' % name, '\t.type %s, @function' % name, '%s:' % name]
+        L = ['/* %s  0x%08X..0x%08X  module %s */' % (name, start, end, mod)]
+        if unit_of(start) in PEROBJ_UNITS:
+            # own section; aligned to 4 so PC-relative pool loads and .long alignment are
+            # computed as in the final image. A function at 2 mod 4 starts after a 2-byte pad
+            # (copy of the halfword before it), and the linker places the section 2 bytes early.
+            L += ['\t.include "include/macro.inc"', '\t.section .text.%s, "ax"' % name, '\t.balign 4']
+            if start & 2:
+                L.append('\t.word 0x%04X  /* pad: overlaps the previous object at link time */' % img.u16(start - 2))
+        L += ['\t.global %s' % name, '\t.type %s, @function' % name, '%s:' % name]
+        lm = {}
         for a, size, kind, p in items:
             if a in labels:
                 L.append('%s:' % lab(a))
+            lm[len(L) + 1] = a
             if kind == 'insn':
                 t = txt[a]
                 if p is not None:
@@ -292,6 +325,9 @@ def gen(img, funcs, cls, tables, txt, raw_force, syms, unit_of, outdir):
                     t = re.sub(r'0x%x\b' % p, ref, t, count=1)
                 L.append('\t' + t)
                 st[unit_of(a), 'insn'] += 2
+            elif kind == 'xbr':
+                L.append('\tx%s %s' % p)
+                st[unit_of(a), 'insn'] += 2; st['xbr'] += 1
             elif kind == 'rawinsn':
                 L.append('\t.word 0x%04X /* %s */' % (img.u16(a), txt.get(a, '?')))
                 st[unit_of(a), 'rawinsn'] += 2
@@ -311,16 +347,19 @@ def gen(img, funcs, cls, tables, txt, raw_force, syms, unit_of, outdir):
                 L.append('\t.word 0x%04X' % img.u16(a)); st[unit_of(a), 'unk'] += 2
         L.append('\t.size %s, . - %s' % (name, name))
         path = os.path.join('asm', mod, name + '.s')
+        lines_of[path] = lm
         os.makedirs(os.path.join(outdir, 'asm', mod), exist_ok=True)
         with open(os.path.join(outdir, path), 'w') as fh:
             fh.write('\n'.join(L) + '\n')
         units[unit_of(start)].append(path)
     # base labels of tables (braf pc+4) may sit in the delay-slot successor; ensure all labels exist
-    return st, units, numeric, symbolic, labels
+    return st, units, numeric, symbolic, labels, lines_of
 
 
 def write_units(units, outdir):
     for u, paths in units.items():
+        if u in PEROBJ_UNITS:
+            continue
         with open(os.path.join(outdir, 'asm', u + '.s'), 'w') as fh:
             fh.write('\t.section .text, "ax"\n')
             for p in paths:
@@ -348,6 +387,9 @@ def write_ld(bss, outdir):
     L = ['/* generated by tools/split.py */', 'OUTPUT_ARCH(sh)', 'ENTRY(%s)' % 'gfx_010000', 'SECTIONS', '{']
     for name, s, e, k in REGIONS:
         sec = '.text' if k == 'code' else '.data'
+        if name in PEROBJ_UNITS:
+            L.append('    INCLUDE build/%s.ld  /* one output section per function: tools/objects.py */' % name)
+            continue
         L.append('    .%s 0x%08X : { build/asm/%s.o(%s) }' % (name, s, name, sec))
         L.append('    ASSERT(ADDR(.%s) + SIZEOF(.%s) == 0x%08X, "%s size mismatch")' % (name, name, e, name))
     L += ['    /DISCARD/ : { *(*) }', '}', '']
@@ -459,20 +501,23 @@ def main():
     baserom_name = os.path.basename(a.baserom)
 
     for it in range(4):
-        st, units, numeric, symbolic, labels = gen(img, funcs, cls, tables, txt, raw_force, syms, unit_of, root)
+        st, units, numeric, symbolic, labels, lines_of = gen(img, funcs, cls, tables, txt, raw_force, syms, unit_of, root)
         write_units(units, root)
         write_data(img, data_labels, root, baserom_name)
         write_ld(bss, root)
         # self-check: assemble each code unit, compare against the original, demote mismatches
         newbad = set()
         with tempfile.TemporaryDirectory() as td:
+            perobj = [f for f in funcs if unit_of(f[0]) in PEROBJ_UNITS]
+            newbad |= check_objects(a, root, td, img, perobj, lines_of)
             for u in units:
+                if u in PEROBJ_UNITS:
+                    continue
                 obj = os.path.join(td, u + '.o')
                 r = subprocess.run([a.asm, *ASFLAGS, '-I', root, os.path.join(root, 'asm', u + '.s'), '-o', obj],
                                    capture_output=True, text=True, cwd=root)
                 for m in re.finditer(r'^(asm/[^:]+\.s):(\d+): Error', r.stderr, re.M):
-                    # map the failing line back to its address via the function's item order
-                    newbad |= addr_of_line(root, m.group(1), int(m.group(2)), funcs)
+                    newbad.add(lines_of.get(m.group(1), {}).get(int(m.group(2))))
                 if r.returncode != 0:
                     continue
                 s = next(s for n, s, e, k in REGIONS if n == u)
@@ -486,11 +531,19 @@ def main():
                 for o in range(0, min(len(got), len(want)), 2):
                     if got[o:o + 2] != want[o:o + 2]:
                         newbad.add(s + o)
-        newbad = {x for x in newbad if cls.get(x) == 'insn'} - raw_force
+        newbad = {x for x in newbad if x is not None and cls.get(x) == 'insn'} - raw_force
         print('pass %d: %d instructions demoted to .word' % (it, len(newbad)))
         if not newbad:
             break
         raw_force |= newbad
+
+    # per-object function list for tools/objects.py, objdiff_config.py, progress.py:
+    # name, module, start, end, offset of the symbol inside its object's section
+    with open(os.path.join(root, 'asm', 'game_functions.tsv'), 'w') as fh:
+        fh.write('# name\tmodule\tstart\tend\tsymoff -- generated by tools/split.py\n')
+        for s0, e0, n, m in funcs:
+            if unit_of(s0) in PEROBJ_UNITS:
+                fh.write('%s\t%s\t0x%08X\t0x%08X\t%d\n' % (n, m, s0, e0, s0 & 2))
 
     # symbols.txt
     with open(os.path.join(root, 'symbols.txt'), 'w') as fh:
@@ -511,24 +564,50 @@ def main():
         report[n] = {'bytes': tot, 'insn': c['insn'], 'pool': c['pool'], 'raw_insn': c['rawinsn'], 'unk': c['unk'],
                      'pct_insn_or_pool': round(100.0 * (c['insn'] + c['pool']) / tot, 2)}
     report['pool_entries'] = {'symbolic': symbolic, 'numeric': numeric}
+    nper = sum(1 for f in funcs if unit_of(f[0]) in PEROBJ_UNITS)
+    report['per_object'] = {'units': list(PEROBJ_UNITS), 'functions': nper, 'grouped_fallback': 0,
+                            'xbr_reloc_branches': st['xbr'], 'xraw_newly_forced_words': st['xraw']}
     report['symbols'] = {'functions': len(funcs), 'functions_added_by_split': n_extra, 'data': len(data_labels), 'bss': len(bss)}
     os.makedirs(os.path.join(root, 'build'), exist_ok=True)
     json.dump(report, open(os.path.join(root, 'build', 'split_report.json'), 'w'), indent=1)
     print(json.dumps(report, indent=1))
 
 
-def addr_of_line(root, path, lineno, funcs):
-    """Return the address of the item on a given line of a function file."""
-    lines = open(os.path.join(root, path)).read().splitlines()
-    m = re.search(r'0x([0-9A-F]{8})\.\.', lines[0])
-    a = int(m.group(1), 16)
-    for i, l in enumerate(lines[1:], start=2):
-        if l.startswith('\t.global') or l.startswith('\t.type') or l.startswith('\t.size') or l.endswith(':'):
-            continue
-        if i == lineno:
-            return {a}
-        a += 4 if l.startswith('\t.long') else 2
-    return set()
+def check_objects(a, root, td, img, funcs, lines_of):
+    """Assemble each per-object function on its own and compare its section with the original
+    bytes (instructions only: relocated fields are still zero). Returns addresses to demote."""
+    import concurrent.futures as cf
+    def one(f):
+        start, end, name, mod = f
+        path = os.path.join('asm', mod, name + '.s')
+        obj = os.path.join(td, name + '.o'); binf = os.path.join(td, name + '.bin')
+        r = subprocess.run([a.asm, *ASFLAGS, '-I', root, path, '-o', obj], capture_output=True, text=True, cwd=root)
+        bad = set()
+        for m in re.finditer(r'^(asm/[^:]+\.s):(\d+): Error', r.stderr, re.M):
+            bad.add(lines_of.get(m.group(1), {}).get(int(m.group(2))))
+        if r.returncode != 0:
+            return bad or {start}
+        subprocess.run([a.objcopy, '-O', 'binary', '-j', '.text.' + name, obj, binf], check=True)
+        got = open(binf, 'rb').read()
+        pad = start & 2
+        want = img.d[start - pad - BASE:end - BASE]
+        if len(got) != len(want):
+            print('object %s: size %d != %d' % (name, len(got), len(want)), file=sys.stderr)
+        xbr = set()
+        src = open(os.path.join(root, path)).read().splitlines()
+        for ln, ad in lines_of.get(path, {}).items():
+            if src[ln - 1].startswith('\tx'):
+                xbr.add(ad)       # field filled in by the linker
+        for o in range(0, min(len(got), len(want)), 2):
+            ad = start - pad + o
+            if got[o:o + 2] != want[o:o + 2] and ad not in xbr:
+                bad.add(ad)
+        return bad
+    out = set()
+    with cf.ThreadPoolExecutor(os.cpu_count() or 4) as ex:
+        for b in ex.map(one, funcs):
+            out |= b
+    return out
 
 
 if __name__ == '__main__':
