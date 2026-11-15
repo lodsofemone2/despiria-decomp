@@ -7,6 +7,8 @@
 #include "gamedata.h"
 #include "pad.h"
 
+#include <math.h>
+
 typedef struct Rect {
     s32   x, y, w, h;
 } Rect;
@@ -16,6 +18,14 @@ typedef struct SynGameData {
     u8    unk_00[0x18];
     s32   money;                 /* 0x18 */
 } SynGameData;
+
+/* NJS_POINT3COL */
+typedef struct SynPoint3Col {
+    Vec3f *p;
+    u32   *col;
+    void  *tex;
+    u32    num;
+} SynPoint3Col;
 
 /* bank list entry */
 typedef struct SynBank {
@@ -83,6 +93,7 @@ typedef struct SynRank {
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
 extern s32 D_8C08B3B0[];
+extern float D_8C08B414;                 /* gene orb ring radius */
 extern SynGameData menu_b_8C2EDFB0;      /* 8C2EDFB0 */
 extern u32 menu_b_8C555CE8;              /* frame counter */
 extern char *D_8C08B404[];               /* top-menu item labels */
@@ -128,6 +139,10 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+float njSin(int a);
+float njCos(int a);
+int rand(void);
+void njDrawPoint3D(SynPoint3Col *p, int n, int attr);
 int sprintf(char *buf, const char *fmt, ...);
 void menu_05861c(int item, int *x, int *y);
 void sprite_create_a(s32 slot, s32 id, float x, float y, float z);
@@ -549,7 +564,73 @@ void synth_0527a8(void)
         print_text_c(str, x + 6, y + 6, 0, -1);
     }
 }
-void synth_052864(void) { } /* STUB 0x8C052864 1024 bytes */
+void synth_052864(void)
+{
+    Task *o;
+    Task *center;
+    s32 i;
+    s32 j;
+    float px;
+    float py;
+    float pz;
+    float yoff;
+    s32 v;
+    s32 n;
+    u32 cols[100];
+    Vec3f pts[100];
+    SynPoint3Col p3c;
+    u32 col;
+    float a;
+    float t;
+    float spread;
+    float s;
+    float d;
+    float q;
+
+    t = dennou_05824e();
+    center = g_synth_work->obj_tasks[0];
+    center->pos.y = 24.0f - t * 18.0f;
+    o = g_synth_work->obj_tasks[13];
+    o->pos.y = t * 16.0f + -10.0f;
+    o->rot.y = center->rot.y;
+    yoff = -11.0f;
+    n = 12;
+    for (i = 0; i < n; i++) {
+        o = g_synth_work->obj_tasks[i + 1];
+        o->rot.y = center->rot.y + i * 30;
+        o->pos.x = center->pos.x;
+        o->pos.y = center->pos.y + yoff;
+        a = (int)((o->rot.y + 90.0f) * 65536.0f / 360.0f);
+        ((ModelObj *)o->obj)->alpha = njSin(a) * 0.35f + 0.65f;
+        v = g_synth_work->genes_edit[i];
+        if (v) {
+            col = (s32)(((ModelObj *)o->obj)->alpha * 255.0f) << 24 | 0x00FFFFFF;
+            px = center->pos.x - njCos(a) * D_8C08B414;
+            pz = center->pos.z + njSin(a) * D_8C08B414;
+            py = o->pos.y + 8.0f;
+            spread = (float)v / 99.0f * 9.0f;
+            if (spread < 4.0f) {
+                spread = 4.0f;
+            }
+            p3c.p = pts;
+            p3c.col = cols;
+            p3c.tex = 0;
+            p3c.num = v;
+            for (j = 0; j < v; j++) {
+                d = (float)rand() / 32768.0f * spread - spread / 2.0f;
+                pts[j].y = d + py + -2.5f;
+                s = 0.5f;
+                if ((q = fabs(d) - spread / 2.0f) > -0.5f) {
+                    s *= q;
+                }
+                pts[j].x = px + (float)rand() / 32768.0f * s - s / 2.0f;
+                pts[j].z = pz;
+                cols[j] = col;
+            }
+            njDrawPoint3D(&p3c, v, 64);
+        }
+    }
+}
 void synth_052c64(void) { } /* STUB 0x8C052C64 664 bytes */
 void synth_052efc(void) { } /* STUB 0x8C052EFC 820 bytes */
 void synth_053230(void) { } /* STUB 0x8C053230 1884 bytes */
