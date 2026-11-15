@@ -351,6 +351,14 @@ int battle_032480(short kind);
 int battle_033ed0(s16 who, s16 side, s16 v);
 float battle_03408e(s16 pct);
 s16 battle_0348f0(s16 v);
+s16 battle_034960(s16 a, s16 b);
+/* ability definition record (only what this file touches) */
+typedef struct BtlAbility {
+    u8    unk_00[0x42];
+    s16   power;                 /* 0x42 */
+    u8    unk_44[0x10];
+    s16   element;               /* 0x54 */
+} BtlAbility;
 int battle_03c370();                           /* (s16 element), other worker's range */
 void battle_03c2ec();                          /* (int, BattleUnit *) */
 void battle_03c35c();                          /* (int, BattleUnit *) */
@@ -3914,7 +3922,61 @@ s16 battle_0342ec(BattleUnit *a, BattleUnit *t, BtlAttack *atk)
     }
     return dmg;
 }
-void battle_034490(void) { } /* STUB 0x8C034490 518 bytes */
+s16 battle_034490(BattleUnit *a, BattleUnit *t, BtlAbility *abil)
+{
+    float pw;
+    float aatk;
+    float tdef;
+    float mul;
+    float x;
+    float crit;
+    s32 unused0;
+    s16 dmg;
+    s16 unused1;
+    s16 d;
+    s16 unused2;
+    int el;
+
+    pw = abil->power;
+    aatk = a->atk;
+    tdef = t->def;
+    mul = battle_034960(abil->element, t->element) / 10.0f;
+    el = battle_03c370(t->element);
+    battle_03c2ec(el, t);
+    if (t->index != 0 && t->index != 3) {
+        if (mul == 1.5f) {
+            battle_03c2ec(5, t);
+        } else if (mul == 0.5f) {
+            battle_03c2ec(6, t);
+        }
+    }
+    crit = battle_03408e(a->crit_rate);
+    if (crit > 1.0f) {
+        t->hit_se = 0xB1;
+        if (t->index != 0 && t->index != 3) {
+            battle_03c2ec(7, t);
+        } else if (t->index == 3) {
+            battle_03c35c(7, t);
+        }
+    } else {
+        t->hit_se = 37;
+        if (t->index == 3) {
+            battle_03c35c(el, t);
+        }
+    }
+    x = aatk / 255.0f * pw * mul * crit;
+    d = battle_033ed0(a->index, t->index, x);
+    x -= d;
+    dmg = ((1.0f - tdef / 255.0f) * 0.75f + 0.25f) * x;
+    dmg = battle_0348f0(dmg);
+    if (dmg < 1) {
+        dmg = 1;
+    }
+    if (dmg > 255) {
+        dmg = 255;
+    }
+    return dmg;
+}
 void battle_034696(void) { } /* STUB 0x8C034696 114 bytes */
 void battle_034708(void) { } /* STUB 0x8C034708 312 bytes */
 void battle_034840(void) { } /* STUB 0x8C034840 96 bytes */
