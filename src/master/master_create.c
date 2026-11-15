@@ -122,6 +122,16 @@ typedef struct TexSlotR {
     short f26;
 } TexSlotR;
 
+/* title screen work, 0x50 bytes (title_create) */
+typedef struct TitleWork {
+    Task *task[3];              /* 0x00 */
+    int f0C[10];                /* 0x0C */
+    void *buf;                  /* 0x34: syCfg work buffer */
+    int f38[6];                 /* 0x38 */
+} TitleWork;
+
+extern TitleWork *B_8C2EDFAC;
+extern unsigned int B_8C555CFC;
 extern TexRect D_8C08B200;
 extern TexSlotR B_8C17A600[];
 extern unsigned int B_8C555CE8;
@@ -218,6 +228,23 @@ int script_0674ba(void);
 unsigned short *script_get_string(int set, int id);
 void print_text_small(unsigned short *s, int x, int y, int a, unsigned int color);
 void menu_059384(int *rect, float z, int a, unsigned int c0, unsigned int c1);
+void sys_067168(int a, int b);
+void *sys_malloc(int size);
+void syCfgInit(void *buf);
+void syCfgGetSoundMode(int *mode);
+void syCfgExit(void);
+void sound_06f920(int a);
+void njSetBackColor(unsigned int a, unsigned int b, unsigned int c);
+void title_update(Task *task);
+void tex_slot_free(int slot);
+int syTmrGetCount(void);
+void srand(unsigned int seed);
+void sys_07077c(int a);
+void master_047f9c(int state);
+int master_047fac(void);
+void field_04a118(Task *task);
+void field_04a14c(int on);
+void script_system_create(void);
 void master_st_boot(Task *task);
 void master_st_field_init(Task *task);
 void master_st_field_load(Task *task);
@@ -1196,10 +1223,65 @@ int func_8c049f38(void)
     }
     return 0;
 }
-s32 title_create(void) { return 0; } /* STUB 0x8C049F84 216 bytes */
-void field_04a05c(void) { } /* STUB 0x8C04A05C 188 bytes */
-void field_04a118(void) { } /* STUB 0x8C04A118 52 bytes */
-void field_04a14c(void) { } /* STUB 0x8C04A14C 92 bytes */
+Task *title_create(void)
+{
+    Task *task;
+    int mode;
+    void *buf;
+
+    sys_067168(0, 2);
+    buf = sys_malloc(0x4000);
+    syCfgInit(buf);
+    syCfgGetSoundMode(&mode);
+    if (mode == 0) {
+        sound_06f920(1);
+    } else {
+        sound_06f920(0);
+    }
+    njSetBackColor(0xFF000000, 0xFF000000, 0xFF000000);
+    task = task_create(0, 80, title_update, 0, 9, 0, 3, 0);
+    B_8C2EDFAC = task->work;
+    memset(B_8C2EDFAC, 0, 80);
+    B_8C2EDFAC->buf = buf;
+    task->user_int = 0;
+    return task;
+}
+void field_04a05c(Task *task)
+{
+    tex_slot_free(26);
+    tex_slot_free(27);
+    tex_slot_free(29);
+    field_04a14c(0);
+    task_kill(B_8C2EDFAC->task[0]);
+    task_kill(B_8C2EDFAC->task[1]);
+    task_kill(B_8C2EDFAC->task[2]);
+    srand(syTmrGetCount());
+    B_8C555CFC &= ~2;
+    syCfgExit();
+    sys_free(B_8C2EDFAC->buf);
+    sys_07077c(1);
+    master_047f9c(4);
+    task->update = field_04a118;
+}
+void field_04a118(Task *task)
+{
+    if (master_047fac() == 0) {
+        task_kill(task);
+        script_system_create();
+    }
+}
+void field_04a14c(int on)
+{
+    if (B_8C2EDFAC->task[0] != 0) {
+        ((FieldObj *)B_8C2EDFAC->task[0]->obj)->f5C = on;
+    }
+    if (B_8C2EDFAC->task[2] != 0) {
+        ((FieldObj *)B_8C2EDFAC->task[2]->obj)->f5C = on;
+    }
+    if (B_8C2EDFAC->task[1] != 0) {
+        ((FieldObj *)B_8C2EDFAC->task[1]->obj)->f5C = on;
+    }
+}
 void field_04a1a8(void) { } /* STUB 0x8C04A1A8 248 bytes */
 void title_update(Task * p0) { } /* STUB 0x8C04A2A0 2596 bytes */
 void title_04acc4(void) { } /* STUB 0x8C04ACC4 704 bytes */
