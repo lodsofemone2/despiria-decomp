@@ -115,6 +115,7 @@ extern int script_b_8C446DA4;    /* portrait texture load mask */
 extern int script_b_8C446DA8;    /* portrait: replacing / map flip */
 extern u32 g_flash_color;
 extern float g_flash_alpha;
+extern PortraitPos D_8C08C004[]; /* portrait presets */
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -1228,9 +1229,87 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
     }
     sc->flags |= 2;
 }
-void sc_portrait_preset(void * p0) { } /* STUB 0x8C06A1E4 44 bytes */
-void sc_portrait_at(void * p0) { } /* STUB 0x8C06A210 192 bytes */
-void sc_portrait_show(void * p0) { } /* STUB 0x8C06A2D0 592 bytes */
+void sc_portrait_preset(Script *sc)
+{
+    script_portrait_load(sc, &D_8C08C004[sc->args[2]]);
+}
+
+void sc_portrait_at(Script *sc)
+{
+    PortraitPos pp;
+
+    pp.x = sc->args[0];
+    pp.y = sc->args[1];
+    pp.sx = 1.7f;
+    pp.sy = 1.7f;
+    sc->argc = 3;
+    sc->args[6] = sc->args[0];
+    sc->args[7] = sc->args[1];
+    sc->args[8] = sc->args[3];
+    sc->args[0] = sc->args[2];
+    sc->args[1] = sc->args[3];
+    sc->args[3] = sc->args[5];
+    script_portrait_load(sc, &pp);
+    sc->args[0] = sc->args[6];
+    sc->args[1] = sc->args[7];
+    sc->args[3] = sc->args[8];
+}
+
+void sc_portrait_show(Script *sc)
+{
+    Task *t;
+    int slot;
+    int tslot;
+    PortraitPos *p;
+    float fade;
+
+    slot = sc->args[1];
+    tslot = script_06cd34(slot);
+    switch (sc->cmd_step) {
+    case 0:
+        if (sc->portrait[slot]) {
+            script_06cc10(&sc->portrait[slot]);
+        }
+        t = task_create(0, 76, 0, 0, 1, script_06cd34(sc->args[0]), 3, 0);
+        ((ObjWork *)t->obj)->f5c = 1;
+        sc->portrait[slot] = t;
+        p = &D_8C08C004[sc->args[2]];
+        t->scale.x = p->sx;
+        t->scale.y = p->sy;
+        t->pos.x = p->x;
+        t->pos.y = p->y;
+        t->pos.z = script_06cd48(slot);
+        if (sc->argc >= 4) {
+            switch (sc->args[3]) {
+            case 0:
+                break;
+            case 1:
+                sc->work[0] = 0;
+                sc->work[1] = sc->args[4];
+                ((ObjWork *)t->obj)->alpha = 0.0f;
+                sc->cmd_step = 1;
+                sc->flags |= 1;
+                break;
+            case 2:
+                ((ObjWork *)t->obj)->alpha = sc->args[4] * 0.01f;
+                break;
+            }
+        }
+        break;
+    case 1:
+        t = sc->portrait[slot];
+        if (++sc->work[0] == 8.0f) {
+            sc->flags ^= 1;
+            fade = sc->work[1] / 100.0f;
+        } else {
+            fade = sc->work[0] * (sc->work[1] / 100.0f) / 8.0f;
+        }
+        ((ObjWork *)t->obj)->alpha = fade;
+        break;
+    }
+    sc->flags |= 2;
+}
+
 void sc_portrait_anim(void * p0) { } /* STUB 0x8C06A520 1036 bytes */
 void sc_play_movie_wait(void * p0) { } /* STUB 0x8C06A92C 516 bytes */
 void sc_play_movie(void * p0) { } /* STUB 0x8C06AB30 260 bytes */
