@@ -281,6 +281,14 @@ extern f32 battle_b_8C2EDEE0;
 extern char B_8C2EDEB3[4];
 extern char B_8C2EDEB7[8];
 extern s32 battle_b_8C2EDB50;            /* exp reward */
+extern s32 B_8C2EDB80;                   /* level-up done flag */
+
+/* fade work of the battle task */
+typedef struct BtlFade {
+    f32   level;                 /* 0x00 */
+    f32   step;                  /* 0x04 */
+    Task *task;                  /* 0x08 */
+} BtlFade;
 extern char *D_8C08AFF0[];
 
 /* enemy party record (92 bytes), *battle_b_8C6F4880 */
@@ -445,6 +453,11 @@ s16 battle_03b6f4(s32 x, s32 y, s32 w, s32 h, s32 z, char *s);
 void battle_03b7f8(s32 x, s32 y, s32 w, s32 h, s32 z, char *s, char *unit);
 void battle_03b93c(s32 x, s32 y, s32 w, s32 h, s32 z, char *s, char *unit);
 void battle_st_exp(Task *t);
+void battle_st_exp_wait(Task *t);
+void battle_st_fadeout(Task *t);
+void battle_02e388(Task *t);
+void gd_exp_add(int n);
+Task *levelup_create(s32 *done);
 int menu_0591bc(int id);
 s16 battle_044df4(s32 party, s32 lv, s32 a, s8 *kind);
 void gd_money_add(int n);
@@ -2641,9 +2654,31 @@ void battle_st_rewards_items(Task *t)
     }
     battle_03b93c(battle_b_8C2EDEDC, B_8C2EDEDE, 352, 34, -4, battle_b_8C2EDE73, B_8C2EDEB7);
 }
-void battle_st_exp_wait(Task * p0) { } /* STUB 0x8C0430DC 32 bytes */
-void battle_st_exp(Task *t) { } /* STUB 0x8C0430FC 64 bytes */
-void battle_st_end(Task * p0) { } /* STUB 0x8C04313C 72 bytes */
+/* NEAR 5 (and battle_st_exp NEAR 6): r1/r2 swapped from the first instruction -- the register
+ * state SHC carries in from the previous function. EQUIV after a stand-in predecessor
+ * `extern char g1; void f(void) { g1++; }`; not reproduced by battle_st_rewards_items (MATCH). */
+void battle_st_exp_wait(Task *t)
+{
+    if (B_8C2EDB80) t->update = battle_st_end;
+}
+void battle_st_exp(Task *t)
+{
+    B_8C2EDB80 = 0;
+    gd_exp_add(battle_b_8C2EDB50);
+    levelup_create(&B_8C2EDB80);
+    t->update = battle_st_exp_wait;
+}
+void battle_st_end(Task *t)
+{
+    BtlFade *work;
+
+    work = t->work;
+    battle_b_8C2EB9BC = 0;
+    t->update = battle_st_fadeout;
+    work->level = 0.0f;
+    work->step = 0.016666668f;
+    work->task->update = battle_02e388;
+}
 void battle_st_gameover(Task * p0) { } /* STUB 0x8C043184 908 bytes */
 void battle_gameover_fadeout(Task * p0) { } /* STUB 0x8C043510 140 bytes */
 void battle_gameover_draw(Task * p0) { } /* STUB 0x8C04359C 332 bytes */
