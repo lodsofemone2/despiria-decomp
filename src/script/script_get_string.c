@@ -1427,10 +1427,8 @@ void script_069bd8(Script *sc, int entry, int rot)
     field_049ec6();
 }
 
-/* NEAR 43: register rotation (r1/r2/r3) through case 0 of the slot-6 (map flip) branch from the
- * `switch (sc->cmd_step)` offset load on (ROM r1, ours r3); the braced case 0 body fixed case 1
- * (NEAR 50 -> 43). Tried: `slot = ...; if (slot == 6)` (168), switch on (int), long/unsigned
- * slot. */
+/* `switch (slot)` with one case + default (not if/else) and `else` after the break-ending
+ * then-block in case 0 */
 void script_portrait_load(Script *sc, PortraitPos *pos)
 {
     Task *t;
@@ -1444,7 +1442,8 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
     int afs;
 
     w = B_8C2EDF68.field_task->work;
-    if ((slot = sc->args[1]) == 6) {
+    switch (slot = sc->args[1]) {
+    case 6:
         switch (sc->cmd_step) {
         case 0: {
             name = script_b_8C2F0428[sc->area][sc->args[0]];
@@ -1463,12 +1462,13 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
             if (script_b_8C446DA8 == 0) {
                 script_069bd8(sc, sc->args[0], sc->args[2]);
                 break;
+            } else {
+                g_flash_color = 0xFF000000;
+                g_flash_alpha = 0.0f;
+                sc->work[1] = 12;
+                sc->cmd_step = 1;
+                sc->flags |= 1;
             }
-            g_flash_color = 0xFF000000;
-            g_flash_alpha = 0.0f;
-            sc->work[1] = 12;
-            sc->cmd_step = 1;
-            sc->flags |= 1;
             break;
         }
         case 1:
@@ -1491,7 +1491,8 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
             }
             break;
         }
-    } else {
+        break;
+    default:
         tslot = script_06cd34(slot);
         switch (sc->cmd_step) {
         case 0:
