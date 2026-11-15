@@ -20,9 +20,7 @@ void nj_set_render_mode(int mode);
 /* from src/gfx/anim_frame_count.c */
 extern int B_8C17A618[][10];
 /* from src/gfx/text_draw_char.c */
-typedef struct Vec3 {
-    float x, y, z;
-} Vec3;
+typedef Vec3f Vec3;
 
 typedef struct Vtx2 {
     float x, y;
@@ -2975,13 +2973,15 @@ typedef struct ModelObj {
     float r, g, b, a;        /* 0x40 */
     char pad50[0x04];
     int slot;                /* 0x54 */
-    char pad58[0x0C];
+    char pad58[0x04];
+    int visible;             /* 0x5C */
+    char pad60[0x04];
     float frame;             /* 0x64 */
     float speed;             /* 0x68 */
     int mot;                 /* 0x6C */
     int mot2;                /* 0x70: motion blended from */
     float blend;             /* 0x74 */
-    char pad78[0x04];
+    int f78;                 /* 0x78 */
     Vec3 pos;                /* 0x7C */
 } ModelObj;
 
@@ -3364,10 +3364,105 @@ void model_slots_init(void)
         model_d_8C0898FC[i].loaded = 0;
     }
 }
-void model_task_update(void * p0) { } /* STUB 0x8C018DE0 512 bytes */
-s32 model_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C018FE0 256 bytes */
-void model_set_transform(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, f32 p5, f32 p6, f32 p7, s32 p8, s32 p9, s32 p10) { } /* STUB 0x8C0190E0 204 bytes */
-void func_8c0191ac(void) { } /* STUB 0x8C0191AC 20 bytes */
-void model_apply_transform(void * p0) { } /* STUB 0x8C0191C0 80 bytes */
+void model_set_transform(NJS_MATRIX *m, Vec3 scale, Vec3 rot, Vec3 pos);
+
+void model_task_update(Task *t)
+{
+    int mot;
+    ModelObj *o;
+    int idle;
+
+    o = t->obj;
+    mot = o->mot;
+    if (o->f78 <= 20) {
+        idle = 5;
+    } else {
+        idle = 0;
+    }
+    if (o->blend == 0.0f && (mot == 0 || mot == 5)) {
+        if (mot != idle) {
+            model_set_motion(o, idle);
+        }
+    }
+    if (((ModelObj *)t->obj)->r < 1.0f) {
+        ((ModelObj *)t->obj)->r += 0.01f;
+        ((ModelObj *)t->obj)->g += 0.01f;
+        ((ModelObj *)t->obj)->b += 0.01f;
+    } else if (o->blend > 0.0f) {
+        o->blend -= 0.25f;
+        if (o->blend <= 0.0f) {
+            o->blend = 0.0f;
+            o->mot = o->mot2;
+            o->frame = 0.0f;
+        }
+    } else {
+        o->frame += o->speed;
+        if (o->frame >= model_slot_motion(((ModelObj *)t->obj)->slot, mot)) {
+            switch (mot) {
+            case 1:
+                model_set_motion(o, 3);
+                o->frame = model_slot_motion(((ModelObj *)t->obj)->slot, mot) - 1;
+                break;
+            case 2:
+            case 4:
+            case 6:
+                model_set_motion(o, idle);
+                o->frame = model_slot_motion(((ModelObj *)t->obj)->slot, mot) - 1;
+                break;
+            default:
+                o->frame -= model_slot_motion(((ModelObj *)t->obj)->slot, mot);
+            }
+        }
+    }
+    model_set_transform(t->obj, t->scale, t->rot, t->pos);
+}
+
+Task *model_create(float speed, int type, Vec3 pos)
+{
+    ModelObj *o;
+    Task *t;
+
+    t = task_create(4, 0, model_task_update, 0, 3, type, 3, 0);
+    if (t == 0) {
+        return 0;
+    }
+    o = t->obj;
+    ((ModelObj *)t->obj)->visible = 1;
+    t->pos.x = pos.x;
+    t->pos.y = pos.y;
+    t->pos.z = pos.z;
+    o->speed = speed;
+    o->f78 = 100;
+    t->scale.x = 0.7f;
+    t->scale.y = 0.7f;
+    t->scale.z = 0.7f;
+    model_set_transform(t->obj, t->scale, t->rot, t->pos);
+    return t;
+}
+
+void model_set_transform(NJS_MATRIX *m, Vec3 scale, Vec3 rot, Vec3 pos)
+{
+    njUnitMatrix(m);
+    njScale(m, scale.x, scale.y, scale.z);
+    rot.x = NJM_DEG_ANG(rot.x);
+    rot.y = NJM_DEG_ANG(rot.y);
+    rot.z = NJM_DEG_ANG(rot.z);
+    njRotateXYZ(m, rot.x, rot.y, rot.z);
+    (*m)[12] = pos.x;
+    (*m)[13] = pos.y;
+    (*m)[14] = pos.z;
+}
+
+int func_8c0191ac(int a, int b)
+{
+    int r;
+
+    return r;
+}
+
+void model_apply_transform(Task *t)
+{
+    model_set_transform(t->obj, t->scale, t->rot, t->pos);
+}
 void battle_lights_setup(Vec3 *dir) { } /* STUB 0x8C019210 420 bytes */
 void battle_vars_reset(void) { } /* STUB 0x8C0193B4 296 bytes */
