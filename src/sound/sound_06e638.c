@@ -16,8 +16,8 @@ int battle_0399c8(int slot, int id);
 typedef struct SePort {
     void *handle;       /* 0x00 sdShot port */
     int state;          /* 0x04: 0 free, 1 start, 2 playing */
-    short no;           /* 0x08 */
-    short bank;         /* 0x0A */
+    short bank;         /* 0x08 */
+    short no;           /* 0x0A */
     int vol[2];         /* 0x0C */
     int pan[2];         /* 0x14 */
     int pitch[2];       /* 0x1C */
@@ -54,6 +54,13 @@ int sdMidiSetPitch(void *h, int a, int b);
 int sdShotPlay(void *h, int no, int bank, int c);
 int sdShotGetStat(void *h, ShotStat *stat);
 int rand(void);
+
+int sdShotClosePort(void *h);
+int sdShotStopAll(void);
+int sdShotStop(void *h);
+int se_play(short no);
+void se_play_on(short no, int port);
+void sound_06ee1c(short port, int repeat, int interval);
 
 int sound_06e638(int id)
 {
@@ -192,13 +199,13 @@ void sound_06e940(s32 a, s32 b)
     B_8C2EB9D4 = b;
 }
 /* NEAR 12 here (entry registers r2/r3 swapped); MATCH as the first function of its own file. */
-void sound_06e960(int port, short no, short bank)
+void sound_06e960(int port, short bank, short no)
 {
     SePort *p;
 
     p = &sound_b_8C452A40[port];
-    p->no = no;
     p->bank = bank;
+    p->no = no;
     p->state = 1;
     p->vol[0] = p->vol[1] = 0;
     p->pan[0] = p->pan[1] = 0;
@@ -225,7 +232,7 @@ void sound_06ea08(void)
     p = sound_b_8C452A40;
     for (i = 0; i < 8; i++) {
         memset(p, 0, 68);
-        p->no = 0;
+        p->bank = 0;
         p->state = 0;
         sdShotOpenPort(p);
         p++;
@@ -248,7 +255,7 @@ void sound_06ea6c(void)
             sdMidiSetPan(p->handle, 0, 0);
             sdMidiSetPan(p->handle, p->pan[0], p->pan[1]);
             sdMidiSetPitch(p->handle, p->pitch[0], p->pitch[1]);
-            ret = sdShotPlay(p->handle, p->no, p->bank, 0);
+            ret = sdShotPlay(p->handle, p->bank, p->no, 0);
             p->state = 2;
             break;
         case 2:
@@ -289,13 +296,78 @@ void sound_06ea6c(void)
     }
     ret = 1;
 }
-void sound_06ec88(void) { } /* STUB 0x8C06EC88 66 bytes */
-s32 se_play(s16 p0) { return 0; } /* STUB 0x8C06ECCA 54 bytes */
-void sound_06ed00(void) { } /* STUB 0x8C06ED00 68 bytes */
-void se_play_on(s16 p0, s32 p1) { } /* STUB 0x8C06ED44 88 bytes */
-void se_stop_all(void) { } /* STUB 0x8C06ED9C 68 bytes */
-void se_stop(s16 p0) { } /* STUB 0x8C06EDE0 60 bytes */
-void sound_06ee1c(void) { } /* STUB 0x8C06EE1C 56 bytes */
+void sound_06ec88(void)
+{
+    SePort *p;
+    int i;
+
+    p = sound_b_8C452A40;
+    for (i = 0; i < 8; i++) {
+        if (p->handle != 0) {
+            sdShotClosePort(p->handle);
+            p++;
+        }
+    }
+}
+int se_play(short no)
+{
+    int port;
+
+    port = sound_06e9c0();
+    if (port != -1) {
+        se_play_on(no, port);
+    }
+    return port;
+}
+int sound_06ed00(short no, short pan)
+{
+    int port;
+
+    port = se_play(no);
+    sound_b_8C452A40[port].pan[0] = pan;
+    return port;
+}
+void se_play_on(short no, int port)
+{
+    int bank;
+
+    if (no >= 255) {
+        return;
+    }
+    if (no >= 128) {
+        no -= 128;
+        bank = 1;
+    } else {
+        bank = 0;
+    }
+    sound_06e960(port, bank, no);
+    sound_06ee1c(port, 1, 0);
+}
+void se_stop_all(void)
+{
+    int i;
+
+    sdShotStopAll();
+    for (i = 0; i < 8; i++) {
+        sound_b_8C452A40[i].state = 0;
+    }
+}
+void se_stop(short port)
+{
+    SePort *p;
+
+    p = &sound_b_8C452A40[port];
+    sdShotStop(p->handle);
+    p->state = 0;
+}
+void sound_06ee1c(short port, int repeat, int interval)
+{
+    SePort *p;
+
+    p = &sound_b_8C452A40[port];
+    p->repeat = repeat - 1;
+    p->interval = p->timer = interval;
+}
 void sound_06ee54(void) { } /* STUB 0x8C06EE54 68 bytes */
 void sound_06ee98(void) { } /* STUB 0x8C06EE98 68 bytes */
 void sound_06eedc(void) { } /* STUB 0x8C06EEDC 42 bytes */
