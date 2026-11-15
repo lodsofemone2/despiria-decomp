@@ -134,6 +134,9 @@ void menu_058c00(int x, int y, int w, int h);
 void sprite_create_c(int spr, float x, float y, float z);
 char *util_074088(int i);
 int gd_item_get(int id);
+int gamedata_04cfc0(int id);
+void menu_058680(int x, int y, int w, int top, int count, int rows);
+extern char *D_8C08B374[];
 extern char D_8C079460[];
 extern char D_8C079464[];
 extern char D_8C07946C[];
@@ -822,9 +825,76 @@ void shop_04faa0(int shop)
     menu_05ca18(103, x + dx, y, now[3], after[3]);
     y += dy;
 }
-void shop_04fc7c(void) { } /* STUB 0x8C04FC7C 24 bytes */
-void shop_04fc94(void) { } /* STUB 0x8C04FC94 236 bytes */
-void shop_04fd80(void) { } /* STUB 0x8C04FD80 492 bytes */
+void shop_04fc7c(int k, int blink)
+{
+    shop_04f8a0(k, blink);
+}
+void shop_04fc94(int k)
+{
+    int unused1;
+    int unused2;
+    int unused3;
+    int x;
+    int y;
+    TextDesc desc;
+
+    shop_04ece4(k);
+    if (dennou_05824e() != 1.0f) {
+        return;
+    }
+    x = shop_d_8C08B2A4[k].x;
+    y = shop_d_8C08B2A4[k].y;
+    x += 12;
+    y += 12;
+    menu_058c00(x, y + B_8C2EF514->f8c0[4] * 24, 96, 24);
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    print_text_desc(D_8C08B374[0], &desc);
+    desc.x += 12.0f;
+    desc.y += 24.0f;
+    print_text_desc(D_8C08B374[1], &desc);
+}
+void shop_04fd80(int k)
+{
+    GameState *p;
+    int x;
+    int y;
+    int i;
+    int top;
+    int unused1;
+    int id;
+    char unused2[32];
+    TextDesc desc;
+
+    p = &menu_b_8C2EDFB0;
+    shop_04eafc(k, &x, &y);
+    x += 16;
+    y += 40;
+    shop_04ece4(k);
+    top = B_8C2EF514->sel - B_8C2EF514->f8c0[1];
+    menu_058680(x + 216, y, 144, top, B_8C2EF514->f8f4, 6);
+    menu_058c00(x, B_8C2EF514->f8c0[1] * 24 + y, 216, 24);
+    desc.x = x + 24;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    for (i = 0; i < 6; i++) {
+        if (top + i >= B_8C2EF514->f8f4) {
+            break;
+        }
+        id = B_8C2EF514->list[top + i].id;
+        desc.y = i * 24 + y;
+        sprite_create_c(menu_0591bc(id), x, desc.y, -20.0f);
+        if (gamedata_04cfc0(id) == 1) {
+            sprite_create_c(19, x, desc.y, -19.5f);
+        }
+        print_text_desc(util_074088(id), &desc);
+    }
+}
 void shop_load(Task *task) { } /* STUB 0x8C04FF6C 488 bytes */
 void shop_050154(void) { } /* STUB 0x8C050154 480 bytes */
 void shop_050334(void) { } /* STUB 0x8C050334 388 bytes */
