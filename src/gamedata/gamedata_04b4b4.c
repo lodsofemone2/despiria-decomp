@@ -928,9 +928,59 @@ void gamedata_04cc84(int id)
         gd_item_add(id, -1);
     }
 }
-void gamedata_04ccac(void) { } /* STUB 0x8C04CCAC 116 bytes */
-void gamedata_04cd20(void) { } /* STUB 0x8C04CD20 216 bytes */
-void gamedata_04cdf8(void) { } /* STUB 0x8C04CDF8 142 bytes */
+int gamedata_04ccac(int pct)
+{
+    int unused;
+    int max;
+
+    max = gamedata_04d200();
+    pct = pct * max / 100;
+    B_8C2EDFB0.f0e += pct;
+    if (B_8C2EDFB0.f0e > 999) {
+        B_8C2EDFB0.f0e = 999;
+    } else if (B_8C2EDFB0.f0e < 0) {
+        B_8C2EDFB0.f0e = 0;
+    }
+    if (B_8C2EDFB0.f0e > max) {
+        B_8C2EDFB0.f0e = max;
+    }
+    return pct;
+}
+void gamedata_04cd20(int slot, int n)
+{
+    if (slot < 0) {
+        return;
+    }
+    if (slot == 999) {
+        B_8C2EDFB0.f0e += n;
+        if (B_8C2EDFB0.f0e > gamedata_04d200()) {
+            B_8C2EDFB0.f0e = gamedata_04d200();
+        } else if (B_8C2EDFB0.f0e < 0) {
+            B_8C2EDFB0.f0e = 0;
+        }
+    } else {
+        B_8C2EDFB0.chars[slot].hp += n;
+        if (B_8C2EDFB0.chars[slot].hp > B_8C2EDFB0.chars[slot].hpmax) {
+            B_8C2EDFB0.chars[slot].hp = B_8C2EDFB0.chars[slot].hpmax;
+        } else if (B_8C2EDFB0.chars[slot].hp < 0) {
+            B_8C2EDFB0.chars[slot].hp = 0;
+        }
+    }
+}
+int gamedata_04cdf8(int slot)
+{
+    if (slot < 0) {
+        return 0;
+    }
+    if (slot == 999) {
+        if (B_8C2EDFB0.f0e == gamedata_04d200()) {
+            return 1;
+        }
+    } else if (B_8C2EDFB0.chars[slot].hp == B_8C2EDFB0.chars[slot].hpmax) {
+        return 1;
+    }
+    return 0;
+}
 void gamedata_04ce86(void) { } /* STUB 0x8C04CE86 126 bytes */
 void gamedata_04cf04(void) { } /* STUB 0x8C04CF04 78 bytes */
 void gd_money_add(s32 p0) { } /* STUB 0x8C04CF52 62 bytes */
