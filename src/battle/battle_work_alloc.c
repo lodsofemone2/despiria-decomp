@@ -3870,7 +3870,50 @@ s16 battle_0340e0(BattleUnit *a, BattleUnit *t)
     }
     return dmg;
 }
-void battle_0342ec(void) { } /* STUB 0x8C0342EC 420 bytes */
+s16 battle_0342ec(BattleUnit *a, BattleUnit *t, BtlAttack *atk)
+{
+    s16 dmg;
+    float crit;
+    float base;
+    float x;
+    float tdef;
+    s16 unused;
+    s16 d;
+    int el;
+
+    dmg = 0;
+    crit = battle_03408e(a->crit_rate);
+    el = battle_03c370(t->element);
+    if (crit > 1.0f) {
+        t->hit_se = 0xB1;
+        if (t->index != 0 && t->index != 3) {
+            battle_03c2ec(7, t);
+        } else if (t->index == 3) {
+            battle_03c35c(7, t);
+        }
+    } else {
+        t->hit_se = 37;
+        if (t->index != 0 && t->index != 3) {
+            battle_03c2ec(el, t);
+        } else if (t->index == 3) {
+            battle_03c35c(el, t);
+        }
+    }
+    base = atk->power;
+    x = base * (a->atk / 255.0f) * crit;
+    tdef = t->def;
+    d = battle_033ed0(a->index, t->index, x);
+    x -= d;
+    dmg = ((1.0f - tdef / 255.0f) * 0.75f + 0.25f) * x;
+    dmg = battle_0348f0(dmg);
+    if (dmg < 1) {
+        dmg = 1;
+    }
+    if (dmg > 255) {
+        dmg = 255;
+    }
+    return dmg;
+}
 void battle_034490(void) { } /* STUB 0x8C034490 518 bytes */
 void battle_034696(void) { } /* STUB 0x8C034696 114 bytes */
 void battle_034708(void) { } /* STUB 0x8C034708 312 bytes */
