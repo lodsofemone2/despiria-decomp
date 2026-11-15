@@ -113,6 +113,7 @@ typedef struct SynRank {
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
 extern s32 D_8C08B3B0[];
+extern char *D_8C08B460[];               /* sort mode labels */
 extern char *D_8C08B394[];
 extern char *D_8C08B398[];
 extern char *D_8C08B3A8[];               /* "finish" label of the inherit list */
@@ -178,6 +179,9 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+void menu_058680(s32 x, s32 y, s32 h, s32 top, s32 count, s32 rows);
+s32 util_07347c(char *s, s32 w);
+void draw_ascii_string_desc(char *s, SynSprite *desc);
 char *util_0743ca(s32 id);
 void text_render_desc(char *s, SynSprite *desc, float scale);
 s32 gamedata_04c3cc(void);
@@ -1451,7 +1455,92 @@ void synth_054b10(s32 rect)
         }
     }
 }
-void synth_054e24(void) { } /* STUB 0x8C054E24 1104 bytes */
+void synth_054e24(s32 rect)
+{
+    SynGameData *gd;
+    Rect r;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 unused1;
+    s32 unused2;
+    s32 i;
+    s32 top;
+    s32 id;
+    u32 col;
+    u32 text_col;
+    u32 frame_col;
+    float scale;
+    s32 lh;
+    SynSprite desc;
+    u32 c1;
+    u32 c0;
+
+    gd = &menu_b_8C2EDFB0;
+    menu_05861c(rect, &x, &y);
+    x += (0.5f - fabs(g_synth_work->side_anim - 0.5f)) * 56.0f;
+    c1 = c0 = 0xC0020202;
+    if (g_synth_work->cursor[5] == 1) {
+        z = -30;
+        col = -1;
+    } else {
+        z = -50;
+        col = 0xFFA0A0A0;
+    }
+    frame_col = 0xFFA0A0C0;
+    r.x = x;
+    r.y = y;
+    r.w = menu_d_8C08B4E4[rect].w + x;
+    r.h = menu_d_8C08B4E4[rect].h + y;
+    if (col == -1) {
+    } else {
+        frame_col = 0xFF707080;
+    }
+    sprite_create_child_a(6, 36, x + 96, y - 18, z + 5, frame_col);
+    menu_059384(&r.x, z, 5, c1, frame_col);
+    y += 12;
+    x += 12;
+    lh = 20;
+    scale = (float)lh / 24.0f;
+    if (g_synth_work->cursor[5] == 1) {
+        menu_058c26(x, g_synth_work->cursor[7] * lh + y, z + 2.5f, lh * 7, lh);
+    }
+    top = g_synth_work->cursor_target[7] - g_synth_work->cursor[7];
+    menu_058680(lh * 7 + x, y, lh * 6, top, g_synth_work->cursor_aux[7], 6);
+    desc.x = x;
+    desc.y = y;
+    desc.z = z + 5.0f;
+    desc.a = 1;
+    desc.b = text_col;
+    for (i = 0; i < 6; i++) {
+        if (top + i >= g_synth_work->cursor_aux[7]) {
+            break;
+        }
+        if (gd->minds[g_synth_work->bank[top + i].slot].dead != 0) {
+            desc.b = 0xFFFF3333;
+        } else {
+            desc.b = col;
+        }
+        id = g_synth_work->bank[top + i].key;
+        desc.y = lh * i + y;
+        text_render_desc(util_0743ca(id), &desc, scale);
+    }
+    if (g_synth_work->sort_label_frames > 0) {
+        g_synth_work->sort_label_frames--;
+        desc.x = x + 84;
+        desc.y = lh * 6 + y + 4;
+        desc.z = z + 4;
+        desc.a = 1;
+        desc.b = col;
+        r.x = desc.x - 6.0f;
+        r.y = desc.y;
+        r.w = desc.x + 54.0f;
+        r.h = desc.y + 24.0f;
+        menu_059384(&r.x, desc.z - 2.0f, 1, c1, frame_col);
+        desc.x += util_07347c(D_8C08B460[g_synth_work->sort_mode], 48);
+        draw_ascii_string_desc(D_8C08B460[g_synth_work->sort_mode], &desc);
+    }
+}
 void synth_055274(Task *p0) { } /* STUB 0x8C055274 1368 bytes */
 void synth_0557cc(Task *p0) { } /* STUB 0x8C0557CC 668 bytes */
 void synth_055a68(void) { } /* STUB 0x8C055A68 996 bytes */
