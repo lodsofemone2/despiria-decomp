@@ -3712,27 +3712,27 @@ void sc_ai_var_get(Script *sc)
 
 void sc_ai_iter_begin(Script *sc)
 {
-    int n;
-    int base;
-    int i;
     int res;
+    int i;
+    int lo;
+    int n;
 
     B_8C452A34 = 0;
     B_8C452A38 = sc->args[0];
     B_8C452A3C = sc->args[1];
     if (B_8C452A3C == 5) {
         n = 0;
-        base = sound_06e65a(battle_b_8C2EB9D8);
+        lo = sound_06e65a(battle_b_8C2EB9D8) + 1;
         if (B_8C452A38 == 102 || B_8C452A38 == 104) {
-            for (i = base + 1; i < base + 3; i++) {
+            for (i = lo; i < lo + 2; i++) {
                 if (sound_06e832(i) == 1) {
                     sc_b_8C4529AC[n++].id = i;
                 }
             }
         }
-        i = base + 5;
+        lo += 4;
         if (B_8C452A38 == 103 || B_8C452A38 == 104) {
-            for (; i < base + 13; i++) {
+            for (i = lo; i < lo + 8; i++) {
                 if (sound_06e832(i) == 1) {
                     sc_b_8C4529AC[n++].id = i;
                 }
