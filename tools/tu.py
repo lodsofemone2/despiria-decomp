@@ -11,6 +11,9 @@ judged and linked in that file context.
 
 Compiler flags: SHC_FLAGS (docs/compiler.md) for every TU; a file that was built differently says
 so with a directive comment `/* shc: -optimize=1 */` (file_flags, shc_flags).
+Compiler release: the Katana SDK's SHC 5.1 Release 11. The environment variable SHC_DIR
+(tools/shc/hitachi) compiles every file with another release instead: an experiment, see
+docs/compiler-versions.md and tools/compiler_versions.py (release dirs under SHC_VERSIONS_DIR).
 
 Linking (docs/WORKFLOW.md): a directive comment in the file,
     /* link: islands */        every function that MATCHes in the whole file is linked from C, the
@@ -87,6 +90,23 @@ def shc_flags(extra=()):
         out = [g for g in out if not (('=' in f and g.startswith(key)) or g in excl or g == f)]
         out.append(f)
     return out
+
+
+SHC_VERSIONS_DIR = os.environ.get('SHC_VERSIONS_DIR', '/mnt/tforce/despiria/downloads/shc-versions')
+
+
+def release_dir(version):
+    """The directory of SHC release `version` (e.g. 5.0r32) under SHC_VERSIONS_DIR."""
+    d = os.path.join(SHC_VERSIONS_DIR, 'shc-v' + version)
+    if not os.path.isdir(d):
+        raise CompileError('SHC release %s: no directory %s (SHC_VERSIONS_DIR)' % (version, d))
+    return d
+
+
+def compiler_id():
+    """Which compiler judges: '' for the default, else the SHC_DIR release name (cache keys)."""
+    d = os.environ.get('SHC_DIR', '')
+    return os.path.basename(os.path.normpath(d)) if d else ''
 
 
 def shc_args(text=None):

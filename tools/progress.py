@@ -3,7 +3,8 @@
 
   matched  tools/match.py says MATCH for the function in its TU file (TU context, see
            tools/match.py); results are cached in build/progress_cache.json per TU file
-           (key: the file, the headers and the tools that judge it)
+           (key: the file, the headers and the tools that judge it); with SHC_DIR set (another
+           SHC release for every file, docs/compiler-versions.md) in build/versions/<release>/
   linked   the function's bytes come from C in the final link: build/game_link.json, written by
            `make` (tools/objects.py ld): MATCH functions of /* link: islands */ TUs plus the
            functions of prefix / all directives; the sha1 check and `objects.py verify` prove them
@@ -22,14 +23,15 @@ ROOT = T.ROOT
 
 
 def match_results(tus):
-    cache_p = os.path.join(ROOT, 'build', 'progress_cache.json')
+    rel = T.compiler_id()
+    cache_p = os.path.join(ROOT, 'build', *(['versions', rel] if rel else []), 'progress_cache.json')
     try:
         cache = json.load(open(cache_p))
     except (OSError, ValueError):
         cache = {}
-    common = hashlib.sha1()
+    common = hashlib.sha1(rel.encode())
     for p in sorted(glob.glob(os.path.join(ROOT, 'include', '*.h'))) + \
-            [os.path.join(ROOT, 'tools', n) for n in ('match.py', 'tu.py')] + \
+            [os.path.join(ROOT, 'tools', n) for n in ('match.py', 'tu.py', 'shc/hitachi')] + \
             [os.path.join(ROOT, n) for n in ('symbols.txt', 'config/tu.csv')]:
         common.update(open(p, 'rb').read())
     out, todo = {}, []
