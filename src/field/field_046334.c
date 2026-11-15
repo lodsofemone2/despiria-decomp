@@ -12,6 +12,26 @@ float njCos(int ang);
 float njSin(int ang);
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
 void task_kill(Task *task);
+int rand(void);
+int abs(int n);
+void sprite_anim_update2(Task *task);
+
+typedef struct FieldSprite {
+    u8 pad00[0x4C];
+    f32 alpha;                  /* 0x4C */
+    u8 pad50[0x5C - 0x50];
+    s32 visible;                /* 0x5C */
+    s32 f_60;                   /* 0x60 */
+} FieldSprite;
+
+typedef struct BounceWork {
+    u8 pad00[0x80];
+    f32 v[8];                   /* 0x80 */
+    u8 padA0[0xCC - 0xA0];
+    s32 step;                   /* 0xCC */
+} BounceWork;
+
+extern float D_8C08B1F0;
 
 /* 0x24-byte object record: table field_d_8C08A3CC[], also the head of the light work */
 typedef struct FieldObj {
@@ -139,8 +159,85 @@ void field_0466e8(void)
     task_create(2, sizeof(LightWork), field_04655a, 0, 9, 0, 3, 0);
     return;
 }
-void field_046720(void) { } /* STUB 0x8C046720 588 bytes */
-void func_8c04696c(void) { } /* STUB 0x8C04696C 352 bytes */
+void field_046720(Task *task)
+{
+    BounceWork *w;
+    float ang;
+    float len;
+    int unused1;
+    int unused2;
+
+    w = task->work;
+    switch (w->step) {
+    case 0:
+        if (w->v[7]-- > 0.0f) {
+            break;
+        }
+        ang = w->v[0];
+        len = w->v[1];
+        w->v[0] = D_8C08B1F0;
+        w->v[1] = len * njCos(ang);
+        w->v[2] = w->v[0] + w->v[1] / 2.0f;
+        w->v[3] = 0.7f;
+        w->v[4] = task->pos.y;
+        w->v[5] = len * njSin(ang);
+        w->v[6] = 0.0f;
+        w->step = 1;
+    case 1:
+        w->v[2] -= w->v[0];
+        task->pos.y += w->v[2];
+        task->pos.x += w->v[5];
+        if (task->pos.y > w->v[4]) {
+            task->pos.y = w->v[4];
+            w->v[1] = -(w->v[2] * w->v[3]);
+            w->v[2] = w->v[1] + w->v[0] / 2.0f;
+            w->v[6]++;
+            if (abs(w->v[1]) <= 0.5f || w->v[6] > 10.0f) {
+                w->step = 2;
+            }
+        }
+        break;
+    case 2:
+        if (((FieldSprite *)task->obj)->alpha < 0.05f) {
+            ((FieldSprite *)task->obj)->visible = 0;
+            task_kill(task);
+        } else {
+            ((FieldSprite *)task->obj)->alpha *= 0.95f;
+        }
+        break;
+    }
+    sprite_anim_update2(task);
+}
+Task *func_8c04696c(int arg)
+{
+    Task *t;
+    int i;
+    BounceWork *w;
+    float ang;
+    float len;
+    float alpha;
+    int spread;
+
+    alpha = 1.0f;
+    spread = 10;
+    ang = (int)((rand() % (spread + spread) - spread + 180) * 65536.0f / 360.0f);
+    len = 50.0f - rand() % 20;
+    for (i = 0; i < 6; i++) {
+        t = task_create(2, sizeof(BounceWork), field_046720, 0, 1, arg, 3, 0);
+        t->pos.x = 320.0f;
+        t->pos.y = 400.0f;
+        t->pos.z = 0.0f;
+        ((FieldSprite *)t->obj)->visible = 1;
+        ((FieldSprite *)t->obj)->alpha = alpha;
+        w = t->work;
+        w->v[0] = ang;
+        w->v[1] = len;
+        alpha -= 2.0f / 15.0f;
+        w->v[7] = i;
+        ((FieldSprite *)t->obj)->f_60 = 2;
+    }
+    return t;
+}
 void field_046acc(void) { } /* STUB 0x8C046ACC 444 bytes */
 void func_8c046c88(void) { } /* STUB 0x8C046C88 380 bytes */
 void field_046e04(void) { } /* STUB 0x8C046E04 924 bytes */
