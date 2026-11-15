@@ -4,6 +4,7 @@
 
 #include "types.h"
 #include "task.h"
+#include "pad.h"
 #include <ninja.h>
 
 /* from src/shop/shop_04fa8c.c */
@@ -39,7 +40,7 @@ typedef struct ShopState {
 
 /* shop table (B_8C2EF510), 10-byte records */
 typedef struct ShopDef {
-    short f00[4];
+    unsigned char item[8];   /* 0x00: 255 = end */
     short f08;               /* 0x08 */
 } ShopDef;
 
@@ -137,6 +138,20 @@ int gd_item_get(int id);
 int gamedata_04cfc0(int id);
 void menu_058680(int x, int y, int w, int top, int count, int rows);
 extern char *D_8C08B374[];
+extern char *D_8C08B354[];
+extern char D_8C079484[];
+extern char D_8C07948C[];
+extern PadState *g_pad;
+extern int g_money;
+int menu_05890c(int *p, int a, int b, int c);
+int file_load_done(int tex);
+int sprite_anim_bind(char *a, char *b, int c);
+void encounter_050ec4(Task *task);
+void sound_06ff2a(int n);
+void util_07322c(unsigned short *dst, int value, int ndigits);
+void shop_050154(Task *task);
+void shop_050bb4(Task *task);
+void shop_0505d0(Task *task);
 extern char D_8C079460[];
 extern char D_8C079464[];
 extern char D_8C07946C[];
@@ -895,12 +910,107 @@ void shop_04fd80(int k)
         print_text_desc(util_074088(id), &desc);
     }
 }
-void shop_load(Task *task) { } /* STUB 0x8C04FF6C 488 bytes */
-void shop_050154(void) { } /* STUB 0x8C050154 480 bytes */
+/* NEAR 35 (one instruction + one pool word, rest is layout): the else-if test of g_pad reloads
+ * &g_pad from a new pool word in the original; ours reuses the register (the "&g_pad reloaded"
+ * case of docs/compiler.md open problem 1; tried g_pad[0].pressed). */
+void shop_load(Task *task)
+{
+    int i;
+    int n;
+    int unused;
+    ShopDef *p;
+
+    menu_05890c(&B_8C2EF514->f8c0[0], 3, 0, 2);
+    shop_04f41c(0);
+    objdraw_04e800(D_8C08B354[0], 0, 0, 0);
+    shop_04f50c(1);
+    if (B_8C2EF514->tex != 0) {
+        if (file_load_done(B_8C2EF514->tex) == 1) {
+            sprite_anim_bind(D_8C079484, D_8C07948C, 31);
+            B_8C2EF514->tex = 0;
+        } else {
+            return;
+        }
+    }
+    if (g_pad->pressed & 2) {
+        se_play(130);
+        shop_04e99a(task, encounter_050ec4);
+        task->user_int = 30;
+    } else if (g_pad->pressed & 4) {
+        se_play(129);
+        switch (B_8C2EF514->f8c0[0]) {
+        case 0:
+            n = 0;
+            p = &B_8C2EF510[B_8C2EF514->shop];
+            for (i = 0; i < 6; i++) {
+                if (p->item[i] == 255) {
+                    break;
+                }
+                B_8C2EF514->list[i].id = p->item[i];
+                n++;
+            }
+            B_8C2EF514->list[i].id = -1;
+            B_8C2EF514->f8f4 = n;
+            shop_04e99a(task, shop_050154);
+            break;
+        case 1:
+            shop_04e99a(task, shop_050bb4);
+            break;
+        case 2:
+            shop_04e99a(task, encounter_050ec4);
+            task->user_int = 30;
+            break;
+        }
+        return;
+    }
+}
+/* NEAR 28: same &g_pad reload in the else-if as shop_load (open problem 1); all else matches. */
+void shop_050154(Task *task)
+{
+    int id;
+    int price;
+    unsigned short buf[32];
+    int type;
+
+    menu_05890c(&B_8C2EF514->f8c0[1], 3, 0, B_8C2EF514->f8f4 - 1);
+    B_8C2EF514->sel = B_8C2EF514->f8c0[1];
+    id = B_8C2EF514->list[B_8C2EF514->f8c0[1]].id;
+    price = util_0741d8(id) * B_8C2EF514->f928 / 100;
+    shop_04eb9c(4);
+    shop_04f778(4);
+    shop_04f284(7, id);
+    B_8C2EF514->f8c0[3] = 0;
+    shop_04f97c(5, 0);
+    type = util_0740d6(id);
+    if (type >= 10 && type <= 13) {
+        shop_04faa0(9);
+    }
+    util_07322c(buf, price, 8);
+    objdraw_04e800(D_8C08B354[1], 0, 0, 0);
+    shop_04f50c(1);
+    shop_04f614(2);
+    if (g_pad->pressed & 4) {
+        if (g_money < price) {
+            sound_06ff2a(22);
+            se_play(131);
+        } else if (gd_item_get(id) == 99) {
+            sound_06ff2a(23);
+            se_play(131);
+        } else {
+            task->update = shop_0505d0;
+            B_8C2EF514->f8c0[3] = 1;
+            se_play(129);
+        }
+    } else if (g_pad->pressed & 2) {
+        se_play(130);
+        shop_04e99a(task, shop_load);
+        return;
+    }
+}
 void shop_050334(void) { } /* STUB 0x8C050334 388 bytes */
 void shop_0504b8(void) { } /* STUB 0x8C0504B8 280 bytes */
-void shop_0505d0(void) { } /* STUB 0x8C0505D0 464 bytes */
+void shop_0505d0(Task *task) { } /* STUB 0x8C0505D0 464 bytes */
 void shop_0507a0(void) { } /* STUB 0x8C0507A0 616 bytes */
 void shop_050a08(void) { } /* STUB 0x8C050A08 428 bytes */
-void shop_050bb4(void) { } /* STUB 0x8C050BB4 344 bytes */
+void shop_050bb4(Task *task) { } /* STUB 0x8C050BB4 344 bytes */
 void shop_050d0c(void) { } /* STUB 0x8C050D0C 440 bytes */
