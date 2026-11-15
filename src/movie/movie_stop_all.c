@@ -28,6 +28,10 @@ struct MwPlyObj {
     MwPlyVt *vt;
 };
 
+typedef struct MvQuad {
+    float x, y, w, h, z;
+} MvQuad;                    /* 0x14 */
+
 typedef struct Movie {
     MwPlyObj *ply;           /* 0x000 */
     int cprm[7];             /* 0x004 */
@@ -39,9 +43,11 @@ typedef struct Movie {
     int loop;                /* 0x034 */
     int f38;
     int f3c;                 /* 0x03C */
-    int f40, f44;
+    int srf_buf;             /* 0x040 */
+    int srf_size;            /* 0x044 */
     int f48;                 /* 0x048 */
-    int f4c[46];
+    int nsrf;                /* 0x04C */
+    MvQuad quad[9];          /* 0x050 */
     int f104;                /* 0x104 */
 } Movie;                     /* 0x108 */
 
@@ -61,10 +67,59 @@ int lib_8c0c7e8c(MwPlyObj *ply);
 int ADXF_GetFsizeSct(int adxf);
 void ADXF_ReadSj32(int adxf, int nsct, int sj);
 
-void movie_stop_all(void) { } /* STUB 0x8C071D6C 112 bytes */
-void movie_071ddc(int idx, int on) { } /* STUB 0x8C071DDC 40 bytes */
-void movie_071e04(int idx, int layer, float *quad) { } /* STUB 0x8C071E04 68 bytes */
-void movie_071e48(int idx, int w, int h) { } /* STUB 0x8C071E48 440 bytes */
+void movie_0728e4(int idx);
+void mwPlySetSrfPntBuf(MwPlyObj *ply, int n, int buf, int size);
+void mwPlySetSrfPos(MwPlyObj *ply, int n, float x, float y, float z);
+void mwPlySetImgPos(MwPlyObj *ply, int n, float u, float v);
+
+/* NEAR 16: register choice only (r1/r2 swapped from the first instruction). EQUIV with
+ * --prefix 'extern int zz; void zdummy(int a){ zz = a; }': the original file had something
+ * before this function (sys_071c16 calls movie_0724b4 with jsr, so it is not in this file). */
+void movie_stop_all(void)
+{
+    Movie *mv;
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        mv = &B_8C6F3628[i];
+        if (mv->ply != 0) {
+            mv->ply->vt->stop(mv->ply);
+            mv->ply->vt->destroy(mv->ply);
+            movie_0728e4(i);
+            mv->ply = 0;
+        }
+    }
+}
+void movie_071ddc(int idx, int n)
+{
+    B_8C6F3628[idx].nsrf = n;
+}
+void movie_071e04(int idx, int layer, float *quad)
+{
+    B_8C6F3628[idx].quad[layer] = *(MvQuad *)quad;
+}
+void movie_071e48(int idx, int w, int h)
+{
+    Movie *mv;
+    int unused;
+    int i;
+    MvQuad *q;
+
+    mv = &B_8C6F3628[idx];
+    mwPlySetSrfPntBuf(mv->ply, mv->nsrf * 4, mv->srf_buf, mv->srf_size);
+    q = mv->quad;
+    for (i = 0; i < mv->nsrf; i++) {
+        mwPlySetSrfPos(mv->ply, i * 4, q->x, q->y, -q->z);
+        mwPlySetSrfPos(mv->ply, i * 4 + 1, q->x + q->w - 1.0f, q->y, -q->z);
+        mwPlySetSrfPos(mv->ply, i * 4 + 2, q->x, q->y + q->h - 1.0f, -q->z);
+        mwPlySetSrfPos(mv->ply, i * 4 + 3, q->x + q->w - 1.0f, q->y + q->h - 1.0f, -q->z);
+        mwPlySetImgPos(mv->ply, i * 4, 0.0f, 0.0f);
+        mwPlySetImgPos(mv->ply, i * 4 + 1, w - 1, 0.0f);
+        mwPlySetImgPos(mv->ply, i * 4 + 2, 0.0f, h - 1);
+        mwPlySetImgPos(mv->ply, i * 4 + 3, w - 1, h - 1);
+        q++;
+    }
+}
 s32 movie_play_afs(s32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C072000 528 bytes */
 int movie_play_file(int idx, int kind, char *name)
 {
@@ -152,7 +207,7 @@ void movie_07271c(int idx, int on) { } /* STUB 0x8C07271C 64 bytes */
 void func_8c07275c(void) { } /* STUB 0x8C07275C 144 bytes */
 void func_8c0727ec(void) { } /* STUB 0x8C0727EC 168 bytes */
 s32 movie_state(s32 p0) { return 0; } /* STUB 0x8C072894 80 bytes */
-void movie_0728e4(void) { } /* STUB 0x8C0728E4 64 bytes */
+void movie_0728e4(int idx) { } /* STUB 0x8C0728E4 64 bytes */
 s32 movie_service(void) { return 0; } /* STUB 0x8C072924 400 bytes */
 void movie_072ab4(void) { } /* STUB 0x8C072AB4 328 bytes */
 void movie_072bfc(void) { } /* STUB 0x8C072BFC 64 bytes */
