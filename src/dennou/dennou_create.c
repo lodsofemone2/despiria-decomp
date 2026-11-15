@@ -155,7 +155,8 @@ typedef struct PlayerStatus {
     int f_10;
     int f_14;                /* 0x14 */
     int f_18;                /* 0x18 */
-    char pad1C[0x2E - 0x1C];
+    short equip[4];          /* 0x1C */
+    char pad24[0x2E - 0x24];
     unsigned short mem_size; /* 0x2E 8C2EDFDE g_memory_size */
     short roster[6];         /* 0x30 8C2EDFE0 g_memory_roster */
     short field_minds[2];    /* 0x3C 8C2EDFEC g_field_minds */
@@ -426,7 +427,7 @@ void dennou_update(Task *task)
         }
         break;
     case 6:
-        movie_play_afs(0, 14, 5, D_8C079898);
+        movie_play_afs(0, 14, 5, "dennou.sfd");
         movie_07257e(0, 0);
         movie_07271c(0, 1);
         movie_0726b4(0, 1);
@@ -1158,30 +1159,30 @@ void menu_status_page(int item)
     desc.color = -1;
     ca = 0xFFFFFF;
     cb = 0x60FFFFFF;
-    sprintf(text, D_8C0798A4, st->lv);
+    sprintf(text, "Level      %2d", st->lv);
     draw_ascii_string_desc(text, &desc);
     desc.y += line;
-    sprintf(text, D_8C0798B4);
+    sprintf(text, "Power");
     draw_ascii_string_desc(text, &desc);
-    sprintf(text, D_8C0798BC, st->hp, b54[0]);
+    sprintf(text, "%d %d", st->hp, b54[0]);
     desc.x = x - strlen(text) * 16 + 200;
-    sprintf(text, D_8C0798C4, st->hp);
+    sprintf(text, "%d", st->hp);
     draw_ascii_string_desc(text, &desc);
-    sprintf(text, D_8C0798C4, b54[0]);
+    sprintf(text, "%d", b54[0]);
     desc.x = x - strlen(text) * 16 + 208;
     draw_ascii_string_desc(text, &desc);
     desc.x -= 24.0f;
     sprite_create_c(2, desc.x, desc.y, desc.z);
     desc.x = x;
     desc.y += line;
-    sprintf(text, D_8C0798C8, b44.a);
+    sprintf(text, "Defense   %3d", b44.a);
     draw_ascii_string_desc(text, &desc);
     desc.y += line;
-    sprintf(text, D_8C0798D8, b44.b);
+    sprintf(text, "Speed     %3d", b44.b);
     draw_ascii_string_desc(text, &desc);
     desc.y += line;
     maxexp = gamedata_04d200();
-    sprintf(text, D_8C0798E8, st->exp, maxexp);
+    sprintf(text, "VP    %3d/%3d", st->exp, maxexp);
     draw_ascii_string_desc(text, &desc);
     desc.y += line;
     if (st->flags != 0) {
@@ -1200,17 +1201,17 @@ void menu_status_page(int item)
     desc.color = -1;
     menu_058d4c(x + 96, desc.y, z, (float)st->exp / maxexp, 0);
     desc.y += gap;
-    draw_ascii_string_desc(D_8C0798F8, &desc);
+    draw_ascii_string_desc("Exp.", &desc);
     desc.y += gap;
-    sprintf(text, D_8C079900, st->f_14);
+    sprintf(text, "%5d/", st->f_14);
     if (st->lv < 99) {
-        sprintf(&text[6], D_8C079908, battle_03a2be(st->lv));
+        sprintf(&text[6], "%5d", battle_03a2be(st->lv));
     } else {
-        strcpy(&text[6], D_8C07990C);
+        strcpy(&text[6], "-----");
     }
     draw_ascii_string(text, x + 32, desc.y, z, -1);
     desc.y += gap;
-    sprintf(text, D_8C079914, st->f_18);
+    sprintf(text, "$     %7d", st->f_18);
     draw_ascii_string_desc(text, &desc);
     desc.y += line;
 }
@@ -1439,9 +1440,9 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
     }
     y += line;
     col = 96;
-    sprintf(buf, D_8C079920, util_074498(mind->id) + 1);
+    sprintf(buf, "Lv %2d", util_074498(mind->id) + 1);
     draw_ascii_string(buf, x, y, z, -1);
-    draw_ascii_string(D_8C079928, x + col, y, z, -1);
+    draw_ascii_string("EL", x + col, y, z, -1);
     print_text_c(util_0749a2(mind->element), x + col + 88, y, 1, -1);
     y += line;
     {
@@ -1468,7 +1469,7 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
         rect.y1 = uv.y1 - 10.0f;
         draw_hgradient(&rect, z - 1, 0x20222222, cols[grade]);
     }
-    sprintf(buf, D_8C079948, mind->atk);
+    sprintf(buf, "Pow %3d", mind->atk);
     if (flags & 1) {
         color = 0xFFF08080;
     } else {
@@ -1476,7 +1477,7 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
     }
     draw_ascii_string(buf, x + col, y, z, color);
     y += line;
-    sprintf(buf, D_8C079950, mind->def);
+    sprintf(buf, "Def %3d", mind->def);
     if (flags & 2) {
         color = 0xFFF08080;
     } else {
@@ -1495,7 +1496,7 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
             sprite_create_child_a(6, 34, ix, iy, z + 1, 0xFFA0A0A0);
         }
     }
-    sprintf(buf, D_8C079958, mind->spd);
+    sprintf(buf, "Spd %3d", mind->spd);
     if (flags & 4) {
         color = 0xFFF08080;
     } else {
@@ -1503,7 +1504,7 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
     }
     draw_ascii_string(buf, x + col, y, z, color);
     y += line;
-    sprintf(buf, D_8C0798E8, mind->hp, mind->hp_max);
+    sprintf(buf, "VP    %3d/%3d", mind->hp, mind->hp_max);
     if (flags & 8) {
         color = 0xFFF08080;
     } else {
@@ -1513,7 +1514,7 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
     y += 16;
     menu_058d4c(x + 112, y + 8, z, (float)mind->hp / mind->hp_max, 2);
     y += 16;
-    sprintf(buf, D_8C079960, mind->mp, mind->mp_max);
+    sprintf(buf, "MP    %3d/%3d", mind->mp, mind->mp_max);
     if (flags & 16) {
         color = 0xFFF08080;
     } else {
@@ -1567,24 +1568,24 @@ void menu_05aa7c(int item, MindDef *def)
         print_text_desc(D_8C08B480[20], &desc);
         return;
     }
-    sprintf(buf, D_8C079920, util_074498(def->id) + 1);
+    sprintf(buf, "Lv %2d", util_074498(def->id) + 1);
     draw_ascii_string(buf, x, y, -10, -1);
-    draw_ascii_string(D_8C079928, x + col, y, -10, -1);
+    draw_ascii_string("EL", x + col, y, -10, -1);
     print_text_c(util_0749a2(def->element), x + col + 80, y, 1, -1);
     y += line;
-    sprintf(buf, D_8C079948, def->atk);
+    sprintf(buf, "Pow %3d", def->atk);
     draw_ascii_string(buf, x + col, y, z, color);
     y += line;
-    sprintf(buf, D_8C079950, def->def);
+    sprintf(buf, "Def %3d", def->def);
     draw_ascii_string(buf, x + col, y, z, color);
     y += line;
-    sprintf(buf, D_8C079958, def->spd);
+    sprintf(buf, "Spd %3d", def->spd);
     draw_ascii_string(buf, x + col, y, z, color);
     y += line;
-    sprintf(buf, D_8C079970, def->f_1A);
+    sprintf(buf, "VP  %3d", def->f_1A);
     draw_ascii_string(buf, x + col, y, z, color);
     y += line;
-    sprintf(buf, D_8C079978, def->f_1C);
+    sprintf(buf, "MP  %3d", def->f_1C);
     draw_ascii_string(buf, x + col, y, z, color);
     y += line;
 }
@@ -1651,7 +1652,50 @@ void menu_05ae08(int item, short *list)
     }
 }
 
-void menu_05b038(void) { } /* STUB 0x8C05B038 360 bytes */
+void menu_05b038(int item)
+{
+    int line;
+    PlayerStatus *st;
+    int unused;
+    int i;
+    int x;
+    int y;
+    int icons[4] = { 12, 13, 14, 15 };
+    char *texts[4] = { 0, 0, 0, 0 };
+
+    st = &menu_b_8C2EDFB0;
+    menu_059724(item);
+    menu_05861c(item, &x, &y);
+    x += 12;
+    y += 12;
+    line = 24;
+    if (st->equip[0] == -1) {
+        texts[0] = D_8C08B480[18];
+    } else {
+        texts[0] = util_074088(st->equip[0]);
+    }
+    if (st->equip[1] == -1) {
+        texts[1] = D_8C08B480[18];
+    } else {
+        texts[1] = util_074088(st->equip[1]);
+    }
+    if (st->equip[2] == -1) {
+        texts[2] = D_8C08B480[18];
+    } else {
+        texts[2] = util_074088(st->equip[2]);
+    }
+    if (st->equip[3] == -1) {
+        texts[3] = D_8C08B480[18];
+    } else {
+        texts[3] = util_074088(st->equip[3]);
+    }
+    for (i = 0; i < 4; i++) {
+        sprite_create_c(icons[i], x, y, -20.0f);
+        print_text(texts[i], x + 24, y, 1);
+        y += line;
+    }
+}
+
 void menu_05b1a0(void) { } /* STUB 0x8C05B1A0 992 bytes */
 void menu_05b580(int item)
 {

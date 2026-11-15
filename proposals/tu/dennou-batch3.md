@@ -16,3 +16,6 @@
   8C2EDF90 (menu_0595a8: NEAR 35 -> MATCH; as scalars a pool address is reused across stores).
 * `MenuPanel` table at 8C08B4E4 (16-byte entries): s16 x, y, w, h, x0, y0; s32 corner at 0x0C.
 * `draw_window_frame_inset(rect, int style, float z, int color)`: z is the 3rd argument.
+* The TU's const data starts at 8C079898 ("dennou.sfd"): the original file used string literals and
+  initialised local arrays (menu_draw_mind_card colour table 8C07992C, menu_05b038 icon/text tables
+  8C079980/8C079990) in one section, so the C file uses literals throughout (SHC merges duplicates).
