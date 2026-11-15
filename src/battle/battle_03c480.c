@@ -339,6 +339,7 @@ typedef struct BtlLetter {
     f32  sx, sy;                 /* 0x24 */
 } BtlLetter;
 extern s32 g_soft_reset;
+extern s32 B_8C2EDB60;
 extern s16 g_battle_targets[];             /* target list, -1 terminated */
 extern s16 B_8C2EC84C;
 extern char D_8C0791A8[];
@@ -582,7 +583,8 @@ void battle_044614(s16 x, s16 y, s16 w, s16 h, s16 sel);
 s32 battle_faint_check(BattleUnit *u);
 void battle_045928(BattleUnit *u);
 void battle_0453d8(BattleUnit *u);
-void battle_04570c(BattleUnit *u, s32 idx);
+void battle_04570c(BattleUnit *u, s16 idx);
+s16 battle_03c1bc(void);
 s16 battle_0402d6(s16 idx);
 s32 battle_menu_abilities(s32 idx, s8 sel);
 s32 battle_045b1e(void);
@@ -3593,8 +3595,83 @@ void battle_0453d8(BattleUnit *u)
         break;
     }
 }
-void battle_04570c(BattleUnit *u, s32 idx) { } /* STUB 0x8C04570C 540 bytes */
-void battle_045928(BattleUnit *p0) { } /* STUB 0x8C045928 32 bytes */
+void battle_04570c(BattleUnit *u, s16 idx)
+{
+    s32 i;
+    s32 n;
+    s32 r;
+    s32 act;
+    s32 unused_00;
+
+    switch (u->state) {
+    case 1:
+        r = battle_rand_percent(0, 10);
+        if (r >= 6) {
+            act = 0;
+        } else if (r >= 2) {
+            act = 1;
+        } else {
+            act = 2;
+        }
+        break;
+    case 13:
+        r = battle_rand_percent(0, 10);
+        if (r >= 6) {
+            act = 1;
+        } else if (r >= 2) {
+            act = 0;
+        } else {
+            act = 2;
+        }
+        break;
+    case 23:
+        r = battle_rand_percent(0, 10);
+        if (r >= 6) {
+            act = 2;
+        } else if (r >= 2) {
+            act = 0;
+        } else {
+            act = 1;
+        }
+        break;
+    }
+    switch (act) {
+    case 0:
+        if (u->state != 1) {
+            for (i = 0, n = 0; i < 5; i++) {
+                if (u->abilities[i] != -1) n++;
+            }
+            r = battle_rand_percent(0, n);
+            u->action_id = u->abilities[r];
+            if (u->mp >= g_abidata[u->action_id].f_3E) {
+                g_battle_targets[0] = battle_03c1bc();
+                g_battle_targets[1] = -1;
+                u->state = 1;
+            } else {
+                u->state = 13;
+            }
+        }
+        break;
+    case 1:
+        if (u->state != 13) u->state = 13;
+        break;
+    case 2:
+        if (u->state != 23) {
+            for (i = 0; i < battle_b_8C2EDB58; i++) {
+                if (g_battle_units->roster[i] == -1) break;
+            }
+            u->action_param[0] = idx;
+            u->action_param[1] = i;
+            u->f_094 = battle_0325b2(idx);
+            u->state = 23;
+        }
+        break;
+    }
+}
+void battle_045928(BattleUnit *u)
+{
+    if (B_8C2EDB60 == 0) u->f_18E = 0;
+}
 void battle_045948(void) { } /* STUB 0x8C045948 470 bytes */
 s32 battle_045b1e(void) { return 0; } /* STUB 0x8C045B1E 184 bytes */
 s32 battle_045bd6(void) { return 0; } /* STUB 0x8C045BD6 132 bytes */
