@@ -47,6 +47,35 @@
 * `g_tex_slots[]` (0x8C17A600, 40 bytes): +0x0C is a sprite-parameter pointer and +0x18 an int count
   in sc_portrait_fx (master_create.c types +0x0C as `TexRect *rect[6]`).
 
+* `B_8C2EBA38` (AI flags u32[2]) + `B_8C2EBA40` (AI vars u8[16]) only match as members of one
+  struct (sc_ai_flag_set/clear/test, var_set/get: the original loads the base before scaling the
+  index; as plain arrays NEAR 2 each).
+* `D_8C08C244..60` are one `char *[]` of AI error messages (sc_ai_do_action NEAR 13 as separate
+  pointers, MATCH as `D_8C08C244[k]`; [6] = 0x25C, [7] = 0x260 used by the var / flag commands).
+* `menu_b_8C2EDFB0` GameData: sc_party_menu reads count/party/chars through the struct (the
+  gamedata_04b4b4.c layout); sc_change_stat's `gamedata_b_8C2EDFBE` is its `f0e`.
+
+## Battle-AI types (from matched C)
+
+* `AiCand {int id; float d;}` lists of 9 at `sc_b_8C4529AC` and on the stack (battle_ai_06d44a);
+  `battle_ai_06e334(int set, AiCand *)` returns the count, `sound_06e542(int mode, AiCand *)`.
+* `AiLog` (32 bytes) at `B_8C446DD0`, count `battle_b_8C446DCC` (max 1498): cmd, name[14],
+  args[4], res[4].
+* SC01 header: 0x04 code, 0x08 ?, 0x0C labels, 0x10 string index, 0x14 string data (offsets).
+* `sound_06e542` (0x8C06E542, module sound in tu.csv) belongs to this file: it matches here as the
+  last function (callers battle_ai_06d44a / sc_ai_iter_begin use bsr). Proposed module: battle_ai.
+* `util_074338` returns `short` (callers exts.w the result).
+
+## Not matched (best C left, NEAR comment in the file)
+
+* script_msg_show NEAR 7 (blocks the link at the second function): `sc->work[0]--` register
+  order (sc in r0 vs offset in r0); tried --, -= 1, += -1, = x - 1, struct member.
+* sc_msg_close NEAR 11: open problem 1 (pointer-global compare, `t != g_task_list`).
+* sc_choice_run NEAR 8, script_portrait_load NEAR 50, battle_ai_06ced2 NEAR 24: register rotation
+  shifted by one inside one block (see the comments).
+* script_06ca88 / script_06cb16 (NEAR 4 / 10), battle_ai_update (NEAR 7): only literal-pool
+  placement differs (06ca88's 0.1f pool is dumped inside script_06cb16 in the original).
+
 ## Hidden functions / symbols
 
 * none found.
