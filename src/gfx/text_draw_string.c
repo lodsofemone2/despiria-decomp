@@ -2284,9 +2284,57 @@ void sprite_0169ca(char *s, float x, float y, float z, float r, float g, float b
         func_8c016488(34, idx + 31, x + i * 24, y, z, r, g, b, a);
     }
 }
-void sprite_016a92(void) { } /* STUB 0x8C016A92 206 bytes */
-void sprite_016b60(void) { } /* STUB 0x8C016B60 88 bytes */
-void draw_color_quad_f(f32 p0, f32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, s32 p7) { } /* STUB 0x8C016BB8 272 bytes */
+extern char D_8C0898CB[];
+
+void sprite_016a92(char *s, float x, float y, float z, float r, float g, float b, float a, int step, int base)
+{
+    int idx;
+    int i;
+    char *q;
+
+    for (i = 0; *s != 0; s++, i++) {
+        idx = 0;
+        for (q = D_8C0898CB; *q != 0; q++, idx++) {
+            if (*s == *q) {
+                break;
+            }
+        }
+        if (*q != 0) {
+            func_8c016488(34, base + idx, x + i * step, y, z, r, g, b, a);
+        }
+    }
+}
+
+void sprite_016b60(char *s, float x, float y, float z, float r, float g, float b, float a)
+{
+    sprite_016a92(s, x, y, z, r, g, b, a, 24, 31);
+}
+void movie_072fa0(int r, int g, int b, int a, int *col);
+void draw_ascii_string(char *s, int x, int y, int z, int col);
+
+void draw_color_quad_f(char *s, float x, float y, float z, float r, float g, float b, float a)
+{
+    int col;
+
+    r *= 255.0f;
+    g *= 255.0f;
+    b *= 255.0f;
+    a *= 255.0f;
+    if (r > 255.0f) {
+        r = 255.0f;
+    }
+    if (g > 255.0f) {
+        g = 255.0f;
+    }
+    if (b > 255.0f) {
+        b = 255.0f;
+    }
+    if (a > 255.0f) {
+        a = 255.0f;
+    }
+    movie_072fa0(r, g, b, a, &col);
+    draw_ascii_string(s, x, y, z, col);
+}
 void draw_digit(int ch, DigitPos *p)
 {
     SprQuad q;
@@ -2332,7 +2380,7 @@ void draw_window_frame_inset(u32 p0, s32 * p1, s32 p2, s32 p3) { } /* STUB 0x8C0
 void sprite_anim_update2(s32 p0) { } /* STUB 0x8C017BDA 106 bytes */
 void draw_ascii_char(u32 p0, s8 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C017C44 266 bytes */
 void draw_ascii_char1(s8 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C017D4E 46 bytes */
-void draw_ascii_string(s8 * p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C017D7C 70 bytes */
+void draw_ascii_string(char *s, int x, int y, int z, int col) { } /* STUB 0x8C017D7C 70 bytes */
 void draw_ascii_string_desc(s32 p0, f32 * p1) { } /* STUB 0x8C017DC2 58 bytes */
 void draw_ascii_string_scaled(u32 p0, s8 * p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C017DFC 98 bytes */
 void draw_gauge(s32 p0, s32 * p1) { } /* STUB 0x8C017E5E 502 bytes */
