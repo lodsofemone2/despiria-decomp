@@ -50,7 +50,8 @@ code that the split does not list as a function, propose it (address + evidence)
 * **Struct-member globals**: when the ROM re-fetches a global's pool word at each access (an
   `else if` test, two consecutive statements), the original declared it as a member of a struct;
   a plain `extern T *g` keeps the address in a register. The pad pointer is `g_pad_work.cur`
-  (include/pad.h), never `g_pad`. Other known structs: see docs/compiler.md (batch 2 forms).
+  (include/pad.h), never `g_pad`. Other known structs: include/gvars.h (master globals, player
+  status, menu line colours, frame counter / flash; map pass 3) and docs/compiler.md.
 * No `static` functions (SHC drops their symbols; the tools need every function).
 
 ## Inner loop

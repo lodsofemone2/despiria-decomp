@@ -231,7 +231,7 @@ Each line: the form that matches, what the other form does, where it was found.
 * **Dead code is compiled.** `if (1) { ... } else { ... }` keeps the else branch's code in the ROM
   (menu3_062164 debug switch); `return; call();` still makes SHC save pr (file_065f88).
 * **Explicit `default: break;`** produces the switch's dead `bra` + its dispatch target
-  (master_st_field; still NEAR 1 there, see the note in master_create.c).
+  (master_st_field; still NEAR 1 there: open problem 0).
 * **Nested `if` vs `&&`** compile differently (different block order): menu2_06185c needs nested
   ifs. **Case bodies in source order**: SHC emits the bodies in the order written, the dispatch
   in case-value order.
@@ -250,8 +250,85 @@ Each line: the form that matches, what the other form does, where it was found.
   it into the displacement; in shop_0507a0 the cast also makes SHC reload g_shop_work after the
   `&&`, so it stays NEAR 6 with the folded form.
 
+### Source forms that decide a match (batch 3 + map pass 3, deduplicated with the above)
+
+* **One comma expression for a rect fill.** `r.x0 = x, r.y0 = y, r.x1 = x + w, r.y1 = y + h;`
+  (a SET_RECT-style macro in the original) keeps the original's register choice where four
+  statements make SHC hold w/h in another register: menu_058b38, saveload_05f464, menu_059414,
+  title_04acc4, menu2_06111c, menu3_063b00, pad_064224, pad_064528, shop_04f50c, draw_dialog_box
+  (map pass 3). Elsewhere comma statements matter too: `x += 96, y += 0xD0;` (synth_052624).
+  Comma operands in a `for` increment are emitted left to right; a body-final `n++` before the
+  increment gives the other order (sprite_draw_3d).
+* **A braced case body** (`case 0: { ... break; }`) ends SHC's register tracking from the switch
+  head: the next case reloads what it needs (pool word / register), as the original does
+  (shop_load case 0, title_update case 11; map pass 3).
+* **Array elements are not reused.** `d[1] * d[1]` loads the element twice; `fx * fx` with a
+  scalar local reuses the register (objdraw_04e104's sqrt term, map pass 3). Likewise a pointer
+  to a struct (`p->state`) vs `int *p; p[1]`: the struct pointer is reloaded after a `!= 0` test
+  where the indexed pointer stays in its register (sys_066c78).
+* **Struct-member globals (more).** include/gvars.h (map pass 3): the player status at 8C2EDFB0
+  (`menu_b_8C2EDFB0.roster[i]` loads with `mov.w @(r0,rN)` and no `exts.w`, a separate `short[]`
+  global adds `exts.w`), the master globals at 8C2EDF68 (`.movie_flags`), the frame counter /
+  flash colour / alpha at 8C555CE8, the menu line colours at 8C2EDF90 (two ARGB words in a union
+  with their bytes: menu3_0638dc edits `.light.argb.a` ...). The encounter globals at 8C2EBA24
+  (area, enabled, last steps) are one struct: encounter_check reloads the pool word between
+  `last != 0` and `last + 30` (open problem 3, solved).
+* **`if (x)` vs `if (x != 0)`** for an int also moves registers (draw_dialog_box needs
+  `if (p->item[i])`). **Return type**: a function that returns a `char` value as `int` has the
+  `exts.b` before `rts` (util_074738).
+* **Block-scoped locals and bare blocks.** A bare `{ locals; ... return x; }` block after an early
+  `if (!t) return 0;` moves the final pool dump before the trailing dead epilogue and gives the
+  original register order (synth_create); block-scoped locals share stack slots (synth_056800,
+  synth_053230, synth_055274).
+* **Signedness of a local** changes register rotation: `s32 col` vs `u32 col` (synth_053230).
+* **Floats**: `if (f)` loads the value first, `if (f != 0.0f)` loads 0 first. A folded constant
+  division (`1.0f / 20.0f`) is loaded through an integer pool word (`mov.l; lds; fsts`), a literal
+  `0.05f` through `mova`. `(float)a / f()` keeps the left operand in fr12 across the call.
+  `x = c - y` with c in a register can come out as `fneg; fadd` (draw_gauge).
+* **Compound vs plain**: `x -= expr` evaluates expr before x; `x = x - expr` does not.
+* **Returns**: `if (c) { return a; } else { return b; }` and `if (c) return a; return b;` allocate
+  differently (menu_059d4c needs `else`). A then-block ending in a nested `if/else` whose branches
+  both `return` is followed by a dead `bra`; one ending in a plain `return;` is not (menu_05d5b0).
+  `goto end; end:` right before a `return` gives the original's `bra` to the next instruction
+  (func_8c016f62).
+* **Conditions**: `if (a) { return x; } else if (b) { if (c) ... }` (nested if in the else
+  branch, not `b && c`) keeps the pool address register live (tex_cache_find);
+  `if (a && b) { if (c) f(); }` reuses the compared value as the argument (model_task_update).
+  A one-case `switch (g) { case 1: ... break; default: break; }` reproduces `cmp/eq #1; bt; bra
+  end` with the then-register state where `if (g == 1)` does not (overlay_draw). A `case` that
+  ends in `break;` inside an `if` with no else reproduces `bra end` directly.
+* **`ok |= req = f(...);`** keeps a different register state from `req = f(...); ok |= req;`
+  (model_slot_load_afs and siblings).
+* **Indexing**: `&tbl[(int)f + 1]` compiles to `f*20 + base + 20` (sprite_draw_3d), `tbl +
+  (int)f + 1` does not. `Rect r` fields vs `s32 r[4]` decide register choice (synth_054b10 needs
+  the array, synth_054e24 the struct).
+* **bsr vs jsr** to a same-file callee is decided on the real distance, with a threshold below
+  4 KB (jsr at +0xFC2, dennou menu_05d5b0): stubs in between shorten the distance, so such a call
+  only matches once the functions in between are real C. A `jsr` to a callee within ~3.7 KB means
+  a file boundary only when the code in between is final (model_draw -> battle_lights_setup at
+  +0xEA8 was a real boundary, confirmed by the split).
+* **Struct arguments**: two `Vec3` by value are two 12-byte copies (text_draw_char,
+  sprite_draw); a float parameter before an int one is spilled first (`model_create(float, int,
+  Vec3)`).
+
 ### Open problems
 
+0. **Literal-pool placement (the "switch default" family; map pass 3).** master_st_field (NEAR
+   1), msgwin_update (5), overlay_draw (1): the original's closing switch has its default jump
+   straight to the end and a dead `bra` over the pool after the last case. That `bra` is SHC's
+   bra-over-pool at a *reachable* point, with the switch end label bound after the pool; our SHC
+   only produces the shape with an explicit `default: break;` (dispatch then targets the bra).
+   ~30 source forms tried (default first/last/shared/empty/braced, `default: ;`, no default,
+   break-less last case, double break, `;`/`return;`/a label after the switch, do-while(0),
+   for/while wrappers, `if (1)`, if/else instead of the switch, braced case bodies), and two
+   SHC sweeps (40 code sizes x 2 forms of a final switch under literal-range pressure; returns
+   inside loops/switches): our SHC never emits a bra-over at a switch end; it dumps after the last
+   case's `bra` instead. The same placement difference shows elsewhere, in both directions:
+   file_load_service (the original skips the free dump point after the AFS error `return` and
+   dumps mid-block with a bra-over later), movie_072ac0 (the original dumps after the first
+   if/else `bra`, ours later), menu2_06185c and pad_064800 (the original dumps mid-statement),
+   overlay_draw (an *empty* bra-over), saveload_06004c (problem 2). Probably a pool-placement
+   heuristic of another SHC release (cf. problem 1), not a source form.
 1. **Pointer-global compare in mem.c / task code.** `blk != D_8C08C29C`, `t != g_task_list`:
    the original emits pool address -> value -> local with the address in r1 and the LOCAL in r3
    (allocated first, emitted last): mem_alloc at 0x8C070062 `mov.l pool,r1; mov.l @r1,r2;
@@ -272,15 +349,15 @@ Each line: the form that matches, what the other form does, where it was found.
 2. **Empty pool-dump point before a switch** (saveload_06004c): the original has `bra next; nop`
    with an empty dump right before the switch and keeps r0 = &B_8C2EF534 across it; ours has
    none. Tried default first/last, do-while(0), goto label.
-3. **encounter_check: an address reload** (NEAR 2 in substance; match.py counts 22 halfwords
-   because the extra instruction shifts the pools): the original reloads a pool address for a
-   second test where ours reuses the register. Tried &&/|| inversions, nested if with goto,
-   if/else, casts, (map pass 2: not the struct-member form, no pad global involved).
-4. **Value reuse across a conditional branch** (pad batch 2): sys_066c78 (15), script_task_update
-   (15), script_run (6), script_op_command (8), func_8c0669c8 (7 after the g_pad fix): after a
-   `tst; bt` the original reloads a value it had in a register (a loaded pointer or address);
-   ours reuses it. Many other else-if chains match. The struct-member form makes the two tried
-   here worse (D_8C08BAF4.., B_8C386508).
+3. ~~encounter_check: an address reload~~ **solved in map pass 3**: the three encounter globals
+   at 8C2EBA24 are one struct (all three as members; only the reloaded one as a member is not
+   enough).
+4. **Value reuse across a conditional branch** (pad batch 2): script_task_update (15),
+   script_run (6), script_op_command (8): after a `tst; bt` the original reloads a value it had in
+   a register (a loaded pointer or address); ours reuses it. sys_066c78 is solved (map pass 3:
+   the work pointer points to a struct, `->state` instead of `[1]`); func_8c0669c8 is down to an
+   operand-load order in `NJM_LOCATION(ox + D_8C08BAF4, ...)` (NEAR 7). The debug-cursor globals
+   D_8C08BAF4.. as struct members make it worse.
 5. **-optimize=1 register allocation** (util_073e6c, the LZSS decoder): control flow, pools and
    loop shapes match, the register assignment does not (util_073e6c NEAR 13, pos_parse NEAR 120);
    declaration order, parameter use and `-speed` do not move it.
