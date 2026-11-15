@@ -3,7 +3,7 @@
  * module gamedata by the old analysis only.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: objdraw_04e0b0 */
+/* link: all */
 
 #include "types.h"
 #include "task.h"
@@ -226,10 +226,7 @@ void objdraw_04e0f4(int v)
 {
     D_8C08B27C = v;
 }
-/* NEAR 119 (mostly an 8-byte layout shift): (1) scl.y/scl.z *= use fr2/fr1, fr1/fr0 where the
- * original restarts at fr3/fr2 for each statement; (2) in the sqrt term the original loads fx and
- * fy twice ((fx*fx)*D290 via fmac with D290 loaded last), ours reuses the register. Tried compound
- * vs plain scale, 6 orders/groupings of the sqrt term. */
+/* The sqrt term loads x and y twice each (no reuse) only with array elements (map pass 3: was NEAR 111). */
 void objdraw_04e104(ObjDraw *obj, float t, NJS_POINT3 pos, NJS_POINT3 scl)
 {
     int off;
@@ -245,8 +242,7 @@ void objdraw_04e104(ObjDraw *obj, float t, NJS_POINT3 pos, NJS_POINT3 scl)
     int n;
     int u;
     int tn;
-    float fx;
-    float fy;
+    float d[2];              /* d[1] = x, d[0] = y: as two scalars SHC reuses the loaded value in d[1] * d[1] */
     Uint32 attr;
     int unused3;
     NJS_COLOR col;
@@ -314,9 +310,9 @@ void objdraw_04e104(ObjDraw *obj, float t, NJS_POINT3 pos, NJS_POINT3 scl)
             for (y = 0; y <= 480; y += 480, n++) {
                 p3c.p[n].x = (k * 559 - off + u) * D_8C08B2A0;
                 p3c.p[n].y = 240 - y;
-                fx = p3c.p[n].x;
-                fy = p3c.p[n].y;
-                p3c.p[n].z = pos.z - njCos(njAbs(njSqrt(fx * fx * D_8C08B290 + fy * fy * D_8C08B294) * 16384.0f) / D_8C08B280) * D_8C08B284;
+                d[1] = p3c.p[n].x;
+                d[0] = p3c.p[n].y;
+                p3c.p[n].z = pos.z - njCos(njAbs(njSqrt(d[1] * d[1] * D_8C08B290 + d[0] * d[0] * D_8C08B294) * 16384.0f) / D_8C08B280) * D_8C08B284;
                 p3c.tex[n].tex.u = (u << 9) / 1280;
                 p3c.tex[n].tex.v = (y << 8) / 480;
                 p3c.col[n].color = col.color;
@@ -325,9 +321,9 @@ void objdraw_04e104(ObjDraw *obj, float t, NJS_POINT3 pos, NJS_POINT3 scl)
             for (y = 480; y >= 0; y -= 480, n++) {
                 p3c.p[n].x = (k * 559 - off + u) * D_8C08B2A0;
                 p3c.p[n].y = 240 - y;
-                fx = p3c.p[n].x;
-                fy = p3c.p[n].y;
-                p3c.p[n].z = pos.z - njCos(njAbs(njSqrt(fx * fx * D_8C08B290 + fy * fy * D_8C08B294) * 16384.0f) / D_8C08B280) * D_8C08B284;
+                d[1] = p3c.p[n].x;
+                d[0] = p3c.p[n].y;
+                p3c.p[n].z = pos.z - njCos(njAbs(njSqrt(d[1] * d[1] * D_8C08B290 + d[0] * d[0] * D_8C08B294) * 16384.0f) / D_8C08B280) * D_8C08B284;
                 p3c.tex[n].tex.u = (u << 9) / 1280;
                 p3c.tex[n].tex.v = (y << 8) / 480;
                 p3c.col[n].color = col.color;

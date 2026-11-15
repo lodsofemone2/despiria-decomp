@@ -1205,7 +1205,8 @@ void field_04a1a8(void)
 /* NEAR: one difference left. At case 14 (0x8C04AA30) the original reloads &B_8C2EDFAC from a new
  * pool word into r3 instead of using r2 from the switch head (as every other case does); the
  * rest of case 14 follows from that register choice. Tried: case order (7 after 9, 14 before 13
- * fixed those), early break in case 1, assignment-in-condition in case 7. */
+ * fixed those), early break in case 1, assignment-in-condition in case 7; map pass 3: case 14 as a
+ * block with its locals, `0.0f >= fade`, `!(fade > 0.0f)`. */
 void title_update(Task *task)
 {
     Task *t0;
