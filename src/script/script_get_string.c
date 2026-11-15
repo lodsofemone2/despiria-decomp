@@ -236,6 +236,7 @@ extern short gamedata_b_8C2EDFBE;
 extern char D_8C07A8B0[];        /* stat change format */
 extern int B_8C446DC8;           /* party menu result */
 extern int g_soft_reset;
+extern int battle_b_8C446DCC;     /* AI log count */
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -298,15 +299,35 @@ typedef struct MsgFxWork {
     int dy;                      /* 0x10 */
 } MsgFxWork;
 
+/* SC01 file header: offsets from the file start */
+typedef struct ScHeader {
+    char magic[4];               /* 0x00 'SC01' */
+    int code;                    /* 0x04 */
+    int f08;                     /* 0x08 */
+    int labels;                  /* 0x0C */
+    int str_index;               /* 0x10 */
+    int str_data;                /* 0x14 */
+} ScHeader;
+
+/* battle-AI command log entry (32 bytes), B_8C446DD0 */
+typedef struct AiLog {
+    short cmd;                   /* 0x00 */
+    char name[14];               /* 0x02 */
+    short args[4];               /* 0x10 */
+    short res[4];                /* 0x18 */
+} AiLog;
+
+extern AiLog B_8C446DD0[];
+
 /* script context (0x4CC bytes), include/script.h ScriptCtx */
 typedef struct Script {
     short event;                 /* 0x000 */
     short entry;                 /* 0x002 */
-    int f004;
+    struct ScHeader *file;       /* 0x004: the loaded SC01 file */
     short *pc;                   /* 0x008 */
-    int f00c;
+    void *labels;                /* 0x00C */
     unsigned short *code;        /* 0x010 */
-    int f014;
+    void *f014;                  /* 0x014 */
     unsigned short *str_index;   /* 0x018 */
     unsigned short *str_data;    /* 0x01C */
     int var[10];                 /* 0x020: v9 = command result */
@@ -468,6 +489,15 @@ void script_bg_update(Task *t);
 void script_06c6f0(Task *t);
 void script_portrait_update(Task *t);
 void script_06cb16(Task *t);
+void *file_load_get_ptr(int mask);
+void script_0676e0(Script *sc);
+void script_ctx_init(Script *sc, int id);
+void script_free(Script *sc);
+void script_run(Script *sc);
+void battle_ai_06ced2(void);
+int battle_ai_load(Script *sc);
+void battle_ai_update(Task *t);
+void battle_ai_destroy(Task *t);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -2778,12 +2808,88 @@ void script_06cd64(Script *sc)
     sc->pc = sc->f16e;
 }
 
-void battle_ai_update(void * p0) { } /* STUB 0x8C06CD8A 160 bytes */
-void battle_ai_destroy(void * p0) { } /* STUB 0x8C06CE2A 34 bytes */
-s32 battle_ai_create(s32 p0, s16 p1) { return 0; } /* STUB 0x8C06CE4C 134 bytes */
+void battle_ai_update(Task *t)
+{
+    ScHeader *hdr;
+    Script *sc;
+    char *base;
+    int unused;
+    int mask;
+
+    mask = t->user_int;
+    if (mask && file_load_done(mask) == 1) {
+        hdr = file_load_get_ptr(mask);
+        sc = t->work;
+        sc->file = hdr;
+        sc->pc = sc->f16e;
+        base = (char *)hdr;
+        sc->labels = (void *)(base + hdr->labels);
+        sc->code = (unsigned short *)(base + hdr->code);
+        sc->f014 = (void *)(base + hdr->f08);
+        sc->str_index = (unsigned short *)(base + hdr->str_index);
+        sc->str_data = (unsigned short *)(base + hdr->str_data);
+        t->update = 0;
+    }
+}
+
+void battle_ai_destroy(Task *t)
+{
+    Script *sc;
+
+    sc = t->work;
+    script_0676e0(sc);
+}
+
+Task *battle_ai_create(int a, int id)
+{
+    Script *sc;
+    Task *t;
+    int unused;
+
+    t = task_create(1, 0x4CC, (int)battle_ai_update, (int)battle_ai_destroy, 9, 0, 3, 0);
+    sc = t->work;
+    script_ctx_init(sc, 999);
+    sc->event = id;
+    sc->argc = a;
+    t->user_int = battle_ai_load(sc);
+    return t;
+}
+
 void battle_ai_06ced2(void) { } /* STUB 0x8C06CED2 698 bytes */
-void battle_ai_06d18c(void) { } /* STUB 0x8C06D18C 112 bytes */
-s32 battle_ai_load(s16 * p0) { return 0; } /* STUB 0x8C06D1FC 100 bytes */
+void battle_ai_06d18c(Task *t)
+{
+    Script *sc;
+
+    sc = t->work;
+    script_06cd64(sc);
+    battle_ai_06ced2();
+    battle_b_8C446DCC = 0;
+    script_run(sc);
+    B_8C446DD0[battle_b_8C446DCC].name[0] = 'E';
+    B_8C446DD0[battle_b_8C446DCC].name[1] = 'N';
+    B_8C446DD0[battle_b_8C446DCC].name[2] = 'D';
+}
+
+int battle_ai_load(Script *sc)
+{
+    int mask;
+    int unused0;
+    int unused1;
+    int unused2;
+    int unused3;
+    int id;
+
+    if (sc->file) {
+        script_free(sc);
+    }
+    id = sc->event;
+    if (sc->argc) {
+        id += 128;
+    }
+    mask = file_load_afs(5, id, 0, 0, 0);
+    return mask;
+}
+
 void battle_ai_pre_cmd(s32 p0, s32 p1) { } /* STUB 0x8C06D260 212 bytes */
 void battle_ai_post_cmd(s32 p0) { } /* STUB 0x8C06D334 160 bytes */
 void battle_ai_06d3d4(void) { } /* STUB 0x8C06D3D4 118 bytes */
