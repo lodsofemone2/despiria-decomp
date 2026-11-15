@@ -75,6 +75,47 @@ typedef struct FadeWork {
     int frames;                  /* 0x10 */
 } FadeWork;
 
+/* sprite parameters of a portrait effect (FxWork.u.spr) */
+typedef struct FxSprite {
+    short w, h;                  /* 0x00 */
+    short cx, cy;                /* 0x04 */
+    short u, v;                  /* 0x08 */
+    short uw, vh;                /* 0x0C */
+    short slot;                  /* 0x10 */
+    short f12;                   /* 0x12 */
+} FxSprite;
+
+/* portrait effect work, script_06c53c */
+typedef struct FxWork {
+    int pad00[2];
+    int f08;                     /* 0x08 */
+    union {
+        FxSprite spr;            /* 0x0C: types 1, 2 */
+        struct {
+            int x, y;            /* 0x0C: type 3 (move) */
+            int dx, dy;          /* 0x14 */
+            int f1c;             /* 0x1C */
+        } mv;
+    } u;
+    int f20;                     /* 0x20 */
+    int f24;                     /* 0x24 */
+    int f28;                     /* 0x28 */
+    int f2c;                     /* 0x2C */
+    int f30;                     /* 0x30 */
+    int ang[5];                  /* 0x34 */
+} FxWork;
+
+/* g_tex_slots (40 bytes each) */
+typedef struct TexSlotS {
+    int f00, f04, f08;
+    FxSprite *spr;               /* 0x0C */
+    int f10, f14;
+    int nspr;                    /* 0x18 */
+    int pad1c[3];
+} TexSlotS;
+
+extern TexSlotS g_tex_slots[];
+
 /* message layouts (8 bytes), D_8C08BEC0 */
 typedef struct MsgLayout {
     short x;                     /* 0x00 */
@@ -154,6 +195,9 @@ typedef struct ObjWork {
     float sx;                    /* 0x68 */
     float sy;                    /* 0x6C */
     float f70;                   /* 0x70 */
+    char pad74[0xA0 - 0x74];
+    float fa0;                   /* 0xA0 */
+    short fa4;                   /* 0xA4 */
 } ObjWork;
 
 /* the choice menu task's work (0x40 bytes) */
@@ -306,6 +350,9 @@ void gamedata_04bd34(int slot, int id);
 int gamedata_04c00a(void);
 unsigned int util_0730f0(unsigned int a, unsigned int b, float t);
 void sys_070584(int a, int b);
+FxWork *script_06c53c(Task *t, int type);
+int util_073780(int n);
+int rand(void);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -1722,7 +1769,87 @@ void sc_bg_fade(Script *sc)
     sc->flags |= 2;
 }
 
-void sc_portrait_fx(void * p0) { } /* STUB 0x8C06B23C 860 bytes */
+void sc_portrait_fx(Script *sc)
+{
+    FxWork *fx;
+    int type;
+    FxSprite *sp;
+    int tslot;
+    Task *pt;
+    ObjWork *ow;
+    int slot;
+
+    type = sc->args[0];
+    slot = sc->args[1];
+    if (sc->portrait[slot] == 0) {
+        return;
+    }
+    switch (type) {
+    case 0:
+        break;
+    case 1:
+    case 2:
+        fx = script_06c53c(sc->portrait[slot], type);
+        fx->f08 = sc->args[2];
+        sp = &fx->u.spr;
+        tslot = script_06cd34(slot);
+        sp->w = sp->h = 256;
+        sp->cx = sp->cy = 128;
+        sp->u = sp->v = 0;
+        sp->uw = sp->vh = 255;
+        sp->slot = tslot;
+        sp->f12 = 0;
+        g_tex_slots[tslot].spr = sp;
+        g_tex_slots[tslot].nspr = 1;
+        g_tex_slots[tslot].spr->slot = tslot;
+        fx->f20 = sc->args[4];
+        switch (type) {
+        case 1:
+            fx->f24 = util_073780(3);
+            fx->f28 = util_073780(3);
+            fx->f2c = util_073780(3);
+            fx->f30 = util_073780(3);
+            fx->ang[0] = rand() % 360;
+            fx->ang[1] = rand() % 360;
+            fx->ang[2] = rand() % 360;
+            fx->ang[3] = rand() % 360;
+            fx->ang[4] = rand() % 360;
+            break;
+        case 2:
+            fx->f24 = rand() % 3 + 2;
+            fx->f28 = 0;
+            fx->f2c = 0;
+            break;
+        }
+        break;
+    case 3:
+        fx = script_06c53c(sc->portrait[slot], type);
+        pt = sc->portrait[slot];
+        fx->u.mv.x = pt->pos.x;
+        fx->u.mv.y = pt->pos.y;
+        fx->u.mv.dx = sc->args[2];
+        fx->u.mv.dy = sc->args[3];
+        fx->u.mv.f1c = 0;
+        fx->f20 = 0;
+        break;
+    case 4:
+        if ((pt = sc->portrait[slot]) != 0 && pt->update == 0) {
+            ((ObjWork *)pt->obj)->f60 |= 32;
+            ow = pt->obj;
+            ow->fa0 = sc->args[2];
+            ow->fa4 = sc->args[3];
+        }
+        break;
+    case 5:
+        if ((pt = sc->portrait[slot]) != 0) {
+            ((ObjWork *)pt->obj)->f60 &= ~32;
+            ow = pt->obj;
+            ow->fa0 = 0.0f;
+        }
+        break;
+    }
+}
+
 void sc_set_option(void * p0) { } /* STUB 0x8C06B598 92 bytes */
 void sc_set_bg_color(void * p0) { } /* STUB 0x8C06B5F4 48 bytes */
 void sc_window_fx(void * p0) { } /* STUB 0x8C06B624 134 bytes */
@@ -1772,7 +1899,7 @@ void sc_nopc8(void * p0) { } /* STUB 0x8C06C514 10 bytes */
 void sc_nopc9(void * p0) { } /* STUB 0x8C06C51E 10 bytes */
 void sc_nopca(void * p0) { } /* STUB 0x8C06C528 10 bytes */
 void sc_nopcb(void * p0) { } /* STUB 0x8C06C532 10 bytes */
-void script_06c53c(void) { } /* STUB 0x8C06C53C 156 bytes */
+FxWork * script_06c53c(Task *t, int type) { return 0; } /* STUB 0x8C06C53C 156 bytes */
 void script_portrait_update(void * p0) { } /* STUB 0x8C06C5D8 280 bytes */
 void script_06c6f0(void) { } /* STUB 0x8C06C6F0 276 bytes */
 void script_bg_update(void * p0) { } /* STUB 0x8C06C804 644 bytes */
