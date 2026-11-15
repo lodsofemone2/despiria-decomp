@@ -34,3 +34,12 @@
   0x8C01CDA0-0x8C01F734 (10644 bytes) and the symbol battle_alua_draw_status should be dropped
   (symbols.txt / config/tu.csv / functions.h). The C for battle_alua_update in this branch is
   written as one function covering both extents.
+
+## Bogus functions: nop_21f78 and battle_021f82 are parts of battle_enemy_update
+
+* battle_enemy_update's far `goto end` jumps go to `battle_021f82+0xE` (0x8C021F90), which uses
+  battle_enemy_update's frame (`mov.l @(40,r15)` = its unit pointer, `@(44,r15)` = the task).
+  `nop_21f78` (0x8C021F78) is the epilogue of battle_enemy_update's 48-byte frame
+  (`add #48,r15; lds.l pr; mov.l r8; rts`), i.e. a `return;` inside it, and battle_021f82 starts
+  with a `bra` over a literal pool (an SHC dump point), not a prologue. So battle_enemy_update
+  spans 0x8C01F848-0x8C022274; drop nop_21f78 and battle_021f82 as functions.
