@@ -241,6 +241,8 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+char *util_074404(int id);
+void menu_05cd8c(int item, Mind *mind);
 char *util_0742a2(int id);
 short util_0742c8(int id);
 short util_0742ea(int id);
@@ -2379,8 +2381,40 @@ void menu_05cd8c(int item, Mind *mind)
     }
 }
 
-void menu_05d06c(void) { } /* STUB 0x8C05D06C 40 bytes */
-void menu_05d094(void) { } /* STUB 0x8C05D094 272 bytes */
+void menu_05d06c(int item, int idx)
+{
+    menu_05cd8c(item, &g_minds[idx]);
+}
+
+void menu_05d094(int item, int id)
+{
+    int unused0;
+    int x;
+    int y;
+    int z;
+    int unused1;
+    TextDescS desc;
+    MenuPanel *p;
+
+    p = &menu_d_8C08B4E4[item];
+    menu_05861c(item, &x, &y);
+    x += 12;
+    y += 12;
+    z = -20;
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 0;
+    desc.color = -1;
+    print_text_desc(D_8C08B480[21], (TextDesc *)&desc);
+    desc.y += 24.0f;
+    draw_line(x - 12, desc.y, x + p->w, desc.y, z, menu_b_8C2EDF90.light, menu_b_8C2EDF90.dark);
+    desc.scale = 1.0f;
+    desc.flags = 1;
+    print_text_wrapped_desc(util_074404(id), &desc, 8);
+    menu_059724(item);
+}
+
 void menu_05d1a4(void) { } /* STUB 0x8C05D1A4 108 bytes */
 void menu_05d210(void) { } /* STUB 0x8C05D210 40 bytes */
 void menu_05d238(void) { } /* STUB 0x8C05D238 76 bytes */
