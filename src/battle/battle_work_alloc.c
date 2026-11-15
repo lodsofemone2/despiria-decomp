@@ -113,6 +113,7 @@ void battle_status_effects_update(BattleUnit *u);
 int battle_03c480(void);
 int battle_03fbbc(int who);
 void battle_043960(int who);
+void battle_confused_msg(char *name);
 int tex_slot_load_afs(int dir, int file, int slot);
 int model_slot_load0(int model, int slot);
 int file_load_done(int handle);
@@ -153,6 +154,8 @@ extern s32 B_8C2EDB60;
 extern u32 g_options;
 extern s32 B_8C2EC778;
 extern s32 D_8C08C2A0;
+extern BattleUnit g_battle_reserve_party[6];
+extern char D_8C078E08[];                      /* SJIS "swap failed!" */
 extern BattleUnit *battle_b_8C2EC748;          /* unit acting this turn */
 extern char B_8C2EC7B2[];
 extern s8 battle_b_8C2EDB5B;
@@ -700,8 +703,40 @@ void battle_st_main(Task *task)
     }
     B_8C2EDB5C++;
 }
-void battle_02d768(void) { } /* STUB 0x8C02D768 184 bytes */
-void battle_swap_failed_msg(BattleUnit *u) { } /* STUB 0x8C02D820 178 bytes */
+void battle_02d768(void)
+{
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        memset(&g_battle_units[i], 0, 0x190);
+    }
+    for (i = 0; i < 6; i++) {
+        memset(&g_battle_reserve_party[i], 0, 0x190);
+    }
+    for (i = 0; i < 6; i++) {
+        memset(&g_battle_reserve_enemy[i], 0, 0x190);
+    }
+}
+void battle_swap_failed_msg(BattleUnit *u)
+{
+    if (battle_b_8C2EC76C >= 1.0f) {
+        return;
+    }
+    if (!u->f_086) {
+        battle_b_8C2EC76C += 0.02f;
+    } else {
+        battle_b_8C2EC76C += 0.005f;
+    }
+    if (u->status & 2) {
+        if (!u->f_086) {
+            battle_confused_msg((char *)u->unk_074);
+        } else if (u->state == 11) {
+            battle_0336ac(D_8C078E08, 0, 312, 640, 24);
+        } else {
+            battle_confused_msg((char *)u->unk_074);
+        }
+    }
+}
 void battle_02d8d2(void) { } /* STUB 0x8C02D8D2 766 bytes */
 void battle_02d950(void) { } /* STUB 0x8C02D950 156 bytes */
 void battle_02d9ec(void) { } /* STUB 0x8C02D9EC 484 bytes */
@@ -756,7 +791,7 @@ void battle_032f14(void) { } /* STUB 0x8C032F14 876 bytes */
 void battle_033280(void) { } /* STUB 0x8C033280 900 bytes */
 void battle_033604(void) { } /* STUB 0x8C033604 44 bytes */
 void battle_033630(void) { } /* STUB 0x8C033630 36 bytes */
-void battle_confused_msg(s32 p0) { } /* STUB 0x8C033654 88 bytes */
+void battle_confused_msg(char *name) { } /* STUB 0x8C033654 88 bytes */
 void battle_0336ac(char *s, s16 x, s16 y, s16 w, s16 h) { } /* STUB 0x8C0336AC 128 bytes */
 void battle_03372c(void) { } /* STUB 0x8C03372C 1438 bytes */
 void battle_033cca(void) { } /* STUB 0x8C033CCA 108 bytes */
