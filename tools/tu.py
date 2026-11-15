@@ -9,6 +9,9 @@ rest (`tools/tu.py new <tu>` writes that skeleton). SHC's output for a function 
 functions before it in its file (register choice, literal pools, bsr), so functions are only
 judged and linked in that file context.
 
+Compiler flags: SHC_FLAGS (docs/compiler.md) for every TU; a file that was built differently says
+so with a directive comment `/* shc: -optimize=1 */` (file_flags, shc_flags).
+
 Linking (docs/WORKFLOW.md): a directive comment in the file,
     /* link: all */            the whole TU (no stubs left)
     /* link: <function> */     the TU's prefix up to and including <function>
@@ -57,8 +60,32 @@ def include_dirs():
     return dirs
 
 
-def shc_args():
-    return SHC_FLAGS + ['-define=' + ','.join(SHC_DEFINES), '-include=' + ','.join(include_dirs())]
+FLAGS_RE = re.compile(r'/\*\s*shc:\s*([^*]*?)\s*\*/')
+EXCLUSIVE = (('-size', '-speed'),)
+
+
+def file_flags(text):
+    """Per-TU compiler flags: a directive comment `/* shc: -optimize=1 */` anywhere in the TU file
+    (one per file; most TUs have none). The game was built with one flag set per source file;
+    a few files (the LZSS decoder lzss_073e6c) were optimised."""
+    m = FLAGS_RE.search(text or '')
+    return m.group(1).split() if m else []
+
+
+def shc_flags(extra=()):
+    """SHC_FLAGS with the file's directive flags applied: `-key=value` replaces the default
+    `-key=...`, -size/-speed replace each other, anything else is appended."""
+    out = list(SHC_FLAGS)
+    for f in extra:
+        key = f.split('=', 1)[0] + ('=' if '=' in f else '')
+        excl = next((p for p in EXCLUSIVE if f in p), ())
+        out = [g for g in out if not (('=' in f and g.startswith(key)) or g in excl or g == f)]
+        out.append(f)
+    return out
+
+
+def shc_args(text=None):
+    return shc_flags(file_flags(text)) + ['-define=' + ','.join(SHC_DEFINES), '-include=' + ','.join(include_dirs())]
 
 
 # ------------------------------------------------------------------ tables
@@ -273,7 +300,7 @@ def compile_text(text, workdir, stem='tu', listing=False):
         fh.write(text)
     obj = os.path.join(workdir, stem + '.obj')
     elf = os.path.join(workdir, stem + '.o')
-    r = _wine([SHC] + shc_args() + ['-object=' + obj, src])
+    r = _wine([SHC] + shc_args(text) + ['-object=' + obj, src])
     diag = readable(r.stdout + r.stderr, stem + '.c')
     if r.returncode != 0 or not os.path.exists(obj):
         raise CompileError(diag)
@@ -283,7 +310,7 @@ def compile_text(text, workdir, stem='tu', listing=False):
     lst = None
     if listing:
         lp = os.path.join(workdir, stem + '.src')
-        _wine([SHC] + shc_args() + ['-code=asmcode', '-object=' + lp, src])
+        _wine([SHC] + shc_args(text) + ['-code=asmcode', '-object=' + lp, src])
         lst = open(lp, encoding='latin-1').read() if os.path.exists(lp) else None
     return Elf(elf), lst, diag
 
