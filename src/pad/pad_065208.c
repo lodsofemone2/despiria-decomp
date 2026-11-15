@@ -205,6 +205,7 @@ typedef struct ScVm {
 } ScVm;                     /* 0x4CC */
 
 void script_decode_operand(ScVm *vm, ScOperand *opnd);
+void script_operand_value(ScVm *vm, unsigned char *p, int type, ScOperand *opnd);
 extern ScVm *g_script_ctx[5];
 extern Task *g_field_task;
 
@@ -1551,8 +1552,69 @@ void script_run(ScVm *vm)
         }
     }
 }
-void script_decode_operand(ScVm *vm, ScOperand *opnd) { } /* STUB 0x8C067A1C 98 bytes */
-void script_op_arith(ScVm *vm) { } /* STUB 0x8C067A7E 428 bytes */
+/* NEAR 6: r2/r3 swapped from the first instruction on (zero init, vm loads): register state
+ * inherited from the predecessor (script_run is NEAR). */
+void script_decode_operand(ScVm *vm, ScOperand *opnd)
+{
+    unsigned char b;
+    int unused;
+    int zero;
+    unsigned char *p;
+
+    zero = 0;
+    p = &vm->code[vm->pc];
+    opnd->op = *p++;
+    b = *p++;
+    opnd->idx = (b >> 4) & 15;
+    script_operand_value(vm, p, b & 15, opnd);
+}
+void script_op_arith(ScVm *vm)
+{
+    ScOperand opnd;
+
+    script_decode_operand(vm, &opnd);
+    switch (opnd.op) {
+    case 0:
+        break;
+    case 10:
+        vm->vars[opnd.idx]++;
+        break;
+    case 11:
+        vm->vars[opnd.idx]--;
+        break;
+    case 12:
+        vm->vars[opnd.idx] = opnd.value;
+        break;
+    case 13:
+        vm->vars[opnd.idx] += opnd.value;
+        break;
+    case 14:
+        vm->vars[opnd.idx] -= opnd.value;
+        break;
+    case 15:
+        vm->vars[opnd.idx] *= opnd.value;
+        break;
+    case 16:
+        vm->vars[opnd.idx] /= opnd.value;
+        break;
+    case 17:
+        vm->vars[opnd.idx] %= opnd.value;
+        break;
+    case 18:
+        vm->vars[opnd.idx] &= opnd.value;
+        break;
+    case 19:
+        vm->vars[opnd.idx] |= opnd.value;
+        break;
+    case 20:
+        vm->vars[opnd.idx] ^= opnd.value;
+        break;
+    case 21:
+        vm->vars[opnd.idx] = -opnd.value;
+        break;
+    }
+    vm->pc += opnd.len + 2;
+}
 void script_op_compare(ScVm *vm)
 {
     ScOperand opnd;
@@ -1591,7 +1653,7 @@ void script_op_compare(ScVm *vm)
 }
 void script_op_command(ScVm *vm) { } /* STUB 0x8C067D18 266 bytes */
 void script_decode_args(s32 p0) { } /* STUB 0x8C067E22 230 bytes */
-void script_operand_value(s32 p0, s32 * p1, u16 p2, s32 p3) { } /* STUB 0x8C067F08 146 bytes */
+void script_operand_value(ScVm *vm, unsigned char *p, int type, ScOperand *opnd) { } /* STUB 0x8C067F08 146 bytes */
 void script_067f9a(ScVm *vm) { } /* STUB 0x8C067F9A 98 bytes */
 void script_067ffc(ScVm *vm) { } /* STUB 0x8C067FFC 68 bytes */
 void script_068040(void) { } /* STUB 0x8C068040 44 bytes */
