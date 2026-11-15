@@ -5,6 +5,7 @@
 
 #include "types.h"
 #include <ninja.h>
+#include <shinobi.h>
 
 extern NJS_TEXLIST sprite_d_8C0810A4;
 #include "task.h"
@@ -2959,7 +2960,8 @@ void load_pos_file(char *name, int n)
 }
 /* a model slot, model_d_8C0898FC[15] */
 typedef struct ModelSlot {
-    char pad00[0x8C];
+    char pad00[0x60];
+    void *bufs[11];          /* 0x60: the loaded files */
     NJS_CNK_OBJECT *object;  /* 0x8C */
     NJS_TEXLIST *texlist;    /* 0x90 */
     NJS_MOTION *motions[7];  /* 0x94 */
@@ -2980,7 +2982,7 @@ typedef struct ModelObj {
     int mot2;                /* 0x70: motion blended from */
     float blend;             /* 0x74 */
     char pad78[0x04];
-    Vec3 light;              /* 0x7C */
+    Vec3 pos;                /* 0x7C */
 } ModelObj;
 
 extern ModelSlot model_d_8C0898FC[];
@@ -3000,7 +3002,7 @@ int obj_model_init(ModelObj *o, int slot)
     o->frame = 0.0f;
     o->speed = 1.0f;
     o->blend = 0.0f;
-    o->light.x = o->light.y = o->light.z = 0.2f;
+    o->pos.x = o->pos.y = o->pos.z = 0.2f;
 }
 
 int model_draw(ModelObj *o)
@@ -3014,7 +3016,7 @@ int model_draw(ModelObj *o)
 
     slot = o->slot;
     movie_072ca0();
-    battle_lights_setup(&o->light);
+    battle_lights_setup(&o->pos);
     njControl3D(0x820);
     njSetConstantAttr(-1, 0x800);
     col.r = o->r;
@@ -3207,10 +3209,94 @@ int model_slot_load_parts(int afs, int mdl, int tex, int mot, int slot)
     }
     return ok;
 }
-void func_8c0189ec(void) { } /* STUB 0x8C0189EC 424 bytes */
-s32 model_slot_motion(s32 p0, s32 p1) { return 0; } /* STUB 0x8C018B94 102 bytes */
-void model_set_motion(s32 p0, s32 p1) { } /* STUB 0x8C018BFA 50 bytes */
-void model_set_pos(s32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C018C2C 56 bytes */
+void *mem_alloc(int size, char *name);
+/* "test" */
+extern char D_8C078A64[];
+
+/* reads a Ninja binary file into slot buffer idx and binds its chunks */
+int func_8c0189ec(ModelSlot *m, char *fname, int idx)
+{
+    GDFS fd;
+    Sint32 sectors;
+    Uint32 type;
+    Uint32 ptr;
+    void *data;
+    int unused0;
+    int unused1;
+
+    ptr = 0;
+    fd = gdFsOpen(fname, 0);
+    gdFsGetFileSctSize(fd, &sectors);
+    m->bufs[idx] = mem_alloc(sectors * 2048 + 8, D_8C078A64);
+    if (m->bufs[idx] == 0) {
+        for (;;) {
+        }
+    }
+    gdFsRead(fd, sectors, m->bufs[idx]);
+    gdFsClose(fd);
+    for (;;) {
+        data = njReadBinary(m->bufs[idx], &ptr, &type);
+        switch (type) {
+        case 0x4E4A494E: /* NJIN */
+            break;
+        case 0x4E4A434D: /* NJCM */
+            m->object = data;
+            break;
+        case 0x4E4A544C: /* NJTL */
+            m->texlist = data;
+            njLoadTexture(m->texlist);
+            break;
+        case 0x4E4A4C49: /* NJLI */
+            break;
+        case 0x4E4A4341: /* NJCA */
+            break;
+        case 0x4E4D444D: /* NMDM */
+            m->motions[idx - 1] = data;
+            break;
+        case 0x4E4C494D: /* NLIM */
+            break;
+        case 0x4E43414D: /* NCAM */
+            break;
+        case 0x4E53534D: /* NSSM */
+            m->shape = data;
+            break;
+        default:
+            goto end;
+        }
+    }
+end:
+    return 1;
+}
+
+int model_slot_motion(int slot, int n)
+{
+    ModelSlot *m;
+
+    if (slot < 0 || slot >= 15) {
+        return 0;
+    }
+    m = &model_d_8C0898FC[slot];
+    if (m->motions[n] != 0) {
+        return m->motions[n]->nbFrame;
+    }
+    return 0;
+}
+
+void model_set_motion(ModelObj *o, int mot)
+{
+    if (o->mot == 3 && mot == 1) {
+        return;
+    }
+    o->mot2 = mot;
+    o->blend = 1.0f;
+}
+
+void model_set_pos(ModelObj *o, float x, float y, float z)
+{
+    o->pos.x = x;
+    o->pos.y = y;
+    o->pos.z = z;
+}
 void model_bind_textures(s32 p0) { } /* STUB 0x8C018C64 128 bytes */
 void model_bind_textures2(s32 p0) { } /* STUB 0x8C018CE4 158 bytes */
 s32 model_slot_data(s32 p0) { return 0; } /* STUB 0x8C018D82 42 bytes */
