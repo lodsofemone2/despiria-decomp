@@ -2,6 +2,7 @@
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
 
+/* link: saveload_05eb74 */
 #include "types.h"
 #include "task.h"
 #include <ninja.h>
@@ -15,6 +16,20 @@ typedef struct SlFile {
     int f_00;
     char f_04[0x10];
 } SlFile;
+
+/* 8-byte record checked by saveload_05ebb0 */
+typedef struct SlRecord {
+    int f_00;
+    char f_04;               /* 0..17 */
+    char f_05;               /* 1..99 */
+    short f_06;
+} SlRecord;
+
+/* VMU drive state returned by sys_066500 */
+typedef struct SlDrive {
+    char pad00[0x4C];
+    int ready;               /* 0x4C */
+} SlDrive;
 
 typedef struct TextDesc {
     float x, y, z;
@@ -74,7 +89,7 @@ void pad_064f0c(void);
 void menu_059540(int a, int b, int c, int d, int e, int f, int g, int h, int i);
 int sys_066950(int drive);
 int buGetFileInfo(int drive, char *name, SlFile *info);
-int *sys_066500(int drive);
+SlDrive *sys_066500(int drive);
 void print_text_desc(char *text, TextDesc *desc);
 
 float dennou_05824e(void);
@@ -163,27 +178,27 @@ void saveload_05eb74(int i, short *x, short *y)
     *x = D_8C079C04[i].x;
     *y = D_8C079C04[i].y + 29;
 }
-int saveload_05ebb0(char *data)
+int saveload_05ebb0(SlRecord *rec)
 {
-    if (data[5] < 1 || data[5] > 99) {
+    if (rec->f_05 < 1 || rec->f_05 > 99) {
         return 0;
     }
-    if (data[4] < 0 || (unsigned char)data[4] >= 18) {
+    if (rec->f_04 < 0 || (unsigned int)rec->f_04 >= 18) {
         return 0;
     }
     return 1;
 }
-void saveload_05ebf0(int a, int b, int c, int d, int e, int f)
+void saveload_05ebf8(int a, int b, int c, int d, int e, int f)
 {
     menu_059540(a, b, c, d, 2, e, e, f, f);
 }
 void save_write(int drive)
 {
-    int size;
-    int status;
-    int free;
-    int ret;
     int i;
+    int ret;
+    int free;
+    int status;
+    int size;
 
     size = gamedata_04deb2();
     free = sys_066950(drive);
@@ -228,13 +243,13 @@ int func_8c05ed54(void)
 }
 void saveload_05ed9e(int x, int y, int drive)
 {
-    int *p;
+    SlDrive *p;
     int unused;
     TextDesc desc;
     int color;
 
     p = sys_066500(drive);
-    if (p[19] == 1) {
+    if (p->ready == 1) {
         color = -1;
     } else {
         color = 0xFF808080;
