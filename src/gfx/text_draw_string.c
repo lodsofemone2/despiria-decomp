@@ -1776,10 +1776,72 @@ int sprite_draw_3d(SprDrawObj *o, float ang, Vec3 pos, Vec3 scale)
 
     }
 }
-void tex_slot_free(s32 p0) { } /* STUB 0x8C0158B8 106 bytes */
-void tex_slots_free_dynamic(void) { } /* STUB 0x8C015922 58 bytes */
-void func_8c01595c(void) { } /* STUB 0x8C01595C 312 bytes */
-void tex_slot_set_size(s32 p0, s32 p1) { } /* STUB 0x8C015A94 92 bytes */
+void tex_release(NJS_TEXLIST *tl, int n);
+
+void tex_slot_free(int slot)
+{
+    if (slot < 0 || slot >= 59) {
+        return;
+    }
+    if (g_tex_slots[slot].loaded == 0) {
+        return;
+    }
+    tex_release(&sprite_d_8C0810A4, slot);
+    B_8C29D020 = 1;
+    g_tex_slots[slot].loaded = 0;
+}
+
+void tex_slots_free_dynamic(void)
+{
+    int i;
+
+    for (i = 22; i < 59; i++) {
+        tex_slot_free(i);
+    }
+}
+
+/* the size words of a texture header */
+typedef struct TexHdr {
+    int f00;
+    unsigned short w;        /* 0x04 */
+    unsigned short h;        /* 0x06 */
+} TexHdr;
+
+void file_065f88(char *dir);
+void script_06806c(TexHdr *hdr, int n);
+
+int func_8c01595c(char *dir, char *name, int slot)
+{
+    TexHdr hdr;
+    int unused;
+
+    if (slot < 0 || slot >= 59) {
+        return 0;
+    }
+    njSetTexture(&sprite_d_8C0810A4);
+    tex_slot_free(slot);
+    B_8C2EB594[slot].name = name;
+    B_8C2EB594[slot].id = slot;
+    B_8C2EB594[slot].size = 0x800000;
+    file_065f88(dir);
+    if (njLoadTextureNum(slot) != 1) {
+        return 0;
+    }
+    script_06806c(&hdr, slot);
+    g_tex_slots[slot].w = hdr.w;
+    g_tex_slots[slot].h = hdr.h;
+    g_tex_slots[slot].f08 = slot;
+    g_tex_slots[slot].anims[0] = 0;
+    g_tex_slots[slot].loaded = 1;
+    return 1;
+}
+
+void tex_slot_set_size(TexHdr *hdr, int slot)
+{
+    g_tex_slots[slot].w = hdr->w;
+    g_tex_slots[slot].h = hdr->h;
+    g_tex_slots[slot].f08 = slot;
+}
 void tex_slot_set_flag(s32 p0, s16 p1) { } /* STUB 0x8C015AF0 30 bytes */
 s32 tex_slot_width(s32 p0) { return 0; } /* STUB 0x8C015B0E 40 bytes */
 s32 tex_slot_load_file(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C015B36 122 bytes */
@@ -1837,7 +1899,7 @@ void draw_digit(int ch, DigitPos *p)
 void draw_string_small(s8 * p0, s32 * p1) { } /* STUB 0x8C016D90 108 bytes */
 void tex_desc_init(s32 p0) { } /* STUB 0x8C016DFC 32 bytes */
 void tex_desc_clear(s32 * p0) { } /* STUB 0x8C016E1C 102 bytes */
-void tex_release(s32 * p0, s32 p1) { } /* STUB 0x8C016E82 74 bytes */
+void tex_release(NJS_TEXLIST *tl, int n) { } /* STUB 0x8C016E82 74 bytes */
 void tex_release_ref(s32 * p0, s32 p1) { } /* STUB 0x8C016ECC 104 bytes */
 void texlist_release(s32 p0) { } /* STUB 0x8C016F34 46 bytes */
 void func_8c016f62(void) { } /* STUB 0x8C016F62 86 bytes */
