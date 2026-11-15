@@ -623,10 +623,11 @@ void battle_032ae0(s32 kind, char *out);
 void battle_03bf78(char *s, float x, float y, float z, float c0, float c1, float c2, float c3, int flag);
 unsigned short *util_07427a(s32 ability);
 
-/* NEAR: register rotation. The 12-flag chain's registers depend on which flags are read as
- * array elements and which as scalars (the mix below reproduces chain 1 exactly); the statement
- * after it (C664++) and the second chain are still one step off. Prefix with the real
- * predecessor battle_03c452: worse, so the TU head stands. */
+/* The 12-flag "battle idle" chain: which flags are array elements and which scalars, and which
+ * tests are written `!x` instead of `x == 0` (the last test of chain 1; the first and the
+ * B9C0 test of chain 2, and B_8C2EBA50 as a plain truth test there) decide the register
+ * rotation of both chains and of the C664++ after chain 1. Prefix with the real predecessor
+ * battle_03c452: worse, so the TU head stands. */
 s32 battle_03c480(void)
 {
     s32 i;
@@ -659,10 +660,18 @@ s32 battle_03c480(void)
     }
     battle_status_tick_c(u);
     if (u->status & 1) {
-        if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
-            && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
-            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
-            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+        if (battle_b_8C2EC7AE == 0
+            && battle_b_8C2EB9B0[0] == 0
+            && battle_b_8C2EB9B0[1] == 0
+            && battle_b_8C2EB9B0[2] == 0
+            && battle_b_8C2EB9B0[3] == 0
+            && battle_b_8C2EB9B0[4] == 0
+            && battle_b_8C2EBA50 != 0
+            && battle_b_8C2EB9B0[7] == 0
+            && battle_b_8C2EB9C0 == 0
+            && B_8C2EBA5C == 0
+            && battle_b_8C2EBA5C[1] == 0
+            && !battle_b_8C2EBA5C[2]) {
             battle_b_8C2EC664++;
             u->f_0CA = 0;
             battle_b_8C2EDB8B = 0;
@@ -677,10 +686,18 @@ s32 battle_03c480(void)
     }
     if (u->phase == 3 || u->state == 27) {
         u->f_000 = 0;
-        if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
-            && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
-            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
-            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+        if (!battle_b_8C2EC7AE
+            && battle_b_8C2EB9B0[0] == 0
+            && battle_b_8C2EB9B0[1] == 0
+            && battle_b_8C2EB9B0[2] == 0
+            && battle_b_8C2EB9B0[3] == 0
+            && battle_b_8C2EB9B0[4] == 0
+            && battle_b_8C2EBA50
+            && battle_b_8C2EB9B0[7] == 0
+            && !battle_b_8C2EB9C0
+            && B_8C2EBA5C == 0
+            && battle_b_8C2EBA5C[1] == 0
+            && battle_b_8C2EBA5C[2] == 0) {
             if (!(B_8C2EC1A8[0].status & 1)) battle_status_update(u, 1);
             u->f_0CA = 0;
             battle_b_8C2EDB8B = 0;
