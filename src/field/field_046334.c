@@ -47,6 +47,7 @@ extern int B_8C2EDF58;          /* fog colours (ARGB) */
 extern int B_8C2EDF5C;
 extern int B_8C2EDF60;
 extern int D_8C08B1F4;          /* frames per scroll step */
+extern float D_8C08B1F8;        /* fade-in step */
 
 /* 0x24-byte object record: table field_d_8C08A3CC[], also the head of the light work */
 typedef struct FieldObj {
@@ -452,9 +453,53 @@ void func_8c0473d4(void)
     t = task_create(2, sizeof(BounceWork), field_04723c, 0, 9, 0, 3, 0);
     t->user_int = 2;
 }
-void field_047464(void) { } /* STUB 0x8C047464 318 bytes */
-void func_8c0475a2(void) { } /* STUB 0x8C0475A2 62 bytes */
-void func_8c0475e0(void) { } /* STUB 0x8C0475E0 64 bytes */
+void field_047464(Task *task)
+{
+    float s;
+    float k;
+    int unused1;
+    int unused2;
+
+    s = 1.7f;
+    k = 0.4f;
+    switch (task->user_int) {
+    case 0:
+        task->pos.x = 102.0f;
+        task->pos.y = 44.0f;
+        task->pos.z = -140.0f;
+        ((FieldSprite *)task->obj)->alpha = 0.0f;
+        ((FieldSprite *)task->obj)->visible = 1;
+        task->user_int = 1;
+    case 1:
+        ((FieldSprite *)task->obj)->alpha += D_8C08B1F8;
+        if (((FieldSprite *)task->obj)->alpha >= 1.0f) {
+            ((FieldSprite *)task->obj)->alpha = 1.0f;
+            task_kill(task);
+        }
+        s *= k - k * ((FieldSprite *)task->obj)->alpha + 1.0f;
+        task->pos.x = 320.0f - s * 128.0f;
+        task->pos.y = 480.0f - s * 256.0f;
+        task->scale.x = s;
+        task->scale.y = s;
+        task->scale.z = 1.0f;
+    }
+}
+void func_8c0475a2(void)
+{
+    Task *t;
+
+    t = task_create(0, 0, field_047464, 0, 1, 20, 3, 0);
+    t->user_int = 0;
+}
+void func_8c0475e0(Task *task)
+{
+    if (task->user_int <= 0) {
+        task_kill(task);
+        ((FieldSprite *)task->obj)->visible = 0;
+    } else {
+        task->user_int--;
+    }
+}
 void field_047620(void) { } /* STUB 0x8C047620 282 bytes */
 void field_04773a(void) { } /* STUB 0x8C04773A 244 bytes */
 void func_8c04782e(void) { } /* STUB 0x8C04782E 46 bytes */
