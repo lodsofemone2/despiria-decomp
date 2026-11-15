@@ -153,7 +153,6 @@ extern char *D_8C08B374[];
 extern char *D_8C08B354[];
 extern char D_8C079484[];
 extern char D_8C07948C[];
-extern PadState *g_pad;
 extern int g_money;
 int menu_05890c(int *p, int a, int b, int c);
 int file_load_done(int tex);

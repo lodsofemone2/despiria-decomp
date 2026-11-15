@@ -141,7 +141,6 @@ extern char *D_8C08B374[];
 extern char *D_8C08B354[];
 extern char D_8C079484[];
 extern char D_8C07948C[];
-extern PadState *g_pad;
 extern int g_money;
 int menu_05890c(int *p, int a, int b, int c);
 int file_load_done(int tex);
@@ -822,11 +821,11 @@ void shop_load(Task *task)
             return;
         }
     }
-    if (g_pad->pressed & 2) {
+    if (g_pad_work.cur->pressed & 2) {
         se_play(130);
         shop_04e99a(task, encounter_050ec4);
         task->user_int = 30;
-    } else if (g_pad->pressed & 4) {
+    } else if (g_pad_work.cur->pressed & 4) {
         se_play(129);
         switch (B_8C2EF514->f8c0[0]) {
         case 0:
@@ -854,7 +853,6 @@ void shop_load(Task *task)
         return;
     }
 }
-/* NEAR 28: same &g_pad reload in the else-if as shop_load (open problem 1); all else matches. */
 void shop_050154(Task *task)
 {
     int id;
@@ -879,7 +877,7 @@ void shop_050154(Task *task)
     shop_04e800(D_8C08B354[1], 0, 0, 0);
     shop_04f50c(1);
     shop_04f614(2);
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         if (g_money < price) {
             sound_06ff2a(22);
             se_play(131);
@@ -891,7 +889,7 @@ void shop_050154(Task *task)
             B_8C2EF514->f8c0[3] = 1;
             se_play(129);
         }
-    } else if (g_pad->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         se_play(130);
         shop_04e99a(task, shop_load);
         return;
@@ -968,7 +966,6 @@ void shop_0504b8(Task *task)
         task->update = shop_050154;
     }
 }
-/* NEAR 22: the else-if test of g_pad reloads the pool address (open problem 1, as shop_load). */
 void shop_0505d0(Task *task)
 {
     int id;
@@ -1001,11 +998,11 @@ void shop_0505d0(Task *task)
     if (type >= 10 && type <= 13) {
         shop_04faa0(9);
     }
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         se_play(129);
         B_8C2EF514->f8c0[5] = 0;
         task->update = shop_050334;
-    } else if (g_pad->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         se_play(130);
         task->update = shop_050154;
         return;
@@ -1071,7 +1068,6 @@ void shop_0507a0(Task *task)
         return;
     }
 }
-/* NEAR: the else-if test of g_pad reloads &g_pad from a new pool word (open problem 1). */
 void shop_050a08(Task *task)
 {
     int id;
@@ -1099,7 +1095,7 @@ void shop_050a08(Task *task)
     if (type >= 10 && type <= 13) {
         shop_04faa0(9);
     }
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         se_play(129);
         if (qty == have && gamedata_04cfc0(id) == 1) {
             B_8C2EF514->f924 = 1;
@@ -1109,13 +1105,12 @@ void shop_050a08(Task *task)
             B_8C2EF514->f8c0[5] = 0;
         }
         task->update = shop_0507a0;
-    } else if (g_pad->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         se_play(130);
         task->update = shop_050d0c;
         return;
     }
 }
-/* NEAR: the else-if test of g_pad reloads &g_pad from a new pool word (open problem 1). */
 void shop_050bb4(Task *task)
 {
     int n;
@@ -1125,7 +1120,7 @@ void shop_050bb4(Task *task)
     shop_04fc94(8);
     shop_04e800(D_8C08B354[2], 0, 0, 0);
     shop_04f50c(1);
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         if (B_8C2EF514->f8c0[4] == 0) {
             t = 16;
         } else {
@@ -1142,14 +1137,13 @@ void shop_050bb4(Task *task)
             se_play(131);
         }
         return;
-    } else if (g_pad->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         se_play(130);
         shop_04e99a(task, shop_load);
         return;
     }
 }
-/* NEAR: the else-if test of g_pad reloads the pool address (open problem 1); the bsr to
- * shop_04fd80 is a jsr in the original (out of bsr range once the earlier NEARs are fixed). */
+/* shop_04fd80 is called with jsr: more than 4 KB away. */
 void shop_050d0c(Task *task)
 {
     int id;
@@ -1173,12 +1167,12 @@ void shop_050d0c(Task *task)
     if (type >= 10 && type <= 13) {
         shop_04faa0(9);
     }
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         se_play(129);
         task->update = shop_050a08;
         B_8C2EF514->f8c0[2] = 1;
         B_8C2EF514->f8c0[3] = 1;
-    } else if (g_pad->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         se_play(130);
         shop_04e99a(task, shop_050bb4);
         return;

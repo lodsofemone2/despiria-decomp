@@ -282,8 +282,7 @@ void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
 
 
 
-/* NEAR 10 here (entry register choice), MATCH as the first function of a file: a TU starts at
- * 0x8C063D0C (proposals/tu/menu3-batch2.md). */
+/* Heads its own file (NEAR 10 after its predecessor menu3_063c80, entry registers). */
 Task *party_menu_create(int *done)
 {
     Task *task;
@@ -302,8 +301,6 @@ Task *party_menu_create(int *done)
     return task;
 }
 
-/* NEAR 2: the 4 bytes after the pool (0x8C063DF0 rts; nop) are an empty function the split does
- * not list (proposals/tu/menu3-batch2.md); the C of 063db4 itself matches. */
 void menu3_063db4(Task *task)
 {
     int i;
@@ -370,8 +367,6 @@ int menu3_063f5c(void)
     }
     return v;
 }
-/* NEAR 11: one register at `if (B_8C2EF54C->sel[0] == 0)` (ROM evicts y's r2, ours x's r1; same
- * kind as 063b00), the rest is pool placement. Tried short/long/unsigned w, h; as file head. */
 void menu3_063f8c(void)
 {
     int pad;
@@ -555,8 +550,6 @@ void pad_064528(int item)
     draw_ascii_string_desc(buf, &desc);
 }
 
-/* NEAR 29: open problem 1 (g_pad variant), the `else if (g_pad->pressed & 2)` reload; MATCH
- * when that test names the pointer B_8C2EF608 (proposals/tu/menu3-batch2.md). */
 void pad_0645f8(Task *task)
 {
     int a;
@@ -582,7 +575,7 @@ void pad_0645f8(Task *task)
     menu_05890c(&B_8C2EF54C->sel[0], 3, 0, 1);
     cost = menu3_063f5c();
     pad_064224();
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         switch (B_8C2EF54C->sel[0]) {
         case 0:
             if (gamedata_04b6ec() == 1) {
@@ -608,7 +601,7 @@ void pad_0645f8(Task *task)
             }
             break;
         }
-    } else if (g_pad->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         menu3_063df4(task, menu3_063db4);
         B_8C2EF54C->f4c = -0.2f;
         se_play(0x82);
@@ -643,10 +636,10 @@ void pad_064800(Task *task)
     abil = mind->abilities;
     menu_draw_mind_card(16, mind, 0);
     menu_05ae08(15, abil);
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         se_play(0x81);
         task->update = pad_064a70;
-    } else if (g_pad->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         menu3_063df4(task, pad_0645f8);
         se_play(0x82);
     }

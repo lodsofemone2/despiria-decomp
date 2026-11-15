@@ -19,6 +19,11 @@
 #define PAD_LTRIG 0x10000
 #define PAD_RTRIG 0x20000
 
+/* PadState.saved: +0x04..+0x14 kept while input is suspended (pad_064f0c) */
+typedef struct PadSaved {
+    u32 held, f_008, pressed, f_010, repeat;
+} PadSaved;
+
 /* PadState: 0x5C bytes. pad.c pad_init/pad_read_port (2 ports, stride 0x5C at 8C2EF550); NOTES.md Pad */
 typedef struct PadState {
     /* 0x000 */ u32 flags;                       /* (c) bit 2 = input suspended (pad_064f0c), bit 1 = analog stick as d-pad (pad_read_port); asm 4 */
@@ -40,14 +45,26 @@ typedef struct PadState {
     /* 0x02C */ s16 f_02C;                       /* (b) st 2; sign? */
     /* 0x02E */ s16 f_02E;                       /* (b) st 2; sign? */
     /* 0x030 */ u16 f_030;                       /* (b) ld 3, st 3 */
-    /* 0x032 */ s16 f_032;                       /* (b) ld 1, st 1 */
+    /* 0x032 */ u16 f_032;                       /* (c) compared with f_030 unsigned without extu (pad_read_port); asm 2 */
     /* 0x034 */ u16 f_034;                       /* (b) ld 2, st 3 */
     /* 0x036 */ u8 unk_036[2];                   /* (-) */
     /* 0x038 */ u32 mask;                        /* (c) ANDed into the button words; -1 at init; asm 4 */
     /* 0x03C */ s32 f_03C;                       /* (b) ld 3, st 1 */
     /* 0x040 */ s32 f_040;                       /* (b) ld 3, st 2 */
-    /* 0x044 */ s32 f_044;                       /* (b) st 2 */
-    /* 0x048 */ u32 saved[5];                    /* (c) copy of +0x04..+0x14 while suspended (pad_064f0c); asm 4 */
+    /* 0x044 */ void *f_044;                     /* (b) ld 2, st 2 */
+    /* 0x048 */ PadSaved saved;                  /* (c) copy of +0x04..+0x14 while suspended (pad_064f0c); named fields, not an array: the ROM stores through `mov #72,r0; mov.l rN,@(r0,rB)` (pad_064f0c, pad_read_port); asm 4 */
 } PadState;
+
+/* The pad file's globals as ONE struct (8C2EF550..8C2EF610). Access the current pad as
+ * g_pad_work.cur: SHC reloads a struct member's pool address at every access, as the
+ * original does (menu3_0628dc, menu2_061cf8, game_frame, pad_0645f8 MATCH only this way); the
+ * plain `PadState *g_pad` of globals.h keeps the address in a register (docs/compiler.md). */
+typedef struct PadWork {
+    /* 0x000 */ PadState state[2];           /* 8C2EF550 g_pad_state */
+    /* 0x0B8 */ PadState *cur;               /* 8C2EF608 g_pad: the port read by the game */
+    /* 0x0BC */ s32 port_init;               /* 8C2EF60C g_pad_port_init: -1 = probe ports */
+} PadWork;
+
+extern PadWork g_pad_work;                   /* 8C2EF550 (alias of g_pad_state) */
 
 #endif /* DESPIRIA_PAD_H */

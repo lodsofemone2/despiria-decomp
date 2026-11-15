@@ -133,11 +133,9 @@ extern int D_8C08BAF0;
 extern int D_8C08BAF4;
 extern int D_8C08BAF8;
 extern int D_8C08BAFC;
-extern PadState *g_pad;
 extern int *B_8C386508;
 extern char *D_8C08BB00[];
 extern char *D_8C08BB0C[];
-extern PadState *g_pad;
 
 typedef struct TextDesc {
     float x, y, z;
@@ -421,7 +419,6 @@ Sint32 sys_066820(Sint32 drive, Sint32 op, Sint32 count, Uint32 max)
     d->op = op;
     return 0;
 }
-/* NEAR 2 = MATCH once symbols.txt names njPrintColor (0x8C0DCA5A, today njPrintSize+0xC) */
 void func_8c06685c(int x, int y, int drive)
 {
     VmuDrive *d;
@@ -477,10 +474,10 @@ void func_8c0669c8(void)
     int ox;
     int oy;
 
-    if (g_pad->pressed & PAD_RTRIG) {
+    if (g_pad_work.cur->pressed & PAD_RTRIG) {
         D_8C08BAFC -= 2;
     }
-    if (g_pad->pressed & PAD_LTRIG) {
+    if (g_pad_work.cur->pressed & PAD_LTRIG) {
         D_8C08BAFC += 2;
     }
     if (D_8C08BAFC < 4) {
@@ -489,14 +486,14 @@ void func_8c0669c8(void)
     if (D_8C08BAFC > 16) {
         D_8C08BAFC = 4;
     }
-    if (g_pad->repeat & PAD_LEFT) {
+    if (g_pad_work.cur->repeat & PAD_LEFT) {
         D_8C08BAF4--;
-    } else if (g_pad->repeat & PAD_RIGHT) {
+    } else if (g_pad_work.cur->repeat & PAD_RIGHT) {
         D_8C08BAF4++;
     }
-    if (g_pad->repeat & PAD_UP) {
+    if (g_pad_work.cur->repeat & PAD_UP) {
         D_8C08BAF8--;
-    } else if (g_pad->repeat & PAD_DOWN) {
+    } else if (g_pad_work.cur->repeat & PAD_DOWN) {
         D_8C08BAF8++;
     }
     if (D_8C08BAF4 < 0) {
@@ -511,7 +508,7 @@ void func_8c0669c8(void)
     if (D_8C08BAF8 >= 32) {
         D_8C08BAF8 = 31;
     }
-    if (g_pad->pressed & PAD_Y) {
+    if (g_pad_work.cur->pressed & PAD_Y) {
         D_8C08C9F0[D_8C08BAF8 * 48 + D_8C08BAF4] ^= 15;
     }
     ox = 64 / D_8C08BAFC;
@@ -593,7 +590,7 @@ void sys_066c78(Task *task)
             print_text_desc(D_8C08BB0C[i], &desc);
         }
     }
-    if (g_pad->pressed & PAD_START) {
+    if (g_pad_work.cur->pressed & PAD_START) {
         goto quit;
     }
     return;

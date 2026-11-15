@@ -45,7 +45,7 @@ extern f32 g_dennou_slide;                           /* 8C2EF528  decomp-notes-s
 extern f32 g_dennou_slide_speed;                     /* 8C2EF52C  decomp-notes-synth.md 1.3 */
 extern Menu2Work *g_menu2_work;                      /* 8C2EF53C  menu2_060750 */
 extern PadState g_pad_state[2];                      /* 8C2EF550  pad.c pad_read_port */
-extern PadState *g_pad;                              /* 8C2EF608  NOTES.md Pad */
+extern PadState *g_pad;                              /* 8C2EF608  NOTES.md Pad; C: use g_pad_work.cur (pad.h) */
 extern s32 g_pad_port_init;                          /* 8C2EF60C  pad.c pad_read (-1 = probe ports) */
 extern s32 g_file_ring_head;                         /* 8C2EF620  file.c file_load_afs (wraps at 0x20) */
 extern FileRequest g_file_ring[32];                  /* 8C2EF628  NOTES.md Files */

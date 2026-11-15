@@ -133,11 +133,9 @@ extern int D_8C08BAF0;
 extern int D_8C08BAF4;
 extern int D_8C08BAF8;
 extern int D_8C08BAFC;
-extern PadState *g_pad;
 extern int *B_8C386508;
 extern char *D_8C08BB00[];
 extern char *D_8C08BB0C[];
-extern PadState *g_pad;
 
 typedef struct TextDesc {
     float x, y, z;

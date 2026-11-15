@@ -187,7 +187,7 @@ void sound_06fd9c(void)
         rect.y1 = y + h + 12;
         draw_rect_4color(&rect, z - 2, col, col, col, col);
         draw_window_frame_inset(&rect, style, z - 1, -1);
-        if (g_pad->pressed & 0x060E) {
+        if (g_pad_work.cur->pressed & 0x060E) {
             B_8C555C78 = 0;
         }
         pad_064f0c();

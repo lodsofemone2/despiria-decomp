@@ -605,7 +605,6 @@ void movie_0728e4(int idx)
         mv->f48 = 0;
     }
 }
-extern PadState *g_pad;
 void mwExecMainServer(void);
 
 /* movie_service + movie_072a86: byte-identical; movie_072a86 (0x8C072A86, 46 bytes) is a hidden
@@ -618,7 +617,7 @@ int movie_service(void)
 
     for (i = 0; i < 2; i++) {
         mv = &B_8C6F3628[i];
-        if ((g_pad->pressed & 8) && i == 0) {
+        if ((g_pad_work.cur->pressed & 8) && i == 0) {
             movie_0725d2(i);
         }
         if (mv->ply != 0) {
@@ -686,10 +685,10 @@ void movie_072ab4(void)
 }
 void movie_072ac0(void)
 {
-    if (g_pad->held & 0x40) {
+    if (g_pad_work.cur->held & 0x40) {
         D_8C08C514.ry += 2.0f;
     }
-    if (g_pad->held & 0x80) {
+    if (g_pad_work.cur->held & 0x80) {
         D_8C08C514.ry -= 2.0f;
     }
     if (D_8C08C514.ry >= 360.0f) {
@@ -697,11 +696,11 @@ void movie_072ac0(void)
     } else if (D_8C08C514.ry < 0.0f) {
         D_8C08C514.ry += 360.0f;
     }
-    if (g_pad->held & 0x10000) {
-        if (g_pad->held & 0x10) {
+    if (g_pad_work.cur->held & 0x10000) {
+        if (g_pad_work.cur->held & 0x10) {
             D_8C08C514.dist -= 0.5f;
         }
-        if (g_pad->held & 0x20) {
+        if (g_pad_work.cur->held & 0x20) {
             D_8C08C514.dist += 0.5f;
         }
         if (D_8C08C514.dist > 60.0f) {
@@ -710,10 +709,10 @@ void movie_072ac0(void)
             D_8C08C514.dist = 15.0f;
         }
     } else {
-        if (g_pad->held & 0x10) {
+        if (g_pad_work.cur->held & 0x10) {
             D_8C08C514.rx -= 2.0f;
         }
-        if (g_pad->held & 0x20) {
+        if (g_pad_work.cur->held & 0x20) {
             D_8C08C514.rx += 2.0f;
         }
         if (D_8C08C514.rx > 60.0f) {

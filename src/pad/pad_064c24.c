@@ -3,7 +3,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: pad_064c24 */
+/* link: all */
 
 
 #include "types.h"
@@ -147,7 +147,7 @@ typedef struct PadInfo {
     char *name;                  /* 0x24 */
     void *info;                  /* 0x28 */
     s32 f2c;                     /* 0x2C */
-    s32 f30;                     /* 0x30 */
+    void *f30;                   /* 0x30: PDS_PERIPHERAL.info */
 } PadInfo;         /* PDD_PORT_A0, PDD_PORT_B0 */
 extern u8 B_8C2EDF90;            /* button config: one byte per action, 9 bytes */
 extern u8 B_8C2EDF91;
@@ -293,56 +293,55 @@ void pad_064c24(void)
     unsigned int i;
 
     for (i = 0; i < 2; i++) {
-        g_pad_state[i].flags = 2;
-        g_pad_state[i].held = 0;
-        g_pad_state[i].f_008 = 0;
-        g_pad_state[i].pressed = 0;
-        g_pad_state[i].f_010 = 0;
-        g_pad_state[i].repeat = 0;
-        g_pad_state[i].f_018 = 0;
-        g_pad_state[i].f_01A = 0;
-        g_pad_state[i].f_01C = 0;
-        g_pad_state[i].f_01E = 0;
-        g_pad_state[i].f_020 = 0;
-        g_pad_state[i].f_022 = 0;
-        g_pad_state[i].f_024 = 0;
-        g_pad_state[i].f_026 = 0;
-        g_pad_state[i].f_028 = 0;
-        g_pad_state[i].f_02A = 0;
-        g_pad_state[i].f_02C = 0;
-        g_pad_state[i].f_02E = 0;
-        g_pad_state[i].f_030 = 0;
-        g_pad_state[i].f_032 = 14;
-        g_pad_state[i].f_034 = 0;
-        g_pad_state[i].mask = -1;
-        g_pad_state[i].f_03C = 0;
-        g_pad_state[i].f_040 = 0;
-        g_pad_state[i].f_044 = 0;
+        g_pad_work.state[i].flags = 2;
+        g_pad_work.state[i].held = 0;
+        g_pad_work.state[i].f_008 = 0;
+        g_pad_work.state[i].pressed = 0;
+        g_pad_work.state[i].f_010 = 0;
+        g_pad_work.state[i].repeat = 0;
+        g_pad_work.state[i].f_018 = 0;
+        g_pad_work.state[i].f_01A = 0;
+        g_pad_work.state[i].f_01C = 0;
+        g_pad_work.state[i].f_01E = 0;
+        g_pad_work.state[i].f_020 = 0;
+        g_pad_work.state[i].f_022 = 0;
+        g_pad_work.state[i].f_024 = 0;
+        g_pad_work.state[i].f_026 = 0;
+        g_pad_work.state[i].f_028 = 0;
+        g_pad_work.state[i].f_02A = 0;
+        g_pad_work.state[i].f_02C = 0;
+        g_pad_work.state[i].f_02E = 0;
+        g_pad_work.state[i].f_030 = 0;
+        g_pad_work.state[i].f_032 = 14;
+        g_pad_work.state[i].f_034 = 0;
+        g_pad_work.state[i].mask = -1;
+        g_pad_work.state[i].f_03C = 0;
+        g_pad_work.state[i].f_040 = 0;
+        g_pad_work.state[i].f_044 = 0;
     }
-    g_pad = g_pad_state;
-    g_pad_port_init = -1;
+    g_pad_work.cur = g_pad_work.state;
+    g_pad_work.port_init = -1;
 }
 
-/* NEAR 2: the hidden empty function at 0x8C064EC0 (proposals/tu/menu3-batch2.md). */
 void pad_read(void)
 {
     unsigned int i;
     int init;
     int *info;
 
-    init = g_pad_port_init;
+    init = g_pad_work.port_init;
     if (init < 0) {
         for (i = 0; i < 2; i++) {
             info = pdGetPeripheralInfo(D_8C08B9C8[i]);
             if (*info == 1) {
-                g_pad_port_init = i;
-                g_pad = &g_pad_state[i];
+                g_pad_work.port_init = i;
+                g_pad_work.cur = &g_pad_work.state[i];
                 break;
             }
         }
     }
-    g_pad_port_init = 0;
-    g_pad = g_pad_state;
+    g_pad_work.port_init = 0;
+    g_pad_work.cur = g_pad_work.state;
     for (i = 0; i < 2; i++) {
         pad_read_port(i);
     }
@@ -353,29 +352,28 @@ void pad_064ec0(void)
 
 int pad_064ec4(int port)
 {
-    if (g_pad_state[port].f_044 == 0) {
+    if (g_pad_work.state[port].f_044 == 0) {
         return 0;
     }
-    if (*(int *)g_pad_state[port].f_044 != 1) {
+    if (*(int *)g_pad_work.state[port].f_044 != 1) {
         return 0;
     }
     return 1;
 }
 
-/* NEAR 8: PadState.saved as an array (pad.h) instead of named fields, see pad_read_port. */
 void pad_064f0c(void)
 {
     PadState *p;
 
-    p = g_pad;
+    p = g_pad_work.cur;
     if (p->flags & 4) {
         return;
     }
-    p->saved[0] = p->held;
-    p->saved[1] = p->f_008;
-    p->saved[2] = p->pressed;
-    p->saved[3] = p->f_010;
-    p->saved[4] = p->repeat;
+    p->saved.held = p->held;
+    p->saved.f_008 = p->f_008;
+    p->saved.pressed = p->pressed;
+    p->saved.f_010 = p->f_010;
+    p->saved.repeat = p->repeat;
     p->flags |= 4;
     p->held = 0;
     p->f_008 = 0;
@@ -383,7 +381,7 @@ void pad_064f0c(void)
     p->f_010 = 0;
     p->repeat = 0;
 }
-/* NEAR 36: only the `p->held = p->saved[0]` .. block: with the u32 saved[5] array of pad.h our
+/* saved: named fields (PadSaved) as the ROM stores them, not a u32[5] array: with the array our
  * SHC computes p + 72 first; the ROM's named-field form (proposals/tu/menu3-batch2.md). */
 void pad_read_port(int port)
 {
@@ -393,7 +391,7 @@ void pad_read_port(int port)
     u32 mask;
     u32 rep;
 
-    p = &g_pad_state[port];
+    p = &g_pad_work.state[port];
     info = pdGetPeripheral(D_8C08B9C8[port]);
     p->f_044 = info->f30;
     mask = p->mask;
@@ -405,11 +403,11 @@ void pad_read_port(int port)
     p->f_02E = p->f_02A;
     p->f_03C = p->f_040;
     if (p->flags & 4) {
-        p->held = p->saved[0];
-        p->f_008 = p->saved[1];
-        p->pressed = p->saved[2];
-        p->f_010 = p->saved[3];
-        p->repeat = p->saved[4];
+        p->held = p->saved.held;
+        p->f_008 = p->saved.f_008;
+        p->pressed = p->saved.pressed;
+        p->f_010 = p->saved.f_010;
+        p->repeat = p->saved.repeat;
         p->flags ^= 4;
     }
     if (p->flags & 2) {
@@ -449,7 +447,7 @@ void pad_read_port(int port)
         }
         if (p->f_034 > 0) {
             p->f_034--;
-        } else if (p->f_030 > (u16)p->f_032) {  /* f_032 is u16, see proposals */
+        } else if (p->f_030 > p->f_032) {
             rep = p->f_040;
             p->f_034 = 1;
         }

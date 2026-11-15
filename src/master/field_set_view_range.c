@@ -99,12 +99,6 @@ typedef struct FieldObj {
     int f60;                    /* 0x60 */
 } FieldObj;
 
-/* pad globals: g_pad is the first member of a struct (address reloaded per access) */
-typedef struct PadGlobals {
-    PadState *cur;              /* 0x00 8C2EF608 g_pad */
-    int port_init;              /* 0x04 8C2EF60C g_pad_port_init */
-} PadGlobals;
-extern PadGlobals B_8C2EF608;
 
 /* sprite draw request (sprite_draw), 0xAC bytes */
 typedef struct SpriteDraw {
@@ -715,30 +709,30 @@ void field_st_idle(Task *task)
         return;
     }
     work->turn_frames++;
-    if (B_8C2EF608.cur->pressed & 2) {
+    if (g_pad_work.cur->pressed & 2) {
         task->update = field_st_main;
         se_play(10);
         return;
     }
-    if (B_8C2EF608.cur->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         work->state = 3;
         work->q.f1A = 0;
         return;
     }
-    if (B_8C2EF608.cur->pressed & 0x400) {
+    if (g_pad_work.cur->pressed & 0x400) {
         work->state = 3;
         work->q.f1A = 1;
         return;
     }
     field_draw_cursor(work, 1.0f);
-    if (B_8C2EF608.cur->repeat & 0x40) {
+    if (g_pad_work.cur->repeat & 0x40) {
         work->f1C = movie_072e0e(work->q.hits, work->q.cur, -1);
         if (work->f1C != work->q.cur) {
             work->zoom = 0.0f;
             task->update = field_draw_hotspot;
             se_play(11);
         }
-    } else if (B_8C2EF608.cur->repeat & 0x80) {
+    } else if (g_pad_work.cur->repeat & 0x80) {
         work->f1C = movie_072e0e(work->q.hits, work->q.cur, 1);
         if (work->f1C != work->q.cur) {
             work->zoom = 0.0f;
@@ -790,13 +784,13 @@ void field_st_main(Task *task)
         work->state = 0;
     }
     if (work->state == 0) {
-        if (B_8C2EF608.cur->pressed & 0x200) {
+        if (g_pad_work.cur->pressed & 0x200) {
             se_play(0x81);
             menu_create(work);
             work->state = 4;
             return;
         }
-        if (B_8C2EF608.cur->pressed & 8) {
+        if (g_pad_work.cur->pressed & 8) {
             se_play(0x81);
             menu3_0632e0(work);
             work->state = 4;
@@ -813,7 +807,7 @@ void field_st_main(Task *task)
         int stick;
         int mag;
 
-        stick = B_8C2EF608.cur->f_020;
+        stick = g_pad_work.cur->f_020;
         mag = abs(stick);
         if (mag > 127) {
             mag = 127;
@@ -823,20 +817,20 @@ void field_st_main(Task *task)
             if (stick < 0) {
                 speed *= -1.0f;
             }
-            if (B_8C2EF608.cur->held & 0x10000) {
+            if (g_pad_work.cur->held & 0x10000) {
                 speed *= 2.0f;
             }
-            if (B_8C2EF608.cur->held & 2) {
+            if (g_pad_work.cur->held & 2) {
                 speed *= 0.5f;
             }
         } else {
-            if (B_8C2EF608.cur->held & 0x40) {
+            if (g_pad_work.cur->held & 0x40) {
                 speed = -8.0f;
             }
-            if (B_8C2EF608.cur->held & 0x80) {
+            if (g_pad_work.cur->held & 0x80) {
                 speed = 8.0f;
             }
-            if (B_8C2EF608.cur->held & 0x10000) {
+            if (g_pad_work.cur->held & 0x10000) {
                 speed *= 2.0f;
             }
         }
@@ -894,14 +888,14 @@ void field_st_main(Task *task)
             break;
         }
     }
-    if (B_8C2EF608.cur->pressed & 2) {
+    if (g_pad_work.cur->pressed & 2) {
         work->state = 3;
         work->q.f1A = 2;
         return;
     }
-    if (B_8C2EF608.cur->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         field_find_hotspot(task);
-    } else if ((B_8C2EF608.cur->pressed & 0x400) && work->f30 == 0) {
+    } else if ((g_pad_work.cur->pressed & 0x400) && work->f30 == 0) {
         float ang;
 
         ang = task->rot.y * 1344.0f / 1680.0f + 672.0f;
@@ -1281,7 +1275,7 @@ void title_update(Task *task)
     case 2:
         break;
     case 3:
-        if ((B_8C2EF608.cur->held & 0x10) && (B_8C2EF608.cur->held & 0x20)) {
+        if ((g_pad_work.cur->held & 0x10) && (g_pad_work.cur->held & 0x20)) {
             movie_play_afs(0, 14, 1, D_8C079338);
         } else {
             movie_play_afs(0, 14, 4, D_8C079344);
@@ -1293,7 +1287,7 @@ void title_update(Task *task)
         break;
     case 4:
         if (movie_is_playing(0) == 2) {
-            if (B_8C2EF608.cur->pressed & 0x60E) {
+            if (g_pad_work.cur->pressed & 0x60E) {
                 task->user_int = 5;
                 B_8C2EDFAC->fade = 0.0f;
             }
@@ -1330,7 +1324,7 @@ void title_update(Task *task)
         col = ((int)(njCos((float)(B_8C555CE8 * 6) * 65536.0f / 360.0f) * 63.0f) + 180) << 24 | 0xB0B0B0;
         sprite_create_child_a(26, 3, x, y, z + 1, col);
         sprite_create_child_a(26, 9, 444.0f, 424.0f, z + 1, 0xFFFFFFFF);
-        if ((B_8C2EF608.cur->pressed & 8) && (B_8C2EF608.cur->held & 0x606) != 0x606) {
+        if ((g_pad_work.cur->pressed & 8) && (g_pad_work.cur->held & 0x606) != 0x606) {
             se_play(53);
             B_8C555CFC &= ~2;
             task->user_int = 10;
@@ -1363,7 +1357,7 @@ void title_update(Task *task)
         n = 3;
         menu_05890c(&B_8C2EDFAC->menu[0], 3, 0, n - 1);
         field_04a1a8();
-        if ((B_8C2EF608.cur->pressed & 8) || (B_8C2EF608.cur->pressed & 4)) {
+        if ((g_pad_work.cur->pressed & 8) || (g_pad_work.cur->pressed & 4)) {
             switch (B_8C2EDFAC->menu[0]) {
             case 0:
                 se_play(44);
@@ -1382,7 +1376,7 @@ void title_update(Task *task)
                 task->update = title_04af84;
                 break;
             }
-        } else if (B_8C2EF608.cur->pressed & 2) {
+        } else if (g_pad_work.cur->pressed & 2) {
             task->user_int = 8;
             B_8C555CFC |= 2;
         }
@@ -1519,7 +1513,7 @@ void title_04af84(Task *task)
     }
     field_04a1a8();
     title_04acc4();
-    if (B_8C2EF608.cur->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         switch (B_8C2EDFAC->menu[1]) {
         case 3:
             break;
@@ -1537,7 +1531,7 @@ void title_04af84(Task *task)
             task->update = title_04b0c8;
             break;
         }
-    } else if (B_8C2EF608.cur->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         syCfgGetSoundMode(&mode);
         if (mode == 0) {
             if (B_8C2EDF68.f10 == 0) {
@@ -1556,7 +1550,7 @@ void title_04b0c8(Task *task)
     int lw;
     int pad;
 
-    if (B_8C2EF608.cur->pressed & 2) {
+    if (g_pad_work.cur->pressed & 2) {
         se_play(0x82);
         task->update = title_04af84;
         field_04a14c(1);
@@ -1642,7 +1636,7 @@ void title_04b32c(Task *task)
         B_8C2EDFAC->f20[3] = 0;
     }
     if (movie_is_playing(0) == 0) {
-        if (B_8C2EF608.cur->pressed & 4) {
+        if (g_pad_work.cur->pressed & 4) {
             name = B_8C2EDFAC->menu[2] * 3 + 13;
             v = B_8C2EDFAC->menu[2] * 2 + 2;
             str = B_8C2F0428[v][B_8C2EDFAC->f20[3]];
@@ -1654,7 +1648,7 @@ void title_04b32c(Task *task)
             }
             movie_07257e(0, 0);
             movie_07271c(0, 1);
-        } else if (B_8C2EF608.cur->pressed & 2) {
+        } else if (g_pad_work.cur->pressed & 2) {
             task->update = title_04af84;
             field_04a14c(1);
         }

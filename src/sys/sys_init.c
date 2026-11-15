@@ -3,6 +3,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
+/* link: all */
 
 #include "types.h"
 #include "globals.h"
@@ -180,14 +181,11 @@ void game_init(void)
     game_reset_init();
     return;
 }
-/* NEAR 29: the inner condition reloads &g_pad from the pool in the original (ours reuses
- * r3); the rest is the 2-byte knock-on (pool offsets). Tried && (33), != 0, 8 & x,
- * g_pad[0]., (*g_pad)., a PadState *[] alias. */
 s32 game_frame(void)
 {
     pad_read();
-    if ((g_pad->held & 0x606) == 0x606) {
-        if (g_pad->pressed & 8) {
+    if ((g_pad_work.cur->held & 0x606) == 0x606) {
+        if (g_pad_work.cur->pressed & 8) {
             g_soft_reset = 1;
         }
     }

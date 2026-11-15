@@ -88,7 +88,6 @@ extern char D_8C079CF4[];         /* "Lv %2d" */
 extern char D_8C079CFC[];         /* "SAVE" */
 extern char D_8C079D04[];         /* "LOAD" */
 extern int B_8C2EF538;
-extern PadState *g_pad;
 extern SlPos D_8C08B8E8[];        /* header position */
 extern float D_8C08B8F4;
 extern char D_8C079D0C[];
@@ -617,7 +616,7 @@ void saveload_05f97c(Task *task)
     drive = saveload_05ed04();
     master_048194(drive);
     if (sys_06710a(drive) == 0) {
-        if (g_pad->pressed & 4) {
+        if (g_pad_work.cur->pressed & 4) {
             if (sys_0670e8(drive) == 1) {
                 se_play(0x81);
                 save_write(drive);
@@ -639,7 +638,7 @@ void saveload_05f97c(Task *task)
             return;
         }
     }
-    if (g_pad->pressed & 2) {
+    if (g_pad_work.cur->pressed & 2) {
         se_play(0x82);
         task->user_int = 1;
         task_kill(task);
@@ -729,7 +728,7 @@ void saveload_05fdd4(Task *task)
     saveload_05f464(x, y);
     if (B_8C2EF534->flash > 0) {
         B_8C2EF534->flash--;
-    } else if (g_pad->pressed & 0x60E) {
+    } else if (g_pad_work.cur->pressed & 0x60E) {
         saveload_05ea6c(task, saveload_05f97c);
         se_play(0x81);
     }
@@ -818,7 +817,7 @@ void saveload_06004c(Task *task)
     saveload_draw_header(x, y);
     y += 88;
     saveload_05f464(x, y);
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         D_8C08B8A4[11] = B_8C2EF534->cursor + '0';
         switch (B_8C2EF534->status[B_8C2EF534->cursor]) {
         case 3:
@@ -841,7 +840,7 @@ void saveload_06004c(Task *task)
             task->update = save_overwrite_prompt;
             break;
         }
-    } else if (g_pad->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         se_play(0x82);
         saveload_05ea6c(task, saveload_05f97c);
     }
@@ -928,9 +927,6 @@ void saveload_060368(Task *task)
         }
     }
 }
-/* NEAR 17: in the `else if (g_pad->pressed & 2)` branch the original reloads &g_pad from a new
- * pool word (r2), ours reuses r3 from the first test; the rest is pool offsets. Same pattern in
- * saveload_06004c. Tried: else { if }, g_pad[0], explicit != 0. */
 void save_check_file(Task *task)
 {
     int x;
@@ -959,7 +955,7 @@ void save_check_file(Task *task)
     saveload_draw_header(x, y);
     y += 88;
     saveload_05f464(x, y);
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         D_8C08B8A4[11] = B_8C2EF534->cursor + '0';
         st = B_8C2EF534->status[B_8C2EF534->cursor];
         if (st == 1) {
@@ -974,7 +970,7 @@ void save_check_file(Task *task)
             sound_06ff2a(19);
             se_play(0x83);
         }
-    } else if (g_pad->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         se_play(0x82);
         saveload_05ea6c(task, saveload_05f97c);
     }

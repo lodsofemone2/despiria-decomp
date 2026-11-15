@@ -483,7 +483,8 @@ def apply_names(root, funcs, data_labels, bss):
     prim_at = {n: s for s, e, n, m in out}
     prim_at.update({v: a for a, v in dn.items()})
     for b in labels:
-        prim_at.setdefault(('D_%08X' if b in data_labels else 'B_%08X') % b, b)
+        if b not in dn:              # a named label's primary name is its data name
+            prim_at.setdefault(('D_%08X' if b in data_labels else 'B_%08X') % b, b)
     byaddr = {v: k for k, v in prim_at.items()}
     for r in (csv.DictReader(l for l in open(p) if not l.startswith('#')) if os.path.exists(p) else []):
         sym = r['symbol'].strip()

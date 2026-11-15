@@ -119,7 +119,7 @@ void draw_dialog_box(int n, int arg1)
     pri = -5;
     color = 0xD0020202;
     style = 1;
-    if (g_pad->held & 0x400) {
+    if (g_pad_work.cur->held & 0x400) {
         B_8C6F35C0 = 1;
         pad_064f0c();
     } else {

@@ -784,7 +784,7 @@ void field_047924(Task *task)
     case 1:
         f = 1.0f;
         w->v[3]++;
-        if (w->v[3] >= w->v[1] || (w->v[4] == 1.0f && (g_pad->pressed & 0x60E))) {
+        if (w->v[3] >= w->v[1] || (w->v[4] == 1.0f && (g_pad_work.cur->pressed & 0x60E))) {
             w->v[3] = w->v[2];
             w->step = 2;
         }
@@ -840,7 +840,7 @@ void field_047b56(Task *task)
     switch (w->step) {
     case 0:
         if (movie_is_playing(id) == 2) {
-            if (g_pad->pressed & 0x60E) {
+            if (g_pad_work.cur->pressed & 0x60E) {
                 w->step = 1;
             }
         } else if (movie_is_playing(id) == 0) {
@@ -876,13 +876,13 @@ void func_8c047c68(Task *task)
 
     o = task->obj;
     d = 0.0f;
-    if (g_pad->held & 0x10) {
+    if (g_pad_work.cur->held & 0x10) {
         d = 10.0f;
     }
-    if (g_pad->held & 0x20) {
+    if (g_pad_work.cur->held & 0x20) {
         d = -10.0f;
     }
-    if (g_pad->held & 0x10000) {
+    if (g_pad_work.cur->held & 0x10000) {
         d *= 10.0f;
     }
     o->f_A0 += d;

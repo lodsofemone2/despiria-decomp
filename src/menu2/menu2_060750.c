@@ -107,7 +107,6 @@ extern char *D_8C08B8FC[];
 extern char *D_8C08B900[];
 extern unsigned int B_8C555CE8;   /* frame counter */
 #include "pad.h"
-extern PadState *g_pad;
 int file_load_done(int handle);
 int gamedata_04dfa4(int id);
 void menu_058c4c(int *handle, int *buf, int file, int a);
@@ -360,7 +359,7 @@ void menu2_060cb8(int item)
                 }
                 desc.x = x;
                 desc.y = y;
-                if ((g_pad->pressed & 4) && g_menu2_work->timer != 0) {
+                if ((g_pad_work.cur->pressed & 4) && g_menu2_work->timer != 0) {
                     g_menu2_work->timer = 999;
                 }
                 if (g_menu2_work->timer++ > 999) {
@@ -559,7 +558,7 @@ void menu2_0615b8(Task *task)
     menu_05890c(&g_menu2_work->sel[0], 3, 0, n - 1);
     menu2_060904(25);
     if (task->user_int != 0) {
-        if (g_pad->pressed & 4) {
+        if (g_pad_work.cur->pressed & 4) {
             g_menu2_work->load = 0;
             g_menu2_work->sel[1] = 0;
             g_menu2_work->top[1] = 0;
@@ -591,7 +590,7 @@ void menu2_0615b8(Task *task)
                 break;
             }
             se_play(0x81);
-        } else if (g_pad->pressed & 2) {
+        } else if (g_pad_work.cur->pressed & 2) {
             menu2_0607fe(task, menu2_0607c4);
             se_play(0x82);
         }
@@ -611,9 +610,9 @@ void menu2_06185c(Task *task)
     if (g_menu2_work->scroll == 0) {
         if (menu_0589e4(&g_menu2_work->sel[1], &g_menu2_work->top[1], 32, 16, 0, 14, 0,
                         g_menu2_work->count - 1) == 0) {
-            if (g_pad->repeat & 0x80) {
+            if (g_pad_work.cur->repeat & 0x80) {
                 g_menu2_work->scroll = 15;
-            } else if (g_pad->repeat & 0x40) {
+            } else if (g_pad_work.cur->repeat & 0x40) {
                 g_menu2_work->scroll = -15;
             }
         }
@@ -655,7 +654,7 @@ void menu2_06185c(Task *task)
     }
     if (gamedata_04df68(n)) {
         if (gamedata_04dfc2(n)) {
-            if (g_pad->pressed & 4) {
+            if (g_pad_work.cur->pressed & 4) {
                 se_play(0x81);
                 gamedata_04dfe0(n);
                 g_menu2_work->timer = 0;
@@ -667,7 +666,7 @@ void menu2_06185c(Task *task)
     if (g_menu2_work->sel[0] == 0) {
         menu2_060f30(32);
     }
-    if ((g_pad->pressed & 2) && g_menu2_work->scroll == 0) {
+    if ((g_pad_work.cur->pressed & 2) && g_menu2_work->scroll == 0) {
         if (g_menu2_work->sel[0] == 0) {
             B_8C2EDF86 = g_menu2_work->sel[1];
             B_8C2EDF84 = g_menu2_work->top[1];
@@ -706,7 +705,7 @@ void menu2_061b44(Task *task)
     } else {
         id = g_menu2_work->items[id].id;
     }
-    if (g_pad->pressed & 0x204) {
+    if (g_pad_work.cur->pressed & 0x204) {
         if (gamedata_04c7c8(id) == 0) {
             se_play(0x83);
             return;
@@ -718,14 +717,13 @@ void menu2_061b44(Task *task)
         task->update = menu2_061cf8;
         return;
     }
-    if (g_pad->pressed & 2) {
+    if (g_pad_work.cur->pressed & 2) {
         menu2_0607fe(task, menu2_0615b8);
         se_play(0x82);
     }
 }
-/* NEAR: only open problem 1 (g_pad variant): the ROM reloads &g_pad from the pool for
- * `y = g_pad->f_022` right after `x = g_pad->f_020` and in each `else if (g_pad->...)` (three
- * places); ours keeps the address register. Tried (&g_pad->f_020)[1], volatile g_pad. */
+/* g_pad as the struct member g_pad_work.cur: the ROM reloads its pool word between the two
+ * statements (compiler.md, struct-member globals). */
 void menu2_061cf8(Task *task)
 {
     int x;
@@ -758,19 +756,19 @@ void menu2_061cf8(Task *task)
         }
     }
     model = g_menu2_work->model;
-    x = g_pad->f_020;
-    y = g_pad->f_022;
+    x = g_pad_work.cur->f_020;
+    y = g_pad_work.cur->f_022;
     if (abs(x) <= 2) {
-        if (g_pad->held & 0x80) {
+        if (g_pad_work.cur->held & 0x80) {
             x = 50;
-        } else if (g_pad->held & 0x40) {
+        } else if (g_pad_work.cur->held & 0x40) {
             x = -50;
         }
     }
     if (abs(y) <= 2) {
-        if (g_pad->held & 0x10) {
+        if (g_pad_work.cur->held & 0x10) {
             y = -50;
-        } else if (g_pad->held & 0x20) {
+        } else if (g_pad_work.cur->held & 0x20) {
             y = 50;
         }
     }
@@ -784,7 +782,7 @@ void menu2_061cf8(Task *task)
         }
     }
     if (abs(y) >= 30) {
-        if (g_pad->held & 0x10000) {
+        if (g_pad_work.cur->held & 0x10000) {
             g_menu2_work->dist += y / 40.0f;
             if (g_menu2_work->dist > 50.0f) {
                 g_menu2_work->dist = 50.0f;
@@ -803,10 +801,10 @@ void menu2_061cf8(Task *task)
         }
     }
     movie_072bfc(g_menu2_work->rot_y, g_menu2_work->rot_x, g_menu2_work->dist);
-    if (g_pad->pressed & 0x200) {
+    if (g_pad_work.cur->pressed & 0x200) {
         g_menu2_work->f9c0 ^= 1;
     }
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         M2Obj *obj;
 
         obj = model->obj;
@@ -817,7 +815,7 @@ void menu2_061cf8(Task *task)
             }
             model_set_motion(obj, D_8C079FB0[g_menu2_work->motion]);
         }
-    } else if (g_pad->pressed & 2) {
+    } else if (g_pad_work.cur->pressed & 2) {
         se_play(0x82);
         ((M2Obj *)g_menu2_work->model->obj)->show = 0;
         model_slot_free(0);

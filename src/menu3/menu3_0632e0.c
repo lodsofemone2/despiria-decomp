@@ -3,7 +3,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: menu3_063698 */
+/* link: menu3_0637dc */
 
 
 #include "types.h"
@@ -277,8 +277,7 @@ void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
 
 
 
-/* NEAR 16 here, MATCH as the first function of a file: a TU starts at 0x8C0632E0
- * (proposals/tu/menu3-batch2.md). */
+/* Heads its own file (NEAR 16 after its predecessor menu3_063204, entry registers). */
 Task *menu3_0632e0(int *done)
 {
     Task *task;
@@ -425,9 +424,6 @@ void menu3_063698(int item)
     }
     menu3_0633b4(item);
 }
-/* NEAR 21: open problem 1 (g_pad variant): the `else if (g_pad->pressed & 10)` test reloads &g_pad
- * from a second pool word in the ROM. Reproduced (EQUIV) only by naming g_pad differently in
- * that test (B_8C2EF608), see proposals/tu/menu3-batch2.md; not kept. */
 void menu3_0637dc(Task *task)
 {
     int n;
@@ -437,7 +433,7 @@ void menu3_0637dc(Task *task)
     menu3_0633d8(23);
     menu3_0635c8();
     menu_058490();
-    if (g_pad->pressed & 4) {
+    if (g_pad_work.cur->pressed & 4) {
         switch (B_8C2EF548->cursor) {
         case 4:
             task->update = menu3_0638dc;
@@ -458,7 +454,7 @@ void menu3_0637dc(Task *task)
             return;
         }
         se_play(0x81);
-    } else if (g_pad->pressed & 10) {
+    } else if (g_pad_work.cur->pressed & 10) {
         se_play(0x82);
         task_kill(task);
     }
@@ -531,7 +527,7 @@ void menu3_0638dc(Task *task)
     B_8C2EDF98 = k0;
     menu_058490();
     menu3_063698(24);
-    if (g_pad->pressed & 2) {
+    if (g_pad_work.cur->pressed & 2) {
         se_play(0x82);
         task->update = menu3_0637dc;
     }

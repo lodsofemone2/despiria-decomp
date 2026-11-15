@@ -102,7 +102,8 @@ STRUCTS = [
       names={0x00: ('flags', 'u32', C, 'bit 2 = input suspended (pad_064f0c), bit 1 = analog stick as d-pad (pad_read_port)'),
              0x04: ('held', 'u32', T), 0x0C: ('pressed', 'u32', T), 0x14: ('repeat', 'u32', T),
              0x38: ('mask', 'u32', C, 'ANDed into the button words; -1 at init'),
-             0x48: ('saved', 'u32[5]', C, 'copy of +0x04..+0x14 while suspended (pad_064f0c)')}),
+             0x32: ('f_032', 'u16', C, 'compared with f_030 unsigned without extu (pad_read_port)'),
+             0x48: ('saved', 'PadSaved', C, 'copy of +0x04..+0x14 while suspended (pad_064f0c); named fields, not an array: the ROM stores through `mov #72,r0; mov.l rN,@(r0,rB)` (pad_064f0c, pad_read_port)')}),
  dict(name='FileRequest', size=0x70, header='file.h', arrays=[(0x8C2EF628, 0x70, 32)],
       evidence='NOTES.md (ring of 32 at 8C2EF628); file.c file_load_name/file_load_afs/file_open',
       names={0x00: ('handle', 'void *', C, 'GD file handle (file_open)'), 0x08: ('state', 's32', C, '1 queued, 3 done (file_load_done)'),
@@ -176,7 +177,7 @@ STRUCTS = [
 ]
 
 # ---------------------------------------------------------------- collect accesses per struct
-TYPESZ = {'u8': 1, 's8': 1, 'char': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4, 'Vec3f': 12}
+TYPESZ = {'u8': 1, 's8': 1, 'char': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4, 'Vec3f': 12, 'PadSaved': 20}
 
 def ctype_size(t):
     m = re.match(r'^(.*?)\[(\d+)\]$', t)
@@ -319,7 +320,9 @@ HDR_INTRO = {
  'pad.h': ('Controller state (pad module). Button bits from NOTES.md.',
            ['#define PAD_B     0x0002', '#define PAD_A     0x0004', '#define PAD_START 0x0008', '#define PAD_UP    0x0010',
             '#define PAD_DOWN  0x0020', '#define PAD_LEFT  0x0040', '#define PAD_RIGHT 0x0080', '#define PAD_Y     0x0200',
-            '#define PAD_X     0x0400', '#define PAD_LTRIG 0x10000', '#define PAD_RTRIG 0x20000']),
+            '#define PAD_X     0x0400', '#define PAD_LTRIG 0x10000', '#define PAD_RTRIG 0x20000', '',
+            '/* PadState.saved: +0x04..+0x14 kept while input is suspended (pad_064f0c) */',
+            'typedef struct PadSaved {', '    u32 held, f_008, pressed, f_010, repeat;', '} PadSaved;']),
  'file.h': ('Asynchronous file loader (file module): 32-entry request ring.', []),
  'slots.h': ('Texture slots (59) and model slots (15).', ['#define TEX_SLOT_COUNT 59', '#define MODEL_SLOT_COUNT 15']),
  'script.h': ('SC01 script VM context (script / battle_ai modules).', ['#define SCRIPT_CTX_COUNT 5', '#define SCRIPT_CTX_BATTLE_AI 999']),
@@ -329,6 +332,22 @@ HDR_INTRO = {
  'menu.h': ('Menu / Mind synthesis / shop task work areas.', []),
 }
 HDR_DEPS = {'task.h': [], 'battle.h': [], 'menu.h': ['task.h'], 'field.h': [], 'script.h': []}
+
+# lines appended to a header after its generated structs (structs built from them)
+HDR_TRAILER = {
+ 'pad.h': ['/* The pad file\'s globals as ONE struct (8C2EF550..8C2EF610). Access the current pad as',
+           ' * g_pad_work.cur: SHC reloads a struct member\'s pool address at every access, as the',
+           ' * original does (menu3_0628dc, menu2_061cf8, game_frame, pad_0645f8 MATCH only this way); the',
+           ' * plain `PadState *g_pad` of globals.h keeps the address in a register (docs/compiler.md). */',
+           'typedef struct PadWork {',
+           '    /* 0x000 */ PadState state[2];           /* 8C2EF550 g_pad_state */',
+           '    /* 0x0B8 */ PadState *cur;               /* 8C2EF608 g_pad: the port read by the game */',
+           '    /* 0x0BC */ s32 port_init;               /* 8C2EF60C g_pad_port_init: -1 = probe ports */',
+           '} PadWork;',
+           '',
+           'extern PadWork g_pad_work;                   /* 8C2EF550 (alias of g_pad_state) */'],
+}
+
 
 def emit_headers(results):
     inc = os.path.join(ROOT, 'include')
@@ -374,6 +393,9 @@ def emit_headers(results):
                 L.append('%-48s /* %s%s */' % (txt, cm, (' ' + note) if note else ''))
             L.append('};' if fwd else '} %s;' % spec['name'])
             L.append('')
+        if hdr in HDR_TRAILER:
+            L.extend(HDR_TRAILER[hdr])
+            L.append('')
         L.append('#endif /* %s */' % guard)
         L.append('')
         open(os.path.join(inc, hdr), 'w').write('\n'.join(L))
@@ -381,7 +403,7 @@ def emit_headers(results):
 # ---------------------------------------------------------------- data symbols
 SEM_GLOBALS = {
  0x8C08C408: ('g_task_list', 'Task *', 'NOTES.md task system'),
- 0x8C2EF608: ('g_pad', 'PadState *', 'NOTES.md Pad'),
+ 0x8C2EF608: ('g_pad', 'PadState *', 'NOTES.md Pad; C: use g_pad_work.cur (pad.h)'),
  0x8C2EF550: ('g_pad_state', 'PadState[2]', 'pad.c pad_read_port'),
  0x8C2EF60C: ('g_pad_port_init', 's32', 'pad.c pad_read (-1 = probe ports)'),
  0x8C2EF628: ('g_file_ring', 'FileRequest[32]', 'NOTES.md Files'),

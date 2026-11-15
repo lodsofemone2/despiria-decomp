@@ -99,12 +99,6 @@ typedef struct FieldObj {
     int f60;                    /* 0x60 */
 } FieldObj;
 
-/* pad globals: g_pad is the first member of a struct (address reloaded per access) */
-typedef struct PadGlobals {
-    PadState *cur;              /* 0x00 8C2EF608 g_pad */
-    int port_init;              /* 0x04 8C2EF60C g_pad_port_init */
-} PadGlobals;
-extern PadGlobals B_8C2EF608;
 
 /* sprite draw request (sprite_draw), 0xAC bytes */
 typedef struct SpriteDraw {

@@ -3,7 +3,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: menu3_062884 */
+/* link: all */
 
 
 #include "types.h"
@@ -446,9 +446,6 @@ void menu3_062884(Task *task)
     }
     menu3_062740();
 }
-/* NEAR 63: open problem 1 (game_frame variant): in the `else if (g_pad->pressed & 2)` branch the
- * ROM reloads &g_pad from a new pool word and B_8C2EF540 into r0 after `task->update = ...`; ours
- * keeps both tracked (r3/r2). Tried: else { if }. Everything before matches. */
 void menu3_0628dc(Task *task)
 {
     int box;
@@ -472,19 +469,19 @@ void menu3_0628dc(Task *task)
 
             step = 0.01f;
             lim = 0.5f;
-            if (g_pad->held & 0x10000) {
+            if (g_pad_work.cur->held & 0x10000) {
                 step *= 2.0f;
             }
-            if (g_pad->held & 0x40) {
+            if (g_pad_work.cur->held & 0x40) {
                 B_8C2EF540->uv_to.u0 -= step;
             }
-            if (g_pad->held & 0x80) {
+            if (g_pad_work.cur->held & 0x80) {
                 B_8C2EF540->uv_to.u0 += step;
             }
-            if (g_pad->held & 0x10) {
+            if (g_pad_work.cur->held & 0x10) {
                 B_8C2EF540->uv_to.v0 -= step;
             }
-            if (g_pad->held & 0x20) {
+            if (g_pad_work.cur->held & 0x20) {
                 B_8C2EF540->uv_to.v0 += step;
             }
             if (B_8C2EF540->uv_to.u0 < 0.0f) {
@@ -503,7 +500,7 @@ void menu3_0628dc(Task *task)
             B_8C2EF540->uv_to.u1 = B_8C2EF540->uv_to.u0 + 0.5f;
             B_8C2EF540->uv_to.v1 = B_8C2EF540->uv_to.v0 + 0.375f;
         }
-        if (g_pad->pressed & 4) {
+        if (g_pad_work.cur->pressed & 4) {
             se_play(0x81);
             if (B_8C2EF540->zoom == 1.0f) {
                 M3Pos pos;
@@ -537,7 +534,7 @@ void menu3_0628dc(Task *task)
             } else {
                 B_8C2EF540->speed = -0.125f;
             }
-        } else if (g_pad->pressed & 2) {
+        } else if (g_pad_work.cur->pressed & 2) {
             if (B_8C2EF540->zoom == 1.0f) {
                 task->update = menu3_062884;
                 ((SpriteObj *)B_8C2EF540->cursor->obj)->show = 0;
@@ -706,7 +703,7 @@ void menu3_063204(Task *task)
     obj = task->obj;
     ((SpriteObj *)task->obj)->show = 1;
     if (work->f14 == 0) {
-        if (g_pad->pressed & 6) {
+        if (g_pad_work.cur->pressed & 6) {
             for (i = 0; i < 4; i++) {
                 if (work->text[i]) {
                     work->text[i]->user_int = 2;
