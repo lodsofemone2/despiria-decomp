@@ -485,6 +485,7 @@ typedef struct MvCam {
     float rx;                /* 0x0C */
     float ry;                /* 0x10 */
     float dist;              /* 0x14 */
+    float fov;               /* 0x18 */
 } MvCam;
 
 extern MvCam D_8C08C514;
@@ -560,8 +561,60 @@ void movie_072c7c(void)
     movie_072bfc(0.0f, 0.0f, 30.0f);
     movie_072c3c(0.0f, 0.0f, 0.0f);
 }
-void movie_072ca0(void) { } /* STUB 0x8C072CA0 280 bytes */
-void movie_072db8(void) { } /* STUB 0x8C072DB8 86 bytes */
+typedef struct MvPoint3 {
+    float x, y, z;
+} MvPoint3;
+
+extern int movie_b_8C555CA0;
+void njInitCamera(void *cam);
+void njUnitMatrix(float *m);
+void njRotateXYZ(float *m, int ax, int ay, int az);
+void njCalcPoint(float *m, MvPoint3 *ps, MvPoint3 *pd);
+void njTranslateCameraPosition(void *cam, float x, float y, float z);
+void njPointCameraInterest(void *cam, float x, float y, float z);
+void njSetCameraAngle(void *cam, int ang);
+void njSetCamera(void *cam);
+
+/* NEAR (layout only): instructions identical; the original dumps the last literal pool right
+ * after this function, ours defers it to the first `bra` of movie_072db8. Cause not found. */
+void movie_072ca0(void)
+{
+    MvCam *cam;
+    MvPoint3 unused;
+    float mtx[16];
+    MvPoint3 v;
+    MvPoint3 p;
+
+    cam = &D_8C08C514;
+    njInitCamera(&movie_b_8C555CA0);
+    njUnitMatrix(mtx);
+    njRotateXYZ(mtx, (int)(cam->rx * 65536.0f / 360.0f), (int)(cam->ry * 65536.0f / 360.0f), 0);
+    v.x = v.y = 0.0f;
+    v.z = cam->dist;
+    njCalcPoint(mtx, &v, &p);
+    njTranslateCameraPosition(&movie_b_8C555CA0, p.x, p.y, p.z);
+    njPointCameraInterest(&movie_b_8C555CA0, cam->px, cam->py, cam->pz);
+    njSetCameraAngle(&movie_b_8C555CA0, (int)(cam->fov * 65536.0f / 360.0f));
+    njSetCamera(&movie_b_8C555CA0);
+}
+int movie_072db8(unsigned int *list)
+{
+    int n;
+    int base;
+
+    n = 0;
+    base = (int)list;
+    for (;; n++, list++) {
+        if (*list > 0xFFFFFF) {
+            if (*list != 0xFFFFFFFF) {
+                break;
+            }
+        } else {
+            *list += base;
+        }
+    }
+    return n;
+}
 void movie_072e0e(void) { } /* STUB 0x8C072E0E 112 bytes */
 void movie_072e7e(void) { } /* STUB 0x8C072E7E 54 bytes */
 void movie_072eb4(void) { } /* STUB 0x8C072EB4 236 bytes */
