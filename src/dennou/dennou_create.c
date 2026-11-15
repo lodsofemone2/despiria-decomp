@@ -2015,7 +2015,116 @@ void menu_05bda4(int item)
     menu_059724(item);
 }
 
-void menu_05beb4(void) { } /* STUB 0x8C05BEB4 1616 bytes */
+void menu_05beb4(int item, int active)
+{
+    PlayerStatus *st;
+    int x;
+    int y;
+    int i;
+    int itemid;
+    int unused0;
+    int kind;
+    int id;
+    int w;
+    int zero;
+    int unused1;
+    float scale;
+    char buf[8];
+    int unused2;
+    TextDesc desc1;
+    int unused3;
+    TextDesc desc2;
+    MRect rect;
+
+    st = &menu_b_8C2EDFB0;
+    itemid = g_menu_work->items[g_menu_work->scroll[1]].id;
+    kind = util_074190(itemid);
+    menu_05861c(item, &x, &y);
+    x += 12;
+    y += 12;
+    y += (6 - st->mem_size) * 24;
+    scale = 0.8f;
+    zero = 0;
+    w = scale * 168.0f;
+    if (active) {
+        if (kind == 2 || kind == 3) {
+            if (kind == 3) {
+                menu_058c00(x, y, w, 24);
+            }
+            for (i = 0; i < menu_b_8C2EDFB0.mem_size; i++) {
+                menu_058c00(x, (i + 1) * 24 + y, w, 24);
+            }
+        } else {
+            menu_058c00(x, g_menu_work->cursor[9] * 24 + y, w, 24);
+        }
+    }
+    desc1.x = x;
+    desc1.y = y;
+    desc1.z = -20.0f;
+    desc1.flags = 1;
+    desc1.color = -1;
+    desc2.x = x + w + 64;
+    desc2.y = y;
+    desc2.z = -20.0f;
+    desc2.flags = 5;
+    desc2.color = -1;
+    if (active) {
+        for (i = 0; i < menu_b_8C2EDFB0.mem_size + 1; i++) {
+            if (g_menu_work->use[i].id >= 0) {
+                rect.x0 = desc1.x;
+                rect.y0 = desc1.y + i * 24;
+                rect.x1 = desc1.x + scale * 168.0f;
+                rect.y1 = desc1.y + (i + 1) * 24;
+                draw_sprite_rect(&rect, desc1.z, 0xFF505050);
+            }
+        }
+    }
+    if (menu_b_8C2EDFB0.flags) {
+        desc1.color = 0xFFFF6666;
+    } else {
+        desc1.color = -1;
+    }
+    text_render_desc(D_8C08B480[5], &desc1, scale);
+    menu_058d4c(x + w, y + 8, -20.0f, (float)st->exp / gamedata_04d200(), 3);
+    sprintf(buf, "%3d", st->exp);
+    desc2.x = x + w + 72;
+    desc2.y = y;
+    draw_string_small(buf, &desc2);
+    sprintf(buf, "%3d", gamedata_04d200());
+    desc2.x = x + w + 96;
+    desc2.y = y + 12;
+    draw_string_small(buf, &desc2);
+    y += 24;
+    desc1.y = y;
+    for (i = 0; i < menu_b_8C2EDFB0.mem_size; i++) {
+        id = menu_b_8C2EDFB0.roster[i];
+        if (id >= 0) {
+            if (gamedata_04c6f0(id) == 1) {
+                desc1.color = 0xFFFF6666;
+            } else {
+                desc1.color = -1;
+            }
+            text_render_desc(util_0743ca(st->minds[id].id), &desc1, scale);
+            menu_058d4c(x + w, y + 2, -20.0f, gamedata_04c410(id), 1);
+            sprintf(buf, "%3d/%3d", st->minds[id].hp, st->minds[id].hp_max);
+            desc2.x = x + w + 48;
+            desc2.y = y - 2;
+            draw_string_small(buf, &desc2);
+            menu_058d90(x + w, y + 14, -20.0f, gamedata_04c44c(id), 1);
+            sprintf(buf, "%3d/%3d", st->minds[id].mp, st->minds[id].mp_max);
+            desc2.x = x + w + 48;
+            desc2.y = y + 10;
+            draw_string_small(buf, &desc2);
+        } else {
+            desc1.color = -1;
+            text_render_desc(D_8C08B480[17], &desc1, scale);
+        }
+        y += 24;
+        desc1.y = y;
+    }
+    menu_059724(item);
+}
+
 void menu_05c504(void) { } /* STUB 0x8C05C504 252 bytes */
 void menu_05c600(int item)
 {
