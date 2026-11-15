@@ -1263,8 +1263,45 @@ end:
         battle_03af3c(u->index);
     }
 }
-s32 battle_alua_create(s32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C01CC78 296 bytes */
-void battle_alua_update(Task * p0) { } /* STUB 0x8C01CDA0 8408 bytes */
+/* Alua's battle state (B_8C2EBA64) */
+typedef struct BtlAluaState {
+    s16   f0;
+    s16   f2;                    /* 0x02 */
+    s8    f4;                    /* 0x04 */
+} BtlAluaState;
+
+extern BtlAluaState B_8C2EBA64;
+
+void battle_alua_update(Task *t);
+
+Task *battle_alua_create(BtlUnit *u, Vec3f pos)
+{
+    Task *t;
+    BtlAluaState *st;
+    s32 unused;
+
+    st = &B_8C2EBA64;
+    if ((t = task_create(5, 0, battle_alua_update, 0, 7, 2, 3, 0)) == 0) {
+        return 0;
+    }
+    t->user_ptr = u;
+    t->pos.x = pos.x;
+    t->pos.y = pos.y;
+    t->pos.z = pos.z;
+    u->hud_alpha = 0;
+    u->hud_t = 0.0f;
+    battle_icons_setup(u);
+    battle_icons_hide(u);
+    u->state = 5;
+    u->icon_x = battle_d_8C08A5AC[u->index].x;
+    u->icon_y = battle_d_8C08A5AC[u->index].y;
+    u->f_118 = battle_d_8C08A5AC[u->index].z;
+    t->pos.z = -2.0f;
+    st->f4 = 4;
+    st->f2 = 70;
+    return t;
+}
+void battle_alua_update(Task *p0) { } /* STUB 0x8C01CDA0 8408 bytes */
 void battle_alua_draw_status(s32 p0, s32 p1, s32 p2, s8 p3, s16 * p4, s32 * p5, s32 p6) { } /* STUB 0x8C01EE78 2236 bytes */
 void battle_set_anim_speed(s32 p0, s32 p1) { } /* STUB 0x8C01F734 44 bytes */
 void battle_sprite_set_anim(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C01F760 84 bytes */
