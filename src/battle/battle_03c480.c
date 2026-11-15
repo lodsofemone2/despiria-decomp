@@ -460,7 +460,7 @@ extern s8 B_8C2EDD68;                    /* escape roll */
 extern s8 battle_b_8C2EDD69;
 extern s32 battle_b_8C2EDD6C;
 extern s32 B_8C2EBA30;
-extern s8 D_8C08A85B;
+extern s8 D_8C08A85B[];
 extern char *D_8C08AF9C[];               /* escape messages */
 extern s8 battle_b_8C2EDD60;             /* Mind cursor */
 extern s8 battle_b_8C2EDD61;
@@ -1827,10 +1827,11 @@ s32 battle_03f790(s8 sel)
     }
     return 0;
 }
-/* NEAR 29: pool placement fixed (D_8C08A85B is a signed char: no extu.b, which had moved the
- * dump); case 0 braced. Left: case 1 and case 2 start one register off (ROM: r0 first for the
- * D_8C08A85B load and the case-2 stores); tried braces on case 1/2 and on the one-line ifs,
- * nested else-if, `< 1`, comma stores, `+= 1`, explicit default. */
+/* NEAR 3: `B_8C2EBA30 = 0;` in case 1 takes r2/r3 where the ROM has r0/r2. Fixed so far:
+ * D_8C08A85B is a signed char read as an array element (no extu.b: that had moved the pool
+ * dump; the array form loads straight into r0), case 0 braced, `else` around the counter after
+ * the returning then-blocks of case 1. Tried for the last 3: BA30 as array/struct member, its
+ * type, comma/order of the two stores, `!= 0` tests, braces on case 1, dead breaks. */
 s32 battle_03f848(void)
 {
     void *work;
@@ -1867,7 +1868,7 @@ s32 battle_03f848(void)
         break;
     }
     case 1:
-        if (D_8C08A85B & 32) {
+        if (D_8C08A85B[0] & 32) {
             B_8C2EBA30 = 0;
             battle_b_8C2EDD64 = 100;
         }
@@ -1878,8 +1879,9 @@ s32 battle_03f848(void)
                 battle_b_8C2EDD69 = 0;
                 battle_b_8C2EDD6C = 0;
                 return 2;
+            } else {
+                battle_b_8C2EDD6C++;
             }
-            battle_b_8C2EDD6C++;
         } else if (B_8C2EDD68 < battle_b_8C2EDD64) {
             x = text_center_x(D_8C08AF9C[2], 0, 640, 24);
             print_text(D_8C08AF9C[2], x, 312, 1);
@@ -1898,8 +1900,9 @@ s32 battle_03f848(void)
                 battle_b_8C2EDD69 = 0;
                 battle_b_8C2EDD6C = 0;
                 return 2;
+            } else {
+                battle_b_8C2EDD6C++;
             }
-            battle_b_8C2EDD6C++;
         }
         break;
     case 2:
