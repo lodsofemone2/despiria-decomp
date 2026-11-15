@@ -1,7 +1,7 @@
 /* pad_065208.c -- translation unit pad_065208 (pad), 0x8C065208-0x8C0664B4, 33 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: pad_065208 */
+/* link: all */
 
 
 #include "types.h"
@@ -766,10 +766,6 @@ char *sys_0660c8(char *p)
     p += *(int *)p + 4;
     return p;
 }
-/* NEAR 2: `goto top; top:` gives the original's `bra next` at the top of the loop body
- * (same size, so the functions after it line up); left: `found` is loaded into r3, the
- * original r2. Also tried for the register: while(0) {}, if (1) {} else {}, for (; 0;) {},
- * `&&`, long found, !(found >= 0), a braced goto, `;`, `{}`, `if (1)`, do-while(0). */
 void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
 {
     NJS_TEXMEMLIST *t;
@@ -778,8 +774,10 @@ void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
 
     found = -1;
     for (i = 0; i < D_8C16B600; i++) {
-        goto top;
-    top:
+        if (0) {
+            found = -1; /* dead code (macro residue): gives the loop-top `bra next` and the
+                         * original's register for `found` */
+        }
         if (found < 0) {
             if (D_8C16B5FC[i].globalIndex == -1) {
                 found = i;
