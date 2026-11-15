@@ -43,7 +43,8 @@ typedef struct ShopDef {
 
 typedef struct ShopRect {
     short x, y, w, h;
-    short f08[4];
+    short x0, y0;            /* 0x08: slide-in start */
+    short f0c[2];
 } ShopRect;                  /* 0x10, shop_d_8C08B2A4[] */
 
 typedef struct ObjDrawWork {
@@ -92,6 +93,8 @@ int se_play(short);
 void sound_06efb0(short, int, int);
 void menu_059518(void *, int, int, float);
 void objdraw_04e800(int a, int b, int c, int d);
+void sprite_create_child_a(int a, int b, float x, float y, float z, int color);
+extern u32 menu_b_8C555CE8;
 void shop_04e99a(Task *task, TaskFunc next);
 void shop_04e9e4(Task *task);
 void shop_load(Task *task);
@@ -314,8 +317,44 @@ void shop_04eaa0(int i)
     v[3] = p->h;
     menu_059518(v, n, 0xC0020202, dennou_05824e());
 }
-void shop_04eafc(int shop, int *x, int *y) { } /* STUB 0x8C04EAFC 160 bytes */
-void shop_04eb9c(void) { } /* STUB 0x8C04EB9C 328 bytes */
+void shop_04eafc(int i, int *x, int *y)
+{
+    float f;
+
+    f = dennou_05824e();
+    *x = ((float)shop_d_8C08B2A4[i].x - shop_d_8C08B2A4[i].x0) * f + shop_d_8C08B2A4[i].x0;
+    *y = ((float)shop_d_8C08B2A4[i].y - shop_d_8C08B2A4[i].y0) * f + shop_d_8C08B2A4[i].y0;
+}
+void shop_04eb9c(int k)
+{
+    int unused0;
+    int x;
+    int y;
+    int z;
+    int spr;
+    int color;
+    int unused[4];
+
+    shop_04eafc(k, &x, &y);
+    z = -30;
+    color = (int)(njCos(NJM_DEG_ANG(menu_b_8C555CE8 * 6)) * 127.0f) + 128 << 24 | 0x00FFFFFF;
+    switch (k) {
+    case 3:
+        sprite_create_child_a(31, 31, x + 16, y, z + 1, color);
+        break;
+    case 4:
+        sprite_create_child_a(31, 28, x + 16, y + 8, z + 1, color);
+        break;
+    case 5:
+        if (B_8C2EF514->f8c0[0] == 0) {
+            spr = 30;
+        } else {
+            spr = 29;
+        }
+        sprite_create_child_a(31, spr, x + 8, y + 8, z + 1, color);
+        break;
+    }
+}
 void shop_04ece4(int shop) { } /* STUB 0x8C04ECE4 1196 bytes */
 void shop_04f190(void) { } /* STUB 0x8C04F190 132 bytes */
 void shop_04f214(void) { } /* STUB 0x8C04F214 112 bytes */
