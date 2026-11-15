@@ -131,6 +131,40 @@ typedef struct GdFlags {
 
 extern GdFlags g_story_flags;
 
+/* one party character record (62 bytes), menu_b_8C2EDFB0.chars[] */
+typedef struct GdChar {
+    short id;                    /* 0x00 */
+    short f02, f04, f06;
+    short hpmax;                 /* 0x08 */
+    short hp;                    /* 0x0A */
+    short mpmax;                 /* 0x0C */
+    short mp;                    /* 0x0E */
+    short f10[21];
+    short f3a;                   /* 0x3A */
+    short f3c;
+} GdChar;
+
+/* the game data (menu_b_8C2EDFB0), see src/gamedata */
+typedef struct GameData {
+    int f00;                     /* 0x00 */
+    short level;                 /* 0x04 */
+    short f06, f08, f0a, f0c;
+    short f0e;                   /* 0x0E */
+    short f10, f12;
+    unsigned int exp;            /* 0x14 */
+    int money;                   /* 0x18 */
+    short f1c, f1e, f20, f22;
+    unsigned char found[9];      /* 0x24 */
+    char pad2d;
+    unsigned short count;        /* 0x2E */
+    short party[6];              /* 0x30 */
+    short reserve[2];            /* 0x3C */
+    unsigned char dict[150];     /* 0x40 */
+    GdChar chars[66];            /* 0xD6 */
+} GameData;
+
+extern GameData menu_b_8C2EDFB0;
+
 /* message layouts (8 bytes), D_8C08BEC0 */
 typedef struct MsgLayout {
     short x;                     /* 0x00 */
@@ -197,6 +231,8 @@ extern int B_8C446DC4;           /* level-up done */
 extern int g_money;
 extern short gamedata_b_8C2EDFBE;
 extern char D_8C07A8B0[];        /* stat change format */
+extern int B_8C446DC8;           /* party menu result */
+extern int g_soft_reset;
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -298,6 +334,8 @@ extern PadGlobals B_8C2EF608;
 void task_kill(Task *task);
 Task *task_create(int prio, int size, int a, int b, int c, int d, int e, int f);
 void gd_var_set(int var, int value);
+int gamedata_04d200(void);
+Task *party_menu_create(int *result);
 void gd_money_add(int n);
 void gd_exp_add(int n);
 void gamedata_04c1a8(int a);
@@ -2385,12 +2423,87 @@ void sc_change_stat(Script *sc)
     sc->flags |= 2;
 }
 
-s32 ** sc_party_menu(void * p0) { return 0; } /* STUB 0x8C06C320 296 bytes */
-s32 ** sc_counter_op(void * p0) { return 0; } /* STUB 0x8C06C448 204 bytes */
-void sc_nopc8(void * p0) { } /* STUB 0x8C06C514 10 bytes */
-void sc_nopc9(void * p0) { } /* STUB 0x8C06C51E 10 bytes */
-void sc_nopca(void * p0) { } /* STUB 0x8C06C528 10 bytes */
-void sc_nopcb(void * p0) { } /* STUB 0x8C06C532 10 bytes */
+void sc_party_menu(Script *sc)
+{
+    int mode;
+    int i;
+    int c;
+    Task *t;
+
+    mode = sc->args[0];
+    if (mode == 0) {
+        menu_b_8C2EDFB0.f0e = gamedata_04d200();
+        menu_b_8C2EDFB0.f00 = 0;
+        for (i = 0; i < menu_b_8C2EDFB0.count; i++) {
+            if ((c = menu_b_8C2EDFB0.party[i]) >= 0 && menu_b_8C2EDFB0.chars[c].f3a == 0) {
+                menu_b_8C2EDFB0.chars[c].hp = menu_b_8C2EDFB0.chars[c].hpmax;
+                menu_b_8C2EDFB0.chars[c].mp = menu_b_8C2EDFB0.chars[c].mpmax;
+            }
+        }
+        return;
+    }
+    switch (sc->cmd_step) {
+    case 0:
+        t = party_menu_create(&B_8C446DC8);
+        sc->cmd_step = 1;
+        sc->flags |= 1;
+        break;
+    case 1:
+        if (B_8C446DC8) {
+            sc->flags ^= 1;
+        }
+    }
+    sc->flags |= 2;
+}
+
+void sc_counter_op(Script *sc)
+{
+    int i;
+    FieldWork *w;
+
+    switch (sc->args[0]) {
+    case 0:
+        menu_b_8C2EDFB0.count++;
+        break;
+    case 2:
+        w = B_8C2EDF68.field_task->work;
+        w->f30 = 3;
+        break;
+    case 1:
+        for (i = 0; i < 64; i++) {
+            g_story_flags.bits[i] = 0;
+        }
+        break;
+    case 3:
+        sc->var[9] = menu_b_8C2EDFB0.count;
+        break;
+    case 4:
+        g_soft_reset = 1;
+        break;
+    case 5:
+        for (i = 0; i < 64; i++) {
+            g_story_flags.bits[i] = 0xFFFF;
+        }
+        break;
+    }
+}
+
+void sc_nopc8(Script *sc)
+{
+}
+
+void sc_nopc9(Script *sc)
+{
+}
+
+void sc_nopca(Script *sc)
+{
+}
+
+void sc_nopcb(Script *sc)
+{
+}
+
 FxWork * script_06c53c(Task *t, int type) { return 0; } /* STUB 0x8C06C53C 156 bytes */
 void script_portrait_update(void * p0) { } /* STUB 0x8C06C5D8 280 bytes */
 void script_06c6f0(void) { } /* STUB 0x8C06C6F0 276 bytes */
