@@ -11,6 +11,10 @@
 #include "task.h"
 #include "field.h"
 
+typedef struct IRect {
+    int x0, y0, x1, y1;
+} IRect;
+
 typedef struct MasterWork {
     int active;                 /* 0x00: 0 -> back to master_st_field_init */
     int f04;                    /* 0x04 */
@@ -145,6 +149,7 @@ extern TitleWork *B_8C2EDFAC;
 extern unsigned int B_8C555CFC;
 extern int B_8C2EF3EC;
 extern char D_8C08D2A0[];
+extern char *D_8C08B218[];
 extern char D_8C079328[];
 extern char D_8C079330[];
 extern char D_8C079338[];
@@ -282,6 +287,8 @@ void draw_rect_4color(int *rect, float z, int c0, int c1, int c2, int c3);
 void field_04a05c(Task *task);
 void field_04a1a8(void);
 void title_04af84(Task *task);
+void menu_059338(IRect *rect, float z, int a, unsigned int color);
+void draw_ascii_string(char *s, int x, int y, int z, unsigned int color);
 void master_st_boot(Task *task);
 void master_st_field_init(Task *task);
 void master_st_field_load(Task *task);
@@ -1582,7 +1589,62 @@ void title_update(Task *task)
         ((FieldObj *)t2->obj)->f4C = njCos((float)(B_8C2EDFAC->frame * 3) * 65536.0f / 360.0f) * 0.15f + 0.35f;
     }
 }
-void title_04acc4(void) { } /* STUB 0x8C04ACC4 704 bytes */
+/* NEAR 28: register allocation only. From rect.y1 on the original reuses r3 (just used for w)
+ * where ours keeps it and takes r1/r0; later loads swap r2/r3. A Rect struct (instead of
+ * int[4]) fixed the y0 reuse. Tried: y1/x1 operand orders, statement order. Not a file-head
+ * effect (same result as the first function of a file). */
+void title_04acc4(void)
+{
+    int i;
+    int unused;
+    int x;
+    int y;
+    int w;
+    int h;
+    int z;
+    int n;
+    int dy;
+    int sel;
+    IRect rect;
+    unsigned int col[8];
+    unsigned int c1;
+    unsigned int c0;
+
+    n = 2;
+    dy = 20;
+    sel = B_8C2EDFAC->f10[0];
+    w = 300;
+    h = n * dy + 10;
+    x = 320 - w / 2;
+    y = 384 - h / 2;
+    z = -20;
+    rect.x0 = x;
+    rect.y0 = y;
+    rect.x1 = x + w;
+    rect.y1 = y + h;
+    menu_059338(&rect, z - 2, 1, 0xFF010101);
+    y += 2;
+    for (i = 0; i < 8; i++) {
+        col[i] = 0xFF505050;
+    }
+    col[sel] = ((int)(njCos((float)(B_8C555CE8 * 6) * 65536.0f / 360.0f) * 63.0f) + 192) << 24 | 0xFFFFFF;
+    sprite_create_child_a(26, 5, x, y, z + 1, col[0]);
+    sprite_create_child_a(26, 8, x + 80, y + dy, z + 1, col[1]);
+    if (B_8C2EDFAC->f1C) {
+        c1 = 0xFF505050;
+        c0 = 0xFFFFFFFF;
+    } else {
+        c1 = 0xFFFFFFFF;
+        c0 = 0xFF505050;
+    }
+    sprite_create_child_a(26, 6, x + 112, y, z, c1);
+    sprite_create_child_a(26, 7, x + 208, y, z, c0);
+    if (n > 2) {
+        for (i = 2; i < n; i++) {
+            draw_ascii_string(D_8C08B218[i], x, i * dy + y, z, col[i]);
+        }
+    }
+}
 void title_04af84(Task *task) { } /* STUB 0x8C04AF84 324 bytes */
 void title_04b0c8(void) { } /* STUB 0x8C04B0C8 372 bytes */
 void title_04b23c(void) { } /* STUB 0x8C04B23C 240 bytes */
