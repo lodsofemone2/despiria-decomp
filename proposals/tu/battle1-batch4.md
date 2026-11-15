@@ -43,3 +43,38 @@
   (`add #48,r15; lds.l pr; mov.l r8; rts`), i.e. a `return;` inside it, and battle_021f82 starts
   with a `bra` over a literal pool (an SHC dump point), not a prologue. So battle_enemy_update
   spans 0x8C01F848-0x8C022274; drop nop_21f78 and battle_021f82 as functions.
+
+## Findings for docs/compiler.md (batch 4)
+
+* **Nested ifs vs `&&` decide literal-pool dump points** (not only registers). Same
+  instructions, but SHC's size estimate differs: battle_mind_update was NEAR 72 with
+  `if (a && b && c)` and byte-identical with `if (a) { if (b) { if (c) ...` (two places);
+  battle_effect_update's two `se >= 0 && !played && wait-- <= 0` tests MATCH only fully nested.
+  A pool dump "earlier in the original" is the symptom; try nestings with a byte metric
+  (callees padded to their real distance) before calling it an open problem.
+* **`&&` keeps a compared constant's register live** for the next condition/body; a nested `if`
+  frees it (battle_slot_is_set `i < 3 && p->on[i] == 1`, tick_c `status & 0x100 && !f_030`).
+* **Empty else** `if (c) { ... } else { }` emits the `bra next; nop` empty dump point the
+  original has at the end of an if-body (battle_effect_spawn case 1).
+* Struct-member globals (re-fetched address) also for B_8C2EB9DC (AI message id) and
+  battle_b_8C2EBA54 (enemy speech window task) -- declared here as one-member structs.
+* `mova` vs integer-pool float constants is not a source difference: `mova` needs r0, so a float
+  constant is loaded through an integer pool word whenever r0 already holds the
+  `fmov @(r0,rN)` offset.
+
+## Prototypes / types (from matched C here)
+
+* `Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos, s16 se1,
+  s32 wait0, s32 wait1, s16 mode, s16 x)`.
+* `Task *battle_damage_popup(s32 value, u8 r, u8 g, u8 b, f32 scale, Vec3f pos, u8 a, s16 c,
+  s16 d, s16 e, s16 f, s16 idx)` (a `char a` turns the callers' `0xFF` into `mov #-1`).
+* `Task *battle_status_panel_create(s16 kind, BattleUnit *u, s16 a, s16 b, Vec3f pos, s16 c..h)`.
+* `BattleUnit *battle_unit_index(s32 slot)`, `Task *battle_get_unit_task(s32 slot)`,
+  `s16 battle_party_slot_unit(s16)`, `s16 battle_effect_tex_cache(s32)`, `s16 battle_slot_next(slots*)`,
+  `s32 battle_slot_is_set(slots*, char)`, `void battle_slot_set/clear(slots*, char)` with the
+  effect slots `{ char on[3]; char cur; }` at battle_b_8C2EBA5C (p->on[i] form: base first).
+* `s32 anim_frame_count(s32 tex_slot, s32 anim)`; `sprite_draw(SpriteDraw *, s32, Vec3f, Vec3f)` as
+  called from battle_draw_icon_row (the 2nd argument is passed in r5 here, not fr4).
+* BattleUnit: 0x0CE..0xD4 are four named fields (`&u->action_param2` is one constant),
+  0x134 `f32 icon_a[9]`, 0x158 `char icon_on[9]`, 0x190 `Task *ai_task`, 0x074 `char name[17]`,
+  stat_delta (0x4A) is a named field (`mov #74,r0; mov.w r2,@(r0,r1)`).
