@@ -2624,7 +2624,7 @@ void mind_special_show(Task *task)
         return;
     }
     if (B_8C2EF608.cur->pressed & 6) {
-        se_play(0x81);
+        se_play(0x82);
         ((ModelObj *)g_synth_work->mind_model_task->obj)->visible = 0;
         task_kill(g_synth_work->mind_model_task);
         model_slot_free(0);
