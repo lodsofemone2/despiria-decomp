@@ -784,9 +784,12 @@ void save_overwrite_prompt(Task *task)
         break;
     }
 }
-/* NEAR: the original has an empty pool-dump point (`bra next; nop`) right before the switch and
- * keeps r0 = &B_8C2EF534 across it; ours has none, so the pool lands later and the switch
- * registers rotate. Tried: default first/last, do-while(0), goto label. */
+/* NEAR 2 (was 102): the `bra next; nop` before the switch is a source construct here, an empty
+ * `while (0) { }` (an `if (1) { } else { }` or `goto sw; sw:` gives the same); braced bodies on
+ * cases 2 and 1 make cases 1 and 0 reload B_8C2EF534 as the original does. Left: the original
+ * keeps r0 = &B_8C2EF534 from the store across that bra (`mov.l @r0,r0`); every source form
+ * tried binds a label there, which ends SHC's register tracking (ours reloads into r2). Tried also
+ * `if (1) { store } else { }`, `for (; 0;) { }`. */
 void saveload_06004c(Task *task)
 {
     int x;
@@ -816,26 +819,31 @@ void saveload_06004c(Task *task)
     saveload_05f464(x, y);
     if (g_pad_work.cur->pressed & 4) {
         D_8C08B8A4[11] = B_8C2EF534->cursor + '0';
+        while (0) {
+        }
         switch (B_8C2EF534->status[B_8C2EF534->cursor]) {
         case 3:
             se_play(0x83);
             break;
-        case 2:
+        case 2: {
             sound_06ff2a(13);
             se_play(0x83);
             break;
-        case 1:
+        }
+        case 1: {
             B_8C2EF534->choice = 1;
             se_play(0x81);
             saveload_05ecde(3);
             task->update = save_overwrite_prompt;
             break;
-        case 0:
+        }
+        case 0: {
             B_8C2EF534->choice = 0;
             se_play(0x81);
             saveload_05ecde(4);
             task->update = save_overwrite_prompt;
             break;
+        }
         }
     } else if (g_pad_work.cur->pressed & 2) {
         se_play(0x82);
