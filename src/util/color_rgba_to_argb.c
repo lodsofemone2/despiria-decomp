@@ -1,7 +1,7 @@
 /* color_rgba_to_argb.c -- translation unit color_rgba_to_argb (util), 0x8C072FF8-0x8C073E6C, 27 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: util_073780 */
+/* link: all */
 
 #include "types.h"
 
@@ -270,12 +270,11 @@ typedef struct Pos16 {
     short y;
 } Pos16;
 
-/* NEAR 2: in `pos->y = 480 + y` the original loads the 480 pool constant before y; every
- * operand order / cast tried loads y first. */
+/* x, y are long (s32): with an int y, `480 + y` loads y before the 480 pool constant. */
 void util_0737c0(int mode, Pos16 *pos)
 {
-    int x;
-    int y;
+    s32 x;
+    s32 y;;
 
     x = pos->x;
     y = pos->y;
