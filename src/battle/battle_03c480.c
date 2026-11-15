@@ -335,6 +335,8 @@ typedef struct BtlLetter {
     f32  sx, sy;                 /* 0x24 */
 } BtlLetter;
 extern s32 g_soft_reset;
+extern s8 B_8C2EDF44;
+extern char *battle_d_8C08AFFC[];          /* command names */
 
 /* fade work of the battle task */
 typedef struct BtlFade {
@@ -558,7 +560,7 @@ s16 battle_0440a8(s16 id, s16 mode);
 s16 battle_03c00c(BattleUnit *u, s32 kind);
 f32 battle_03a340(s16 n, s16 max, s32 width);
 s32 battle_044058(BattleUnit *u, s8 sel);
-void battle_044614(s32 x, s32 y, s32 w, s32 h, s32 sel);
+void battle_044614(s16 x, s16 y, s16 w, s16 h, s16 sel);
 s32 battle_faint_check(BattleUnit *u);
 void battle_045928(BattleUnit *u);
 void battle_0453d8(BattleUnit *u);
@@ -3200,7 +3202,73 @@ u32 battle_044560(BattleUnit *u)
     }
     return r;
 }
-void battle_044614(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C044614 1144 bytes */
+void battle_044614(s16 x, s16 y, s16 w, s16 h, s16 sel)
+{
+    s32 i;
+    BtlRect r;
+
+    for (i = 0; i < 6; i++) {
+        if (i == sel) {
+            if (i == 1) {
+                if (g_battle_units[0].status & 0x100) {
+                    print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFF808080);
+                } else if (battle_b_8C2EDBA0) {
+                    B_8C2EDF44 = 0;
+                    if (B_8C2EDF44) {
+                        print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFF800000);
+                    } else {
+                        print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFFF0F0F0);
+                    }
+                } else {
+                    print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFFF0F0F0);
+                }
+            } else if (i == 2) {
+                if (g_battle_units[0].status & 0x100) {
+                    print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFF808080);
+                } else if (battle_b_8C2EDBA0) {
+                    B_8C2EDF44 = 0;
+                    if (B_8C2EDF44) {
+                        print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFF800000);
+                    } else {
+                        print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFFF0F0F0);
+                    }
+                } else {
+                    print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFFF0F0F0);
+                }
+            } else {
+                if (battle_b_8C2EDBA0) {
+                    B_8C2EDF44 = 0;
+                    if (B_8C2EDF44) {
+                        print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFF800000);
+                    } else {
+                        print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFFF0F0F0);
+                    }
+                } else {
+                    print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFFF0F0F0);
+                }
+            }
+        } else {
+            if (i == 1) {
+                if (g_battle_units[0].status & 0x100) {
+                    print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFF800000);
+                } else {
+                    print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFFFF6464);
+                }
+            } else if (i == 2) {
+                if (g_battle_units[0].status & 0x100) {
+                    print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFF800000);
+                } else {
+                    print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFFFF6464);
+                }
+            } else {
+                print_text_small((unsigned short *)battle_d_8C08AFFC[i], x, i * 32 + y, 1, 0xFFFF6464);
+            }
+        }
+    }
+    r.x0 = x, r.y0 = y, r.x1 = x + w, r.y1 = y + h;
+    draw_rect_4color(&r, battle_d_8C08AD64[0].z, 0x80000000, 0x80000000, 0x20404040, 0x20404040);
+    battle_03b29c(0, 0);
+}
 s16 battle_044a8c(s32 item) { return 0; } /* STUB 0x8C044A8C 640 bytes */
 void battle_044d0c(s32 kind) { } /* STUB 0x8C044D0C 232 bytes */
 s16 battle_044df4(s32 party, s32 lv, s32 a, s8 *kind) { return 0; } /* STUB 0x8C044DF4 328 bytes */
