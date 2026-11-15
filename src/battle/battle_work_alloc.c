@@ -2224,7 +2224,6 @@ void gamedata_04d31a(s16 *equip, GdStats *base, GdStats *out);
 char *strcpy(char *, const char *);
 void battle_03372c(BattleUnit *u);
 extern Vec3f D_8C08A738[6];                    /* default party/enemy positions */
-extern char D_8C078E98[];                      /* Alua's name */
 extern s16 g_alua_level;                       /* 8C2EDFB4 */
 extern s32 menu3_b_8C2EDFC4;                   /* 8C2EDFC4 exp */
 extern u32 B_8C2EDFB0;                         /* 8C2EDFB0 status flags */
@@ -2256,7 +2255,7 @@ void battle_load_party(void)
     gamedata_04d10a(equip);
     gamedata_04d31a(equip, &base, &total);
     unit = g_battle_units;
-    strcpy(unit->name, D_8C078E98);
+    strcpy(unit->name, "\x83\x41\x83\x8B\x81\x5B\x83\x41"); /* "Alua" (SJIS katakana) */
     unit->rank = g_alua_level;
     unit->exp = menu3_b_8C2EDFC4;
     unit->hp_max = total.hp;
@@ -3127,9 +3126,393 @@ int battle_032ae0(int n, char *buf)
     }
     return 0;
 }
-s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode) { return 0; } /* STUB 0x8C032BA8 876 bytes */
-s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode) { return 0; } /* STUB 0x8C032F14 876 bytes */
-s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode) { return 0; } /* STUB 0x8C033280 900 bytes */
+/* NEAR 12: only the `case 4: if (units[pos] != 0)` test differs in some of the four loops (the ROM
+ * builds &units[pos] in r1 and loads into r1, ours uses r2); same source in the loops that match.
+ * Tried `if (units[pos])`, `!dir` (fixed the wrap tests), int/short pos, while loops. */
+s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode)
+{
+    s32 n;
+    s32 pos;
+    char ids[6] = { 0, 1, 2, 3, 4, 5 };
+    char units[6] = { 4, 3, 5, 1, 0, 2 };
+
+    if (side == 0) {
+        pos = cur;
+        n = 0;
+        if (!dir) {
+            for (; n < 3; n++) {
+                if (pos > 5) {
+                    pos = 3;
+                }
+                if (g_battle_units[units[pos]].hp > 0) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos++;
+            }
+        } else {
+            for (; n < 3; n++) {
+                if (pos < 3) {
+                    pos = 5;
+                }
+                if (g_battle_units[units[pos]].hp > 0) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos--;
+            }
+        }
+    } else {
+        pos = cur;
+        n = 0;
+        if (!dir) {
+            for (; n < 3; n++) {
+                if (pos > 2) {
+                    pos = 0;
+                }
+                if (g_battle_units[units[pos]].hp > 0) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos++;
+            }
+        } else {
+            for (; n < 3; n++) {
+                if (pos < 0) {
+                    pos = 2;
+                }
+                if (g_battle_units[units[pos]].hp > 0) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos--;
+            }
+        }
+    }
+    return -1;
+}
+/* NEAR 24: only the `case 4: if (units[pos] != 0)` test differs in some of the four loops (the ROM
+ * builds &units[pos] in r1 and loads into r1, ours uses r2); same source in the loops that match.
+ * Tried `if (units[pos])`, `!dir` (fixed the wrap tests), int/short pos, while loops. */
+s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
+{
+    s32 n;
+    s32 pos;
+    char ids[6] = { 0, 1, 2, 3, 4, 5 };
+    char units[6] = { 4, 3, 5, 1, 0, 2 };
+
+    if (side == 0) {
+        pos = cur;
+        n = 0;
+        if (!dir) {
+            for (; n < 3; n++) {
+                if (pos > 5) {
+                    pos = 3;
+                }
+                if (g_battle_units[units[pos]].f_0BA == 1) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos++;
+            }
+        } else {
+            for (; n < 3; n++) {
+                if (pos < 3) {
+                    pos = 5;
+                }
+                if (g_battle_units[units[pos]].f_0BA == 1) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos--;
+            }
+        }
+    } else {
+        pos = cur;
+        n = 0;
+        if (!dir) {
+            for (; n < 3; n++) {
+                if (pos > 2) {
+                    pos = 0;
+                }
+                if (g_battle_units[units[pos]].f_0BA == 1) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos++;
+            }
+        } else {
+            for (; n < 3; n++) {
+                if (pos < 0) {
+                    pos = 2;
+                }
+                if (g_battle_units[units[pos]].f_0BA == 1) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos--;
+            }
+        }
+    }
+    return -1;
+}
+/* NEAR 18: only the `case 4: if (units[pos] != 0)` test differs in some of the four loops (the ROM
+ * builds &units[pos] in r1 and loads into r1, ours uses r2); same source in the loops that match.
+ * Tried `if (units[pos])`, `!dir` (fixed the wrap tests), int/short pos, while loops. */
+s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
+{
+    s32 n;
+    s32 pos;
+    char ids[6] = { 0, 1, 2, 3, 4, 5 };
+    char units[6] = { 4, 3, 5, 1, 0, 2 };
+
+    if (side == 0) {
+        pos = cur;
+        n = 0;
+        if (!dir) {
+            for (; n < 3; n++) {
+                if (pos > 5) {
+                    pos = 3;
+                }
+                if ((g_battle_units[units[pos]].status & 1) && (g_battle_units[units[pos]].f_0BA & 1)) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos++;
+            }
+        } else {
+            for (; n < 3; n++) {
+                if (pos < 3) {
+                    pos = 5;
+                }
+                if (g_battle_units[units[pos]].status & 1) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos--;
+            }
+        }
+    } else {
+        pos = cur;
+        n = 0;
+        if (!dir) {
+            for (; n < 3; n++) {
+                if (pos > 2) {
+                    pos = 0;
+                }
+                if (g_battle_units[units[pos]].status & 1) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos++;
+            }
+        } else {
+            for (; n < 3; n++) {
+                if (pos < 0) {
+                    pos = 2;
+                }
+                if (g_battle_units[units[pos]].status & 1) {
+                    switch (mode) {
+                    case 0:
+                    case 2:
+                    case 1:
+                    case 3:
+                    case 6:
+                        return ids[pos];
+                    case 4:
+                        if (units[pos] != 0) {
+                            return ids[pos];
+                        }
+                        break;
+                    case 7:
+                        if (units[pos] != 3) {
+                            return ids[pos];
+                        }
+                        break;
+                    }
+                }
+                pos--;
+            }
+        }
+    }
+    return -1;
+}
 void battle_033604(void) { } /* STUB 0x8C033604 44 bytes */
 void battle_033630(void) { } /* STUB 0x8C033630 36 bytes */
 void battle_confused_msg(char *name) { } /* STUB 0x8C033654 88 bytes */
