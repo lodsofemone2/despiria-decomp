@@ -123,6 +123,19 @@ typedef struct Mind {
     char pad3D;
 } Mind;
 
+/* Mind species data (menu_05aa7c): short fields */
+typedef struct MindDef {
+    short id;                /* 0x00 */
+    short f_02[9];
+    short atk;               /* 0x14 */
+    short def;               /* 0x16 */
+    short spd;               /* 0x18 */
+    short f_1A;              /* 0x1A */
+    short f_1C;              /* 0x1C */
+    short f_1E[21];
+    short element;           /* 0x48 */
+} MindDef;
+
 /* sort entry used by the Mind lists: id + sort key */
 typedef struct MindSort {
     int id;
@@ -161,6 +174,7 @@ extern PlayerStatus menu_b_8C2EDFB0;
 extern char *D_8C08B494[];
 extern char D_8C0798A4[], D_8C0798B4[], D_8C0798BC[], D_8C0798C4[], D_8C0798C8[], D_8C0798D8[];
 extern char D_8C079920[], D_8C079928[], D_8C079948[], D_8C079950[], D_8C079958[], D_8C079960[];
+extern char D_8C079970[], D_8C079978[];
 extern char D_8C0798E8[], D_8C0798F8[], D_8C079900[], D_8C079908[], D_8C07990C[], D_8C079914[];
 extern char *D_8C08B4C4[];
 extern char *D_8C08B480[];
@@ -216,6 +230,7 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int gamedata_04c7c8(int id);
 int util_074498(int id);
 char *util_0749a2(int element);
 int gamedata_04c958(Mind *mind);
@@ -1507,7 +1522,70 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
     y += 16;
 }
 
-void menu_05aa7c(void) { } /* STUB 0x8C05AA7C 908 bytes */
+void menu_05aa7c(int item, MindDef *def)
+{
+    PlayerStatus *st;
+    int x;
+    int y;
+    int z;
+    int col;
+    int line;
+    char buf[36];
+    int color;
+    int unused;
+    TextDesc desc;
+
+    st = &menu_b_8C2EDFB0;
+    menu_05861c(item, &x, &y);
+    color = -1;
+    x += 12;
+    y += 12;
+    line = 24;
+    z = -10;
+    col = 96;
+    desc.x = x + 48;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 0;
+    desc.color = -1;
+    print_text_desc(D_8C08B480[19], &desc);
+    y += line;
+    menu_059724(item);
+    desc.flags = 1;
+    if (def == 0) {
+        desc.x = x + 48;
+        desc.y = y + 72;
+        print_text_desc(D_8C08B480[16], &desc);
+        return;
+    }
+    if (gamedata_04c7c8(def->id) == 0) {
+        desc.x = x + 24;
+        desc.y = y + 72;
+        print_text_desc(D_8C08B480[20], &desc);
+        return;
+    }
+    sprintf(buf, D_8C079920, util_074498(def->id) + 1);
+    draw_ascii_string(buf, x, y, -10, -1);
+    draw_ascii_string(D_8C079928, x + col, y, -10, -1);
+    print_text_c(util_0749a2(def->element), x + col + 80, y, 1, -1);
+    y += line;
+    sprintf(buf, D_8C079948, def->atk);
+    draw_ascii_string(buf, x + col, y, z, color);
+    y += line;
+    sprintf(buf, D_8C079950, def->def);
+    draw_ascii_string(buf, x + col, y, z, color);
+    y += line;
+    sprintf(buf, D_8C079958, def->spd);
+    draw_ascii_string(buf, x + col, y, z, color);
+    y += line;
+    sprintf(buf, D_8C079970, def->f_1A);
+    draw_ascii_string(buf, x + col, y, z, color);
+    y += line;
+    sprintf(buf, D_8C079978, def->f_1C);
+    draw_ascii_string(buf, x + col, y, z, color);
+    y += line;
+}
+
 void menu_05ae08(void) { } /* STUB 0x8C05AE08 560 bytes */
 void menu_05b038(void) { } /* STUB 0x8C05B038 360 bytes */
 void menu_05b1a0(void) { } /* STUB 0x8C05B1A0 992 bytes */
