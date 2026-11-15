@@ -131,6 +131,7 @@ extern u32 menu_b_8C555CE8;              /* frame counter */
 extern char *D_8C08B404[];               /* top-menu item labels */
 extern s32 D_8C08B3C0[];                 /* movie frame counts (synth_052304) */
 extern s32 D_8C08B3D0[];                 /* synth_052394 */
+extern s32 g_money;                      /* 8C2EDFC8 */
 extern u32 g_movie_flags;                /* 8C2EDF74 */
 /* pad pointer: reloaded at every access, so a struct member (g_pad) */
 typedef struct SynPad {
@@ -156,6 +157,7 @@ void synth_054782(Task *task);
 void synth_0557cc(Task *task);
 void synth_055a68(Task *task);
 void synth_055e4c(Task *task);
+void synth_056076(Task *task);
 void synth_05616c(Task *task);
 void synth_056d0c(Task *task);
 void synth_057278(Task *task);
@@ -185,6 +187,12 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+s32 menu_059176(s32 cur);
+void gd_money_add(s32 n);
+s32 gamedata_04c7c8(s32 id);
+void gamedata_04bd60(s32 slot, s32 id, s32 *genes);
+void gamedata_04c780(s32 id);
+s32 gamedata_04c4d0(s32 slot);
 s32 menu_058942(s32 *cur, s32 a, s32 lo, s32 hi, s32 se);
 void menu_058976(s32 *val, s32 a, s32 lo, s32 hi, s32 se);
 s32 gamedata_04be04(s32 id);
@@ -1821,8 +1829,59 @@ void synth_055a68(Task *task)
         }
     }
 }
-void synth_055e4c(Task *p0) { } /* STUB 0x8C055E4C 554 bytes */
-void synth_056076(void) { } /* STUB 0x8C056076 246 bytes */
+void synth_055e4c(Task *task)
+{
+    s32 unused1;
+    s32 unused2;
+    s32 unused3;
+    s32 slot;
+    s32 r;
+    s32 id;
+    s32 new_slot;
+    char buf[32];
+    s32 known;
+
+    synth_0527a8();
+    menu_05890c(&g_synth_work->cursor[3], 4, 0, 1);
+    slot = g_synth_work->slot;
+    synth_053ef0(41, 3);
+    synth_053230(36);
+    menu_05ae08(37, g_minds[slot].abilities);
+    synth_0526ec(0);
+    menu_draw_mind_card(35, &g_minds[slot], 0);
+    r = menu_059176(g_synth_work->cursor[3]);
+    switch (r) {
+    case 1:
+        if (g_money < g_synth_work->cost) {
+            se_play(0x83);
+            sound_06ff2a(22);
+            task->update = synth_055a68;
+            break;
+        }
+        gd_money_add(-g_synth_work->cost);
+        id = g_synth_work->result_id;
+        new_slot = gamedata_04be04(id);
+        known = gamedata_04c7c8(id);
+        gamedata_04bd60(new_slot, id, g_synth_work->genes_edit);
+        if (known != 1) {
+            gamedata_04c780(id);
+        }
+        g_synth_work->old_slot = g_synth_work->slot;
+        g_synth_work->new_slot = new_slot;
+        g_synth_work->new_ability_count = gamedata_04c4d0(new_slot);
+        se_play(0x81);
+        synth_052304();
+        g_synth_work->load_handle = model_slot_load0(g_synth_work->result_id, 0);
+        synth_051da8(task, synth_056076);
+        break;
+    case 2:
+        synth_051eb0(3);
+        se_play(0x82);
+        task->update = synth_05616c;
+        break;
+    }
+}
+void synth_056076(Task *p0) { } /* STUB 0x8C056076 246 bytes */
 void synth_05616c(Task *p0) { } /* STUB 0x8C05616C 468 bytes */
 void synth_056340(void) { } /* STUB 0x8C056340 316 bytes */
 void synth_05647c(void) { } /* STUB 0x8C05647C 552 bytes */
