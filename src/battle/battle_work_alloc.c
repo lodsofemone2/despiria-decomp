@@ -347,6 +347,7 @@ int sprintf(char *, const char *, ...);
 char *strcat(char *, const char *);
 void srand(unsigned int seed);
 int timer_count(void);
+int battle_032480(short kind);
 
 void battle_load_party(void);
 void battle_load_enemies(void);
@@ -3665,9 +3666,61 @@ void battle_03372c(BattleUnit *u)
         u->stat_resist = 99;
     }
 }
-void battle_033cca(void) { } /* STUB 0x8C033CCA 108 bytes */
-void battle_033d36(void) { } /* STUB 0x8C033D36 158 bytes */
-void battle_033dd4(void) { } /* STUB 0x8C033DD4 44 bytes */
+void battle_033cca(s16 hp, s16 max, s16 pct, s16 *a, s16 *b, s16 *c)
+{
+    s16 lim;
+
+    if (hp > 0) {
+        lim = max * pct / 100;
+        if (hp <= lim) {
+            *a = 1;
+            *b = 1;
+        } else {
+            *a = 1;
+            *b = 1;
+            *c = 1;
+        }
+    }
+}
+void battle_033d36(BattleUnit *u, int action)
+{
+    switch (action) {
+    case 0:
+        u->state = 0;
+        break;
+    case 1:
+        u->state = 10;
+        break;
+    case 3:
+        u->state = 11;
+        break;
+    case 4:
+        u->state = 14;
+        break;
+    case 6:
+        u->state = 3;
+        break;
+    case 7:
+        u->state = 8;
+        break;
+    case 2:
+        u->state = 1;
+        break;
+    case 5:
+        u->state = 13;
+        break;
+    case 8:
+        u->state = 23;
+        break;
+    case 9:
+        u->state = 27;
+        break;
+    }
+}
+void battle_033dd4(s16 *out, s16 kind)
+{
+    *out = battle_032480(kind);
+}
 void battle_033e00(void) { } /* STUB 0x8C033E00 208 bytes */
 void battle_033ed0(void) { } /* STUB 0x8C033ED0 446 bytes */
 void battle_03408e(void) { } /* STUB 0x8C03408E 82 bytes */
