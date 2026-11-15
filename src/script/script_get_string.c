@@ -1128,8 +1128,6 @@ void sc_choice_add(Script *sc)
         w->items[w->count++] = script_get_string(sc, sc->args[i]);
     }
 }
-/* NEAR: register rotation r2/r3 in `B_8C386580.h = w->count * 24 + 8` (tried operand order and
- * casts), and case 2 `sc->work[0]-- == 0`: the original reloads the 0x37C offset before the store */
 void sc_choice_run(Script *sc)
 {
     Task *task;
@@ -1168,10 +1166,9 @@ void sc_choice_run(Script *sc)
             w->sel = sc->args[0] - 1;
             sc->flags |= 1;
             sc->cmd_step = 1;
-            B_8C386580.x = pos.x - 4;
-            B_8C386580.y = pos.y - 4;
-            B_8C386580.w = maxw * 24 + 8;
-            B_8C386580.h = w->count * 24 + 8;
+            /* one comma expression: a SET_RECT-style macro in the original */
+            B_8C386580.x = pos.x - 4, B_8C386580.y = pos.y - 4,
+                B_8C386580.w = maxw * 24 + 8, B_8C386580.h = w->count * 24 + 8;
         case 1:
             if (w->anim < 1.0f) {
                 break;
