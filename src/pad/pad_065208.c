@@ -55,6 +55,7 @@ int gdFsGetFileSize(void *gdfs, int *size);
 int gdFsRead(void *gdfs, int nsct, void *buf);
 int gdFsGetFileSctSize(void *gdfs, int *nsct);
 int movie_072e0e(int bits, int a, int b);
+int gdFsChangeDir(char *name);
 void lib_8c0c6ab8(int adxf);
 void file_065fb0(void);
 void file_065f88(int afs);
@@ -432,12 +433,79 @@ void *file_load_get_ptr(int req)
 {
     return g_file_ring[movie_072e0e(req, 0, 1)].data;
 }
-void file_065c5c(void) { } /* STUB 0x8C065C5C 52 bytes */
-void file_065c90(void) { } /* STUB 0x8C065C90 52 bytes */
-void file_load_set_slot(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C065CC4 68 bytes */
-s32 file_load_done(u32 p0) { return 0; } /* STUB 0x8C065D08 84 bytes */
-void file_065d5c(void) { } /* STUB 0x8C065D5C 80 bytes */
-void file_065dac(void) { } /* STUB 0x8C065DAC 134 bytes */
+int file_065c5c(int req)
+{
+    return g_file_ring[movie_072e0e(req, 0, 1)].size;
+}
+void file_065c90(int req, int v)
+{
+    g_file_ring[movie_072e0e(req, 0, 1)].param = v;
+}
+void file_load_set_slot(int req, int a, int b)
+{
+    FileRequest *r;
+
+    r = &g_file_ring[movie_072e0e(req, 0, 1)];
+    r->f_050 = a;
+    r->f_054 = b;
+}
+/* NEAR 9: the original keeps i in r3 from `1 << i` for the ring index (mov #112,r0; mul.l r0,r3);
+ * ours reloads i. Nested ifs, && forms, operand orders tried. */
+int file_load_done(unsigned int bits)
+{
+    int ok;
+    unsigned int i;
+    int unused;
+
+    ok = 1;
+    for (i = 0; i < 32; i++) {
+        if (((1 << i) & bits) && g_file_ring[i].state != 3) {
+            return 0;
+        }
+    }
+    return 1;
+}
+int file_065d5c(void)
+{
+    unsigned int i;
+    int st;
+
+    for (i = 0; i < 32; i++) {
+        st = g_file_ring[i].state;
+        if (st == 0 || st == 3) {
+            continue;
+        }
+        return 0;
+    }
+    return 1;
+}
+/* NEAR 3 (likely EQUIV once func_8c065e32 holds the pool): the final `if (n != 0)` tests r2 in
+ * the original, r3 here; `if (n)` same. */
+void file_065dac(char *path)
+{
+    int n;
+    char buf[32];
+    unsigned char c;
+
+    n = 0;
+    while (1) {
+        c = *path++;
+        if (c == 0) {
+            break;
+        }
+        if (c == '/') {
+            buf[n] = 0;
+            gdFsChangeDir(buf);
+            n = 0;
+        } else {
+            buf[n++] = c;
+        }
+    }
+    if (n != 0) {
+        buf[n] = 0;
+        gdFsChangeDir(buf);
+    }
+}
 void func_8c065e32(void) { } /* STUB 0x8C065E32 342 bytes */
 void file_065f88(int afs) { } /* STUB 0x8C065F88 40 bytes */
 void file_065f9e(void) { } /* STUB 0x8C065F9E 18 bytes */
