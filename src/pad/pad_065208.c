@@ -186,14 +186,16 @@ typedef struct ScVm {
     short *labels;          /* 0x14 */
     char *f_018;            /* 0x18 */
     char *f_01C;            /* 0x1C */
-    int vars[81];           /* 0x20 */
+    int vars[16];           /* 0x20: v0..v15 */
+    int args[64];           /* 0x60: decoded command arguments */
+    unsigned int nargs;     /* 0x160 */
     unsigned int flags;     /* 0x164: 0x20 reload event, 0x40 loading, 8 battle */
     unsigned short pc;      /* 0x168 */
-    char pad16A[2];
+    unsigned short cmd_pc;  /* 0x16A */
     unsigned short id;      /* 0x16C */
     short stack[257];       /* 0x16E */
     int f_370;              /* 0x370 */
-    int pad374;
+    int cmd_step;           /* 0x374 */
     unsigned short f_378;   /* 0x378 */
     char pad37A[0x3F0 - 0x37A];
     Task *f_3F0;            /* 0x3F0 */
@@ -205,7 +207,7 @@ typedef struct ScVm {
 } ScVm;                     /* 0x4CC */
 
 void script_decode_operand(ScVm *vm, ScOperand *opnd);
-void script_operand_value(ScVm *vm, unsigned char *p, int type, ScOperand *opnd);
+void script_operand_value(ScVm *vm, unsigned char *p, unsigned short type, ScOperand *opnd);
 extern ScVm *g_script_ctx[5];
 extern Task *g_field_task;
 
@@ -239,6 +241,11 @@ void script_free(ScVm *vm);
 void script_op_arith(ScVm *vm);
 void script_op_compare(ScVm *vm);
 void script_op_command(ScVm *vm);
+void script_decode_args(ScVm *vm);
+void battle_ai_pre_cmd(ScVm *vm, int op);
+void battle_ai_post_cmd(ScVm *vm, int op);
+extern void (*D_8C08C0C4[])(ScVm *vm);
+extern void (*D_8C08BBA4[])(ScVm *vm);
 void script_067f9a(ScVm *vm);
 void script_067ffc(ScVm *vm);
 Task *fade_create(int frames, char r, char g, char b, char a, char to_r, char to_g, char to_b, char to_a,
@@ -1651,9 +1658,103 @@ void script_op_compare(ScVm *vm)
         vm->pc += 2;
     }
 }
-void script_op_command(ScVm *vm) { } /* STUB 0x8C067D18 266 bytes */
-void script_decode_args(s32 p0) { } /* STUB 0x8C067E22 230 bytes */
-void script_operand_value(ScVm *vm, unsigned char *p, int type, ScOperand *opnd) { } /* STUB 0x8C067F08 146 bytes */
+/* NEAR 8: in the handler-table test/call the original never reuses the index register for the
+ * loaded pointer (`mov.l @(r0,r3),r2; tst r2,r2`); ours does (`r3`). Tried `!= 0`,
+ * `(*tbl[i])(vm)`, int/unsigned op. The empty then-branch `if (flags & 1) { } else` gives the
+ * original `bt; bra` + pool dump. */
+void script_op_command(ScVm *vm)
+{
+    int unused1;
+    int op;
+    int unused2;
+    unsigned int flags;
+    unsigned int pc;
+
+    flags = vm->flags;
+    pc = vm->pc;
+    op = vm->code[pc];
+    if (flags & 1) {
+    } else {
+        script_decode_args(vm);
+        vm->cmd_pc = vm->pc;
+        vm->cmd_step = 0;
+    }
+    if (vm->id == 999) {
+        battle_ai_pre_cmd(vm, op);
+        if (D_8C08C0C4[op - 64]) {
+            D_8C08C0C4[op - 64](vm);
+        }
+        battle_ai_post_cmd(vm, op);
+    } else {
+        if (D_8C08BBA4[op - 64]) {
+            D_8C08BBA4[op - 64](vm);
+        }
+    }
+    if (vm->flags & 1) {
+        vm->pc = pc;
+    } else if ((flags & 1) && !(vm->flags & 1)) {
+        vm->pc = vm->cmd_pc;
+    }
+}
+void script_decode_args(ScVm *vm)
+{
+    unsigned char *p;
+    unsigned short w;
+    ScOperand opnd;
+    int k;
+    unsigned int n;
+    unsigned int i;
+    int total;
+
+    i = 0;
+    total = 0;
+    vm->nargs = n = vm->code[vm->pc + 1];
+    p = &vm->code[vm->pc];
+    p += 2;
+    vm->pc += 2;
+    for (k = 0, i = 0; i < n; i++, k--) {
+        if (k == 0) {
+            k = 4;
+            w = *(short *)p;
+            p += 2;
+            total += 2;
+        }
+        script_operand_value(vm, p, w & 15, &opnd);
+        total += opnd.len;
+        p += opnd.len;
+        w >>= 4;
+        vm->args[i] = opnd.value;
+    }
+    vm->pc += total;
+}
+void script_operand_value(ScVm *vm, unsigned char *p, unsigned short type, ScOperand *opnd)
+{
+    int value;
+
+    opnd->len = 0;
+    switch (type) {
+    case 11:
+        value = 1;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 12:
+        value = *(short *)p;
+        opnd->len = 2;
+        break;
+    case 13:
+        value = *(unsigned short *)p;
+        p += 2;
+        value |= *(unsigned short *)p << 16;
+        opnd->len = 4;
+        break;
+    default:
+        value = vm->vars[type];
+        break;
+    }
+    opnd->value = value;
+}
 void script_067f9a(ScVm *vm) { } /* STUB 0x8C067F9A 98 bytes */
 void script_067ffc(ScVm *vm) { } /* STUB 0x8C067FFC 68 bytes */
 void script_068040(void) { } /* STUB 0x8C068040 44 bytes */
