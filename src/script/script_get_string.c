@@ -282,15 +282,28 @@ typedef struct TextDesc {
 } TextDesc;
 
 typedef struct MsgWin {
-    void *task;                  /* 0x00 */
-    int pad04;
+    Task *task;                  /* 0x00 */
+    Task *task2;                 /* 0x04 */
 } MsgWin;
+
+/* work of a message-window move effect (script_06ca88) */
+typedef struct MsgFxWork {
+    MsgWin *win;                 /* 0x00 */
+    int f04;
+    int count;                   /* 0x08 */
+    int dx;                      /* 0x0C */
+    int dy;                      /* 0x10 */
+} MsgFxWork;
 
 /* script context (0x4CC bytes), include/script.h ScriptCtx */
 typedef struct Script {
     short event;                 /* 0x000 */
     short entry;                 /* 0x002 */
-    char pad004[0x18 - 0x04];
+    int f004;
+    short *pc;                   /* 0x008 */
+    int f00c;
+    unsigned short *code;        /* 0x010 */
+    int f014;
     unsigned short *str_index;   /* 0x018 */
     unsigned short *str_data;    /* 0x01C */
     int var[10];                 /* 0x020: v9 = command result */
@@ -298,7 +311,9 @@ typedef struct Script {
     int args[64];                /* 0x060 */
     int argc;                    /* 0x160 */
     int flags;                   /* 0x164: bit0 wait, bit1 yield */
-    char pad168[0x370 - 0x168];
+    short f168;                  /* 0x168 */
+    short f16a[2];
+    short f16e[257];             /* 0x16E */
     int f370;                    /* 0x370 */
     unsigned int cmd_step;       /* 0x374 */
     unsigned short area;         /* 0x378 */
@@ -358,7 +373,7 @@ int msgwin_is_done(void *win);
 void script_06cbcc(MsgWin *win);
 char *util_074088(int id);
 int script_06ccca(char *s);
-void script_06cc3c(int len, int a, short *pos);
+void script_06cc3c(short w, short h, short *pos);
 int tex_slot_load_afs(int afs, int entry, int slot);
 int file_load_done(int mask);
 int se_play(short id);
@@ -393,7 +408,7 @@ void sc_wait_button(Script *sc);
 Task *saveload_create(int *result, int mode);
 void saveload_05eb74(int slot, short *event, short *entry);
 unsigned long strlen(const char *s);
-int script_06cc90(void *s);
+int script_06cc90(short *s);
 void menu_059414(int *rect, float z, int style, u32 col, float scale);
 void print_text_desc(void *s, TextDesc *desc);
 int random_range(int lo, int hi);
@@ -404,7 +419,7 @@ void util_073504(char *s, char c);
 int afs_find_by_name(int id);
 int file_load_name(int afs, char *name, void *dest, int size, int param);
 int file_load_afs(int afs, int entry, void *dest, int size, int param);
-int script_06cd00(int area);
+int script_06cd00(unsigned int area);
 int util_0734bc(char *s);
 int script_06cd34(int slot);
 int script_06cd48(int slot);
@@ -426,7 +441,7 @@ int movie_state(int ch);
 void movie_07257e(int ch, int a);
 int movie_0724f0(int ch);
 int encounter_050f84(int id);
-int script_06cd1e(int area);
+int script_06cd1e(unsigned int area);
 void field_turn_to(Task *t, float angle, int speed);
 int field_049e96(void);
 void fade_set_rect(Task *t, float *rect);
@@ -2571,21 +2586,166 @@ void script_portrait_update(Task *t)
     t->pos.y = y0 + njSin(ang) * amp;
 }
 
-void script_06c6f0(Task *t) { } /* STUB 0x8C06C6F0 276 bytes */
+void script_06c6f0(Task *t)
+{
+    FxWork *w;
+    int unused;
+    ObjWork *ow;
+
+    w = t->work;
+    ow = t->obj;
+    if (w->f2c != 0) {
+        w->f2c -= 2;
+        if (w->f2c <= 0) {
+            w->f2c = 0;
+            w->f24 = w->f28;
+            ow->fa0 += w->f24;
+        } else {
+            ow->fa0 += w->f28 + ((float)w->f24 - w->f28) * w->f2c / 100.0f;
+        }
+    } else {
+        ow->fa0 += w->f24;
+        if (ow->fa0 > 10000.0f || ow->fa0 < 0.0f) {
+            w->f2c = 100;
+            w->f28 = -w->f24;
+        }
+    }
+    ((ObjWork *)t->obj)->alpha = w->f20 * 0.01f;
+    t->pos.x = 320.0f;
+    t->pos.y = 240.0f;
+}
+
 void script_bg_update(Task *t) { } /* STUB 0x8C06C804 644 bytes */
-void script_06ca88(Task *t) { } /* STUB 0x8C06CA88 142 bytes */
-void script_06cb16(Task *t) { } /* STUB 0x8C06CB16 68 bytes */
-void script_06cb5a(Task *t) { } /* STUB 0x8C06CB5A 114 bytes */
-void script_06cbcc(MsgWin *win) { } /* STUB 0x8C06CBCC 68 bytes */
-void script_06cc10(Task **t) { } /* STUB 0x8C06CC10 44 bytes */
-void script_06cc3c(int len, int a, short *pos) { } /* STUB 0x8C06CC3C 84 bytes */
-int script_06cc90(void *s) { return 0; } /* STUB 0x8C06CC90 58 bytes */
-int script_06ccca(char *s) { return 0; } /* STUB 0x8C06CCCA 54 bytes */
-int script_06cd00(int area) { return 0; } /* STUB 0x8C06CD00 30 bytes */
-int script_06cd1e(int area) { return 0; } /* STUB 0x8C06CD1E 22 bytes */
-int script_06cd34(int slot) { return 0; } /* STUB 0x8C06CD34 20 bytes */
-int script_06cd48(int slot) { return 0; } /* STUB 0x8C06CD48 28 bytes */
-void script_06cd64(void) { } /* STUB 0x8C06CD64 38 bytes */
+void script_06ca88(Task *t)
+{
+    Task *mt;
+    MsgFxWork *w;
+    MsgWin *win;
+
+    w = t->work;
+    win = w->win;
+    if (win->task == 0) {
+        win->task2 = 0;
+        task_kill(t);
+        return;
+    }
+    if (--w->count == 0) {
+        script_06cbcc(win);
+        return;
+    }
+    mt = win->task;
+    mt->pos.x = w->dx * 0.1f + mt->pos.x;
+    mt->pos.y = w->dy * 0.1f + mt->pos.y;
+}
+
+void script_06cb16(Task *t)
+{
+    ((ObjWork *)t->obj)->alpha -= 1.0f / 6.0f;
+    if (((ObjWork *)t->obj)->alpha <= 0.0f) {
+        ((ObjWork *)t->obj)->alpha = 0.0f;
+    }
+}
+
+void script_06cb5a(Task *t)
+{
+    int unused;
+    FadeWork *w;
+
+    w = t->work;
+    if (w->frames > 0) {
+        w->frames--;
+        return;
+    }
+    ((ObjWork *)t->obj)->alpha -= w->alpha / 100.0f;
+    if (((ObjWork *)t->obj)->alpha <= 0.0f) {
+        ((ObjWork *)t->obj)->alpha = 0.0f;
+        script_06cc10(w->owner);
+    }
+}
+
+void script_06cbcc(MsgWin *win)
+{
+    if (win->task) {
+        task_kill(win->task);
+        win->task = 0;
+    }
+    if (win->task2) {
+        task_kill(win->task2);
+        win->task2 = 0;
+    }
+}
+
+void script_06cc10(Task **t)
+{
+    if (*t) {
+        task_kill(*t);
+        *t = 0;
+    }
+}
+
+void script_06cc3c(short w, short h, short *pos)
+{
+    pos[0] = (640 - w * 24) / 2;
+    pos[1] = (480 - h * 24) / 2;
+}
+
+int script_06cc90(short *s)
+{
+    short *p;
+    int n;
+
+    n = 0;
+    p = s;
+    for (;;) {
+        if (*p++ == 0) {
+            break;
+        }
+        n++;
+    }
+    return n;
+}
+
+int script_06ccca(char *s)
+{
+    int n;
+
+    n = 0;
+    for (;;) {
+        if (*s == 0) {
+            break;
+        }
+        s += 2;
+        n++;
+    }
+    return n;
+}
+
+int script_06cd00(unsigned int area)
+{
+    return (area - 1) / 2 * 3 + 11;
+}
+
+int script_06cd1e(unsigned int area)
+{
+    return (area - 1) / 2;
+}
+
+int script_06cd34(int slot)
+{
+    return slot + 27;
+}
+
+int script_06cd48(int slot)
+{
+    return slot * -20;
+}
+
+void script_06cd64(Script *sc)
+{
+    sc->f168 = sc->code[1];
+    sc->pc = sc->f16e;
+}
+
 void battle_ai_update(void * p0) { } /* STUB 0x8C06CD8A 160 bytes */
 void battle_ai_destroy(void * p0) { } /* STUB 0x8C06CE2A 34 bytes */
 s32 battle_ai_create(s32 p0, s16 p1) { return 0; } /* STUB 0x8C06CE4C 134 bytes */
