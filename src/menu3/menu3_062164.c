@@ -91,6 +91,21 @@ typedef struct PmWork {
 
 extern PmWork *B_8C2EF548;
 
+/* PtWork: 0x58 bytes, task work of party_menu_create; pointer at 8C2EF54C */
+typedef struct PtWork {
+    u8 pad00[0x38];
+    int f38;                     /* 0x38 */
+    int f3c;                     /* 0x3C */
+    int f40;                     /* 0x40 */
+    int f44;                     /* 0x44 */
+    float f48;                   /* 0x48 */
+    float f4c;                   /* 0x4C */
+    TaskFunc prev;               /* 0x50: update to run while fading out */
+    TaskFunc next;               /* 0x54: update to run while fading in, then the task's update */
+} PtWork;
+
+extern PtWork *B_8C2EF54C;
+
 typedef struct TextDesc {
     float x, y, z;
     int flags;                   /* 0x0C */
@@ -164,6 +179,14 @@ void draw_window_frame_inset(M3Rect *rect, int style, float z, u32 color);
 void draw_ascii_string_desc(char *text, TextDesc *desc);
 int menu_059176(int sel);
 void menu3_063b00(int item);
+void pad_0645f8(Task *task);
+void menu3_063df4(Task *task, TaskFunc next);
+void menu3_063e3c(Task *task);
+void menu_05854c(void);
+void objdraw_04e0f4(int a);
+float dennou_058264(void);
+float dennou_058270(void);
+void pad_064f0c(void);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
 void menu3_0638dc(Task *task);
@@ -965,17 +988,79 @@ void menu3_063c80(Task *task)
         task->update = menu3_0637dc;
     }
 }
-s32 party_menu_create(s32 * p0) { return 0; } /* STUB 0x8C063D0C 168 bytes */
-void menu3_063db4(void) { } /* STUB 0x8C063DB4 64 bytes */
-void menu3_063df4(void) { } /* STUB 0x8C063DF4 72 bytes */
-void menu3_063e3c(void) { } /* STUB 0x8C063E3C 184 bytes */
+/* NEAR 10 here (entry register choice), MATCH as the first function of a file: a TU starts at
+ * 0x8C063D0C (proposals/tu/menu3-batch2.md). */
+Task *party_menu_create(int *done)
+{
+    Task *task;
+    int i;
+
+    task = task_create(0, sizeof(PtWork), pad_0645f8, 0, 9, 0, 3, 0);
+    task->user_ptr = done;
+    B_8C2EF54C = task->work;
+    memset(B_8C2EF54C, 0, sizeof(PtWork));
+    *done = 0;
+    menu3_063df4(task, pad_0645f8);
+    dennou_058230(0.0f, 0.125f);
+    B_8C2EF54C->f48 = 0.0f;
+    B_8C2EF54C->f4c = 0.125f;
+    menu_05854c();
+    return task;
+}
+
+/* NEAR 2: the 4 bytes after the pool (0x8C063DF0 rts; nop) are an empty function the split does
+ * not list (proposals/tu/menu3-batch2.md); the C of 063db4 itself matches. */
+void menu3_063db4(Task *task)
+{
+    int i;
+
+    objdraw_04e0f4(-1);
+    task_kill(task);
+    if (task->user_ptr) {
+        *(int *)task->user_ptr = 1;
+    }
+}
+
+void menu3_063df4(Task *task, TaskFunc next)
+{
+    B_8C2EF54C->prev = task->update;
+    B_8C2EF54C->next = next;
+    task->update = menu3_063e3c;
+    dennou_058230(1.0f, -0.2f);
+}
+
+/* the diff in TU context is only the stubbed pad_064f0c (same file, so bsr while it is a stub;
+ * the original is out of bsr range and uses jsr). */
+void menu3_063e3c(Task *task)
+{
+    float f;
+
+    pad_064f0c();
+    if (dennou_058264() < 0.0f) {
+        f = dennou_058270();
+        if (B_8C2EF54C->prev) {
+            B_8C2EF54C->prev(task);
+        }
+        if (f <= 0.0f) {
+            dennou_058230(0.0f, 0.125f);
+        }
+    } else {
+        if (B_8C2EF54C->next) {
+            B_8C2EF54C->next(task);
+        }
+        if (dennou_058270() >= 1.0f) {
+            dennou_058230(1.0f, 0.0f);
+            task->update = B_8C2EF54C->next;
+        }
+    }
+}
 void menu3_063ef4(void) { } /* STUB 0x8C063EF4 104 bytes */
 void menu3_063f5c(void) { } /* STUB 0x8C063F5C 48 bytes */
 void menu3_063f8c(void) { } /* STUB 0x8C063F8C 664 bytes */
 void pad_064224(void) { } /* STUB 0x8C064224 346 bytes */
 void pad_06437e(void) { } /* STUB 0x8C06437E 426 bytes */
 void pad_064528(void) { } /* STUB 0x8C064528 208 bytes */
-void pad_0645f8(void) { } /* STUB 0x8C0645F8 520 bytes */
+void pad_0645f8(Task *p0) { } /* STUB 0x8C0645F8 520 bytes */
 void pad_064800(void) { } /* STUB 0x8C064800 312 bytes */
 void pad_064938(void) { } /* STUB 0x8C064938 312 bytes */
 void pad_064a70(void) { } /* STUB 0x8C064A70 436 bytes */

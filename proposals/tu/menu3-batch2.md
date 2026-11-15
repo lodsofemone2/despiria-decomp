@@ -24,3 +24,20 @@ pad pointer through two different declarations/macros (e.g. one `extern` in a he
 second one, or a macro over another object at the same address). Not kept in the C (two names
 for one variable is not plausible source without knowing the real declarations), but it may be
 the key to the mem/task form of open problem 1 too.
+
+## TU split: party_menu_create starts a file (0x8C063D0C)
+
+`party_menu_create` is NEAR 10 in TU context after its real, matching predecessor menu3_063c80
+(entry registers: the constant 0 in r1 instead of r2 for the task_create args). Compiled as the
+first function of a file (`--src` holding the same C from party_menu_create on) it MATCHES; with
+a stand-in predecessor it stays NEAR 10. The functions after it (menu3_063db4.. pad_*) are the
+party menu; 0x8C0632E0..0x8C063D0C (menu3_0632e0..menu3_063c80) is the option menu. Proposed:
+split at 0x8C063D0C too. Note tu_joins.csv marks this join not `cut ok`; nothing in the asm of
+menu3_063c80 or earlier reaches past it (063b00 loads from 063c80's pool only).
+
+## Hidden function: 0x8C063DF0 (4 bytes, `rts; nop`)
+
+Inside menu3_063db4's extent, after its literal pool (0x8C063DE8 objdraw_04e0f4, 0x8C063DEC
+task_kill), sit `000B 0009` = `rts; nop`: an empty `void f(void) {}` (SHC -optimize=0 emits exactly
+that). menu3_063db4's C matches up to its pool; match.py reports NEAR 2 only for these 4 bytes.
+Proposed for config/hidden_functions.csv: 0x8C063DF0, size 4, name menu3_063df0.
