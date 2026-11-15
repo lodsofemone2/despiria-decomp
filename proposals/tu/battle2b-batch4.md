@@ -2,9 +2,9 @@
 
 ## Status
 
-The 56 functions from battle_036058 to battle_03c452 are written. 54 MATCH, judged with
+The 51 functions from battle_036058 to battle_03c452 are written. 49 MATCH, judged with
 `tools/match.py <fn> --src <cut>`, where the cut file is the shared header block of
-battle_work_alloc.c + the part-3 declaration block + all 56 functions (one SHC compile).
+battle_work_alloc.c + the part-3 declaration block + all 51 functions (one SHC compile).
 - battle_036058: NEAR 23. Only the entry register allocation differs (param spill / zero init
   use r3/r2 where the ROM uses r2/r1), plus one reload of `i` (r2 for r1). See the file split
   section below.
@@ -20,8 +20,8 @@ ends at battle_st_turn_start.
 
 ## File splits (experiments)
 
-1. **battle_036058..battle_03c452 behaves as one file.** All 56 functions compiled in one file,
-   starting at battle_036058, give 54 MATCH. This includes every bsr (036058>0373b4,
+1. **battle_036058..battle_03c452 behaves as one file.** All 51 functions compiled in one file,
+   starting at battle_036058, give 49 MATCH. This includes every bsr (036058>0373b4,
    0389a4>038834/03894c, 0398c0>038bdc..03936a, 039ce6>039f10, 03a39c>039ce6, 03a6e4>03aec2,
    03af3c>draw_bar, 03bb14>03bf78, 03c1bc>rand_percent) and every deferred pool:
    - 039a78's pool is in 039ce6.
@@ -96,3 +96,14 @@ ends at battle_st_turn_start.
    after the last branch (03a39c). Also: `for (i = start, n = 0; ...)` reproduces the store
    order i then n, and `if ((err += dx) >= dy)` reuses the sum where a separate statement
    would reload it (03a08c).
+
+## Merge notes (against the current tu/battle2-batch4 tip, not merged)
+
+Part 2 has since defined `BtlAbility` and `BtlAttack`. They are the same records as part 3's
+`AbilDef` and `EnemyAct`, so one name should be picked and the field names unified. Part 2
+also declares `int battle_0325b2(short)`; part 3 declares it as returning s16. The call site
+only stores the result to an s16 field, so both forms should compile the same, but this has
+not been verified. Part 2 now defines `int battle_032700(char *, int)`,
+`BattleUnit *battle_0327ce(short)`, `int battle_033e00(s16, s16)`, `s16 battle_0342ec`,
+`battle_034490`, `battle_034696`, `battle_0348a0` and `battle_0349cc`; those return types and
+widths agree with part 3's declarations.
