@@ -140,6 +140,8 @@ typedef struct PlayerStatus {
     unsigned short mem_size; /* 0x2E 8C2EDFDE g_memory_size */
     short roster[6];         /* 0x30 8C2EDFE0 g_memory_roster */
     short field_minds[2];    /* 0x3C 8C2EDFEC g_field_minds */
+    char pad40[0xD6 - 0x40];
+    Mind minds[66];          /* 0xD6 8C2EE086 g_minds */
 } PlayerStatus;
 
 typedef struct StatPair {
@@ -153,6 +155,7 @@ extern PlayerStatus menu_b_8C2EDFB0;
 extern char *D_8C08B494[];
 extern char D_8C0798A4[], D_8C0798B4[], D_8C0798BC[], D_8C0798C4[], D_8C0798C8[], D_8C0798D8[];
 extern char D_8C0798E8[], D_8C0798F8[], D_8C079900[], D_8C079908[], D_8C07990C[], D_8C079914[];
+extern char *D_8C08B4C4[];
 extern GaugeDef D_8C08B828[];
 /* menu line colours at 8C2EDF90 (reloaded per access: struct members) */
 typedef struct MenuLineColors {
@@ -205,6 +208,10 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+char *util_0743ca(int id);
+int gamedata_04bfbe(int id);
+void text_render_desc(char *text, TextDesc *desc, float scale);
+void menu_059384(MRect *rect, float z, int style, int color, int frame);
 void gamedata_04d1be(char *buf);
 void gamedata_04d10a(char *buf);
 void gamedata_04d31a(char *a, char *b, StatPair *out);
@@ -1211,7 +1218,65 @@ int menu_059e02(int a, int b)
     return 0;
 }
 
-void menu_059e40(void) { } /* STUB 0x8C059E40 580 bytes */
+void menu_059e40(int item)
+{
+    PlayerStatus *st;
+    MRect rect;
+    int x;
+    int y;
+    int unused0;
+    int id;
+    int i;
+    int unused1;
+    float scale;
+    int unused2;
+    TextDesc desc;
+    int gap;
+    char *text;
+
+    st = &menu_b_8C2EDFB0;
+    menu_d_8C08B4E4[item].h = st->mem_size * 24;
+    menu_05861c(item, &x, &y);
+    rect.x0 = x;
+    rect.y0 = y;
+    rect.x1 = menu_d_8C08B4E4[item].w + x;
+    rect.y1 = st->mem_size * 20 + y + 24;
+    menu_059384(&rect, -30.0f, 6, 0xC0020202, 0xFFC07010);
+    sprite_create_child_a(6, 35, x, y - 20, -20.0f, 0xFFC07010);
+    x += 12;
+    y += 12;
+    gap = 20;
+    scale = gap / 24.0f;
+    if ((i = g_menu_work->cursor[6]) >= 1) {
+        menu_058c00(x, (i - 1) * gap + y, gap * 7, gap);
+    }
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    for (i = 0; i < st->mem_size; i++) {
+        id = st->roster[i];
+        desc.y = i * 20 + y;
+        if (id < 0) {
+            text = D_8C08B4C4[0];
+            desc.color = -1;
+        } else {
+            text = util_0743ca(st->minds[id].id);
+            if (gamedata_04bfbe(id) < 0) {
+                if (st->minds[id].dead != 0) {
+                    desc.color = 0xFFFF6666;
+                } else {
+                    desc.color = -1;
+                }
+            } else {
+                desc.color = 0xFF808080;
+            }
+        }
+        text_render_desc(text, &desc, scale);
+    }
+}
+
 void menu_05a084(void) { } /* STUB 0x8C05A084 204 bytes */
 void menu_05a150(void) { } /* STUB 0x8C05A150 584 bytes */
 void menu_draw_mind_card(s32 p0, f32 p1, s32 p2, s16 * p3, u32 p4) { } /* STUB 0x8C05A398 1764 bytes */
