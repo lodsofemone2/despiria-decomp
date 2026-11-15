@@ -191,11 +191,81 @@ void util_07354e(char *s, char *ext)
         }
     }
 }
-void format_playtime(s32 p0, s32 p1) { } /* STUB 0x8C0735AC 160 bytes */
-void func_8c07364c(void) { } /* STUB 0x8C07364C 112 bytes */
-void util_0736bc(void) { } /* STUB 0x8C0736BC 136 bytes */
-s32 random_range(s32 p0, s32 p1) { return 0; } /* STUB 0x8C073744 60 bytes */
-void util_073780(void) { } /* STUB 0x8C073780 64 bytes */
+extern int sprintf(char *buf, const char *fmt, ...);
+extern int rand(void);
+extern char D_8C07B240[];
+extern char D_8C07B250[];
+
+void format_playtime(char *buf, int frames)
+{
+    int h;
+    int m;
+    int s;
+
+    if (frames < 0) {
+        frames = 0;
+    }
+    frames /= 30;
+    if (frames < 360000) {
+        h = frames / 3600;
+        frames -= 3600 * h;
+        m = frames / 60;
+        frames -= 60 * m;
+        s = frames;
+    } else {
+        h = 99;
+        m = 59;
+        s = 59;
+    }
+    sprintf(buf, D_8C07B240, h, m, s);
+}
+void func_8c07364c(char *buf, int frames)
+{
+    int s;
+    int c;
+
+    if (frames < 3000) {
+        s = frames / 30;
+        c = (frames - s * 30) * 3.3333333f;
+    } else {
+        s = c = 99;
+    }
+    sprintf(buf, D_8C07B250, s, c);
+}
+int util_0736bc(unsigned short v)
+{
+    int i;
+    int q;
+    int result;
+    int div;
+    int mul;
+
+    div = 0x1000;
+    mul = 1000;
+    result = 0;
+    for (i = 0; i < 4; i++) {
+        q = v / div;
+        v -= div * q;
+        result += mul * q;
+        div >>= 4;
+        mul /= 10;
+    }
+    return result;
+}
+int random_range(int lo, int hi)
+{
+    return rand() % (hi - lo + 1) + lo;
+}
+int util_073780(int n)
+{
+    int r;
+
+    r = rand() % (n * 2) - n;
+    if (r == 0) {
+        r = n;
+    }
+    return r;
+}
 void util_0737c0(void) { } /* STUB 0x8C0737C0 584 bytes */
 void func_8c073a08(void) { } /* STUB 0x8C073A08 34 bytes */
 void util_073a2a(void) { } /* STUB 0x8C073A2A 18 bytes */
