@@ -230,6 +230,9 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int battle_03baa0(int id);
+char *util_07427a(int id);
+void menu_0584d8(float x, float y, float z, int color);
 int gamedata_04c7c8(int id);
 int util_074498(int id);
 char *util_0749a2(int element);
@@ -1586,7 +1589,68 @@ void menu_05aa7c(int item, MindDef *def)
     y += line;
 }
 
-void menu_05ae08(void) { } /* STUB 0x8C05AE08 560 bytes */
+void menu_05ae08(int item, short *list)
+{
+    int unused0;
+    int unused1;
+    PlayerStatus *st;
+    int x;
+    int y;
+    int z;
+    int i;
+    int id;
+    int unused2;
+    int line;
+    int unused3;
+    int unused4;
+    TextDesc desc;
+    MenuPanel *p;
+    char *text;
+
+    st = &menu_b_8C2EDFB0;
+    p = &menu_d_8C08B4E4[item];
+    menu_05861c(item, &x, &y);
+    x += 12;
+    y += 12;
+    line = 24;
+    z = -10;
+    desc.x = x + 48;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 0;
+    desc.color = -1;
+    print_text_desc(D_8C08B480[11], &desc);
+    y += line;
+    draw_line(x - 12, y, x + p->w - 12, y, z, menu_b_8C2EDF90.dark, menu_b_8C2EDF90.light);
+    menu_059724(item);
+    desc.flags = 1;
+    desc.y = y + 48;
+    if (list == 0) {
+        desc.x = x;
+        print_text_desc(D_8C08B480[16], &desc);
+        return;
+    }
+    if (list == (short *)2) {
+        desc.x = x - 24;
+        print_text_desc(D_8C08B480[20], &desc);
+        return;
+    }
+    desc.x = x + 12;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 1;
+    desc.color = -1;
+    for (i = 0; i < 5; i++) {
+        desc.y = i * 24 + y;
+        id = list[i];
+        if (id >= 0) {
+            menu_0584d8(x, desc.y + 4.0f, z, battle_03baa0(id));
+            text = util_07427a(id);
+            print_text_desc(util_07427a(id), &desc);
+        }
+    }
+}
+
 void menu_05b038(void) { } /* STUB 0x8C05B038 360 bytes */
 void menu_05b1a0(void) { } /* STUB 0x8C05B1A0 992 bytes */
 void menu_05b580(int item)
