@@ -1,0 +1,144 @@
+/* synth_create.c -- translation unit synth_create (synth), 0x8C051884-0x8C057DC0, 50 functions.
+ * The Mind synthesis terminal: Enhance / Create / Swap / Release (decomp-notes-synth.md).
+ * Workflow: docs/WORKFLOW.md. */
+
+#include "types.h"
+#include "task.h"
+
+/* synth task work area (0xA78 bytes), task->work; include/menu.h SynthWork */
+typedef struct SynWork {
+    s32   bank[134];             /* 0x000 */
+    u8    unk_218[1704];         /* 0x218 */
+    s32   cursor[8];             /* 0x8C0 */
+    s32   cursor_target[8];      /* 0x8E0 */
+    u8    unk_900[4];            /* 0x900 */
+    s32   bank_count;            /* 0x904 */
+    u8    unk_908[20];           /* 0x908 */
+    s32   f_91C;                 /* 0x91C */
+    s32   load_handle;           /* 0x920 */
+    s32   tex_handle;            /* 0x924: sprite texture load (AFS 8 entry 7) */
+    s32   model_handle;          /* 0x928: terminal model loads, or-ed */
+    u8    unk_92C[8];            /* 0x92C */
+    void *mind_model_task;       /* 0x934 */
+    s32   return_state;          /* 0x938 */
+    u8    unk_93C[4];            /* 0x93C */
+    s32   genes_edit[12];        /* 0x940 */
+    s32   genes_orig[12];        /* 0x970 */
+    s16   cells[12];             /* 0x9A0 */
+    u8    unk_9B8[4];            /* 0x9B8 */
+    s32   changed_mask;          /* 0x9BC */
+    s32   slot;                  /* 0x9C0 */
+    s32   old_slot;              /* 0x9C4 */
+    s32   new_slot;              /* 0x9C8 */
+    s32   new_ability_count;     /* 0x9CC */
+    u8    unk_9D0[20];           /* 0x9D0 */
+    s32   cost;                  /* 0x9E4 */
+    s32   side_view;             /* 0x9E8 */
+    s16   stat_delta[5];         /* 0x9EC */
+    u8    unk_9F6[4];            /* 0x9F6 */
+    s16   new_stats[7];          /* 0x9FA */
+    s32   result_id;             /* 0xA08 */
+    f32   enhance_t;             /* 0xA0C */
+    s32   anim_step;             /* 0xA10 */
+    s32   special;               /* 0xA14 */
+    f32   ring_anim;             /* 0xA18 */
+    f32   menu_anim;             /* 0xA1C */
+    f32   side_anim;             /* 0xA20 */
+    Task *obj_tasks[14];         /* 0xA24 */
+    TaskFunc trans_fn[2];        /* 0xA5C */
+    u8    unk_A64[12];           /* 0xA64 */
+    s32   sort_mode;             /* 0xA70 */
+    s32   sort_label_frames;     /* 0xA74 */
+} SynWork;
+
+extern SynWork *g_synth_work;            /* 8C2EF51C */
+
+void *memset(void *dst, int c, unsigned long n);
+Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
+void task_kill(Task *t);
+void menu_05854c(void);
+void dennou_058230(float a, float b);
+s32 tex_slot_load_afs(s32 afs, s32 entry, s32 slot);
+void file_065b90(s32 h, s32 b);
+s32 model_slot_load_parts(s32 afs, s32 a, s32 b, s32 c, s32 slot);
+
+void synth_update(Task *task);
+
+Task *synth_create(s32 *done)
+{
+    Task *task;
+
+    task = task_create(0, 0xA78, synth_update, 0, 9, 0, 3, 0);
+    if (!task) {
+        return 0;
+    }
+    {
+        s32 tex;
+        s32 unused;
+
+        task->user_ptr = done;
+        g_synth_work = task->work;
+        memset(g_synth_work, 0, 0xA78);
+        *done = 0;
+        menu_05854c();
+        dennou_058230(1.0f, 0.0f);
+        g_synth_work->tex_handle = tex = tex_slot_load_afs(8, 7, 26);
+        file_065b90(tex, 1);
+        g_synth_work->model_handle = model_slot_load_parts(8, 0, 1, -1, 10);
+        g_synth_work->model_handle |= model_slot_load_parts(8, 2, 3, -1, 11);
+        g_synth_work->model_handle |= model_slot_load_parts(8, 8, 9, -1, 12);
+        g_synth_work->ring_anim = 0.0f;
+        g_synth_work->cursor[0] = g_synth_work->cursor_target[0] = 1;
+        g_synth_work->sort_mode = 0;
+        return task;
+    }
+}
+void synth_update(Task *p0) { } /* STUB 0x8C0519EA 766 bytes */
+void synth_051ce8(void) { } /* STUB 0x8C051CE8 192 bytes */
+void synth_051da8(void) { } /* STUB 0x8C051DA8 76 bytes */
+void synth_051df4(void) { } /* STUB 0x8C051DF4 188 bytes */
+void synth_051eb0(void) { } /* STUB 0x8C051EB0 72 bytes */
+void synth_051ef8(void) { } /* STUB 0x8C051EF8 44 bytes */
+void synth_051f24(void) { } /* STUB 0x8C051F24 74 bytes */
+void synth_051f6e(void) { } /* STUB 0x8C051F6E 92 bytes */
+void synth_051fca(void) { } /* STUB 0x8C051FCA 72 bytes */
+void synth_052012(void) { } /* STUB 0x8C052012 334 bytes */
+void synth_052160(void) { } /* STUB 0x8C052160 420 bytes */
+void synth_052304(void) { } /* STUB 0x8C052304 144 bytes */
+void synth_052394(void) { } /* STUB 0x8C052394 68 bytes */
+void synth_0523d8(void) { } /* STUB 0x8C0523D8 588 bytes */
+void synth_052624(void) { } /* STUB 0x8C052624 200 bytes */
+void synth_0526ec(void) { } /* STUB 0x8C0526EC 188 bytes */
+void synth_0527a8(void) { } /* STUB 0x8C0527A8 188 bytes */
+void synth_052864(void) { } /* STUB 0x8C052864 1024 bytes */
+void synth_052c64(void) { } /* STUB 0x8C052C64 664 bytes */
+void synth_052efc(void) { } /* STUB 0x8C052EFC 820 bytes */
+void synth_053230(void) { } /* STUB 0x8C053230 1884 bytes */
+void synth_05398c(void) { } /* STUB 0x8C05398C 596 bytes */
+void synth_053be0(void) { } /* STUB 0x8C053BE0 504 bytes */
+void func_8c053dd8(void) { } /* STUB 0x8C053DD8 280 bytes */
+void synth_053ef0(void) { } /* STUB 0x8C053EF0 960 bytes */
+void synth_0542b0(void) { } /* STUB 0x8C0542B0 544 bytes */
+void synth_0544d0(void) { } /* STUB 0x8C0544D0 690 bytes */
+void synth_054782(void) { } /* STUB 0x8C054782 910 bytes */
+void synth_054b10(void) { } /* STUB 0x8C054B10 788 bytes */
+void synth_054e24(void) { } /* STUB 0x8C054E24 1104 bytes */
+void synth_055274(void) { } /* STUB 0x8C055274 1368 bytes */
+void synth_0557cc(void) { } /* STUB 0x8C0557CC 668 bytes */
+void synth_055a68(void) { } /* STUB 0x8C055A68 996 bytes */
+void synth_055e4c(void) { } /* STUB 0x8C055E4C 554 bytes */
+void synth_056076(void) { } /* STUB 0x8C056076 246 bytes */
+void synth_05616c(void) { } /* STUB 0x8C05616C 468 bytes */
+void synth_056340(void) { } /* STUB 0x8C056340 316 bytes */
+void synth_05647c(void) { } /* STUB 0x8C05647C 552 bytes */
+void synth_0566a4(void) { } /* STUB 0x8C0566A4 348 bytes */
+void synth_056800(void) { } /* STUB 0x8C056800 1292 bytes */
+void synth_056d0c(void) { } /* STUB 0x8C056D0C 560 bytes */
+void synth_056f3c(void) { } /* STUB 0x8C056F3C 254 bytes */
+void synth_05703a(void) { } /* STUB 0x8C05703A 550 bytes */
+void func_8c057260(void) { } /* STUB 0x8C057260 24 bytes */
+void synth_057278(void) { } /* STUB 0x8C057278 1032 bytes */
+void synth_057680(void) { } /* STUB 0x8C057680 732 bytes */
+void synth_05795c(void) { } /* STUB 0x8C05795C 248 bytes */
+void mind_special_show(s32 p0) { } /* STUB 0x8C057A54 446 bytes */
+void synth_057c12(void) { } /* STUB 0x8C057C12 430 bytes */
