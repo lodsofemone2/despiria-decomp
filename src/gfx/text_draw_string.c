@@ -1282,13 +1282,117 @@ void gfx_clear_flag(void)
         B_8C29D020 = 0;
     }
 }
-void debug_show_memory(void) { } /* STUB 0x8C013D2C 140 bytes */
-void tex_slots_init(void) { } /* STUB 0x8C013DB8 216 bytes */
-void gfx_reset(void) { } /* STUB 0x8C013E90 60 bytes */
-void nop_13ecc(void) { } /* STUB 0x8C013ECC 40 bytes */
-void obj_sprite_init(s32 p0, s32 p1) { } /* STUB 0x8C013EF4 76 bytes */
-void obj_type8_init(s32 p0) { } /* STUB 0x8C013F40 42 bytes */
-void angle_wrap(f32 * p0) { } /* STUB 0x8C013F6A 74 bytes */
+void lib_8c0ce31a(Uint32 *whole, Uint32 *max);
+
+/* "m %d/f %d MEM", "m %d/f %d TEX": as literals the C section is not found in one piece */
+extern char D_8C078668[];
+extern char D_8C078678[];
+
+void debug_show_memory(void)
+{
+    Uint32 whole;
+    Uint32 max;
+
+    if (g_pad->held & 8) {
+        lib_8c0ce31a(&whole, &max);
+        njPrint(NJM_LOCATION(20, 40), D_8C078668, max >> 10, whole >> 10);
+    } else {
+        njPrint(NJM_LOCATION(20, 40), D_8C078678, njCalcTexture(1) >> 10, njCalcTexture(0) >> 10);
+    }
+}
+
+/* a texture slot, B_8C2EB594[] (the first 26 from D_8C078530) */
+typedef struct TexSlot {
+    char *name;              /* 0x00 */
+    int size;                /* 0x04 */
+    int id;                  /* 0x08 */
+} TexSlot;
+
+/* per-slot animation state (40 bytes; anim_frame_count reads the same rows as int[10]) */
+typedef struct AnimState {
+    short frame;             /* 0x0C of the row */
+    short count;             /* 0x0E */
+    char pad[36];
+} AnimState;
+
+extern TexSlot B_8C2EB594[];
+extern const TexSlot D_8C078530[26];
+extern AnimState B_8C17A624[];
+extern int B_8C17AF3C;
+
+void model_slots_init(void);
+
+void tex_slots_init(void)
+{
+    int i;
+
+    for (i = 0; i < sizeof(D_8C078530) / sizeof(D_8C078530[0]); i++) {
+        B_8C2EB594[i] = D_8C078530[i];
+    }
+    for (i = 0; i < 59; i++) {
+        B_8C2EB594[i].size = 0x800000;
+        B_8C2EB594[i].id = i;
+    }
+    for (i = 0; i < 59; i++) {
+        B_8C17A624[i].frame = 0;
+        B_8C17A624[i].count = 0;
+    }
+}
+
+void gfx_reset(void)
+{
+    int unused;
+
+    B_8C17AF3C = 0;
+    B_8C29D020 = 0;
+    tex_slots_init();
+    model_slots_init();
+    njSetBackColor(0xFF000000, 0xFF000000, 0xFF000000);
+    njClipZ(-100.0f, -30000.0f);
+}
+
+void nop_13ecc(void)
+{
+    int unused;
+}
+
+typedef struct SprObj {
+    NJS_MATRIX m;            /* 0x00 */
+    char pad40[0x44];
+    float f84;               /* 0x84 */
+    float f88;               /* 0x88 */
+    float f8C;               /* 0x8C */
+    int f90;                 /* 0x90 */
+    int f94;                 /* 0x94 */
+    int f98;                 /* 0x98 */
+    int f9C;                 /* 0x9C */
+} SprObj;
+
+void obj_sprite_init(SprObj *o, int arg)
+{
+    o->f84 = 0.0f;
+    njUnitMatrix(o->m);
+    o->f90 = o->f98 = 0;
+    o->f94 = o->f9C = 255;
+}
+
+void obj_type8_init(SprObj *o, int arg)
+{
+    o->f84 = 0.0f;
+    o->f88 = 0.0f;
+    o->f8C = 0.0f;
+}
+
+void angle_wrap(float *a)
+{
+    if (*a >= 65536.0f) {
+        *a -= 65536.0f;
+        angle_wrap(a);
+    } else if (*a < 0.0f) {
+        *a += 65536.0f;
+        angle_wrap(a);
+    }
+}
 s32 sprite_draw_centered(u32 p0, s32 p1, s16 * p2, s16 * p3, s16 p4, s16 p5) { return 0; } /* STUB 0x8C013FB4 420 bytes */
 s32 sprite_draw(u32 p0, s32 p1, s32 p2, s32 p3, f32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C014158 872 bytes */
 s32 sprite_draw_simple(f32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C0144C0 616 bytes */
