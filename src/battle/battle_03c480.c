@@ -2353,7 +2353,6 @@ s32 battle_menu_item_target(s32 idx, s8 cur, s8 sel, s8 confirm)
     }
     return 0;
 }
-/* NEAR: instructions match; battle_044404 is a bsr while stubs sit between. */
 void battle_0419b2(Task *t)
 {
     BtlEscWork *work;
@@ -2394,11 +2393,10 @@ void battle_0419b2(Task *t)
     battle_044404(g_battle_units, &g_battle_reserve_party[3], 3, 1);
     battle_044404(g_battle_units, &g_battle_reserve_party[4], 4, 1);
     battle_044404(g_battle_units, &g_battle_reserve_party[5], 5, 1);
-    g_battle_units[0].status = battle_044560(g_battle_units);
+    g_battle_units[0].status = battle_044560(&g_battle_units[0]);
     gamedata_04b61a(g_battle_units[0].hp, g_battle_units[0].status, g_battle_units[0].exp);
     t->update = battle_st_end;
 }
-/* NEAR: instructions match; battle_044404 is a bsr while stubs sit between. */
 void battle_st_escape(Task *t)
 {
     BtlEscWork *work;
@@ -2442,11 +2440,10 @@ void battle_st_escape(Task *t)
     battle_044404(g_battle_units, &g_battle_reserve_party[3], 3, 1);
     battle_044404(g_battle_units, &g_battle_reserve_party[4], 4, 1);
     battle_044404(g_battle_units, &g_battle_reserve_party[5], 5, 1);
-    g_battle_units[0].status = battle_044560(g_battle_units);
+    g_battle_units[0].status = battle_044560(&g_battle_units[0]);
     gamedata_04b61a(g_battle_units[0].hp, g_battle_units[0].status, g_battle_units[0].exp);
     t->update = battle_st_end;
 }
-/* NEAR: instructions match; battle_044404 is a bsr while stubs sit between. */
 void battle_st_victory(Task *t)
 {
     BtlEscWork *work;
@@ -2526,10 +2523,10 @@ void battle_st_victory(Task *t)
             strcpy(battle_b_8C2EDDDE, (char *)g_itemdata[battle_b_8C2EDDD6].name);
             break;
         }
-        g_battle_units[0].status = battle_044560(g_battle_units);
+        g_battle_units[0].status = battle_044560(&g_battle_units[0]);
         gamedata_04b61a(g_battle_units[0].hp, g_battle_units[0].status, g_battle_units[0].exp);
     } else {
-        g_battle_units[0].status = battle_044560(g_battle_units);
+        g_battle_units[0].status = battle_044560(&g_battle_units[0]);
         gamedata_04b61a(g_battle_units[0].hp, g_battle_units[0].status, g_battle_units[0].exp);
         t->update = battle_st_end;
     }
