@@ -885,9 +885,7 @@ void sc_item_used_msg(Script *sc)
 {
     script_item_message(sc, 1);
 }
-/* NEAR 11: open problem 1 (`t != g_task_list`: original pool address in r1, local in r3); the
- * struct-member form of g_task_list changes nothing; t/next as block-scoped locals of the -2
- * branch (NEAR 11), `if (t != head) do { } while ((t = next) != head)` (NEAR 32) */
+/* The walk ends at the list sentinel `(Task *)&g_task_list->next` (see sys_070ed0). */
 void sc_msg_close(Script *sc)
 {
     int unused0;
@@ -912,7 +910,7 @@ void sc_msg_close(Script *sc)
         }
         if (a == -2) {
             i++;
-            for (t = g_task_list->next; t != g_task_list; t = next) {
+            for (t = g_task_list->next; t != (Task *)&g_task_list->next; t = next) {
                 next = t->next;
                 if (t->obj == 0) {
                     continue;
