@@ -1,7 +1,7 @@
 /* color_rgba_to_argb.c -- translation unit color_rgba_to_argb (util), 0x8C072FF8-0x8C073E6C, 27 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: util_07322c */
+/* link: all */
 
 #include "types.h"
 
@@ -92,10 +92,7 @@ void util_07322c(unsigned short *dst, int value, int ndigits)
     dst[j++] = ((value + 0x824F) >> 8 & 0xFF) | ((value + 0x824F) & 0xFF) << 8;
     dst[j] = 0;
 }
-/* NEAR 26: layout identical; from the body after `continue` on, every scratch register is
- * rotated by one (original starts the block with r3, ours with r2). continue / goto / empty-then
- * / nested-if forms all give the same; map pass 3: `!started && !d`, `started = 1, dst[j] = ...`,
- * `started++`, an if-block instead of continue, swapped `|` operands (all NEAR 23..41). */
+/* `continue` in an if/else whose else holds the digit store (cf. util_07322c above). */
 void util_07330c(unsigned short *dst, int value, int ndigits)
 {
     int i;
@@ -109,9 +106,10 @@ void util_07330c(unsigned short *dst, int value, int ndigits)
         d = value / D_8C07B220[i];
         if (started == 0 && d == 0) {
             continue;
+        } else {
+            started = 1;
+            dst[j] = ((d + 0x824F) >> 8 & 0xFF) | ((d + 0x824F) & 0xFF) << 8;
         }
-        started = 1;
-        dst[j] = ((d + 0x824F) >> 8 & 0xFF) | ((d + 0x824F) & 0xFF) << 8;
         value -= D_8C07B220[i] * d;
         j++;
     }
@@ -272,12 +270,11 @@ typedef struct Pos16 {
     short y;
 } Pos16;
 
-/* NEAR 2: in `pos->y = 480 + y` the original loads the 480 pool constant before y; every
- * operand order / cast tried loads y first. */
+/* x, y are long (s32): with an int y, `480 + y` loads y before the 480 pool constant. */
 void util_0737c0(int mode, Pos16 *pos)
 {
-    int x;
-    int y;
+    s32 x;
+    s32 y;;
 
     x = pos->x;
     y = pos->y;
@@ -454,4 +451,5 @@ void util_073dfe(int *list, int n)
         v[i] = -1;
     }
 }
+
 
