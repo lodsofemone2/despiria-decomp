@@ -142,6 +142,10 @@ typedef struct TextDesc {
 } TextDesc;
 
 int save_vmu_info(int drive);
+extern char D_8C08B8A4[];
+int gamedata_04deb2(void);
+int saveload_05ebb0(void *rec);
+int sys_066950(int drive);
 void print_text_desc(char *text, TextDesc *desc);
 void task_kill(Task *task);
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
@@ -1095,7 +1099,65 @@ quit:
     task_kill(task);
     dennou_create();
 }
-int save_vmu_info(int drive) { return 0; } /* STUB 0x8C066E5C 652 bytes */
+int save_vmu_info(int drive)
+{
+    VmuDrive *d;
+    Sint32 free;
+    Sint32 ret;
+    Sint32 i;
+    Sint32 count;
+    Sint32 last;
+    Sint32 unused[6];
+    char buf[512];
+
+    d = sys_066500(drive);
+    if (d->connected == 0) {
+        return 0x1001;
+    }
+    count = 0;
+    for (i = 0; i < 4; i++) {
+        D_8C08B8A4[11] = i + '0';
+        ret = buIsExistFile(drive, D_8C08B8A4);
+        if (ret == -1) {
+            return 2;
+        }
+        if (ret == 0) {
+            count++;
+            last = i;
+        }
+    }
+    if (count) {
+        if (count == 1) {
+            D_8C08B8A4[11] = last + '0';
+            memset(buf, 0, 512);
+            buLoadFileEx(drive, D_8C08B8A4, buf, 1, 1);
+            while (buStat(drive) == -1) {
+            }
+            if (buGetLastError(drive) == 0 && saveload_05ebb0(buf + 128) == 1) {
+                return 1;
+            }
+        } else if (count == 4) {
+            for (i = 0; i < 4; i++) {
+                D_8C08B8A4[11] = i + '0';
+                memset(buf, 0, 512);
+                buLoadFileEx(drive, D_8C08B8A4, buf, 1, 1);
+                while (buStat(drive) == -1) {
+                }
+                if (buGetLastError(drive) == 0 && saveload_05ebb0(buf + 128) == 1) {
+                    return 1;
+                }
+            }
+            return 0x1002;
+        } else {
+            return 1;
+        }
+    }
+    free = sys_066950(drive);
+    if (free >= gamedata_04deb2()) {
+        return 0;
+    }
+    return 0x1002;
+}
 void sys_0670e8(void) { } /* STUB 0x8C0670E8 34 bytes */
 void sys_06710a(void) { } /* STUB 0x8C06710A 62 bytes */
 void sys_067128(void) { } /* STUB 0x8C067128 32 bytes */
