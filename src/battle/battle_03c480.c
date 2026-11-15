@@ -299,6 +299,9 @@ extern s32 battle_b_8C2EDF40;            /* bgm volume */
 extern s32 B_8C2EC730;
 extern s32 B_8C2EC734;
 extern char D_8C08AFB0[];                /* SJIS "GAME OVER" */
+extern s16 B_8C2EDB64;
+extern s16 B_8C2EDB66;
+extern s32 g_soft_reset;
 
 /* fade work of the battle task */
 typedef struct BtlFade {
@@ -473,6 +476,8 @@ void battle_st_exp(Task *t);
 void battle_st_exp_wait(Task *t);
 void battle_st_fadeout(Task *t);
 void battle_gameover_draw(Task *t);
+void battle_gameover_fadeout(Task *t);
+void battle_0451de(s32 id, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 rot, f32 alpha);
 void battle_0438b0(s32 x, s32 y, s32 spr, s32 delay);
 void bgm_volume_fade(int a, int b, int c);
 void bgm_stop(int a);
@@ -2758,8 +2763,43 @@ void battle_st_gameover(Task *t)
     sound_06f1fc(11, 2);
     bgm_volume_fade(2, battle_b_8C2EDF40, 0);
 }
-void battle_gameover_fadeout(Task * p0) { } /* STUB 0x8C043510 140 bytes */
-void battle_gameover_draw(Task *t) { } /* STUB 0x8C04359C 332 bytes */
+void battle_gameover_fadeout(Task *t)
+{
+    battle_b_8C2EDF40 -= 20;
+    if (battle_b_8C2EDF40 < 0) battle_b_8C2EDF40 = 0;
+    bgm_volume_fade(2, battle_b_8C2EDF40, 0);
+    draw_rect_4color(&B_8C2EDF28, -3.0f, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF000000);
+    if (--t->user_int > 0) return;
+    bgm_stop(2);
+    g_soft_reset = 1;
+}
+/* NEAR: instructions match; battle_0451de is a bsr while stubs sit between. */
+void battle_gameover_draw(Task *t)
+{
+    void *work;
+
+    work = t->work;
+    battle_b_8C2EDF40 += 10;
+    if (battle_b_8C2EDF40 > 255) battle_b_8C2EDF40 = 255;
+    bgm_volume_fade(2, battle_b_8C2EDF40, 0);
+    draw_rect_4color(&B_8C2EDF28, -3.0f, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF000000);
+    battle_0451de(32, 0, 0.0f, 0.0f, -2.0f, 2.5f, 2.5f, 0.0f, battle_b_8C2EDF3C);
+    if (B_8C2EDEE4 >= 300) {
+        battle_b_8C2EDF3C -= 0.1f;
+        if (battle_b_8C2EDF3C < 0.0f) {
+            battle_b_8C2EDF3C = 0.0f;
+            B_8C2EDEE4 = 0;
+            B_8C2EDB64 = 2;
+            t->update = battle_gameover_fadeout;
+            t->user_int = 10;
+        }
+    } else if (B_8C2EDB64 != 2) {
+        battle_b_8C2EDF3C += 1.0f / 10.0f;
+        if (battle_b_8C2EDF3C > 0.5f) battle_b_8C2EDF3C = 0.5f;
+        B_8C2EDEE4++;
+        if (++B_8C2EDB66 > 180) B_8C2EDB64 = 1;
+    }
+}
 void battle_0436e8(void) { } /* STUB 0x8C0436E8 216 bytes */
 void battle_0437c0(void) { } /* STUB 0x8C0437C0 240 bytes */
 void battle_0438b0(s32 x, s32 y, s32 spr, s32 delay) { } /* STUB 0x8C0438B0 176 bytes */
@@ -2778,7 +2818,7 @@ void battle_044d0c(s32 kind) { } /* STUB 0x8C044D0C 232 bytes */
 s16 battle_044df4(s32 party, s32 lv, s32 a, s8 *kind) { return 0; } /* STUB 0x8C044DF4 328 bytes */
 int battle_target_scope_text(int p0, char * p1) { return 0; } /* STUB 0x8C044F3C 192 bytes */
 s32 battle_faint_check(BattleUnit *p0) { return 0; } /* STUB 0x8C044FFC 482 bytes */
-void battle_0451de(void) { } /* STUB 0x8C0451DE 254 bytes */
+void battle_0451de(s32 id, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 rot, f32 alpha) { } /* STUB 0x8C0451DE 254 bytes */
 void battle_0452dc(void) { } /* STUB 0x8C0452DC 252 bytes */
 void battle_0453d8(BattleUnit *p0) { } /* STUB 0x8C0453D8 820 bytes */
 void battle_04570c(BattleUnit *u, s32 idx) { } /* STUB 0x8C04570C 540 bytes */
