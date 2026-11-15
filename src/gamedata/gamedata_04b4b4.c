@@ -51,7 +51,8 @@ typedef struct GameData {
     GdChar chars[66];            /* 0xD6 */
 } GameData;                      /* 0x10D4 */
 
-/* stat deltas, gamedata_04b688 */
+
+/* stat block: base stats, deltas, equipment totals */
 typedef struct GdStats {
     short f06;                   /* 0x00 */
     short f08;                   /* 0x02 */
@@ -81,11 +82,6 @@ typedef struct MindDef {
     char  pad4a[6];
 } MindDef;                       /* 0x50 */
 
-/* equipment bonus totals, util_074b42 / util_074bf6 */
-typedef struct GdBonus {
-    short a, b, c, d, e;
-    short pad[3];
-} GdBonus;
 
 /* sort list entry: index + key (util_073b74 sorts by key) */
 typedef struct GdSortEnt {
@@ -96,9 +92,23 @@ typedef struct GdSortEnt {
 extern GameData B_8C2EDFB0;
 extern MindDef *util_b_8C6F4884;
 
+/* item definition record (80 bytes), g_itemdata[] */
+typedef struct ItemDef {
+    char  pad00[0x42];
+    short pct;                   /* 0x42: max-HP bonus in percent */
+    short f06;                   /* 0x44 */
+    short f08;                   /* 0x46 */
+    short f0a;                   /* 0x48 */
+    short f10;                   /* 0x4A */
+    short f12;                   /* 0x4C */
+    char  pad4e[2];
+} ItemDef;                       /* 0x50 */
+
+extern ItemDef *g_itemdata;
+
 char util_074498(int id);
-void util_074b42(GdBonus *b, short *eq);
-void util_074bf6(GdBonus *b);
+void util_074b42(GdStats *b, short *eq);
+void util_074bf6(GdStats *b);
 void gamedata_04d31a(short *equip, GdStats *base, GdStats *out);
 void util_073b74(int first, int n, GdSortEnt *list);
 int util_0741fc(int id);
@@ -250,7 +260,7 @@ void gamedata_04b7fa(int slot, int id, short *eq)
     GdChar *c;
     MindDef *r;
     int i;
-    GdBonus st;
+    GdStats st;
 
     c = &B_8C2EDFB0.chars[slot];
     r = &util_b_8C6F4884[id];
@@ -274,26 +284,26 @@ void gamedata_04b7fa(int slot, int id, short *eq)
         c->v[i] = r->v[i];
     }
     util_074b42(&st, eq);
-    st.a += r->f14;
-    if (st.a < 0) {
-        st.a = 0;
+    st.f06 += r->f14;
+    if (st.f06 < 0) {
+        st.f06 = 0;
     }
-    st.b += r->f16;
-    if (st.b < 0) {
-        st.b = 0;
+    st.f08 += r->f16;
+    if (st.f08 < 0) {
+        st.f08 = 0;
     }
-    st.c += r->f18;
-    if (st.c < 0) {
-        st.c = 0;
+    st.f0a += r->f18;
+    if (st.f0a < 0) {
+        st.f0a = 0;
     }
-    st.d += r->f1a;
-    st.e += r->f1c;
+    st.f0c += r->f1a;
+    st.f0e += r->f1c;
     util_074bf6(&st);
-    c->f02 = st.a;
-    c->f04 = st.b;
-    c->f06 = st.c;
-    c->hpmax = c->hp = st.d;
-    c->mpmax = c->mp = st.e;
+    c->f02 = st.f06;
+    c->f04 = st.f08;
+    c->f06 = st.f0a;
+    c->hpmax = c->hp = st.f0c;
+    c->mpmax = c->mp = st.f0e;
 }
 int gamedata_04b9c0(void)
 {
@@ -649,16 +659,16 @@ float gamedata_04c44c(int slot)
 {
     return (float)B_8C2EDFB0.chars[slot].mp / B_8C2EDFB0.chars[slot].mpmax;
 }
-void gamedata_04c488(int slot, GdBonus *out)
+void gamedata_04c488(int slot, GdStats *out)
 {
     GdChar *c;
 
     c = &B_8C2EDFB0.chars[slot];
-    out->a = c->f02;
-    out->b = c->f04;
-    out->c = c->f06;
-    out->d = c->hpmax;
-    out->e = c->mpmax;
+    out->f06 = c->f02;
+    out->f08 = c->f04;
+    out->f0a = c->f06;
+    out->f0c = c->hpmax;
+    out->f0e = c->mpmax;
 }
 int gamedata_04c4d0(int slot)
 {
@@ -1153,6 +1163,8 @@ void gamedata_04d232(short *equip, int id)
         break;
     }
 }
+/* NEAR 10: layout only -- the original dumps the literal pool (&B_8C2EDFB0) with a bra before the
+ * last store; ours keeps it to the end. Instructions are identical. */
 void gamedata_04d28c(void)
 {
     GameData *g;
@@ -1176,8 +1188,74 @@ void gamedata_04d28c(void)
         g->f22 = -1;
     }
 }
-void gamedata_04d31a(short *equip, GdStats *base, GdStats *out) { } /* STUB 0x8C04D31A 320 bytes */
-void gamedata_04d45a(void) { } /* STUB 0x8C04D45A 202 bytes */
+void gamedata_04d31a(short *equip, GdStats *base, GdStats *out)
+{
+    ItemDef *item;
+    short *p;
+    short id;
+    short unused;
+    int i;
+    int pct;
+
+    *out = *base;
+    pct = 0;
+    p = equip;
+    for (i = 0; i < 4; i++) {
+        if ((id = *p++) != -1) {
+            item = &g_itemdata[id];
+            pct += item->pct;
+            out->f06 += item->f06;
+            out->f08 += item->f08;
+            out->f0a += item->f0a;
+            out->f10 += item->f10;
+            out->f12 += item->f12;
+        }
+    }
+    out->f0c += out->f0c * pct / 100;
+    if (out->f06 > 255) {
+        out->f06 = 255;
+    }
+    if (out->f08 > 255) {
+        out->f08 = 255;
+    }
+    if (out->f0a > 255) {
+        out->f0a = 255;
+    }
+    if (out->f10 > 255) {
+        out->f10 = 255;
+    }
+    if (out->f12 > 255) {
+        out->f12 = 255;
+    }
+    if (out->f0c > 999) {
+        out->f0c = 999;
+    }
+}
+void gamedata_04d45a(short *equip, GdStats *out)
+{
+    ItemDef *item;
+    short *p;
+    short id;
+    short unused;
+    int i;
+    int pct;
+
+    memset(out, 0, sizeof(GdStats));
+    pct = 0;
+    p = equip;
+    for (i = 0; i < 4; i++) {
+        if ((id = *p++) != -1) {
+            item = &g_itemdata[id];
+            out->f0c += item->pct;
+            out->f06 += item->f06;
+            out->f08 += item->f08;
+            out->f0a += item->f0a;
+            out->f10 += item->f10;
+            out->f12 += item->f12;
+        }
+    }
+    util_074bf6(out);
+}
 s32 gd_party_name_level(s32 p0) { return 0; } /* STUB 0x8C04D524 1512 bytes */
 void gamedata_04db0c(void) { } /* STUB 0x8C04DB0C 934 bytes */
 void gamedata_04deb2(void) { } /* STUB 0x8C04DEB2 34 bytes */
