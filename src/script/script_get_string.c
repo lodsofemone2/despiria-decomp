@@ -125,6 +125,13 @@ extern int script_b_8C446DA8;    /* portrait: replacing / map flip */
 extern u32 g_flash_color;
 extern float g_flash_alpha;
 extern PortraitPos D_8C08C004[]; /* portrait presets */
+extern char **B_8C2F042C[];      /* movie names per area */
+extern int sc_b_8C2EBA28;        /* encounter set for the movie */
+extern int B_8C2EBA24;
+extern int B_8C2EBA2C;
+extern int D_8C08BE14[];         /* encounter base per area */
+extern int B_8C446DAC;           /* movie_wait: frames to wait */
+extern int B_8C446DB0;           /* wait_movie: frames to wait */
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -274,6 +281,18 @@ int tex_slot_width(int slot);
 void tex_slot_free(int slot);
 void sys_066494(int slot);
 void script_06cb5a(Task *t);
+int movie_play_file(int ch, int file, char *name);
+int movie_play_afs(int ch, int afs, int entry, char *name);
+void movie_0726b4(int ch, int a);
+void movie_0726e8(int ch, int a);
+int movie_is_playing(int ch);
+int movie_state(int ch);
+void movie_07257e(int ch, int a);
+int movie_0724f0(int ch);
+int encounter_050f84(int id);
+int script_06cd1e(int area);
+void field_turn_to(Task *t, float angle, int speed);
+int field_049e96(void);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -1408,11 +1427,150 @@ void sc_portrait_anim(Script *sc)
     }
 }
 
-void sc_play_movie_wait(void * p0) { } /* STUB 0x8C06A92C 516 bytes */
-void sc_play_movie(void * p0) { } /* STUB 0x8C06AB30 260 bytes */
-void sc_wait_movie(void * p0) { } /* STUB 0x8C06AC34 252 bytes */
-void sc_nop7b(void * p0) { } /* STUB 0x8C06AD30 10 bytes */
-void sc_field_cmd(void * p0) { } /* STUB 0x8C06AD3A 150 bytes */
+void sc_play_movie_wait(Script *sc)
+{
+    FieldWork *w;
+    int unused;
+    int file;
+    int afs;
+    char *name;
+
+    w = B_8C2EDF68.field_task->work;
+    switch (sc->cmd_step) {
+    case 0:
+        sc_b_8C2EBA28 = 0;
+        file = script_06cd00(sc->area) + 2;
+        name = B_8C2F042C[sc->area][sc->args[0]];
+        if ((afs = afs_find_by_name(file)) < 0) {
+            movie_play_file(0, file, name);
+        } else {
+            movie_play_afs(0, afs, sc->args[0], name);
+        }
+        if (sc->argc == 2) {
+            if (sc->args[1] & 2) {
+                movie_0726b4(0, 1);
+            }
+            if (sc->args[1] & 4) {
+                movie_0726e8(0, 0);
+            }
+        }
+        sc->flags = 1;
+        sc->cmd_step = 1;
+        break;
+    case 1:
+        if (!movie_is_playing(0)) {
+            w->state = 5;
+            sc->cmd_step = 3;
+        } else if (movie_state(0) == 2) {
+            movie_07257e(0, 0);
+            movie_07271c(0, 1);
+            sc->cmd_step = 2;
+            B_8C446DAC = 4;
+        }
+        break;
+    case 2:
+        if (B_8C446DAC-- == 0) {
+            w->state = 5;
+            sc->cmd_step = 3;
+        }
+        break;
+    case 3:
+        if (movie_0724f0(0) == 0) {
+            sc->flags ^= 1;
+            if (sc->argc != 2 || (sc->args[1] & 1) == 0) {
+                if (B_8C2EDF68.field_task) {
+                    ((ObjWork *)B_8C2EDF68.field_task->obj)->f5c = 1;
+                }
+                w->state = 4;
+            }
+        }
+        break;
+    }
+    sc->flags |= 2;
+}
+
+void sc_play_movie(Script *sc)
+{
+    int file;
+    int afs;
+    char *name;
+    int e;
+
+    if (sc->argc == 2 && sc->args[1] == 1) {
+        B_8C2EBA24 = e = D_8C08BE14[script_06cd1e(sc->area)] + sc->args[0];
+        sc_b_8C2EBA28 = encounter_050f84(e);
+    } else {
+        sc_b_8C2EBA28 = 0;
+    }
+    B_8C2EBA2C = 0;
+    file = script_06cd00(sc->area) + 2;
+    name = B_8C2F042C[sc->area][sc->args[0]];
+    if ((afs = afs_find_by_name(file)) < 0) {
+        movie_play_file(0, file, name);
+    } else {
+        movie_play_afs(0, afs, sc->args[0], name);
+    }
+    sc->flags |= 2;
+}
+
+void sc_wait_movie(Script *sc)
+{
+    FieldWork *w;
+
+    w = B_8C2EDF68.field_task->work;
+    switch (sc->cmd_step) {
+    case 0:
+        if (!movie_is_playing(0)) {
+            w->state = 5;
+            sc->cmd_step = 2;
+        } else if (movie_state(0) == 2) {
+            movie_07257e(0, 0);
+            movie_07271c(0, 1);
+            B_8C446DB0 = 3;
+            sc->cmd_step = 1;
+        }
+        sc->flags |= 1;
+        break;
+    case 1:
+        if (B_8C446DB0-- == 0) {
+            w->state = 5;
+            sc->cmd_step = 2;
+        }
+        break;
+    case 2:
+        if (movie_0724f0(0) == 0) {
+            sc->flags ^= 1;
+        }
+        break;
+    }
+    sc->flags |= 2;
+}
+
+void sc_nop7b(Script *sc)
+{
+}
+
+void sc_field_cmd(Script *sc)
+{
+    Task *t;
+
+    t = B_8C2EDF68.field_task;
+    switch (sc->cmd_step) {
+    case 0:
+        field_turn_to(t, sc->args[0], 16);
+        if (sc->argc == 1) {
+            sc->flags |= 1;
+            sc->cmd_step = 1;
+        }
+        break;
+    case 1:
+        if (field_049e96() == 4) {
+            sc->flags ^= 1;
+        }
+    }
+    sc->flags |= 2;
+}
+
 void sc_screen_rect(void * p0) { } /* STUB 0x8C06ADD0 92 bytes */
 void sc_screen_tint(void * p0) { } /* STUB 0x8C06AE2C 242 bytes */
 void sc_bg_load_show(void * p0) { } /* STUB 0x8C06AF1E 442 bytes */
@@ -1480,7 +1638,7 @@ void script_06cc3c(int len, int a, short *pos) { } /* STUB 0x8C06CC3C 84 bytes *
 int script_06cc90(void *s) { return 0; } /* STUB 0x8C06CC90 58 bytes */
 int script_06ccca(char *s) { return 0; } /* STUB 0x8C06CCCA 54 bytes */
 int script_06cd00(int area) { return 0; } /* STUB 0x8C06CD00 30 bytes */
-void script_06cd1e(void) { } /* STUB 0x8C06CD1E 22 bytes */
+int script_06cd1e(int area) { return 0; } /* STUB 0x8C06CD1E 22 bytes */
 int script_06cd34(int slot) { return 0; } /* STUB 0x8C06CD34 20 bytes */
 int script_06cd48(int slot) { return 0; } /* STUB 0x8C06CD48 28 bytes */
 void script_06cd64(void) { } /* STUB 0x8C06CD64 38 bytes */
