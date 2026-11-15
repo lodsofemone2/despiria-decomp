@@ -361,8 +361,8 @@ void menu_05854c(void)
 
 void menu_0585b6(MenuPanel *p, int *x, int *y, float t)
 {
-    *x = t * ((float)p->x - (float)p->x0) + p->x0;
-    *y = t * ((float)p->y - (float)p->y0) + p->y0;
+    *x = ((float)p->x - p->x0) * t + p->x0;
+    *y = ((float)p->y - p->y0) * t + p->y0;
 }
 
 void menu_05861c(int item, int *x, int *y)
