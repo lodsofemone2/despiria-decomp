@@ -3007,7 +3007,29 @@ void battle_status_effects_update(BattleUnit *u)
     cx = text_center_x(buf, 0, 216, 24);
     print_text(buf, cx + x, title_y, 1);
 }
-void battle_0387a8(BattleUnit *u) { } /* STUB 0x8C0387A8 140 bytes */
+void battle_0387a8(BattleUnit *u)
+{
+    s32 i;
+    s32 max;
+    s32 r;
+    s32 n;
+
+    n = 0;
+    for (i = 0; i < 5; i++) {
+        if (u->abilities[i] != -1) {
+            n++;
+        }
+    }
+    max = n * 10;
+    r = battle_rand_percent(0, max) % n;
+    if (r < 0) {
+        r = 0;
+    }
+    if (r > n) {
+        r = n - 1;
+    }
+    u->sealed_ability = r;
+}
 void battle_038834(void) { } /* STUB 0x8C038834 280 bytes */
 void battle_03894c(void) { } /* STUB 0x8C03894C 88 bytes */
 void battle_0389a4(void) { } /* STUB 0x8C0389A4 568 bytes */
