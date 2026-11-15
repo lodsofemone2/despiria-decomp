@@ -2268,7 +2268,8 @@ typedef struct AbilDef {
     s16   f_50;
     s16   f_52;
     s16   element;               /* 0x54 */
-    s16   f_56;
+    u8    f_56;
+    u8    grp;                   /* 0x57: target group */
 } AbilDef;
 
 extern BattleUnit *battle_b_8C2EC790[];        /* targets of the action, NULL-terminated */
@@ -2352,11 +2353,12 @@ typedef struct EnemyAct {
     s16   f_24;
     s16   f_26;
     s16   delay;                 /* 0x28 */
-    s16   f_2A;
+    u8    f_2A;
+    u8    grp;                   /* 0x2B: target group */
 } EnemyAct;
 extern EnemyAct *battle_b_8C6F4888;
 extern s16 battle_d_8C08AC08[][3];             /* enemy target groups */
-u8 battle_03c0fe(int a, s16 act);
+u8 battle_03c0fe(s16 who, s16 act);
 void gamedata_04c1a8(int id);
 s16 battle_0342ec(BattleUnit *a, BattleUnit *t, EnemyAct *act);
 int battle_03aec2(s16 code);
@@ -2394,6 +2396,7 @@ extern HitAnim *battle_b_8C6F488C;
 extern char D_8C078FA4[];
 void battle_03bf78(char *s, f32 x, f32 y, f32 sc, f32 r, f32 g, f32 b, f32 a, s16 shadow);
 void draw_color_quad_f(char *s, f32 x, f32 y, f32 sc, f32 r, f32 g, f32 b, f32 a);
+extern s16 D_8C08AC4A[][3];
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -4371,11 +4374,96 @@ void battle_03bf78(char *s, f32 x, f32 y, f32 sc, f32 r, f32 g, f32 b, f32 a, s1
     }
     draw_color_quad_f(s, x, y, sc, r, g, b, a);
 }
-void battle_03c00c(void) { } /* STUB 0x8C03C00C 242 bytes */
-u8 battle_03c0fe(int a, s16 act) { return 0; } /* STUB 0x8C03C0FE 92 bytes */
-void battle_03c15a(void) { } /* STUB 0x8C03C15A 50 bytes */
-s32 battle_rand_percent(s32 p0, s32 p1) { return 0; } /* STUB 0x8C03C18C 48 bytes */
-void battle_03c1bc(void) { } /* STUB 0x8C03C1BC 214 bytes */
+s16 battle_03c00c(BattleUnit *u, s16 which)
+{
+    f32 mul;
+    s16 v;
+
+    v = 0;
+    if (which == 0) {
+        switch (u->element) {
+        case 12:
+            mul = 0.25f;
+            break;
+        case 13:
+            mul = 0.25f;
+            break;
+        case 14:
+            mul = 0.25f;
+            break;
+        case 15:
+            mul = 0.25f;
+            break;
+        }
+        v = u->hp_max * mul;
+    } else {
+        switch (u->element) {
+        case 12:
+            mul = 0.25f;
+            break;
+        case 13:
+            mul = 0.25f;
+            break;
+        case 14:
+            mul = 0.25f;
+            break;
+        case 15:
+            mul = 0.25f;
+            break;
+        }
+        v = u->mp_max * mul;
+    }
+    return v;
+}
+u8 battle_03c0fe(s16 who, s16 id)
+{
+    u8 grp;
+
+    grp = 0;
+    if (who == 0) {
+        grp = battle_b_8C6F4888[id].grp;
+    } else {
+        grp = g_abidata[id].grp;
+    }
+    return grp;
+}
+s16 battle_03c15a(s16 a, s16 b)
+{
+    return D_8C08AC4A[a][b];
+}
+s32 battle_rand_percent(s32 lo, s32 hi)
+{
+    return rand() % (hi - lo) + lo;
+}
+s16 battle_03c1bc(void)
+{
+    BattleUnit *p;
+    s32 i;
+    s32 k;
+    s16 list[8];
+    s16 n;
+    s16 r;
+
+    n = 0;
+    memset(list, -1, 14);
+    for (i = 0; i < 6; i++) {
+        p = &g_battle_units[i];
+        if (!(p->status & 1) && p->f_0BA == 1) {
+            list[n++] = p->index;
+        }
+    }
+    k = battle_rand_percent(0, n);
+    r = list[k];
+    if (r < 0 || r >= 6) {
+        k = battle_rand_percent(0, 2);
+        if (k) {
+            r = 0;
+        } else {
+            r = 3;
+        }
+    }
+    return r;
+}
 void battle_03c292(void) { } /* STUB 0x8C03C292 90 bytes */
 void battle_03c2ec(int cls, BattleUnit *u) { } /* STUB 0x8C03C2EC 22 bytes */
 void battle_03c302(void) { } /* STUB 0x8C03C302 90 bytes */
