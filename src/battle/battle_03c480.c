@@ -160,8 +160,19 @@ typedef struct BtlMindDef {
 /* ability record (88 bytes), *g_abidata */
 typedef struct BtlAbiData {
     s16 id;
-    u8  unk_02[0x56];
+    u8  unk_02[0x14];
+    s16 f_16;                    /* 0x16 */
+    u8  unk_18[0x22];
+    s16 f_3A;                    /* 0x3A */
+    u8  unk_3C[0x1C];
 } BtlAbiData;
+
+/* item record (80 bytes), *g_itemdata */
+typedef struct BtlItemData {
+    u8  unk_00[0x40];
+    s16 ability;                 /* 0x40: ability used by the item */
+    u8  unk_42[0x0E];
+} BtlItemData;
 
 
 extern BattleUnit g_battle_units[6];
@@ -169,6 +180,7 @@ extern BattleUnit g_battle_reserve_party[6];
 extern BattleUnit B_8C2EC1A8[];          /* g_battle_units[3]: first enemy */
 extern BtlMindDef *util_b_8C6F4884;
 extern BtlAbiData *g_abidata;
+extern BtlItemData *g_itemdata;
 
 extern BtlPanel battle_d_8C08AD64[];     /* target cursor box */
 extern BtlPanel battle_d_8C08AD70[];     /* Mind list */
@@ -202,6 +214,11 @@ extern Task *battle_b_8C2EBCE4;
 extern s32 B_8C2EDBB4;
 extern s32 battle_b_8C2EDBB8;
 extern s32 battle_b_8C2EDD50;
+extern s8 battle_b_8C2EDD54;
+extern s16 battle_b_8C2EDB86;
+extern s8 battle_b_8C2EDB88;
+extern s8 battle_b_8C2EDB89;
+extern s8 battle_b_8C2EDB8A;
 extern s16 battle_b_8C2EBA60;
 extern s16 battle_b_8C2EBA62;
 extern Vec3f g_battle_pos_rows[];            /* party Mind count */
@@ -250,6 +267,8 @@ s32 battle_menu_prompt_mind_space(void);
 s32 battle_menu_mind_or_space(void);
 s32 battle_03dc10(s8 sel);
 s32 battle_03e066(void);
+s32 battle_menu_recover(void);
+s16 battle_044138(s32 a, s32 b, s32 c);
 s32 battle_menu_prompt_mind(void);
 void battle_043e40(s32 n);
 s32 battle_044058(BattleUnit *units, s32 slot);
@@ -913,8 +932,50 @@ s32 battle_03dc10(s8 sel)
     }
     return 0;
 }
-s32 battle_03e066(void) { return 0; } /* STUB 0x8C03E066 362 bytes */
-s32 battle_menu_recover(s32 p0) { return 0; } /* STUB 0x8C03E1D0 3044 bytes */
+/* NEAR: pool placement only (the previous function's pool and this one's are dumped one branch
+ * earlier); battle_044138 is a bsr while stubs sit between, which drops its pool word. */
+s32 battle_03e066(void)
+{
+    s32 r;
+
+    switch (battle_b_8C2EDD54) {
+    case 0:
+        battle_b_8C2EDD54++;
+        break;
+    case 1:
+        r = battle_menu_recover();
+        if (r == 1) {
+            battle_b_8C2EDD54++;
+        } else if (r == 2) {
+            battle_b_8C2EDD54 = 0;
+            return 2;
+        }
+        break;
+    case 2:
+        r = battle_044138(g_abidata[g_itemdata[g_battle_units[0].f_068].ability].f_3A, 0,
+                          g_abidata[g_itemdata[g_battle_units[0].f_068].ability].f_16);
+        if (r == 1) {
+            g_battle_units[0].state = 3;
+            battle_b_8C2EDD54 = 0;
+            battle_b_8C2EDB86 = 0;
+            battle_b_8C2EDB88 = 0;
+            battle_b_8C2EDB89 = 0;
+            battle_b_8C2EDB8A = 3;
+            return 1;
+        }
+        if (r == 2) {
+            battle_b_8C2EDD54 = 0;
+            battle_b_8C2EDB72 = 0;
+            return 3;
+        }
+        break;
+    case 3:
+        battle_b_8C2EDD54 = 0;
+        break;
+    }
+    return 0;
+}
+s32 battle_menu_recover(void) { return 0; } /* STUB 0x8C03E1D0 3044 bytes */
 s32 battle_menu_prompt_mind(void) { return 0; } /* STUB 0x8C03EDB4 224 bytes */
 s32 battle_menu_select_mind(void) { return 0; } /* STUB 0x8C03EE94 2300 bytes */
 void battle_03f790(void) { } /* STUB 0x8C03F790 184 bytes */
@@ -943,7 +1004,7 @@ void battle_043e40(s32 n) { } /* STUB 0x8C043E40 88 bytes */
 void battle_043e98(void) { } /* STUB 0x8C043E98 448 bytes */
 s32 battle_044058(BattleUnit *p0, s32 p1) { return 0; } /* STUB 0x8C044058 80 bytes */
 void battle_0440a8(void) { } /* STUB 0x8C0440A8 144 bytes */
-void battle_044138(void) { } /* STUB 0x8C044138 416 bytes */
+s16 battle_044138(s32 a, s32 b, s32 c) { return 0; } /* STUB 0x8C044138 416 bytes */
 void battle_0442d8(void) { } /* STUB 0x8C0442D8 300 bytes */
 void battle_044404(void) { } /* STUB 0x8C044404 348 bytes */
 void battle_044560(void) { } /* STUB 0x8C044560 180 bytes */
