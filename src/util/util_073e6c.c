@@ -35,7 +35,26 @@ typedef struct AbiData {
     short f56;                  /* 0x56 */
 } AbiData;
 
+typedef struct Stat5 {
+    short v0, v1, v2, v3, v4;
+} Stat5;
+
+/* 0x50-byte records behind B_8C6F4884 */
+typedef struct Rec4884 {
+    short f00;                  /* 0x00 */
+    char name[18];              /* 0x02 */
+    Stat5 stat;                 /* 0x14 */
+    short f1e;                  /* 0x1E */
+    short f20;                  /* 0x20 */
+    short abi;                  /* 0x22 */
+    u8 pad24[0x2C];
+} Rec4884;
+
 extern ItemData *g_itemdata;
+extern Rec4884 *util_b_8C6F4884;
+extern char D_8C07B276[];        /* "\x81\x40\x81\x40\x81H\x81H\x81H\x81\x40\x81\x40" (fullwidth "  ???  ") */
+extern char D_8C07B285[];        /* 13 rows of 5 bytes */
+int gamedata_04c7c8(int c);
 extern AbiData *g_abidata;
 
 extern char D_8C07B25C[];        /* "00/07/28A" (build date) */
@@ -45,6 +64,8 @@ void njPrint(unsigned int loc, const char *fmt, ...);
 short util_074312(int i);
 short util_074338(int i);
 short util_0742c8(int i);
+char *util_0742a2(int i);
+int util_074498(int c);
 
 void util_073e6c(void) { } /* STUB 0x8C073E6C 50 bytes */
 void util_073e9e(void) { } /* STUB 0x8C073E9E 6 bytes */
@@ -145,14 +166,94 @@ short util_07435a(int i)
 {
     return g_abidata[i].f54;
 }
-void util_074382(void) { } /* STUB 0x8C074382 72 bytes */
-void util_0743ca(void) { } /* STUB 0x8C0743CA 58 bytes */
-void util_074404(void) { } /* STUB 0x8C074404 72 bytes */
-void util_07444c(void) { } /* STUB 0x8C07444C 76 bytes */
-void util_074498(void) { } /* STUB 0x8C074498 96 bytes */
-void util_0744f8(void) { } /* STUB 0x8C0744F8 128 bytes */
-void util_074578(void) { } /* STUB 0x8C074578 86 bytes */
-void util_0745ce(void) { } /* STUB 0x8C0745CE 42 bytes */
+int util_074382(int i, int v)
+{
+    if (i < 0) {
+        return 0;
+    }
+    if (v >= g_abidata[i].f3e) {
+        return 1;
+    }
+    return 0;
+}
+char *util_0743ca(int i)
+{
+    if (i < 0) {
+        return D_8C07B276;
+    }
+    return util_b_8C6F4884[i].name;
+}
+char *util_074404(int i)
+{
+    if (i < 0) {
+        return D_8C07B276;
+    }
+    return util_0742a2(util_b_8C6F4884[i].abi);
+}
+void util_07444c(int i, Stat5 *out)
+{
+    Rec4884 *p;
+
+    p = &util_b_8C6F4884[i];
+    out->v0 = p->stat.v0;
+    out->v1 = p->stat.v1;
+    out->v2 = p->stat.v2;
+    out->v3 = p->stat.v3;
+    out->v4 = p->stat.v4;
+}
+
+int util_074498(int c)
+{
+    int i;
+
+    for (i = 0; i < 65; i++) {
+        if (D_8C07B285[i] == c) {
+            break;
+        }
+    }
+    if (i == 65) {
+        return 12;
+    }
+    return i / 5;
+}
+int util_0744f8(int c)
+{
+    int r;
+    int t;
+
+    r = util_074498(c);
+    r = D_8C07B285[r * 5 + 4];
+    if (gamedata_04c7c8(r) == 1) {
+        return r;
+    }
+    t = D_8C07B285[4 * 5 + 4];
+    if (r == t) {
+        return -1;
+    }
+    t = D_8C07B285[3 * 5 + 4];
+    if (r == t) {
+        return -1;
+    }
+    return r;
+}
+int util_074578(int c)
+{
+    int i;
+
+    for (i = 0; i < 13; i++) {
+        if (D_8C07B285[i * 5 + 4] == c) {
+            return 1;
+        }
+    }
+    if (c == 63) {
+        return 1;
+    }
+    return 0;
+}
+char util_0745ce(int i, int j)
+{
+    return D_8C07B285[i * 5 + j - 12];
+}
 void util_0745f8(void) { } /* STUB 0x8C0745F8 104 bytes */
 void util_074660(void) { } /* STUB 0x8C074660 116 bytes */
 void util_0746d4(void) { } /* STUB 0x8C0746D4 52 bytes */
