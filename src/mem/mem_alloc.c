@@ -133,12 +133,12 @@ int mem_0701ea(void)
     return 0;
 }
 /* not in symbols.txt: 0x8C070260 and 0x8C07026A (proposal); globals 0x8C656068/0x8C65606C unnamed */
-extern int D_8C656068;
-extern int D_8C65606C[];
+extern int B_8C656068;
+extern int B_8C65606C[];
 extern void lib_8c0ce31a(int *a, int *b);
 void mem_070260(void)
 {
-    D_8C656068 = 0;
+    B_8C656068 = 0;
 }
 void mem_07026a(void)
 {
@@ -146,8 +146,8 @@ void mem_07026a(void)
     int b;
 
     lib_8c0ce31a(&a, &b);
-    D_8C65606C[D_8C656068++] = a;
-    D_8C656068 &= 63;
+    B_8C65606C[B_8C656068++] = a;
+    B_8C656068 &= 63;
 }
 extern int B_8C555CE8;
 extern int sdSysServer(void);

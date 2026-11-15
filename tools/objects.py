@@ -116,7 +116,7 @@ def tu_lines(tu, obj, part, syms, cdefined):
         if s['type'] == 8:
             sys.exit('%s: %s has %d bytes of %s: define globals in asm (use extern), not in the TU file'
                      % (obj, tu['tu'], s['size'], s['name']))
-        a = T.place_data(elf, i, s)
+        a = T.place_data(elf, i, s, syms)
         if a is None:
             sys.exit('%s: the bytes of its %s section (%d) are not found exactly once in the game data'
                      % (obj, s['name'], s['size']))

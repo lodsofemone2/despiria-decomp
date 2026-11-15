@@ -104,9 +104,10 @@ def layout_free(rd16, rd32, start, length, symname):
 class Unit:
     """One compiled TU file, placed and relocated."""
 
-    def __init__(self, tu, src, syms, prefix=None, listing=False):
+    def __init__(self, tu, src, syms, prefix=None, listing=False, text=None):
         self.tu, self.src, self.syms = tu, src, syms
-        text = open(src, encoding='latin-1').read()
+        if text is None:
+            text = open(src, encoding='latin-1').read()
         if prefix:
             text = prefix + '\n' + text
         self.defs = {d[0]: d for d in T.definitions(text)}
@@ -129,7 +130,7 @@ class Unit:
         self.unresolved = []
         dplace = {}
         for i, s in elf.data_sections():
-            dplace[i] = T.place_data(elf, i, s)
+            dplace[i] = T.place_data(elf, i, s, syms)
         for off, typ, sym, addend in elf.relocs(ti):
             if typ != 1:  # R_SH_DIR32
                 self.unresolved.append('reloc type %d at +%X' % (typ, off))
@@ -225,6 +226,34 @@ def judge(unit, name, rom, want_diff):
     return 'NEAR', ndiff, lines
 
 
+def prefix_candidates(tu, unit, res, tus, link):
+    """Cut points worth compiling as a prefix: every function up to them is MATCH or EQUIV
+    (at least one EQUIV), longest first, beyond the current linkable prefix; at most 3."""
+    fns = tu['functions']
+    have = 0 if link is None else (len(fns) if link == 'all' else fns.index(link) + 1)
+    out = []
+    for k in range(len(fns) - 1, have - 1, -1):
+        n = fns[k]
+        if k != len(fns) - 1 and not tus.cut.get(n):
+            continue
+        part = fns[:k + 1]
+        vs = [res.get(f, ('MISSING', 0))[0] for f in part]
+        if all(v in ('MATCH', 'EQUIV') for v in vs) and 'EQUIV' in vs and \
+                [x for x in unit.order if x in part][:len(part)] == part:
+            out.append((k, n, part))
+        if len(out) == 3:
+            break
+    return out
+
+
+def unit_def_end(text, name):
+    """Offset just after the definition of `name` in the TU file text (as tools/tu.py cc cuts)."""
+    for d in T.definitions(text):
+        if d[0] == name:
+            return d[2]
+    return len(text)
+
+
 def run_tu(tu, names, syms, tus, rom, a, want_diff):
     """Judge `names` (None = every function) of one TU. Returns {fn: (verdict, n)}."""
     src = a.src or tus.source(tu)
@@ -261,7 +290,6 @@ def run_tu(tu, names, syms, tus, rom, a, want_diff):
         if d is None or d[3]:
             clean = False
     if names is None:
-        c = collections.Counter(v for v, k in res.values())
         link = None
         for i, n in enumerate(fns):
             if res[n][0] != 'MATCH':
@@ -270,6 +298,27 @@ def run_tu(tu, names, syms, tus, rom, a, want_diff):
                 link = 'all'
             elif tus.cut.get(n):
                 link = n
+        # judge like the link does: a linked prefix is compiled from the file cut after its last
+        # function (tools/tu.py cc), and SHC then dumps the pending pools at that file end, so an
+        # EQUIV in the whole file can be a MATCH as a prefix (e.g. a function whose pool the whole
+        # file defers into a stub after it)
+        for k, n, part in prefix_candidates(tu, unit, res, tus, link):
+            text = open(src, encoding='latin-1').read()
+            end = unit_def_end(text, n)
+            try:
+                pu = Unit(tu, src, syms, a.prefix, False, text[:end] + '\n')
+            except T.CompileError:
+                continue
+            pres = {f: judge(pu, f, rom, False) for f in part}
+            if all(v[0] == 'MATCH' for v in pres.values()):
+                for f in part:
+                    if res[f][0] != 'MATCH':
+                        res[f] = ('MATCH', 0)
+                        if not a.quiet:
+                            print('%-32s MATCH  (as the linked prefix through %s; EQUIV in the whole file)' % (f, n))
+                link = 'all' if k == len(fns) - 1 else n
+                break
+        c = collections.Counter(v for v, k in res.values())
         print('== %s: %d functions: %s; linkable: %s' % (
             tu['tu'], len(fns), ', '.join('%d %s' % (c[k], k) for k in ('MATCH', 'EQUIV', 'NEAR', 'STUB', 'MISSING', 'FAIL') if c[k]),
             ('/* link: %s */' % link) if link else 'nothing yet'))

@@ -261,7 +261,7 @@ def linked_part(tu, text, tus):
     if through != fns[-1] and not tus.cut.get(through):
         raise ValueError('%s: cannot cut after %s (config/tu_joins.csv cut=no: a pool or bsr reaches '
                          'into the next function); link through a later function' % (tu['tu'], through))
-    end = defs[k][2] if through != fns[-1] else len(text)
+    end = defs[k][2]           # the file is cut after the last linked function (also for all)
     return part, text[:end] + '\n'
 
 
@@ -408,15 +408,23 @@ def rom():
     return _ROM
 
 
-def place_data(elf, idx, sec):
+def place_data(elf, idx, sec, syms=None):
     """Original address of a C object's data section (.rodata: strings/const, .data), found by
-    searching the game data region for its bytes (relocated words masked). None if not unique."""
+    searching the game data region for its bytes. None if not unique. Relocated words (tables
+    of pointers, initialised local arrays such as `void *bufs[3] = {...}`) are filled in with
+    their final value when `syms` (Symbols) resolves the target by name, else masked."""
     if sec['type'] == 8:          # .bss: no bytes to look for
         return None
-    blob = elf.data(sec)
+    blob = bytearray(elf.data(sec))
     mask = bytearray(b'\xff' * len(blob))
     for off, typ, sym, addend in elf.relocs(idx):
+        nm = sym['name']
+        if syms is not None and typ == 1 and nm.startswith('_') and nm[1:] in syms.addr:
+            v = struct.unpack_from('<I', blob, off)[0] + (addend or 0) + syms.addr[nm[1:]]
+            struct.pack_into('<I', blob, off, v & 0xFFFFFFFF)
+            continue
         mask[off:off + 4] = b'\0\0\0\0'
+    blob = bytes(blob)
     r = rom()
     lo, hi = GAME_END - BASE, DATA_END - BASE
     # anchor on the longest unmasked run
