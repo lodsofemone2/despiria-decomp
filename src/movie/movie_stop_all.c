@@ -15,7 +15,7 @@ typedef struct MwPlyVt {
     void (*destroy)(MwPlyObj *ply);                 /* 0x14 */
     void (*start_fname)(MwPlyObj *ply, char *name); /* 0x18 */
     void (*stop)(MwPlyObj *ply);                    /* 0x1C */
-    void (*f20)(MwPlyObj *ply);
+    int (*get_stat)(MwPlyObj *ply);                 /* 0x20 */
     void (*f24)(MwPlyObj *ply);
     void (*set_loop)(MwPlyObj *ply, int on);        /* 0x28 */
     void (*f2c)(MwPlyObj *ply);
@@ -308,11 +308,68 @@ void movie_07257e(int idx, int loop)
     mv->loop = loop;
     mv->ply->vt->set_loop(mv->ply, mv->loop);
 }
-void movie_0725d2(void) { } /* STUB 0x8C0725D2 170 bytes */
-void movie_07267c(void) { } /* STUB 0x8C07267C 56 bytes */
-void movie_0726b4(void) { } /* STUB 0x8C0726B4 52 bytes */
-void movie_0726e8(void) { } /* STUB 0x8C0726E8 52 bytes */
-void movie_07271c(int idx, int on) { } /* STUB 0x8C07271C 64 bytes */
+void movie_0725d2(int idx)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply == 0) {
+        return;
+    }
+    if (mv->f3c & 1) {
+        return;
+    }
+    if (mv->ply->vt->get_stat(mv->ply) != 2) {
+        return;
+    }
+    if (mv->short_name == 0) {
+        return;
+    }
+    mv->ply->vt->stop(mv->ply);
+    mv->ply->vt->destroy(mv->ply);
+    movie_0728e4(idx);
+    mv->ply = 0;
+    mv->loop = 1;
+    mv->f2c = 0;
+}
+void movie_07267c(int idx, int v)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply != 0) {
+        mv->f104 = v;
+    }
+}
+void movie_0726b4(int idx, int v)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply != 0) {
+        mv->f3c = v;
+    }
+}
+void movie_0726e8(int idx, int v)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply != 0) {
+        mv->f38 = v;
+    }
+}
+void mwPlySetVideoSw(MwPlyObj *ply, int on);
+
+void movie_07271c(int idx, int on)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply != 0) {
+        mwPlySetVideoSw(mv->ply, on);
+    }
+}
 void func_8c07275c(void) { } /* STUB 0x8C07275C 144 bytes */
 void func_8c0727ec(void) { } /* STUB 0x8C0727EC 168 bytes */
 s32 movie_state(s32 p0) { return 0; } /* STUB 0x8C072894 80 bytes */
