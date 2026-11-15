@@ -10,6 +10,23 @@ typedef struct SlRect {
     int x0, y0, x1, y1;
 } SlRect;
 
+/* VMU file info filled by buGetFileInfo: 0x14 bytes */
+typedef struct SlFile {
+    int f_00;
+    char f_04[0x10];
+} SlFile;
+
+typedef struct TextDesc {
+    float x, y, z;
+    int flags;               /* 0x0C */
+    int color;               /* 0x10 */
+} TextDesc;
+
+typedef struct SlTableEntry {
+    short x, y;
+    char pad[8];
+} SlTableEntry;
+
 /* SaveLoadWork: 0xC4 bytes, task work of saveload_create; pointer at 8C2EF534 */
 typedef struct SlState {
     int result;              /* 0x00 */
@@ -21,7 +38,7 @@ typedef struct SlState {
     int cursor;              /* 0x18 */
     char pad1c[0x28 - 0x1C];
     void *buf;               /* 0x28 */
-    char entry[4][0x14];     /* 0x2C */
+    SlFile entry[4];         /* 0x2C */
     int status[4];           /* 0x7C */
     char pad8c[0xB0 - 0x8C];
     int msg;                 /* 0xB0 */
@@ -34,6 +51,10 @@ typedef struct SlState {
 extern SlState *B_8C2EF534;
 extern unsigned int B_8C555CE8;   /* frame counter */
 extern NJS_POINT3 D_8C079CDC;
+extern SlTableEntry D_8C079C04[];
+extern char D_8C08B8A4[];         /* VMU file name, slot digit at [11] */
+extern int D_8C08B8B4[];
+extern char *D_8C08B8EC[];
 extern NJS_POINT3 D_8C079CE8;
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -50,6 +71,11 @@ void dennou_058230(float a, float b);
 float dennou_058264(void);
 float dennou_058270(void);
 void pad_064f0c(void);
+void menu_059540(int a, int b, int c, int d, int e, int f, int g, int h, int i);
+int sys_066950(int drive);
+int buGetFileInfo(int drive, char *name, SlFile *info);
+int *sys_066500(int drive);
+void print_text_desc(char *text, TextDesc *desc);
 
 float dennou_05824e(void);
 void saveload_05ef9a(int x, int y, int slot);
@@ -132,14 +158,94 @@ void saveload_05eab8(Task *task)
         }
     }
 }
-void saveload_05eb74(void) { } /* STUB 0x8C05EB74 60 bytes */
-void saveload_05ebb0(void) { } /* STUB 0x8C05EBB0 132 bytes */
-void save_write(s32 p0) { } /* STUB 0x8C05EC34 170 bytes */
-void saveload_05ecde(void) { } /* STUB 0x8C05ECDE 38 bytes */
-void saveload_05ed04(void) { } /* STUB 0x8C05ED04 22 bytes */
-void saveload_05ed1a(void) { } /* STUB 0x8C05ED1A 58 bytes */
-void func_8c05ed54(void) { } /* STUB 0x8C05ED54 74 bytes */
-void saveload_05ed9e(void) { } /* STUB 0x8C05ED9E 126 bytes */
+void saveload_05eb74(int i, short *x, short *y)
+{
+    *x = D_8C079C04[i].x;
+    *y = D_8C079C04[i].y + 29;
+}
+int saveload_05ebb0(char *data)
+{
+    if (data[5] < 1 || data[5] > 99) {
+        return 0;
+    }
+    if (data[4] < 0 || (unsigned char)data[4] >= 18) {
+        return 0;
+    }
+    return 1;
+}
+void saveload_05ebf0(int a, int b, int c, int d, int e, int f)
+{
+    menu_059540(a, b, c, d, 2, e, e, f, f);
+}
+void save_write(int drive)
+{
+    int size;
+    int status;
+    int free;
+    int ret;
+    int i;
+
+    size = gamedata_04deb2();
+    free = sys_066950(drive);
+    for (i = 0; i < 4; i++) {
+        D_8C08B8A4[11] = i + '0';
+        ret = buGetFileInfo(drive, D_8C08B8A4, &B_8C2EF534->entry[i]);
+        if (ret == 0) {
+            status = 1;
+        } else if (free >= size) {
+            free -= size;
+            status = 0;
+        } else {
+            status = 2;
+        }
+        B_8C2EF534->status[i] = status;
+    }
+}
+void saveload_05ecde(int msg)
+{
+    B_8C2EF534->msg = D_8C08B8B4[msg];
+}
+int saveload_05ed04(void)
+{
+    return B_8C2EF534->base + B_8C2EF534->page * 4;
+}
+void saveload_05ed1a(int n)
+{
+    B_8C2EF534->col = n % 2;
+    B_8C2EF534->row = n / 2;
+}
+int func_8c05ed54(void)
+{
+    int i;
+    int unused;
+
+    for (i = 0; i < 4; i++) {
+        if (B_8C2EF534->entry[i].f_00 != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+void saveload_05ed9e(int x, int y, int drive)
+{
+    int *p;
+    int unused;
+    TextDesc desc;
+    int color;
+
+    p = sys_066500(drive);
+    if (p[19] == 1) {
+        color = -1;
+    } else {
+        color = 0xFF808080;
+    }
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = color;
+    print_text_desc(D_8C08B8EC[drive], &desc);
+}
 void saveload_05ee1c(void) { } /* STUB 0x8C05EE1C 382 bytes */
 void saveload_05ef9a(int x, int y, int slot) { } /* STUB 0x8C05EF9A 1226 bytes */
 void saveload_05f464(int px, int py)
