@@ -59,7 +59,7 @@ typedef struct SlState {
     int col;                 /* 0x10 */
     int row;                 /* 0x14 */
     int cursor;              /* 0x18 */
-    int f_1c;                /* 0x1C */
+    int choice;              /* 0x1C: overwrite prompt yes/no */
     int load_slot;           /* 0x20 */
     int loaded;              /* 0x24 */
     void *buf;               /* 0x28 */
@@ -88,6 +88,7 @@ extern int B_8C2EF538;
 extern PadState *g_pad;
 extern SlPos D_8C08B8E8[];        /* header position */
 extern float D_8C08B8F4;
+extern char D_8C079D0C[];
 extern unsigned int B_8C555CFC;
 extern NJS_POINT3 D_8C079CE8;
 
@@ -125,6 +126,13 @@ void sound_06ff2a(int id);
 int buGetLastError(int drive);
 void sys_067148(int drive, int a);
 void saveload_05fdd4(Task *task);
+void saveload_05fc24(Task *task);
+void draw_ascii_string(char *s, int x, int y, int z, int color);
+void menu_058c26(int x, int y, int z, int w, int h);
+int menu_059176(int choice);
+void gd_party_name_level(void *buf);
+void sys_06654c(int drive, char *name, void *buf, int size);
+void sys_066644(int drive);
 void saveload_05fb8c(Task *task);
 void saveload_06004c(Task *task);
 void saveload_0602a2(Task *task);
@@ -713,7 +721,60 @@ void saveload_05fdd4(Task *task)
         se_play(0x81);
     }
 }
-void save_overwrite_prompt(void * p0) { } /* STUB 0x8C05FE58 500 bytes */
+void save_overwrite_prompt(Task *task)
+{
+    int x;
+    int y;
+    int unused1;
+    int unused2;
+    int unused3;
+    int drive;
+    SlDrive *dev;
+    int sel;
+    int ox;
+    int oy;
+    SlRect rect;
+
+    x = D_8C08B8E8[0].x;
+    y = D_8C08B8E8[0].y;
+    drive = saveload_05ed04();
+    dev = sys_066500(drive);
+    if (dev->ready == 0) {
+        se_play(0x83);
+        task->update = saveload_05f97c;
+        return;
+    }
+    menu_05890c(&B_8C2EF534->choice, 4, 0, 1);
+    ox = 196;
+    oy = 44;
+    rect.x0 = x + ox;
+    rect.y0 = y + oy;
+    rect.x1 = ox + x + 120;
+    rect.y1 = oy + y + 24;
+    menu_059338(&rect, -20.0f, 1, 0xC0020202);
+    draw_ascii_string(D_8C079D0C, x + ox + 8, y + oy, -10, -1);
+    menu_058c26(x + ox + B_8C2EF534->choice * 56 + 8, y + oy, -12, 48, 24);
+    saveload_draw_header(x, y);
+    y += 88;
+    saveload_05f464(x, y);
+    switch (sel = menu_059176(B_8C2EF534->choice)) {
+    case 1:
+        se_play(0x81);
+        gd_party_name_level(B_8C2EF534->buf);
+        sys_06654c(drive, D_8C08B8A4, B_8C2EF534->buf, gamedata_04deb2());
+        sys_066644(drive);
+        B_8C2EF534->retry = 0;
+        saveload_05ecde(6);
+        task->update = saveload_05fc24;
+        B_8C555CFC |= 4;
+        break;
+    case 2:
+        se_play(0x82);
+        saveload_05ecde(2);
+        task->update = saveload_06004c;
+        break;
+    }
+}
 void saveload_06004c(Task * p0) { } /* STUB 0x8C06004C 484 bytes */
 void saveload_060230(void) { } /* STUB 0x8C060230 114 bytes */
 void saveload_0602a2(Task * p0) { } /* STUB 0x8C0602A2 198 bytes */
