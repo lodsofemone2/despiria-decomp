@@ -689,8 +689,7 @@ void saveload_05fc24(Task *task)
         saveload_05ecde(11);
         sound_06ff2a(0);
         return;
-    }
-    if (B_8C2EF534->retry++ >= 120) {
+    } else if (B_8C2EF534->retry++ >= 120) {
         err = buGetLastError(drive);
         stat = buStat(drive);
         sound_06ff2a(11);
