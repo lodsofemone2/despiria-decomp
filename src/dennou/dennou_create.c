@@ -2736,10 +2736,8 @@ int menu_05d83c(MindSort *list, int item)
     return cnt;
 }
 
-/* NEAR 54: at `case 2:` the ROM reloads the g_menu_work pool address (ours reuses r3 from the
- * switch dispatch); the rest is the resulting pool/branch shift. Tried g_menu_work as a struct member
- * (whole function: NEAR 240; case 2 only: NEAR 61), braces on case 1 / case 2, `(&g)[0]`, `g[0].`,
- * an unreferenced label, `;` / `if (1) {}` before the first statement (fix2/sys). */
+/* Needs both: cnt declared inside the braced case 1 (a block-local variable) and no `break;` after
+ * the last case (found by tools/permute.py). Either alone: NEAR 54 / NEAR 14. */
 void menu_05da10(Task *task)
 {
     int i;
@@ -2750,7 +2748,6 @@ void menu_05da10(Task *task)
     int id;
     int sub;
     int amt;
-    int cnt;
 
     draw_dialog_box(1, 0);
     it = g_menu_work->items[g_menu_work->scroll[1]].id;
@@ -2787,7 +2784,9 @@ void menu_05da10(Task *task)
             task->update = menu_05d5b0;
         }
         break;
-    case 1:
+    case 1: {
+        int cnt;
+
         cnt = 0;
         for (i = 0; i < menu_b_8C2EDFB0.mem_size + 1; i++) {
             if ((id = g_menu_work->use[i].id) >= 0) {
@@ -2820,6 +2819,7 @@ void menu_05da10(Task *task)
             g_menu_work->state = 2;
         }
         break;
+    }
     case 2:
         g_menu_work->state = 0;
         gamedata_04cc84(it);
@@ -2831,7 +2831,6 @@ void menu_05da10(Task *task)
         } else if (menu_05d83c(g_menu_work->use, it) == 0) {
             task->update = menu_05d5b0;
         }
-        break;
     }
 }
 
