@@ -1,10 +1,17 @@
-/* battle_mind_create.c -- translation unit battle_mind_create (battle), 0x8C0194DC-0x8C02C1D4, 61 functions.
- * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
- * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
- * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
- * MATCH for every function it covers. */
+/* battle_lights_setup.c -- translation unit battle_lights_setup (battle), 0x8C019210-0x8C02C1D4, 60 functions.
+ * The battle scene file: lights and battle variables (moved here from the sprite module, map pass 4),
+ * the Mind / Alua / enemy unit tasks, effects, damage popups, HUD icons and status panels, the
+ * action executor and the unit helpers. Map pass 4: battle_mind_create matches only after the
+ * lights code (it is not a file head); battle_alua_update and battle_enemy_update are single
+ * functions with their far-goto tails (battle_alua_draw_status, nop_21f78, battle_021f82 dropped).
+ * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s.
+ * Linked through battle_enemy_create: the next function, battle_enemy_model_update, is the first
+ * genuine NEAR (104, one literal-pool dump position; see the note above it). Everything after it
+ * MATCHes in TU context and links once it does. */
+/* link: battle_enemy_create */
 
 #include "types.h"
+#include <ninja.h>
 #include "task.h"
 #include "pad.h"
 #include "slots.h"
@@ -230,6 +237,125 @@ typedef struct BtlIconPos {
     s16   fa;
 } BtlIconPos;
 
+/* message slots (8C2EB9B0): in-use flags and the next slot */
+typedef struct BtlMsgSlots {
+    s16   used[5];
+    u16   cur;                   /* 0x0A */
+} BtlMsgSlots;
+
+/* effect texture cache (8C2EBA88): slots, the effect each holds, round-robin cursor, count */
+typedef struct BtlTexCache {
+    s16   slot[8];
+    s16   effect[8];             /* 0x10 */
+    s16   cur;                   /* 0x20 */
+    s16   n;                     /* 0x22 */
+} BtlTexCache;
+
+/* the battle lights, field_d_8C08A3CC[7] (entry 0 unused) */
+typedef struct LightDef {
+    int type;                /* 0x00: 0 off, 2 directional, 3 point */
+    float r, g, b;           /* 0x04 */
+    float x, y, z;           /* 0x10: direction or position */
+    float near, far;         /* 0x1C: point light range */
+} LightDef;
+
+extern Uint32 menu_b_8C555CE8;
+extern LightDef field_d_8C08A3CC[];
+extern Int D_8C08A4C8[];
+
+void battle_lights_setup(Vec3f *amb)
+{
+    int ang;
+    LightDef *l;
+    int i;
+    int k;
+    Int n;
+
+    n = 0;
+    l = field_d_8C08A3CC;
+    for (i = 1; i < 7; i++) {
+        if (field_d_8C08A3CC[i].type != 0) {
+            n++;
+        }
+    }
+    njCnkSetEasyMultiLight(n);
+    njCnkSetEasyMultiAmbient(amb->x, amb->y, amb->z);
+    ang = NJM_DEG_ANG(menu_b_8C555CE8);
+    k = 0;
+    for (i = 1; i < 7; i++) {
+        l++;
+        switch (l->type) {
+        case 2:
+            n = D_8C08A4C8[k++];
+            njCnkSetEasyMultiLightVectorEx(n, l->x, l->y, l->z);
+            njCnkSetEasyMultiLightColor(n, l->r, l->g, l->b);
+            break;
+        case 3:
+            n = D_8C08A4C8[k++];
+            njCnkSetEasyMultiLightPoint(n, l->x, l->y, l->z);
+            njCnkSetEasyMultiLightRange(n, l->near, l->far);
+            njCnkSetEasyMultiLightColor(n, l->r, l->g, l->b);
+            break;
+        }
+    }
+    njCnkSetEasyMultiLightMatrices();
+}
+
+/* Alua's battle state, effect slots, message slots, effect texture cache, enemy speech window */
+typedef struct BtlMsgTask {
+    Task *task;
+} BtlMsgTask;
+
+extern s16 battle_b_8C2EBC44;
+extern s16 battle_b_8C2EBA62;
+extern s16 battle_b_8C2EBA60;
+extern s16 battle_b_8C2EBAAC;
+extern s16 battle_b_8C2EBA50;
+extern s16 B_8C2EBCB4;
+extern s16 battle_b_8C2EB9BE;
+extern s16 battle_b_8C2EB9BC;
+extern s16 battle_b_8C2EB9C0;
+extern f32 B_8C2EBA58;
+extern BtlMsgTask battle_b_8C2EBA54;     /* enemy speech window; a struct member (reloaded per access) */
+extern BtlAluaState B_8C2EBA64[];
+extern BtlAluaState B_8C2EBA6A;
+extern BtlSlots battle_b_8C2EBA5C[];
+extern BtlMsgSlots battle_b_8C2EB9B0;
+extern BtlTexCache battle_b_8C2EBA88;
+
+void *memset(void *, int, unsigned long);
+void battle_slots_reset(BtlSlots *slots);
+
+void battle_vars_reset(void)
+{
+    battle_b_8C2EBC44 = 0;
+    battle_b_8C2EBA60 = battle_b_8C2EBA62 = -1;
+    battle_b_8C2EBAAC = 0;
+    battle_b_8C2EBA50 = 0;
+    B_8C2EBCB4 = 0;
+    battle_b_8C2EB9BE = 0;
+    battle_b_8C2EB9BC = 0;
+    battle_b_8C2EB9C0 = 0;
+    B_8C2EBA58 = 1.0f;
+    battle_b_8C2EBA54.task = 0;
+    memset(B_8C2EBA64, 0, 6);
+    memset(&B_8C2EBA6A, 0, 6);
+    battle_slots_reset(battle_b_8C2EBA5C);
+    memset(&battle_b_8C2EB9B0, 0, 12);
+    memset(&battle_b_8C2EBA88, -1, 36);
+    battle_b_8C2EBA88.slot[0] = 39;
+    battle_b_8C2EBA88.slot[1] = 40;
+    battle_b_8C2EBA88.slot[2] = 41;
+    battle_b_8C2EBA88.slot[3] = 42;
+    battle_b_8C2EBA88.slot[4] = 43;
+    battle_b_8C2EBA88.slot[5] = 44;
+    battle_b_8C2EBA88.slot[6] = 45;
+    battle_b_8C2EBA88.slot[7] = 46;
+    battle_b_8C2EBA88.cur = 0;
+    battle_b_8C2EBA88.n = 8;
+}
+
+
 extern BtlIconPos battle_d_8C08A5AC[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -241,8 +367,8 @@ void battle_03c2ec(s32 m, BtlUnit *u);
 void battle_03c292(s32 m, BtlUnit *u);
 void model_set_transform(BtlModel *obj, Vec3f a, Vec3f b, Vec3f c);
 
-/* NEAR (as file head): entry register choice only; matches after any predecessor
- * in the same file (proposals: the file starts at battle_lights_setup/battle_vars_reset). */
+/* MATCH after battle_vars_reset (NEAR 8 as a file head: entry register choice only), the
+ * evidence that the file starts at battle_lights_setup (map pass 4). */
 Task *battle_mind_create(BtlUnit *u, s32 layer, s32 hidden, Vec3f pos)
 {
     Task *t;
@@ -323,10 +449,6 @@ void battle_execute_action(BtlUnit *u, s16 kind);
 s32 battle_msg_slot_any(void);
 void battle_status_panel_update(Task *t);
 void battle_draw_icon_row(BtlUnit *u, s32 tex, s32 i, s16 x, s16 y, s16 z);
-void njUnitMatrix(f32 *m);
-void njControl3D(u32 flag);
-void njTextureFilterMode(u32 mode);
-void njSetConstantAttr(u32 and_attr, u32 or_attr);
 s16 battle_msg_slot_alloc(void);
 void battle_damage_popup_update(Task *t);
 s16 battle_effect_tex_cache(s16 effect);
@@ -374,9 +496,6 @@ typedef struct BtlAiMsg {
     s32   id;
 } BtlAiMsg;
 extern BtlAiMsg B_8C2EB9DC;
-typedef struct BtlMsgTask {
-    Task *task;
-} BtlMsgTask;
 extern BtlMsgTask battle_b_8C2EBA54;     /* enemy speech window; a struct member (reloaded per access) */
 extern f32 B_8C2EBA58;
 extern s32 B_8C2EB9C4;
@@ -2980,8 +3099,8 @@ Task *battle_enemy_create(BtlUnit *u)
     t->pos.x += D_8C08A624[battle_b_8C2EB9E0];
     return t;
 }
-/* NEAR: with the callees at their real distance only one literal-pool dump differs: in the
- * case-1 skill block the original dumps at the inner `for` entry, ours after the loop (and the
+/* NEAR 104 (the link stops before it, map pass 4): with the callees at their real distance only one
+ * literal-pool dump differs: in the case-1 skill block the original dumps at the inner `for` entry, ours after the loop (and the
  * pool offsets after it shift). The poison block's nesting is what the pool placement asked for. */
 void battle_enemy_model_update(Task *t)
 {
@@ -4158,14 +4277,8 @@ Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos,
     w->vol = battle_d_8C08A5F6[target];
     return t;
 }
-/* message slots (8C2EB9B0): in-use flags and the next slot */
-typedef struct BtlMsgSlots {
-    s16   used[5];
-    u16   cur;                   /* 0x0A */
-} BtlMsgSlots;
 extern BtlMsgSlots battle_b_8C2EB9B0;
 s16 battle_032774(char *s, s16 x, s16 w, s16 size);
-f32 njCos(s32 ang);
 extern char D_8C078AC4[];                 /* "Pow" */
 extern char D_8C078AC8[];                 /* "Def" */
 extern char D_8C078ACC[];                 /* "Spd" */
@@ -4369,8 +4482,8 @@ void battle_damage_popup_update(Task *t)
         w->blink = 0;
     }
 }
-/* NEAR in TU context only (entry registers + pool alignment after the 3946-byte stub before it):
- * MATCHes in a hand-cut file after a 4-byte-multiple stand-in (proposals/tu/battle1b-batch4.md). */
+/* MATCH since battle_damage_popup_update is real C (it was NEAR 22 after that function's stub:
+ * entry registers + pool alignment, proposals/tu/battle1b-batch4.md). */
 Task *battle_damage_popup(s32 value, u8 r, u8 g, u8 b, f32 scale, Vec3f pos, u8 a, s16 c, s16 d, s16 e, s16 f, s16 idx)
 {
     Task *t;
@@ -5830,13 +5943,6 @@ extern char battle_b_8C2EBC5A[];          /* 50-byte message line */
 extern char D_8C08A55D[];
 int abs(int);
 void model_set_pos(BtlModel *obj, f32 x, f32 y, f32 z);
-/* effect texture cache (8C2EBA88): slots, the effect each holds, round-robin cursor, count */
-typedef struct BtlTexCache {
-    s16   slot[8];
-    s16   effect[8];             /* 0x10 */
-    s16   cur;                   /* 0x20 */
-    s16   n;                     /* 0x22 */
-} BtlTexCache;
 extern BtlTexCache battle_b_8C2EBA88;
 void tex_slot_free(int slot);
 /* gauge animation task work (12 bytes); task->user_ptr = the f32 gauge value */

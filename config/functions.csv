@@ -127,8 +127,8 @@ address,name,module,kind,lines,callers,callees
 0x8c018fe0,model_create,sprite,game,42,4,4
 0x8c0190e0,model_set_transform,sprite,game,16,5,3
 0x8c0191c0,model_apply_transform,sprite,game,15,1,2
-0x8c019210,battle_lights_setup,sprite,game,55,1,7
-0x8c0193b4,battle_vars_reset,sprite,game,32,1,2
+0x8c019210,battle_lights_setup,battle,game,55,1,7
+0x8c0193b4,battle_vars_reset,battle,game,32,1,2
 0x8c0194dc,battle_mind_create,battle,game,71,2,9
 0x8c019710,battle_mind_update,battle,game,1802,1,53
 0x8c01cc78,battle_alua_create,battle,game,27,1,4

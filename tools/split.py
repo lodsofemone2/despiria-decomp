@@ -368,6 +368,65 @@ def read_hidden_overrides(root):
     return out
 
 
+def _frame_size(img, s):
+    """Stack frame of a non-leaf SHC function: n of `add #-n,r15` in its prologue (sts.l pr seen)."""
+    pr, n = False, None
+    for a in range(s, s + 32, 2):
+        op = img.u16(a)
+        if op == 0x4F22:
+            pr = True
+        elif op >> 8 == 0x7F and op & 0x80:
+            n = 0x100 - (op & 0xFF)
+            break
+        elif not is_prologue(op):
+            break
+    return n if pr else None
+
+
+def find_tails(img, funcs):
+    """functions.csv starts that are tails of the function before them, not functions: SHC reaches
+    them with far `goto` jumps (`mov.l #tail+n,rN; jmp @rN`, jump-table words) from the function
+    before, they use that function's stack frame and end in its epilogue. A start T is merged into
+    its predecessor P (same module, game code) when
+      * T does not start with a prologue,
+      * T pops P's frame without pushing one: `add #n,r15; lds.l @r15+,pr` before any
+        `sts.l pr,@-r15` in T, with n = P's `add #-n,r15`,
+      * every 4-aligned word of the image that holds an address inside T lies in P or T (P's
+        pools / jump tables), and there is at least one.
+    Applied to the final list (functions.csv + split's extra and hidden functions). Repeats (a
+    merged tail can be followed by the next). Returns (merged funcs, [(T, name, P name, frame,
+    refs)]). Map pass 4: battle_alua_draw_status, nop_21f78, battle_021f82."""
+    vals = []
+    for off in range(0, len(img.d) - 3, 4):
+        v = struct.unpack_from('<I', img.d, off)[0]
+        if 0x8C010000 <= v < 0x8C078468:
+            vals.append((v, BASE + off))
+    vals.sort()
+    out, fs, i = [], list(funcs), 1
+    while i < len(fs):
+        ps, pe, pn, pm = fs[i - 1]
+        ts, te, tn, tm = fs[i]
+        if 0x8C010000 <= ts < 0x8C078468 and pm == tm and pe == ts and not is_prologue(img.u16(ts)):
+            frame = _frame_size(img, ps)
+            pops = set()
+            for a in range(ts, te - 2, 2):
+                op = img.u16(a)
+                if op == 0x4F22:
+                    break
+                if op >> 8 == 0x7F and 0 < op & 0xFF < 0x80 and img.u16(a + 2) == 0x4F26:
+                    pops.add(op & 0xFF)
+            lo = bisect.bisect_left(vals, (ts, 0))
+            hi = bisect.bisect_left(vals, (te, 0))
+            refs = [r for v, r in vals[lo:hi]]
+            if frame and frame in pops and refs and all(ps <= r < te for r in refs):
+                fs[i - 1] = (ps, te, pn, pm)
+                del fs[i]
+                out.append((ts, tn, pn, frame, len(refs)))
+                continue
+        i += 1
+    return fs, out
+
+
 def is_prologue(op):
     return (op & 0xFF0F) == 0x2F06 or op == 0x4F22 or (op >> 8 == 0x7F and op & 0x80) or (op & 0xFF0F) == 0xFF0B
 
@@ -759,6 +818,10 @@ def main():
                   for rs, re_, n in code_regions) else next(re_ for rs, re_, n in code_regions if rs <= s < re_), nm, mod)
                  for i, (s, e, nm, mod) in enumerate(allf)]
     n_extra = len(extra)
+    # tails reached by far gotos from the function before them (find_tails): not functions; the
+    # classification above is unchanged (they were traced from their own start), only the
+    # function list merges them into their predecessor
+    funcs, tails = find_tails(img, funcs)
 
     # distinct non-PC-relative instruction texts -> round-trip check
     cand = set()
@@ -870,6 +933,7 @@ def main():
     report['symbols'] = {'functions': len(funcs), 'functions_added_by_split': n_extra, 'data': len(data_labels), 'bss': len(bss)}
     report['hidden_functions'] = {'total': len(hidden), 'by_tier': dict(collections.Counter(t for b, e, m, t in hidden)),
                                   'list': ['0x%08X %s %s' % (b, m, t) for b, e, m, t in sorted(hidden)]}
+    report['tails_merged'] = ['0x%08X %s -> %s (frame %d, %d refs)' % t for t in tails]
     report['game_functions'] = nper
     os.makedirs(os.path.join(root, 'build'), exist_ok=True)
     json.dump(report, open(os.path.join(root, 'build', 'split_report.json'), 'w'), indent=1)

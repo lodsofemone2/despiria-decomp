@@ -40,3 +40,4 @@ battle_03b6f4,same,"battle core merge: battle_03b6f4 / battle_03b7f8 / battle_03
 battle_03b7f8,same,"battle core merge: see battle_03b6f4 (NEAR 53 as a file head, MATCH after battle_03b6f4)",
 battle_03baa0,same,"battle core merge: see battle_03b6f4 (NEAR 3 as a file head, MATCH after battle_03b93c)",
 battle_03bb14,same,"battle core merge: see battle_03b6f4 (NEAR 5 as a file head, MATCH after battle_03baa0)",
+battle_mind_create,same,"map pass 4 (tu/battle1-batch4 part 4): battle_mind_create is NEAR 8 as a file head (entry register choice r2/r1) and MATCHes after the real C of battle_lights_setup + battle_vars_reset in the same file (match.py --src); battle_vars_reset ends with an end pool and stores only through r0..r3; the head stays battle_lights_setup (model_draw calls it with jsr in bsr range). battle_lights_setup/battle_vars_reset moved from module sprite to battle (battle globals, battle file)",

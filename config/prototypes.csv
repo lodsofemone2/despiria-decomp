@@ -18,6 +18,17 @@ battle_0325b2,int battle_0325b2(short);,linked from src/battle/battle_02e3b4.c
 battle_0325fe,int battle_0325fe(short);,linked from src/battle/battle_02e3b4.c
 battle_03264a,int battle_03264a(short);,linked from src/battle/battle_02e3b4.c
 text_center_x,"s16 text_center_x(char *, s16, s16, s16);",linked from src/battle/battle_02e3b4.c
+battle_lights_setup,void battle_lights_setup(Vec3f *);,linked from src/battle/battle_lights_setup.c
+battle_vars_reset,void battle_vars_reset(void);,linked from src/battle/battle_lights_setup.c
+battle_mind_create,"Task *battle_mind_create(void *, s32, s32, Vec3f);",linked from src/battle/battle_lights_setup.c; local type(s) BtlUnit written as void *
+battle_mind_update,void battle_mind_update(Task *);,linked from src/battle/battle_lights_setup.c
+battle_alua_create,"Task *battle_alua_create(void *, Vec3f);",linked from src/battle/battle_lights_setup.c; local type(s) BtlUnit written as void *
+battle_alua_update,void battle_alua_update(Task *);,linked from src/battle/battle_lights_setup.c
+battle_set_anim_speed,"void battle_set_anim_speed(s32, s32);",linked from src/battle/battle_lights_setup.c
+battle_sprite_set_anim,"void battle_sprite_set_anim(Task *, s32, void *);",linked from src/battle/battle_lights_setup.c; local type(s) BtlUnit written as void *
+battle_sprite_anim_step,"void battle_sprite_anim_step(Task *, void *);",linked from src/battle/battle_lights_setup.c; local type(s) BtlUnit written as void *
+battle_enemy_update,void battle_enemy_update(Task *);,linked from src/battle/battle_lights_setup.c
+battle_enemy_create,Task *battle_enemy_create(void *);,linked from src/battle/battle_lights_setup.c; local type(s) BtlUnit written as void *
 battle_work_alloc,Task *battle_work_alloc(void);,linked from src/battle/battle_work_alloc.c
 battle_start,Task *battle_start(void);,linked from src/battle/battle_work_alloc.c
 battle_st_init,void battle_st_init(Task *);,linked from src/battle/battle_work_alloc.c
@@ -467,8 +478,6 @@ sound_06ff50,s32 sound_06ff50(void);,linked from src/sound/sound_06fc50.c
 sound_06ff60,"int sound_06ff60(void *, int);",linked from src/sound/sound_06ff60.c
 sound_06ffd0,void sound_06ffd0(void);,linked from src/sound/sound_06ff60.c
 sound_06ffe0,void sound_06ffe0(void);,linked from src/sound/sound_06ff60.c
-battle_lights_setup,void battle_lights_setup(void *);,linked from src/sprite/battle_lights_setup.c; local type(s) Vec3 written as void *
-battle_vars_reset,void battle_vars_reset(void);,linked from src/sprite/battle_lights_setup.c
 obj_model_init,"int obj_model_init(void *, int);",linked from src/sprite/obj_model_init.c; local type(s) ModelObj written as void *
 model_draw,int model_draw(void *);,linked from src/sprite/obj_model_init.c; local type(s) ModelObj written as void *
 model_slot_free,void model_slot_free(int);,linked from src/sprite/obj_model_init.c
@@ -632,24 +641,59 @@ util_0745f8,int util_0745f8(int *);,linked from src/util/func_8c074004.c
 util_074660,"void util_074660(void *, int);",linked from src/util/func_8c074004.c; local type(s) SortEnt written as void *
 util_0746d4,int util_0746d4(int);,linked from src/util/func_8c074004.c
 util_074708,"short util_074708(int, int);",linked from src/util/func_8c074004.c
-anim_frame_count,"int anim_frame_count(int, int);",declared and called by linked C in src/battle/battle_02e3b4.c
 battle_02d768,void battle_02d768(void);,declared and called by linked C in src/battle/battle_work_alloc.c
 battle_02e2ae,Task *battle_02e2ae(f32 *);,declared and called by linked C in src/battle/battle_work_alloc.c
 battle_032ba8,"s16 battle_032ba8(s8, s16, s16, s16);",declared and called by linked C in src/battle/battle_02e3b4.c
 battle_032f14,"s16 battle_032f14(s8, s16, s16, s16);",declared and called by linked C in src/battle/battle_02e3b4.c
 battle_033280,"s16 battle_033280(s8, s16, s16, s16);",declared and called by linked C in src/battle/battle_02e3b4.c
+battle_033cca,"void battle_033cca(s16, s16, s16, s16 *, s16 *, s16 *);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_033dd4,"void battle_033dd4(s16 *, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_0340e0,"s16 battle_0340e0(void *, void *);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_034fd8,"void battle_034fd8(void *, s16, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_036058,"void battle_036058(void *, void *);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_0389a4,"void battle_0389a4(void *, void *);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_0398c0,"void battle_0398c0(void *, void *);",declared and called by linked C in src/battle/battle_lights_setup.c
 battle_03a340,"float battle_03a340(s16, s16, s16);",declared and called by linked C in src/battle/battle_02e3b4.c
+battle_03a39c,"void battle_03a39c(void *, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_03a6e4,"void battle_03a6e4(void *, void *);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_03af3c,void battle_03af3c(s16);,declared and called by linked C in src/battle/battle_lights_setup.c
 battle_03bb14,"void battle_03bb14(s16, s16, s16);",declared and called by linked C in src/battle/battle_02e3b4.c
-battle_03c452,void battle_03c452(void);,declared and called by linked C in src/battle/battle_work_alloc.c
-battle_0451de,"void battle_0451de(int, int, float, float, float, float, float, float, float);",declared and called by linked C in src/battle/battle_02e3b4.c
+battle_03bf24,s16 battle_03bf24(s16);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_03bf4e,s16 battle_03bf4e(s16);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_03c452,void battle_03c452(void);,declared and called by linked C in src/battle/battle_lights_setup.c src/battle/battle_work_alloc.c
+battle_03f848,s32 battle_03f848(void);,declared and called by linked C in src/battle/battle_lights_setup.c
 battle_045948,void battle_045948(void);,declared and called by linked C in src/battle/battle_work_alloc.c
-battle_alua_create,"Task *battle_alua_create(void *, Vec3f);",declared and called by linked C in src/battle/battle_work_alloc.c
-battle_draw_bar,"void battle_draw_bar(s16, s16, s16, s16, s16, u32, u32, u32, u32);",declared and called by linked C in src/battle/battle_02e3b4.c
-battle_enemy_create,Task *battle_enemy_create(void *);,declared and called by linked C in src/battle/battle_work_alloc.c
-battle_enemy_model_create,"Task *battle_enemy_model_create(void *, int, int, Vec3f);",declared and called by linked C in src/battle/battle_work_alloc.c
-battle_mind_create,"Task *battle_mind_create(void *, int, int, Vec3f);",declared and called by linked C in src/battle/battle_work_alloc.c
-battle_rand_percent,"s32 battle_rand_percent(s32, s32);",declared and called by linked C in src/battle/battle_02e3b4.c
-battle_slots_reset,void battle_slots_reset(void *);,declared and called by linked C in src/sprite/battle_lights_setup.c
+battle_ai_06d18c,void battle_ai_06d18c(Task *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_build_target_list,"s32 battle_build_target_list(void *, s16, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_check_morale,s32 battle_check_morale(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_damage_popup,"Task *battle_damage_popup(s32, u8, u8, u8, f32, Vec3f, u8, s16, s16, s16, s16, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_draw_status_icons,"s32 battle_draw_status_icons(void *, u32, s16, s16, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_effect_spawn,"Task *battle_effect_spawn(s16, s32, char, s16, Vec3f, s16, s32, s32, s16, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_execute_action,"void battle_execute_action(void *, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_gauge_anim,"s32 battle_gauge_anim(void *, s16, s16, s16, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_gauge_step,"void battle_gauge_step(void *, void *);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_get_unit_pos,"s16 battle_get_unit_pos(s16, Vec3f *, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_icons_fade_in,void battle_icons_fade_in(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_icons_fade_out,void battle_icons_fade_out(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_icons_hide,void battle_icons_hide(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_icons_setup,void battle_icons_setup(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_icons_show,void battle_icons_show(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_model_follow_unit,"void battle_model_follow_unit(Task *, void *);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_model_set_pos,"void battle_model_set_pos(void *, void *);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_msg_slot_any,s32 battle_msg_slot_any(void);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_pick_targets,void battle_pick_targets(void);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_rand_percent,"s32 battle_rand_percent(s32, s32);",declared and called by linked C in src/battle/battle_02e3b4.c src/battle/battle_lights_setup.c
+battle_slot_set,"void battle_slot_set(void *, char);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_slots_reset,void battle_slots_reset(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_spawn_hit_fx,void battle_spawn_hit_fx(s16);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_status_message,s32 battle_status_message(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_status_panel_create,"Task *battle_status_panel_create(s16, void *, s16, s16, Vec3f, s16, s16, s16, s16, s16, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_status_tick_a,void battle_status_tick_a(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_status_tick_b,void battle_status_tick_b(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_status_update,"void battle_status_update(void *, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
+battle_unit_index,void *battle_unit_index(s32);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_unit_set_dead,void battle_unit_set_dead(void *);,declared and called by linked C in src/battle/battle_lights_setup.c
+battle_unit_targets_mask,"s16 battle_unit_targets_mask(void *, s16, s16);",declared and called by linked C in src/battle/battle_lights_setup.c
 debug_show_memory,void debug_show_memory(void);,declared and called by linked C in src/sys/sys_init.c
 draw_ascii_string_desc,"void draw_ascii_string_desc(char *, void *);",declared and called by linked C in src/dennou/dennou_create.c src/menu2/menu2_060750.c src/menu3/menu3_0632e0.c src/menu3/party_menu_create.c src/saveload/saveload_create.c src/synth/synth_create.c
 draw_gauge,void draw_gauge(void *);,declared and called by linked C in src/dennou/dennou_create.c
