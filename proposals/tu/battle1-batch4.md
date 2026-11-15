@@ -1,5 +1,9 @@
 # Proposals from tu/battle1-batch4 (battle_mind_create)
 
+**Applied on main (map pass 4):** real extents (tails merged by tools/split.py find_tails), the
+file head (TU battle_lights_setup, src/battle/battle_lights_setup.c, linked through
+battle_enemy_create), the match.py mova check, the docs/compiler.md idioms.
+
 ## TU split: battle_mind_create is not a file head
 
 * `battle_mind_create` (0x8C0194DC) is NEAR only by the entry register choice (task_create args:

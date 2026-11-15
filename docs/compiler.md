@@ -361,6 +361,62 @@ Each line: the form that matches, what the other form does, where it was found.
   one as a file head, with no bsr or pool across it, stays undecided (20 such joins inside
   battle_02e3b4; the file is kept whole, 105 functions, 57.5 KB).
 
+### Source forms that decide a match (battle scene file, batch 4 + map pass 4: battle_lights_setup / battle_03c480)
+
+* **Nesting moves literal-pool dump points**, not only registers: same instructions, but SHC's
+  size estimate for the pending pool differs. battle_mind_update NEAR 72 with `if (a && b && c)`,
+  byte-identical as `if (a) { if (b) { if (c) ...` (two places); battle_effect_update's
+  `se >= 0 && !played && wait-- <= 0` MATCHes only fully nested; battle_execute_action case 4
+  (`if (a > 0) { if (a == K) ... }`) moved a dump from mid-statement to the next then-block;
+  battle_unit_targets_mask (`if (a >= 0) { if (u->f[a] != -1) ...`), battle_pick_targets,
+  battle_build_target_list (only the last two tests nested). Symptom: a pool dump earlier in the
+  original. Try nestings with a byte metric before calling it open problem 0.
+* **`&&` keeps a compared constant's register live** for the next test or the body; a nested `if`
+  frees it (battle_slot_is_set `i < 3 && p->on[i] == 1`, battle_status_tick_c).
+* **Empty `else { }`**: `if (c) { ... } else { }` emits the `bra next; nop` empty dump point the
+  original has at the end of an if-body (battle_effect_spawn case 1).
+* **`goto` past a block** instead of an empty then-branch or a range-forced `bf/bra`
+  (battle_03ca76 `if (DB9C) goto sel;`, battle_03dc10 `goto cancel`, battle_menu_recover
+  `goto step`, mind_or_space / select_mind `goto draw`).
+* **`if (x == -1) continue;` at the top of a loop body** instead of wrapping the body in
+  `if (A || B) { ... }`: the `bra` to the increment is the source's, not a range fix (battle_03c480
+  head, battle_03fbbc, battle_043960).
+* **`else` after a returning then-block** keeps the original registers in the tail:
+  `if (c) { ...; return 1; } else { tail }` vs `... return 1; } tail` (battle_check_morale,
+  battle_045d78, battle_faint_check, battle_menu_recover).
+* **`x == 0` vs `!x`** on a loaded field picks the register of the next global address
+  (battle_execute_action case 16 needs `u->index == 0`; battle_damage_popup_update needs `!w->f20`).
+  Same family as the batch-4 `if (!g)` item above.
+* **Operand order in array compares**: `effect == arr[i]` (parameter first) loads the array base
+  first and adds an `exts.w`; `arr[i] == effect` does not (battle_effect_tex_cache).
+* **`d = a - b; if (d >= 30)`** (difference kept in a local, then compared) and `if (a - b >= 30)`
+  differ in register use, like `x = e; if (x >= c)` above (worker report, battle files; no
+  proposal row names the function).
+* **`int` vs `s32` index** (`p[i + 1]` folds into `@(1,rN)` only with `int`; text_center_x, see
+  batch 4 above) applies to the battle files' loops too.
+* **`X * 2 - X - 640`**: SHC keeps the first X in the register it was stored from and reloads the
+  second (battle_status_message); `X - 640` and `X - (640 - X)` do not reproduce it.
+* **`char` parameters** turn the callers' `0xFF` into `mov #-1` (battle_damage_popup's alpha).
+* **Constant-index tables**: strings as one `char *tbl[]` with constant indices
+  (`D_8C08A4E0[13]` = `mov.l pool,r5; mov.l @r5,r5`), not separate `char *` globals (r3/r1).
+* **Stand-in predecessors keep the ROM's 2-mod-4 alignment.** A hand-cut file whose first
+  function starts at 0 mod 4 where the ROM has 2 mod 4 shifts every later function by 2 and moves
+  pool-dump points inside switches (battle_unit_targets_mask). Pick a stand-in size that gives
+  `compiled at -4`, not `-6` (18-byte `void standin(BattleUnit *u) { u->pending_kind = 0; }`).
+* **Shift-tolerant compare for a giant function** (battle_execute_action, 10.7 KB): compile with
+  the unfinished cases empty plus a filler in the last case (calls to a dummy) sized to the real
+  total, so far breaks stay `mov.l/jmp` and pools land as in the original; compare instruction
+  text with pool loads resolved to values and branch targets masked; the first differing block is
+  the matched prefix. Add case bodies in memory order one at a time.
+* **Far-goto tails are not functions** (map pass 4): code reached only by `mov.l #L,rN; jmp @rN`
+  or jump-table words from the function before, with no prologue and that function's epilogue
+  (`add #n,r15; lds.l @r15+,pr` with its frame size), is the end of that function
+  (battle_alua_update 10644 bytes, battle_enemy_update 10796); tools/split.py find_tails merges
+  such starts, and the C is one function with `goto end`.
+* **A head that is NEAR only by entry registers** (battle_mind_create NEAR 8: `r2 ... r1` vs
+  the ROM's `r1 ... r2` for task_create's args) is not a file head: it MATCHes after its real
+  predecessor (battle_vars_reset); the file starts at battle_lights_setup.
+
 ### Open problems
 
 0. **Literal-pool placement (the "switch default" family; map pass 3).** master_st_field (NEAR
@@ -432,7 +488,10 @@ Each line: the form that matches, what the other form does, where it was found.
   hyphen-free symlink in a per-call temp dir. File names themselves must not contain `-`.
 * `tools/match.py <fn|tu>` (rewritten in the integration step): compiles the function's whole TU
   file `src/<module>/<tu>.c` (real C + one-line stubs, `tools/tu.py`) and prints MATCH / EQUIV /
-  NEAR n per function. Workflow: `docs/WORKFLOW.md`. The `bsr`-by-name and EQUIV logic above stay.
+  NEAR n per function. Workflow: `docs/WORKFLOW.md`. Strict since map pass 4: MATCH = every
+  halfword and pool word identical, relocated words resolved to addresses (symbols.txt) and compared;
+  a bsr whose displacement differs only because a function between caller and callee has another
+  size is EQUIV; EQUIV compares `mova` targets (float constants) by value.
 * `tools/sample20.py`: the scripted go/no-go sample (`docs/sample-20.md`).
 
 ## Phase 3 integration (done)

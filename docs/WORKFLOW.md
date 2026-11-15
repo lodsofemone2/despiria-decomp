@@ -63,8 +63,9 @@ match.py, the link and objdiff use them.
     python3 tools/match.py <function>    # one function in TU context; prints a diff when it differs
     python3 tools/match.py <tu>          # every function of the TU + what is linkable
 
-Verdicts: **MATCH** (bytes identical), **EQUIV** (instructions identical, layout differs: usually a
-stub before it or a pool shared with a stubbed neighbour), **NEAR n** (n differing halfwords),
+Verdicts: **MATCH** (bytes identical), **EQUIV** (instructions and every loaded constant identical, layout differs: usually a
+stub before it, a pool shared with a stubbed neighbour, or a `bsr` whose distance differs because a
+function between caller and callee has another size), **NEAR n** (n differing halfwords),
 **STUB**. The linkable prefix is judged the way the link compiles it (file cut after the prefix),
 so a function that is EQUIV in the whole file but MATCHes as the end of the prefix is reported
 MATCH `(as the linked prefix ...)`. `(after stub)`: an earlier function is still a stub, so register state and pools are not
