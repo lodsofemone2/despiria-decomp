@@ -97,8 +97,8 @@ Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), 
    allocated (a file head starts at r3); a wrong entry register points to a wrong boundary or
    predecessor (docs/compiler.md). `python3 tools/nonmatch_classes.py` classifies what is left.
 9. Before more tries on a NEAR function, check docs/compiler.md "Source forms that decide a match"
-   (every batch) and "Open problems" (the list-head compare `local != pointer-global` in the
-   mem/task files is known and unsolved: do not spend tries on it). A NEAR function no longer
+   (every batch) and "Open problems" (a circular list's end test compares with the address of the
+   head's first member, `blk != &heap->top`, not with the head pointer). A NEAR function no longer
    holds back the MATCHes after it (islands), so move on sooner.
 10. Hidden empty functions: an unreached `rts; nop` that is not a dead epilogue is a function of
    its own (`void f(void) {}`); tools/split.py finds them (find_hidden, tier `empty`).

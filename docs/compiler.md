@@ -475,7 +475,7 @@ Each line: the form that matches, what the other form does, where it was found.
   straight into r0 with no `extu.b` before `tst #32`; a scalar or unsigned declaration adds it.
 * **Unsigned arithmetic stops constant re-association**: `(int)(240U + x) - wob + 12` keeps
   `240 + x` and `+ 12` apart (menu_05ba20 NEAR 24 -> 3) but loads 240 before x: not adopted
-  (implausible source, still NEAR). See open problem 2.
+  (implausible source). Solved by a unary plus on the literal: open problem 2.
 
 ### Source forms that decide a match (fix2 branches + map pass 5; deduplicated with the above)
 
@@ -544,6 +544,22 @@ Each line: the form that matches, what the other form does, where it was found.
   `b` all give r3/r2/r1. Explicit `!= 0` elsewhere is not a general fix (battle_menu_abilities
   66 -> 252).
 
+### Source forms that decide a match (round 2, 2026-11-15)
+
+* **Sentinel by member address** (open problem 1, solved): a circular list's end test compares with
+  `&head->first_member` (`&heap->top`, `(Task *)&g_task_list->next`), not with the head pointer.
+* **Unary plus on a literal blocks constant re-association** (open problem 2, solved): `+240 + x -
+  wob + 12`; probably a macro `#define X_CENTER +240` (inference).
+* **If/else that both return leaves a dead `rts; nop` after the pool** (sys_071952, 54 bytes): the
+  trailing `rts; nop` past a leaf function's literal pool looks exactly like a hidden empty function
+  but is the function's own dead epilogue. Check with `--src`: if the function compiles to the full
+  extent, the empty "function" is not one (map fix: sys_071984 dropped).
+* **Conversely, an empty function after a function defers that function's pool past it** (pos_parse
+  + util_073ff6): the ROM shows `rts; nop; .res.w 1; pool` after the real epilogue; the `rts; nop` is
+  `void f(void) {}` and the pool belongs to the function before it (map fix: util_073ff6 added).
+* **Unused static functions are dropped** (also `#pragma inline` ones): they emit nothing and leave
+  the register state of the next function unchanged; a non-static stand-in does change it.
+
 ### Open problems
 
 Per-function detail, class of the first difference and what was tried: docs/remaining.md (map
@@ -552,7 +568,8 @@ battle_02dbd0 (array member), movie_072ac0 / movie_072db8 / movie_072e7e (TU spl
 pad_065208 (whole TU), script_portrait_load, script_06cb16, battle_ai_update, battle_ai_06ced2,
 sc_choice_run, script_op_command, script_task_update, script_system_create, battle_enemy_model_update,
 battle_ai_post_cmd + 8 EQUIVs after it (TU split at battle_ai_06d3d4: a file end, map pass 5);
-permuter (2026-11-15): script_msg_show, battle_0402d6, menu_05da10 (+ menu_05de0c, menu_05dff0).
+permuter (2026-11-15): script_msg_show, battle_0402d6, menu_05da10 (+ menu_05de0c, menu_05dff0);
+round 2 (2026-11-15): problems 1 and 2 below (11 functions), sys_071952 (map fix).
 
 **Not the compiler release** (2026-11-15, docs/compiler-versions.md): 10 other SHC releases
 (5.0 r10-r32, 5.1 r01-r13) were swept over every TU file. None gains a function anywhere;
@@ -560,38 +577,35 @@ permuter (2026-11-15): script_msg_show, battle_0402d6, menu_05da10 (+ menu_05de0
 functions then open improves under any release. Per-file compilers are ruled out for these
 families: the causes are in the C (or the carried-in state), not the compiler version.
 
-1. **List-head compare (mem / task / sc_msg_close).** `blk != D_8C08C29C`, `t != g_task_list` at a
-   loop-condition label: the ROM allocates (pool, value, local) as (1,2,3) / (1,3,2) / (2,1,3),
-   ours (3,2,1) / (2,3,1) / (1,3,2) -- the ROM's order is ours reversed at 13 of 16 sites (an
-   ascending allocation where SHC allocates descending). Ruled out before: ~35 forms (loop forms,
-   operand order, casts, const/volatile, struct-member heads, `register`, per-file flags). Map pass 5
-   (31 experiments, entry-register lens): the predecessor changes mem_alloc's ENTRY register as the
-   rule predicts (r2 after `a = b + 1`, r1 after `a = b + c * d`; the ROM's r3 fits a head or the real
-   sound_06ff60..06ffe0 C before it) but never the loop-condition triple: same (3,2,1) after the
-   sound file, sound_06ffe0 alone, 7 stand-ins, and with the file cut at func_8c070184, mem_0701ea,
-   mem_free, sys_070ed0, task_run_all, task_create, func_8c0718e0, sys_071988 and sc_msg_close
-   (+1, +3 predecessors). Dead `if (0) { a; b; }` in the loop body advances it to (2,3,1) (+4 bytes),
-   never (1,2,3). The lens does not explain this family; the state at the loop-condition label is
-   set inside the function. Holds mem_alloc 8, func_8c070184 4, mem_0701ea 23, sys_070ed0 4,
-   task_run_all 32, task_create 36, func_8c0718e0 4, sys_071988 12, sc_msg_close 11.
-   Permuter lead (docs/remaining.md): sc_msg_close drops to NEAR 4 with the condition written
-   `g_task_list != (int)t` (head first, local cast to int); not a MATCH, not committed.
-2. **The unfolded constant** (dennou_create: menu_05ba20 NEAR 24, menu_05c600 NEAR 22): the ROM
-   keeps `240 + x` and `+ 12` apart where our SHC re-associates the constants; unsigned arithmetic
-   separates them but loads 240 first (NEAR 3). ~35 forms, none natural; the permuter reached
-   NEAR 13 / 10 with no plausible form. (menu_05da10, menu_05de0c, menu_05dff0 match since the
-   permuter pass.)
-3. **pos_parse at -optimize=1** (util_073e6c, NEAR 94): s gets a scratch register (ROM r13) and
-   left a callee-saved one (ROM r5); declaration order and `register` do not reproduce the ROM's
-   priority order.
+1. **List-head compare (mem / task / sc_msg_close): SOLVED (round 2, 2026-11-15).** The loop end is
+   the sentinel compared by the address of the head's first member, not the head pointer:
+   `blk != &heap->top` with `typedef struct MemHeap { MemBlock top; } MemHeap;` (mem_alloc file),
+   `t != (Task *)&g_task_list->next` (task file, sc_msg_close). SHC then allocates the compare's
+   (pool, value, local) registers as the ROM does ((1,2,3) / (1,3,2)). `(MemBlock *)&D->prev` and
+   `(void *)&D->prev` match too; `&D[0]`, `&*D`, `&blk->prev != &D->prev` do not. task_create needs
+   the sentinel at all four head compares (partial versions 11-44); mem_0701ea also needed `nfwd ==
+   nback` (not `nback == nfwd`). Held mem_alloc, func_8c070184, mem_0701ea, sys_070ed0, task_run_all,
+   task_create, func_8c0718e0, sys_071988, sc_msg_close: all MATCH. (Earlier tries, all without
+   effect: ~35 forms -- loop forms, operand order, casts, const/volatile, struct-member heads,
+   `register`, per-file flags -- and 31 entry-register experiments, map pass 5.)
+2. **The unfolded constant** (dennou_create: menu_05ba20, menu_05c600): **SOLVED (round 2).** A unary
+   plus on the literal, `sprite_create_c(7, +240 + x - wob + 12, ...)`, keeps the ROM's tree
+   `((240 + x) - wob) + 12` with 240 as the left operand (x loads first, the sum lands in 240's
+   register); SHC otherwise re-associates the chain to `x - wob + 252`. Most likely the original
+   used a macro such as `#define X_CENTER +240` (our inference, not proven). No effect: `+(240 + x)`
+   (NEAR 3: no fold, but 240 loads first), unary plus on x / wob / 12, `(char *)240`, `sizeof(char[240])`,
+   comma, `* 1`, `/ 1`, `<< 0`, `| 0`, `~~`, `-(-...)`, `1 ? ... : 0` (all fold), a `const int`
+   local (stored to the stack), a `#pragma inline` helper (parameters spilled).
+3. **pos_parse at -optimize=1** (util_073e6c, NEAR 90 since map fix B): s gets a scratch register (ROM
+   r13) and left a callee-saved one (ROM r5); declaration order and `register` do not reproduce the
+   ROM's priority order. Best hand form NEAR 67 (docs/leads/pos_parse_near71.c, docs/remaining.md).
 4. **Carried-in entry state without a boundary** (class i): battle_st_exp_wait 5 / battle_st_exp 6
    MATCH only two rotation steps past battle_st_rewards_items' last allocation (stand-in
-   `a = b + c;`, or a dead two-assignment block at rewards_items' end that costs it a 4-byte bra);
-   not a file head. script_decode_operand 6 follows script_run (5: g_field_task reload in case 62
-   restarts at r3, ROM continues to r1); task_run_all 32 follows sys_070ed0 (problem 1).
+   `a = b + c;`, or a local store at rewards_items' end, which costs it bytes); not a file head.
+   script_decode_operand 6 follows script_run (5: g_field_task reload in case 62 restarts at r3, ROM
+   continues to r1).
 5. **Other residuals**: battle_03f848 3 (switch case entry state), battle_menu_abilities 66
-   (cursor y via `mov r0,r2; add r2,r5`), saveload_06004c 2 (r0 kept across the ROM's `bra next`),
-   sys_071952 2 (pool/rts layout).
+   (cursor y via `mov r0,r2; add r2,r5`), saveload_06004c 2 (r0 kept across the ROM's `bra next`).
 
 ## Tools
 
