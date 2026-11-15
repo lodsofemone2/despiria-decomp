@@ -547,7 +547,12 @@ extern s16 g_battle_targets[];
 extern BattleBox battle_d_8C08AD58[];
 extern s16 battle_b_8C2EC664;
 extern s16 battle_b_8C2EBA50;
-extern s32 battle_b_8C2EB9E0;
+/* the battle (enemy group) id at 8C2EB9E0 is a struct member: battle_load_enemies reloads its pool
+ * word at every access while it keeps &battle_b_8C6F4880 in a register (a plain s32 does not) */
+typedef struct BattleReq {
+    s32 id;
+} BattleReq;
+extern BattleReq battle_b_8C2EB9E0;
 extern s16 battle_b_8C2EB9BC;
 extern s8 B_8C2EC768;
 
@@ -1624,18 +1629,18 @@ void battle_030eac(BattleUnit *src)
     s16 sum;
 
     u = &g_battle_units[3];
-    memcpy(u->name, battle_b_8C6F4880[battle_b_8C2EB9E0].name, 18);
-    u->rank = battle_b_8C6F4880[battle_b_8C2EB9E0].rank;
-    u->death_se[0] = battle_b_8C6F4880[battle_b_8C2EB9E0].death_se;
-    u->death_se[1] = battle_b_8C6F4880[battle_b_8C2EB9E0].death_se2;
-    u->hp_max = src->hp_max + battle_b_8C6F4880[battle_b_8C2EB9E0].hp;
+    memcpy(u->name, battle_b_8C6F4880[battle_b_8C2EB9E0.id].name, 18);
+    u->rank = battle_b_8C6F4880[battle_b_8C2EB9E0.id].rank;
+    u->death_se[0] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].death_se;
+    u->death_se[1] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].death_se2;
+    u->hp_max = src->hp_max + battle_b_8C6F4880[battle_b_8C2EB9E0.id].hp;
     if (u->hp_max > 999) {
         u->hp_max = 999;
     }
     u->hp = u->hp_max;
-    u->f_018 = src->f_00C + battle_b_8C6F4880[battle_b_8C2EB9E0].atk;
-    u->f_01A = src->f_00E + battle_b_8C6F4880[battle_b_8C2EB9E0].def;
-    u->f_01C = src->f_010 + battle_b_8C6F4880[battle_b_8C2EB9E0].spd;
+    u->f_018 = src->f_00C + battle_b_8C6F4880[battle_b_8C2EB9E0.id].atk;
+    u->f_01A = src->f_00E + battle_b_8C6F4880[battle_b_8C2EB9E0.id].def;
+    u->f_01C = src->f_010 + battle_b_8C6F4880[battle_b_8C2EB9E0.id].spd;
     if (u->f_018 > 255) {
         u->f_018 = 255;
     }
@@ -1645,9 +1650,9 @@ void battle_030eac(BattleUnit *src)
     if (u->f_01C > 255) {
         u->f_01C = 255;
     }
-    u->atk = src->atk + battle_b_8C6F4880[battle_b_8C2EB9E0].atk;
-    u->def = src->def + battle_b_8C6F4880[battle_b_8C2EB9E0].def;
-    u->spd = src->spd + battle_b_8C6F4880[battle_b_8C2EB9E0].spd;
+    u->atk = src->atk + battle_b_8C6F4880[battle_b_8C2EB9E0.id].atk;
+    u->def = src->def + battle_b_8C6F4880[battle_b_8C2EB9E0.id].def;
+    u->spd = src->spd + battle_b_8C6F4880[battle_b_8C2EB9E0.id].spd;
     if (u->atk > 255) {
         u->atk = 255;
     }
@@ -1657,10 +1662,10 @@ void battle_030eac(BattleUnit *src)
     if (u->spd > 255) {
         u->spd = 255;
     }
-    u->f_100 = src->f_100 + battle_b_8C6F4880[battle_b_8C2EB9E0].resist[0];
-    u->f_102 = src->f_102 + battle_b_8C6F4880[battle_b_8C2EB9E0].resist[1];
-    u->f_104 = src->f_100 + battle_b_8C6F4880[battle_b_8C2EB9E0].resist[0];
-    u->stat_resist = src->f_102 + battle_b_8C6F4880[battle_b_8C2EB9E0].resist[1];
+    u->f_100 = src->f_100 + battle_b_8C6F4880[battle_b_8C2EB9E0.id].resist[0];
+    u->f_102 = src->f_102 + battle_b_8C6F4880[battle_b_8C2EB9E0.id].resist[1];
+    u->f_104 = src->f_100 + battle_b_8C6F4880[battle_b_8C2EB9E0.id].resist[0];
+    u->stat_resist = src->f_102 + battle_b_8C6F4880[battle_b_8C2EB9E0.id].resist[1];
     if (u->f_100 > 99) {
         u->f_100 = 99;
     }
@@ -1796,8 +1801,8 @@ void battle_030eac(BattleUnit *src)
     u->pos_slot = battle_party_slot_unit(3);
     u->index = 3;
     u->poison_dose = 0;
-    u->exp = battle_b_8C6F4880[battle_b_8C2EB9E0].exp;
-    u->money = (u16)battle_b_8C6F4880[battle_b_8C2EB9E0].money;
+    u->exp = battle_b_8C6F4880[battle_b_8C2EB9E0.id].exp;
+    u->money = (u16)battle_b_8C6F4880[battle_b_8C2EB9E0.id].money;
     u->f_190 = battle_ai_create(0, battle_b_8C2EDB4E);
     u->f_094 = 0;
     u->f_085 = 0;
@@ -1811,17 +1816,13 @@ void battle_030eac(BattleUnit *src)
     u->element = -1;
     u->f_0BE = -1;
     u->no_guard = 0;
-    u->f_122 = battle_b_8C6F4880[battle_b_8C2EB9E0].f_50;
-    u->abilities[0] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack0;
-    u->abilities[1] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack1;
-    u->abilities[2] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack2;
+    u->f_122 = battle_b_8C6F4880[battle_b_8C2EB9E0.id].f_50;
+    u->abilities[0] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].attack0;
+    u->abilities[1] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].attack1;
+    u->abilities[2] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].attack2;
     u->hud_alpha = 0;
     u->hud_t = 0.0f;
 }
-/* NEAR 287: the ROM keeps &battle_b_8C6F4880 in r3 across the statements from u->hp to the
- * battle_party_slot_unit call (and r2 into the memcpy of the part pool), loading the enemy id's
- * pool address into r8; our SHC reloads it every statement. Tried: const/void* base, pointer
- * arithmetic, struct-member forms for either global, int/short id. Rest of the function matches. */
 void battle_load_enemies(void)
 {
     s32 i;
@@ -1836,18 +1837,18 @@ void battle_load_enemies(void)
     s16 b;
     s16 sum;
 
-    battle_b_8C2EDB4E = battle_b_8C2EB9E0;
+    battle_b_8C2EDB4E = battle_b_8C2EB9E0.id;
     if (battle_b_8C2EDB4E == 83) {
         battle_030eac(g_battle_units);
     } else {
         u = &g_battle_units[3];
-        memcpy(u->name, battle_b_8C6F4880[battle_b_8C2EB9E0].name, 18);
-        u->rank = battle_b_8C6F4880[battle_b_8C2EB9E0].rank;
-        u->hp_max = battle_b_8C6F4880[battle_b_8C2EB9E0].hp;
-        u->hp = battle_b_8C6F4880[battle_b_8C2EB9E0].hp;
-        u->f_018 = battle_b_8C6F4880[battle_b_8C2EB9E0].atk;
-        u->f_01A = battle_b_8C6F4880[battle_b_8C2EB9E0].def;
-        u->f_01C = battle_b_8C6F4880[battle_b_8C2EB9E0].spd;
+        memcpy(u->name, battle_b_8C6F4880[battle_b_8C2EB9E0.id].name, 18);
+        u->rank = battle_b_8C6F4880[battle_b_8C2EB9E0.id].rank;
+        u->hp_max = battle_b_8C6F4880[battle_b_8C2EB9E0.id].hp;
+        u->hp = battle_b_8C6F4880[battle_b_8C2EB9E0.id].hp;
+        u->f_018 = battle_b_8C6F4880[battle_b_8C2EB9E0.id].atk;
+        u->f_01A = battle_b_8C6F4880[battle_b_8C2EB9E0.id].def;
+        u->f_01C = battle_b_8C6F4880[battle_b_8C2EB9E0.id].spd;
         u->pending_kind = 0;
         u->f_000 = 0;
         u->status = 0;
@@ -1857,8 +1858,8 @@ void battle_load_enemies(void)
         u->pos_slot = battle_party_slot_unit(3);
         u->index = 3;
         u->poison_dose = 0;
-        u->exp = battle_b_8C6F4880[battle_b_8C2EB9E0].exp;
-        u->money = battle_b_8C6F4880[battle_b_8C2EB9E0].money;
+        u->exp = battle_b_8C6F4880[battle_b_8C2EB9E0.id].exp;
+        u->money = battle_b_8C6F4880[battle_b_8C2EB9E0.id].money;
         u->f_190 = battle_ai_create(0, battle_b_8C2EDB4E);
         u->f_094 = 0;
         u->f_085 = 0;
@@ -1872,14 +1873,14 @@ void battle_load_enemies(void)
         u->element = -1;
         u->f_0BE = -1;
         u->no_guard = 0;
-        u->f_100 = battle_b_8C6F4880[battle_b_8C2EB9E0].resist[0];
-        u->f_102 = battle_b_8C6F4880[battle_b_8C2EB9E0].resist[1];
+        u->f_100 = battle_b_8C6F4880[battle_b_8C2EB9E0.id].resist[0];
+        u->f_102 = battle_b_8C6F4880[battle_b_8C2EB9E0.id].resist[1];
         u->f_104 = u->f_100;
         u->stat_resist = u->f_102;
-        u->f_122 = battle_b_8C6F4880[battle_b_8C2EB9E0].f_50;
-        u->abilities[0] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack0;
-        u->abilities[1] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack1;
-        u->abilities[2] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack2;
+        u->f_122 = battle_b_8C6F4880[battle_b_8C2EB9E0.id].f_50;
+        u->abilities[0] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].attack0;
+        u->abilities[1] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].attack1;
+        u->abilities[2] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].attack2;
         u->f_00C = u->f_018;
         u->f_00E = u->f_01A;
         u->f_010 = u->f_01C;
@@ -1888,28 +1889,28 @@ void battle_load_enemies(void)
         u->spd = u->f_01C;
         u->hud_alpha = 0;
         u->hud_t = 0.0f;
-        u->death_se[0] = battle_b_8C6F4880[battle_b_8C2EB9E0].death_se;
-        u->death_se[1] = battle_b_8C6F4880[battle_b_8C2EB9E0].death_se2;
+        u->death_se[0] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].death_se;
+        u->death_se[1] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].death_se2;
         battle_03372c(u);
         for (i = 0; i < 2; i++) {
             u->mind_model[i] = -1;
         }
         need = 0;
         for (i = 0; i < 6; i++) {
-            u->roster_model[i] = battle_b_8C6F4880[battle_b_8C2EB9E0].parts[i];
+            u->roster_model[i] = battle_b_8C6F4880[battle_b_8C2EB9E0.id].parts[i];
             if (u->roster_model[i] != -1) {
                 need++;
             }
         }
-        if (need < battle_b_8C6F4880[battle_b_8C2EB9E0].n_parts) {
+        if (need < battle_b_8C6F4880[battle_b_8C2EB9E0.id].n_parts) {
             have = 0;
             for (i = 0; i < 8; i++) {
-                if (battle_b_8C6F4880[battle_b_8C2EB9E0].pool[i] != -1) {
+                if (battle_b_8C6F4880[battle_b_8C2EB9E0.id].pool[i] != -1) {
                     have++;
                 }
             }
-            need = battle_b_8C6F4880[battle_b_8C2EB9E0].n_parts - need;
-            memcpy(pool, battle_b_8C6F4880[battle_b_8C2EB9E0].pool, 16);
+            need = battle_b_8C6F4880[battle_b_8C2EB9E0.id].n_parts - need;
+            memcpy(pool, battle_b_8C6F4880[battle_b_8C2EB9E0.id].pool, 16);
             for (i = 0; i < need; i++) {
                 for (j = 0; j < 6; j++) {
                     if (u->roster_model[j] == -1) {
@@ -3309,8 +3310,6 @@ void battle_034a40(BattleUnit *u, s16 a, s16 item)
     }
     battle_034acc(g_abidata[g_itemdata[item].abil].f_3A, a);
 }
-/* NEAR 11: in the final loop the ROM builds &battle_b_8C2EC790[k] in r2 and the unit address in
- * r3, ours in r3/r1. Tried g_battle_units + i, `>= 6`, `< 6` with swapped branches, a struct. */
 void battle_034acc(s16 kind, s16 target)
 {
     s32 k;
@@ -3429,13 +3428,15 @@ void battle_034acc(s16 kind, s16 target)
     while (g_battle_targets[k] != -1) {
         if (g_battle_targets[k] < 0) {
             k++;
-        } else if (g_battle_targets[k] > 5) {
-            k++;
-        } else {
-            battle_b_8C2EC790[k] = &g_battle_units[g_battle_targets[k]];
-            battle_b_8C2EC790[k]->f_046 = battle_party_slot_unit(g_battle_targets[k]);
-            k++;
+            continue;
         }
+        if (g_battle_targets[k] > 5) {
+            k++;
+            continue;
+        }
+        battle_b_8C2EC790[k] = &g_battle_units[g_battle_targets[k]];
+        battle_b_8C2EC790[k]->f_046 = battle_party_slot_unit(g_battle_targets[k]);
+        k++;
     }
     battle_b_8C2EC790[k] = 0;
 }
@@ -3646,9 +3647,6 @@ void battle_035990(BattleUnit *u, s16 abil, s16 side)
     }
     battle_035a28(g_abidata[abil].f_3A, side, abil);
 }
-/* NEAR 17: around the two battle_039ce6 calls the ROM keeps &B_8C2EC83E in r3 and takes r2 for
- * the call (ours r3), and the final loop has battle_034acc's r2/r3 store order. Same pool-address
- * reuse as battle_load_enemies (defining the global in this file does not change it). */
 void battle_035a28(s16 kind, s16 side, s16 abil)
 {
     s32 k;
@@ -3701,8 +3699,10 @@ void battle_035a28(s16 kind, s16 side, s16 abil)
         case 21:
             break;
         default:
-            if (g_abidata[abil].category == 0 && B_8C2EC83E == side) {
-                battle_039ce6(k);
+            if (g_abidata[abil].category == 0) {
+                if (B_8C2EC83E == side) {
+                    battle_039ce6(k);
+                }
             }
             break;
         }
@@ -3750,8 +3750,10 @@ void battle_035a28(s16 kind, s16 side, s16 abil)
         case 21:
             break;
         default:
-            if (g_abidata[abil].category == 0 && B_8C2EC83E == side) {
-                battle_039ce6(k);
+            if (g_abidata[abil].category == 0) {
+                if (B_8C2EC83E == side) {
+                    battle_039ce6(k);
+                }
             }
             break;
         }
@@ -3760,13 +3762,15 @@ void battle_035a28(s16 kind, s16 side, s16 abil)
     while (g_battle_targets[k] != -1) {
         if (g_battle_targets[k] < 0) {
             k++;
-        } else if (g_battle_targets[k] > 5) {
-            k++;
-        } else {
-            battle_b_8C2EC790[k] = &g_battle_units[g_battle_targets[k]];
-            battle_b_8C2EC790[k]->f_046 = battle_party_slot_unit(g_battle_targets[k]);
-            k++;
+            continue;
         }
+        if (g_battle_targets[k] > 5) {
+            k++;
+            continue;
+        }
+        battle_b_8C2EC790[k] = &g_battle_units[g_battle_targets[k]];
+        battle_b_8C2EC790[k]->f_046 = battle_party_slot_unit(g_battle_targets[k]);
+        k++;
     }
     battle_b_8C2EC790[k] = 0;
 }
