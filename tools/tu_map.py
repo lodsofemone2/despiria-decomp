@@ -36,6 +36,9 @@ Evidence (docs/compiler.md, SHC 5.1 at -optimize=0), per pair of adjacent functi
     jsr-span a jsr call within bsr range between two NON-adjacent functions proves a boundary
             somewhere between them; it is placed at the last 4-aligned candidate join without
             same-file evidence (interval stabbing), so its position is a guess.
+  either, high:
+    match   config/tu_overrides.csv: settled by compiling (e.g. a function that only matches as
+            the first function of its file starts a TU); the evidence column says how
   same file, low:
     default no evidence either way: the function is assumed to continue its neighbour's file.
 
@@ -183,6 +186,19 @@ def main():
             verdict[j], conf[j] = 'boundary', 'medium'
         else:
             verdict[j], conf[j] = 'same', 'low'
+    # experimental evidence (config/tu_overrides.csv): joins settled by compiling, e.g. a function
+    # that matches only as the first function of a file (fresh SHC register state) is a TU head
+    p = os.path.join(ROOT, 'config', 'tu_overrides.csv')
+    if os.path.exists(p):
+        at = {f[0]: i for i, f in enumerate(funcs)}
+        for r in csv.DictReader(l for l in open(p) if not l.startswith('#')):
+            k = at.get(r['function'])
+            if k is None or k == 0:
+                sys.exit('%s: %s is not a game function after the first' % (p, r['function']))
+            j = k - 1
+            verdict[j], conf[j] = r['verdict'], 'high'
+            (diff if r['verdict'] == 'boundary' else same)[j]['match'] += 1
+            example[j]['match'] = r['evidence'].replace(' ', '_')
     # non-adjacent jsr calls: some boundary must lie between caller and callee
     unplaced = 0
     for i, k, ex in sorted(spans, key=lambda t: (t[1], t[0])):

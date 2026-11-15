@@ -568,7 +568,7 @@ shop_0507a0,shop_050a08,0x8C050A08,same,high,ok,bsr-span:3 (bsr=shop_050a08>shop
 shop_050a08,shop_050bb4,0x8C050BB4,same,high,ok,bsr-span:1 (bsr=shop_050bb4>shop_04fc94),
 shop_050bb4,shop_050d0c,0x8C050D0C,same,low,ok,,
 shop_050d0c,encounter_050ec4,0x8C050EC4,boundary,medium,ok,module:1,
-encounter_050ec4,encounter_pick,0x8C050EEC,same,low,ok,,
+encounter_050ec4,encounter_pick,0x8C050EEC,boundary,high,ok,match:1 (match=encounter_pick_matches_only_as_the_first_function_of_its_file_(fresh_SHC_register_state);_after_encounter_050ec4_it_differs_in_10_halfwords_of_register_choice),
 encounter_pick,encounter_050f84,0x8C050F84,same,low,ok,,
 encounter_050f84,encounter_050fac,0x8C050FAC,same,high,ok,bsr-span:1 (bsr=encounter_050fd4>encounter_050f84),
 encounter_050fac,encounter_050fd4,0x8C050FD4,same,high,ok,bsr:1 bsr-span:2 (bsr=encounter_050fd4>encounter_050fac),

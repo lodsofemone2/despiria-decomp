@@ -1,0 +1,4 @@
+# TU joins settled by experiment (tools/tu_map.py applies them with confidence high).
+# function = the function right of the join; verdict = boundary | same.
+function,verdict,evidence
+encounter_pick,boundary,encounter_pick matches only as the first function of its file (fresh SHC register state); after encounter_050ec4 it differs in 10 halfwords of register choice

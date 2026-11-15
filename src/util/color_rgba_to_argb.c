@@ -43,3 +43,4 @@ void util_073a74(void) { } /* STUB 0x8C073A74 200 bytes */
 void func_8c073b3c(void) { } /* STUB 0x8C073B3C 56 bytes */
 void util_073b74(void) { } /* STUB 0x8C073B74 580 bytes */
 void func_8c073db8(void) { } /* STUB 0x8C073DB8 180 bytes */
+/* link: util_073024 */
