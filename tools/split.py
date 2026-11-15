@@ -1,0 +1,535 @@
+#!/usr/bin/env python3
+"""Split deSPIRIA's 1ST_READ.BIN into per-function GNU as sources + data chunks.
+
+Inputs : the original binary, config/functions.csv, config/names_all.json
+Outputs: asm/<module>/<function>.s   one file per function (global symbol + .size)
+         asm/game_text.s, asm/lib_text.s   region units that .include the functions in order
+         asm/game_data.s, asm/lib_data.s   data regions: labels + .incbin chunks
+         linkers/1ST_READ.ld               linker script (regions at their original addresses,
+                                           BSS symbols as absolute assignments)
+         symbols.txt                       address -> name for every symbol defined
+
+Classification of each halfword in the code regions:
+  insn   reached by control-flow tracing from the function entry (and its branch targets)
+  pool4  word loaded by mov.l @(disp,PC)        -> .long (symbolised when it is an address)
+  pool2  halfword loaded by mov.w @(disp,PC)   -> .word
+  table  braf jump-table entry                 -> .word .Lcase - .Lbase
+  unk    everything else (padding, unreferenced data) -> .word
+Instructions the assembler would not encode identically (checked by assembling every distinct
+instruction text once, and then the whole units against the original) fall back to
+`.word 0xNNNN  /* mnemonic */`.
+"""
+import argparse, bisect, collections, csv, json, os, re, struct, subprocess, sys, tempfile
+
+BASE = 0x8C010000
+REGIONS = [  # name, start, end, kind
+    ('game_text', 0x8C010000, 0x8C078468, 'code'),  # NOTES.md says 078466; that is the 2-byte pad before the 4-aligned data
+    ('game_data', 0x8C078468, 0x8C0C4A00, 'data'),
+    ('lib_text',  0x8C0C4A00, 0x8C165BB8, 'code'),
+    ('lib_data',  0x8C165BB8, 0x8C17A5E4, 'data'),
+]
+BSS_END = 0x8D000000  # 16 MB main RAM
+ASFLAGS = ['-little', '--isa=sh4']
+
+
+def sext(v, bits):
+    m = 1 << (bits - 1)
+    return (v ^ m) - m
+
+
+class Img:
+    def __init__(self, path):
+        self.d = open(path, 'rb').read()
+        self.end = BASE + len(self.d)
+
+    def u16(self, a):
+        return struct.unpack_from('<H', self.d, a - BASE)[0]
+
+    def u32(self, a):
+        return struct.unpack_from('<I', self.d, a - BASE)[0]
+
+
+def objdump_text(objdump, path):
+    """addr -> 'mnemonic operands' for every halfword (objdump -D linear sweep)."""
+    out = subprocess.run([objdump, '-D', '-b', 'binary', '-m', 'sh4', '-EL',
+                          '--adjust-vma=0x%X' % BASE, path], capture_output=True, text=True, check=True).stdout
+    txt = {}
+    for line in out.splitlines():
+        m = re.match(r'^([0-9a-f]{8}):\t[0-9a-f]{2} [0-9a-f]{2} \s*\t(.*)$', line)
+        if m:
+            t = m.group(2).split('\t!')[0].strip()
+            txt[int(m.group(1), 16)] = re.sub(r'\s+', ' ', t.replace('\t', ' ')).strip()
+    return txt
+
+
+# ---------------------------------------------------------------- classification
+def flow(op, pc):
+    hi = op >> 12
+    if hi == 0xA:
+        return 'bra', pc + 4 + sext(op & 0xFFF, 12) * 2
+    if hi == 0xB:
+        return 'bsr', pc + 4 + sext(op & 0xFFF, 12) * 2
+    t = op >> 8
+    if t in (0x89, 0x8B):
+        return 'bc', pc + 4 + sext(op & 0xFF, 8) * 2
+    if t in (0x8D, 0x8F):
+        return 'bcs', pc + 4 + sext(op & 0xFF, 8) * 2
+    if op & 0xF0FF == 0x402B:
+        return 'jmp', (op >> 8) & 15
+    if op & 0xF0FF in (0x400B, 0x0003):
+        return 'call', None
+    if op & 0xF0FF == 0x0023:
+        return 'braf', (op >> 8) & 15
+    if op in (0x000B, 0x002B):
+        return 'ret', None
+    return None
+
+
+def pcrel_target(op, pc):
+    """(kind, target) for PC-relative data accesses."""
+    if op >> 12 == 0xD:
+        return 'l', (pc & ~3) + 4 + (op & 0xFF) * 4
+    if op >> 12 == 0x9:
+        return 'w', pc + 4 + (op & 0xFF) * 2
+    if op >> 8 == 0xC7:
+        return 'a', (pc & ~3) + 4 + (op & 0xFF) * 4
+    return None
+
+
+def classify(img, funcs, regions):
+    cls = {}          # addr -> 'insn' | 'pool4' | 'pool4b' | 'pool2' | 'table'
+    tables = {}       # table entry addr -> (base, target)
+    def trace(start, end):
+        work = [start]
+        seen = set()
+        while work:
+            pc = work.pop()
+            regs = {}
+            while start <= pc < end and pc not in seen:
+                seen.add(pc)
+                if cls.get(pc, 'insn') != 'insn':
+                    break           # ran into data: stop this path
+                cls[pc] = 'insn'
+                op = img.u16(pc)
+                pr = pcrel_target(op, pc)
+                if pr:
+                    k, la = pr
+                    if k == 'l' and BASE <= la and la + 4 <= img.end:
+                        regs[(op >> 8) & 15] = img.u32(la)
+                        if cls.get(la) != 'insn' and cls.get(la + 2) != 'insn':
+                            cls[la] = 'pool4'; cls[la + 2] = 'pool4b'
+                    elif k == 'w' and BASE <= la < img.end:
+                        regs.pop((op >> 8) & 15, None)
+                        if cls.get(la) != 'insn':
+                            cls.setdefault(la, 'pool2')
+                    elif k == 'a':
+                        regs['mova'] = la
+                f = flow(op, pc)
+                if not f:
+                    pc += 2
+                    continue
+                kind, x = f
+                if kind == 'bc':
+                    work.append(x); pc += 2; continue
+                if kind == 'bcs':
+                    work.append(x)
+                    if start <= pc + 2 < end: seen.discard(pc + 2); work.append(pc + 2)
+                    break
+                slot = pc + 2
+                if start <= slot < end and slot not in seen:
+                    seen.add(slot)
+                    if cls.get(slot, 'insn') == 'insn':
+                        cls[slot] = 'insn'
+                        sop = img.u16(slot)
+                        spr = pcrel_target(sop, slot)
+                        if spr and spr[0] == 'l' and BASE <= spr[1] and spr[1] + 4 <= img.end \
+                                and cls.get(spr[1]) != 'insn' and cls.get(spr[1] + 2) != 'insn':
+                            cls[spr[1]] = 'pool4'; cls[spr[1] + 2] = 'pool4b'
+                        elif spr and spr[0] == 'w' and BASE <= spr[1] < img.end and cls.get(spr[1]) != 'insn':
+                            cls.setdefault(spr[1], 'pool2')
+                if kind == 'bra':
+                    work.append(x); break
+                if kind in ('bsr', 'call'):
+                    pc += 4; regs = {}; continue
+                if kind == 'jmp':
+                    t = regs.get(x)
+                    if t is not None and start <= t < end and not t & 1:
+                        work.append(t)
+                    break
+                if kind == 'braf':
+                    base = pc + 4
+                    tab = regs.get('mova')
+                    if tab is not None and start <= tab < end:
+                        a, lo = tab, end
+                        tgts = []
+                        while a < lo and a + 2 <= end:
+                            t = base + sext(img.u16(a), 16)
+                            if not (start <= t < end) or t & 1 or t <= a:
+                                break
+                            tgts.append((a, t)); lo = min(lo, t); a += 2
+                        for a, t in tgts:
+                            cls[a] = 'table'; tables[a] = (base, t); work.append(t)
+                    break
+                break   # rts / rte
+
+    for start, end, name, mod in funcs:
+        trace(start, end)
+    # functions functions.csv does not list (unreferenced, or reached only through tables the
+    # scanner did not follow): an unclassified run that starts, after nop/zero padding, with a
+    # function prologue is traced as a new function; repeat until nothing new turns up.
+    extra = []
+    bounds = sorted((f[0], f[1], f[3]) for f in funcs)
+    while True:
+        new = []
+        for start, end, mod in bounds:
+            a = start
+            while a < end:
+                if a in cls:
+                    a += 2; continue
+                b = a
+                while b < end and img.u16(b) in (0x0009, 0x0000) and b not in cls:
+                    b += 2
+                if b < end and b not in cls and is_prologue(img.u16(b)) and \
+                        (b == a or a - 2 >= start and cls.get(a - 2) == 'insn'):
+                    new.append((b, end, mod))
+                    trace(b, end)
+                while a < end and a not in cls:
+                    a += 2
+        if not new:
+            break
+        extra += new
+    return cls, tables, extra
+
+
+def is_prologue(op):
+    return (op & 0xFF0F) == 0x2F06 or op == 0x4F22 or (op >> 8 == 0x7F and op & 0x80) or (op & 0xFF0F) == 0xFF0B
+
+
+# ---------------------------------------------------------------- emission
+class Syms:
+    def __init__(self, funcs, data_labels, bss):
+        self.fa = [f[0] for f in funcs]
+        self.fn = {f[0]: f[2] for f in funcs}
+        self.data = sorted(data_labels)
+        self.bss = bss
+
+    def expr(self, v, img_end):
+        if BASE <= v < img_end:
+            if any(s <= v < e for _, s, e, k in REGIONS if k == 'data'):
+                i = bisect.bisect_right(self.data, v) - 1
+                d = self.data[i]
+                return 'D_%08X' % d + ('+0x%X' % (v - d) if v != d else '')
+            i = bisect.bisect_right(self.fa, v) - 1
+            f = self.fa[i]
+            return self.fn[f] + ('+0x%X' % (v - f) if v != f else '')
+        if img_end <= v < BSS_END:
+            return 'B_%08X' % v
+        return None
+
+
+def lab(a):
+    return '.L%08X' % a
+
+
+def gen(img, funcs, cls, tables, txt, raw_force, syms, unit_of, outdir):
+    """Write per-function sources. Returns stats + per-unit include lists."""
+    st = collections.Counter()
+    fstart = {f[0]: f[2] for f in funcs}
+    # first pass: decide items and collect label targets
+    items_by_func = []
+    labels = set()
+    for start, end, name, mod in funcs:
+        items = []   # (addr, size, kind, payload)
+        a = start
+        while a < end:
+            c = cls.get(a)
+            if c == 'pool4' and a + 4 <= end and not a & 3:
+                items.append((a, 4, 'pool4', None)); a += 4; continue
+            if c == 'insn' and a not in raw_force:
+                op = img.u16(a)
+                t = txt.get(a, '')
+                ok = not t.startswith('.word')
+                pr = pcrel_target(op, a)
+                f = flow(op, a)
+                tgt = None
+                if pr:
+                    tgt = pr[1]
+                elif f and f[0] in ('bra', 'bsr', 'bc', 'bcs'):
+                    tgt = f[1]
+                if tgt is not None and unit_of(tgt) != unit_of(a):
+                    ok = False
+                if ok:
+                    items.append((a, 2, 'insn', tgt)); a += 2; continue
+                items.append((a, 2, 'rawinsn', None)); a += 2; continue
+            if c == 'table':
+                items.append((a, 2, 'table', tables[a])); a += 2; continue
+            if c == 'pool2':
+                items.append((a, 2, 'pool2', None)); a += 2; continue
+            items.append((a, 2, 'unk', None)); a += 2
+        items_by_func.append(items)
+        for it in items:
+            if it[2] == 'insn' and it[3] is not None:
+                labels.add(it[3])
+            elif it[2] == 'table':
+                labels.update(it[3])
+    # split any pool4 that a label points into the middle of
+    for items in items_by_func:
+        for i, it in enumerate(items):
+            if it[2] == 'pool4' and it[0] + 2 in labels:
+                items[i:i + 1] = [(it[0], 2, 'unk', None), (it[0] + 2, 2, 'unk', None)]
+    units = collections.defaultdict(list)
+    numeric = symbolic = 0
+    for (start, end, name, mod), items in zip(funcs, items_by_func):
+        L = ['/* %s  0x%08X..0x%08X  module %s */' % (name, start, end, mod),
+             '\t.global %s' % name, '\t.type %s, @function' % name, '%s:' % name]
+        for a, size, kind, p in items:
+            if a in labels:
+                L.append('%s:' % lab(a))
+            if kind == 'insn':
+                t = txt[a]
+                if p is not None:
+                    ref = fstart.get(p, lab(p)) if pcrel_target(img.u16(a), a) is None else lab(p)
+                    t = re.sub(r'0x%x\b' % p, ref, t, count=1)
+                L.append('\t' + t)
+                st[unit_of(a), 'insn'] += 2
+            elif kind == 'rawinsn':
+                L.append('\t.word 0x%04X /* %s */' % (img.u16(a), txt.get(a, '?')))
+                st[unit_of(a), 'rawinsn'] += 2
+            elif kind == 'pool4':
+                v = img.u32(a)
+                e = syms.expr(v, img.end)
+                if e:
+                    L.append('\t.long %s' % e); symbolic += 1
+                else:
+                    L.append('\t.long 0x%08X' % v); numeric += 1
+                st[unit_of(a), 'pool'] += 4
+            elif kind == 'pool2':
+                L.append('\t.word 0x%04X' % img.u16(a)); st[unit_of(a), 'pool'] += 2
+            elif kind == 'table':
+                L.append('\t.word %s - %s' % (lab(p[1]), lab(p[0]))); st[unit_of(a), 'pool'] += 2
+            else:
+                L.append('\t.word 0x%04X' % img.u16(a)); st[unit_of(a), 'unk'] += 2
+        L.append('\t.size %s, . - %s' % (name, name))
+        path = os.path.join('asm', mod, name + '.s')
+        os.makedirs(os.path.join(outdir, 'asm', mod), exist_ok=True)
+        with open(os.path.join(outdir, path), 'w') as fh:
+            fh.write('\n'.join(L) + '\n')
+        units[unit_of(start)].append(path)
+    # base labels of tables (braf pc+4) may sit in the delay-slot successor; ensure all labels exist
+    return st, units, numeric, symbolic, labels
+
+
+def write_units(units, outdir):
+    for u, paths in units.items():
+        with open(os.path.join(outdir, 'asm', u + '.s'), 'w') as fh:
+            fh.write('\t.section .text, "ax"\n')
+            for p in paths:
+                fh.write('\t.include "%s"\n' % p)
+
+
+def write_data(img, data_labels, outdir, baserom_name):
+    for name, s, e, k in REGIONS:
+        if k != 'data':
+            continue
+        cuts = sorted({s, *[d for d in data_labels if s <= d < e]})
+        L = ['\t.section .data, "aw"']
+        for i, c in enumerate(cuts):
+            n = cuts[i + 1] if i + 1 < len(cuts) else e
+            if c != s or c in data_labels:
+                L += ['\t.global D_%08X' % c, '\t.type D_%08X, @object' % c, 'D_%08X:' % c]
+            L.append('\t.incbin "%s", 0x%X, 0x%X' % (baserom_name, c - BASE, n - c))
+            if c != s or c in data_labels:
+                L.append('\t.size D_%08X, . - D_%08X' % (c, c))
+        with open(os.path.join(outdir, 'asm', name + '.s'), 'w') as fh:
+            fh.write('\n'.join(L) + '\n')
+
+
+def write_ld(bss, outdir):
+    L = ['/* generated by tools/split.py */', 'OUTPUT_ARCH(sh)', 'ENTRY(%s)' % 'gfx_010000', 'SECTIONS', '{']
+    for name, s, e, k in REGIONS:
+        sec = '.text' if k == 'code' else '.data'
+        L.append('    .%s 0x%08X : { build/asm/%s.o(%s) }' % (name, s, name, sec))
+        L.append('    ASSERT(ADDR(.%s) + SIZEOF(.%s) == 0x%08X, "%s size mismatch")' % (name, name, e, name))
+    L += ['    /DISCARD/ : { *(*) }', '}', '']
+    for b in sorted(bss):
+        L.append('B_%08X = 0x%08X;' % (b, b))
+    with open(os.path.join(outdir, 'linkers', '1ST_READ.ld'), 'w') as fh:
+        fh.write('\n'.join(L) + '\n')
+
+
+def check_insns(asm, objcopy, texts):
+    """Assemble each distinct non-PC-relative instruction text; return the set that round-trips."""
+    texts = sorted(texts)
+    good = set()
+    with tempfile.TemporaryDirectory() as td:
+        remaining = list(texts)
+        for _ in range(20):
+            src = os.path.join(td, 't.s'); obj = os.path.join(td, 't.o')
+            open(src, 'w').write('\t.text\n' + ''.join('\t%s\n' % t for t in remaining))
+            r = subprocess.run([asm, *ASFLAGS, src, '-o', obj], capture_output=True, text=True)
+            bad = {int(m.group(1)) - 2 for m in re.finditer(r't\.s:(\d+): Error', r.stderr)}
+            if not bad and r.returncode == 0:
+                break
+            remaining = [t for i, t in enumerate(remaining) if i not in bad]
+        else:
+            return good
+        binf = os.path.join(td, 't.bin')
+        subprocess.run([objcopy, '-O', 'binary', '-j', '.text', obj, binf], check=True)
+        raw = open(binf, 'rb').read()
+        enc = {}
+        for i, t in enumerate(remaining):
+            enc[t] = raw[i * 2:i * 2 + 2]
+    return enc
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('baserom')
+    ap.add_argument('--asm', default='sh-elf-as')
+    ap.add_argument('--ld', default='sh-elf-ld')
+    ap.add_argument('--objdump', default='sh-elf-objdump')
+    ap.add_argument('--objcopy', default='sh-elf-objcopy')
+    ap.add_argument('--out', default='.')
+    a = ap.parse_args()
+    img = Img(a.baserom)
+    root = a.out
+    rows = list(csv.DictReader(open(os.path.join(root, 'config', 'functions.csv'))))
+    names = json.load(open(os.path.join(root, 'config', 'names_all.json')))
+    # library functions found inside the nominal library-data range (NOTES.md map): the tail of
+    # that range from the first such function on is code (lib_text2)
+    stray = [int(r['address'], 16) for r in rows if 0x8C165BB8 <= int(r['address'], 16) < 0x8C17A5E4]
+    if stray:
+        REGIONS[3] = ('lib_data', 0x8C165BB8, min(stray), 'data')
+        REGIONS.append(('lib_text2', min(stray), 0x8C17A5E4, 'code'))
+    code_regions = [(s, e, n) for n, s, e, k in REGIONS if k == 'code']
+    starts = sorted(int(r['address'], 16) for r in rows)
+    meta = {int(r['address'], 16): r for r in rows}
+    funcs = []
+    for i, s in enumerate(starts):
+        reg_end = next(e for rs, e, n in code_regions if rs <= s < e)
+        e = min(starts[i + 1], reg_end) if i + 1 < len(starts) else reg_end
+        nm = names.get('0x%x' % s, meta[s]['name'])
+        funcs.append((s, e, nm, meta[s]['module']))
+    # every byte of each code region must be owned by a function
+    for rs, re_, n in code_regions:
+        assert any(f[0] == rs for f in funcs), n
+
+    def unit_of(x):
+        for n, s, e, k in REGIONS:
+            if s <= x < e:
+                return n
+        return None
+
+    txt = objdump_text(a.objdump, a.baserom)
+    cls, tables, extra = classify(img, funcs, code_regions)
+    if extra:
+        owner = {}
+        allf = sorted(funcs + [(b, None, 'func_%08x' % b, mod) for b, e, mod in extra])
+        funcs = [(s, allf[i + 1][0] if i + 1 < len(allf) and any(rs <= allf[i + 1][0] < re_ and rs <= s < re_
+                  for rs, re_, n in code_regions) else next(re_ for rs, re_, n in code_regions if rs <= s < re_), nm, mod)
+                 for i, (s, e, nm, mod) in enumerate(allf)]
+    n_extra = len(extra)
+
+    # distinct non-PC-relative instruction texts -> round-trip check
+    cand = set()
+    for adr, c in cls.items():
+        if c == 'insn':
+            op = img.u16(adr); f = flow(op, adr)
+            if pcrel_target(op, adr) is None and not (f and f[0] in ('bra', 'bsr', 'bc', 'bcs')):
+                t = txt.get(adr, '')
+                if t and not t.startswith('.word'):
+                    cand.add(t)
+    enc = check_insns(a.asm, a.objcopy, cand)
+    raw_force = set()
+    for adr, c in cls.items():
+        if c == 'insn' and txt.get(adr) in cand:
+            if enc.get(txt[adr]) != img.d[adr - BASE:adr - BASE + 2]:
+                raw_force.add(adr)
+
+    # data / bss symbols referenced from literal pools
+    data_labels, bss = set(), set()
+    for adr, c in cls.items():
+        if c == 'pool4' and not adr & 3:
+            v = img.u32(adr)
+            if any(s <= v < e for n, s, e, k in REGIONS if k == 'data'):
+                data_labels.add(v)
+            elif img.end <= v < BSS_END:
+                bss.add(v)
+    syms = Syms(funcs, data_labels, bss)
+    baserom_name = os.path.basename(a.baserom)
+
+    for it in range(4):
+        st, units, numeric, symbolic, labels = gen(img, funcs, cls, tables, txt, raw_force, syms, unit_of, root)
+        write_units(units, root)
+        write_data(img, data_labels, root, baserom_name)
+        write_ld(bss, root)
+        # self-check: assemble each code unit, compare against the original, demote mismatches
+        newbad = set()
+        with tempfile.TemporaryDirectory() as td:
+            for u in units:
+                obj = os.path.join(td, u + '.o')
+                r = subprocess.run([a.asm, *ASFLAGS, '-I', root, os.path.join(root, 'asm', u + '.s'), '-o', obj],
+                                   capture_output=True, text=True, cwd=root)
+                for m in re.finditer(r'^(asm/[^:]+\.s):(\d+): Error', r.stderr, re.M):
+                    # map the failing line back to its address via the function's item order
+                    newbad |= addr_of_line(root, m.group(1), int(m.group(2)), funcs)
+                if r.returncode != 0:
+                    continue
+                s = next(s for n, s, e, k in REGIONS if n == u)
+                e = next(e for n, s, e, k in REGIONS if n == u)
+                binf = os.path.join(td, u + '.bin')
+                subprocess.run([a.objcopy, '-O', 'binary', '-j', '.text', obj, binf], check=True)
+                got = open(binf, 'rb').read()
+                want = img.d[s - BASE:e - BASE]
+                if len(got) != len(want):
+                    print('unit %s: size %d != %d' % (u, len(got), len(want)), file=sys.stderr)
+                for o in range(0, min(len(got), len(want)), 2):
+                    if got[o:o + 2] != want[o:o + 2]:
+                        newbad.add(s + o)
+        newbad = {x for x in newbad if cls.get(x) == 'insn'} - raw_force
+        print('pass %d: %d instructions demoted to .word' % (it, len(newbad)))
+        if not newbad:
+            break
+        raw_force |= newbad
+
+    # symbols.txt
+    with open(os.path.join(root, 'symbols.txt'), 'w') as fh:
+        fh.write('# address name kind [module] -- generated by tools/split.py\n')
+        allsym = [(s, n, 'func', m) for s, e, n, m in funcs] + \
+                 [(d, 'D_%08X' % d, 'data', '') for d in data_labels] + [(b, 'B_%08X' % b, 'bss', '') for b in bss]
+        for adr, n, k, m in sorted(allsym):
+            fh.write('0x%08X %s %s %s\n' % (adr, n, k, m))
+
+    # stats per region (from the items actually emitted)
+    report = {}
+    for n, s0, e0, k in REGIONS:
+        if k != 'code':
+            continue
+        c = {kk: st[n, kk] for kk in ('insn', 'pool', 'rawinsn', 'unk')}
+        tot = e0 - s0
+        assert sum(c.values()) == tot, (n, c, tot)
+        report[n] = {'bytes': tot, 'insn': c['insn'], 'pool': c['pool'], 'raw_insn': c['rawinsn'], 'unk': c['unk'],
+                     'pct_insn_or_pool': round(100.0 * (c['insn'] + c['pool']) / tot, 2)}
+    report['pool_entries'] = {'symbolic': symbolic, 'numeric': numeric}
+    report['symbols'] = {'functions': len(funcs), 'functions_added_by_split': n_extra, 'data': len(data_labels), 'bss': len(bss)}
+    os.makedirs(os.path.join(root, 'build'), exist_ok=True)
+    json.dump(report, open(os.path.join(root, 'build', 'split_report.json'), 'w'), indent=1)
+    print(json.dumps(report, indent=1))
+
+
+def addr_of_line(root, path, lineno, funcs):
+    """Return the address of the item on a given line of a function file."""
+    lines = open(os.path.join(root, path)).read().splitlines()
+    m = re.search(r'0x([0-9A-F]{8})\.\.', lines[0])
+    a = int(m.group(1), 16)
+    for i, l in enumerate(lines[1:], start=2):
+        if l.startswith('\t.global') or l.startswith('\t.type') or l.startswith('\t.size') or l.endswith(':'):
+            continue
+        if i == lineno:
+            return {a}
+        a += 4 if l.startswith('\t.long') else 2
+    return set()
+
+
+if __name__ == '__main__':
+    main()

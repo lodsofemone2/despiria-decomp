@@ -1,0 +1,9 @@
+# generated from the original binary -- never committed
+/asm/
+/build/
+/baserom/
+*.BIN
+*.bin
+*.o
+*.elf
+__pycache__/
