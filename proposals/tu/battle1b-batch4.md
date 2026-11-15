@@ -68,3 +68,17 @@ the ROM, so every later function compiles at the original alignment). Result: 17
   keeps the original r3/r2 choice in the tail (battle_check_morale).
 * `X * 2 - X - 640` (battle_status_message): SHC keeps the first X in the register it was just
   stored from and reloads the second; `X - 640` / `X - (640 - X)` do not reproduce it.
+
+## Earlier part (bonus)
+
+* `battle_damage_popup` (NEAR 22 in TU context): no source change needed. In a hand-cut file
+  (`battle_damage_popup` alone) after the stand-in `void standin(BtlUnit *u) { u->index = 0;
+  u->pending_kind = 0; }` (keeps the ROM's 0-mod-4 start) it is MATCH; the TU-context diff is the
+  entry register choice and pool alignment left by the 3946-byte `battle_damage_popup_update`
+  stub before it.
+* `battle_enemy_model_update` stays NEAR 104 (one pool dump: the original dumps at the case-1
+  `for` entry `bra` at 0x8C02334E, ours after the case). Tried without effect or worse: nested
+  `else if (timer >= 1.5f) { if (BC44 == 0) }` (NEAR 583), an empty `else { }` after that chain
+  (794), braced `case 1: { }` (109), `l40 = 0; while (...)` and `l40 = 0; for (; ...)` (104),
+  nested ifs in case 2's `redirect && >= 0 && <= 5` test (104). Not a source-form problem found
+  so far; possibly open problem 0 (pool placement).

@@ -4158,6 +4158,8 @@ Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos,
     return t;
 }
 void battle_damage_popup_update(Task *p0) { } /* STUB 0x8C02557E 3946 bytes */
+/* NEAR in TU context only (entry registers + pool alignment after the 3946-byte stub before it):
+ * MATCHes in a hand-cut file after a 4-byte-multiple stand-in (proposals/tu/battle1b-batch4.md). */
 Task *battle_damage_popup(s32 value, u8 r, u8 g, u8 b, f32 scale, Vec3f pos, u8 a, s16 c, s16 d, s16 e, s16 f, s16 idx)
 {
     Task *t;
