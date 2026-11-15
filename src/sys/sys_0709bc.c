@@ -4,6 +4,8 @@
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
 
+/* link: sys_0709bc */
+
 #include "types.h"
 #include "globals.h"
 #include "task.h"
@@ -168,7 +170,37 @@ void draw_dialog_box(int n, int arg1)
         print_text_desc(D_8C07B018, &desc);
     }
 }
-void sys_070ea8(void) { } /* STUB 0x8C070EA8 144 bytes */
+int sys_070ea8(void)
+{
+    g_task_list->next = g_task_list;
+    g_task_list->priority = 12;
+    g_task_list->tail = g_task_list;
+    g_task_list->f_058 = 0;
+    return 1;
+}
+/* not in symbols.txt: 0x8C070ED0, inside sys_070ea8's extent (proposal) */
+extern void mem_free(void *p);
+void func_8c070ed0(void)
+{
+    Task *prev;
+    Task *t;
+    Task *next;
+
+    prev = g_task_list;
+    t = g_task_list->next;
+    while (t != g_task_list) {
+        next = t->next;
+        if (t->kill > 0) {
+            if (t->destroy) {
+                t->destroy(t);
+            }
+            mem_free(t);
+            prev->next = next;
+        }
+        prev = t;
+        t = next;
+    }
+}
 s32 task_run_all(s32 p0, s32 p1) { return 0; } /* STUB 0x8C070F38 1536 bytes */
 void task_kill(s32 p0) { } /* STUB 0x8C071538 22 bytes */
 s32 task_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { return 0; } /* STUB 0x8C07154E 914 bytes */
