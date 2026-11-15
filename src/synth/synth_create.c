@@ -1,6 +1,8 @@
 /* synth_create.c -- translation unit synth_create (synth), 0x8C051884-0x8C057DC0, 50 functions.
  * The Mind synthesis terminal: Enhance / Create / Swap / Release (decomp-notes-synth.md).
+ * All 50 functions match; one source file (bsr and pools run through the whole range).
  * Workflow: docs/WORKFLOW.md. */
+/* link: all */
 
 #include "types.h"
 #include "task.h"
@@ -638,8 +640,6 @@ s32 synth_0523d8(void)
     }
     return g_synth_work->bank[g_synth_work->cursor_target[7]].slot;
 }
-/* NEAR 9: register rotation off by one in the case bodies and after the switch (r3/r2 swapped);
- * tried if-chain, swapped variables, x = x + 96 */
 void synth_052624(s32 kind)
 {
     Rect r;
@@ -653,8 +653,7 @@ void synth_052624(s32 kind)
 
     z = -50;
     menu_05861c(35, &x, &y);
-    x += 96;
-    y += 0xD0;
+    x += 96, y += 0xD0;
     switch (kind) {
     case 0:
         spr = 9;
