@@ -3850,14 +3850,14 @@ void battle_045d78(Task *t)
         return;
     }
     if (++w->tick >= k1->time) {
-        w->idx++;
-        if (w->idx == 3) {
+        if (++w->idx == 3) {
             task_kill(t);
             return;
+        } else {
+            w->tick = 0;
+            k0 = &w->keys[w->idx];
+            k1 = k0 + 1;
         }
-        w->tick = 0;
-        k0 = &w->keys[w->idx];
-        k1 = k0 + 1;
     }
     f = (float)w->tick / (float)k1->time;
     obj->alpha2 = (k1->alpha - k0->alpha) * f + k0->alpha;
