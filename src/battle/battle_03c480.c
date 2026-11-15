@@ -413,6 +413,10 @@ extern s16 B_8C2EDDD2;
 extern s16 B_8C2EDDD4;
 extern char D_8C08AF30[];
 extern char D_8C079164[];
+extern char D_8C079178[];                /* SJIS target scope names */
+extern char D_8C079184[];
+extern char D_8C079190[];
+extern char D_8C07919C[];
 extern s8 battle_b_8C2EDB5B;
 extern char D_8C08AF04[];
 extern char D_8C079160[];
@@ -485,7 +489,7 @@ s32 party_get_member(BtlEntry *list, s32 kind);
 void util_073b74(s32 first, s32 n, BtlEntry *list);
 s16 battle_044a8c(s16 item);
 s32 util_0742c8(s32 ability);
-int battle_target_scope_text(int scope, char *buf);
+s32 battle_target_scope_text(s16 scope, char *buf);
 s32 print_text_small_wrapped(unsigned short *s, s32 x, s32 y, s32 a, s32 color, s32 lines);
 void print_number(int code, int x, int y, int digits, int color);
 float njCos(int a);
@@ -534,7 +538,7 @@ void battle_02e388(Task *t);
 void gd_exp_add(int n);
 Task *levelup_create(s32 *done);
 int menu_0591bc(int id);
-s16 battle_044df4(s32 party, s32 lv, s32 a, s8 *kind);
+s16 battle_044df4(s16 party, s8 lv, s16 a, s8 *kind);
 void gd_money_add(int n);
 void gd_item_add(int id, int n);
 s32 file_065d5c(void);
@@ -3338,8 +3342,69 @@ void battle_044d0c(s16 kind)
     memset(B_8C2EDF46, -1, 3);
     B_8C2EDF45 = 0;
 }
-s16 battle_044df4(s32 party, s32 lv, s32 a, s8 *kind) { return 0; } /* STUB 0x8C044DF4 328 bytes */
-int battle_target_scope_text(int p0, char * p1) { return 0; } /* STUB 0x8C044F3C 192 bytes */
+s16 battle_044df4(s16 party, s8 lv, s16 a, s8 *kind)
+{
+    s32 r;
+    s32 i;
+    s8 slot;
+    s16 n = 0;
+    f32 mul[3] = { 1.1f, 1.0f, 0.9f };
+
+    slot = 0;
+    i = 0;
+    r = battle_rand_percent(0, 100);
+    for (i = 0; i < 12; i++) {
+        if (r <= B_8C2EDF49[i]) {
+            slot = i;
+            break;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        if (slot == B_8C2EDF46[i]) break;
+    }
+    if (i < 3) return -1;
+    if (B_8C2EDF45 > 2) B_8C2EDF45 = 0;
+    B_8C2EDF46[B_8C2EDF45++] = slot;
+    r = battle_rand_percent(0, 3);
+    n = (lv * 2 + a / 2) * mul[r];
+    if (n <= 0) n = 1;
+    if (n > 99) n = 99;
+    *kind = slot;
+    return n;
+}
+s32 battle_target_scope_text(s16 scope, char *buf)
+{
+    s32 col;
+
+    col = 0;
+    switch (scope) {
+    case 0:
+    case 1:
+    case 4:
+        strcpy(buf, D_8C079178);
+        col = 0xFF8CCEEC;
+        break;
+    case 3:
+    case 2:
+        strcpy(buf, D_8C079184);
+        col = 0xFF8CCEEC;
+        break;
+    case 10:
+    case 11:
+    case 14:
+        strcpy(buf, D_8C079190);
+        col = 0xFFFF6464;
+        break;
+    case 13:
+        strcpy(buf, D_8C07919C);
+        col = 0xFFFF6464;
+        break;
+    case 12:
+    default:
+        break;
+    }
+    return col;
+}
 s32 battle_faint_check(BattleUnit *p0) { return 0; } /* STUB 0x8C044FFC 482 bytes */
 void battle_0451de(s32 id, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 rot, f32 alpha) { } /* STUB 0x8C0451DE 254 bytes */
 void battle_0452dc(void) { } /* STUB 0x8C0452DC 252 bytes */
