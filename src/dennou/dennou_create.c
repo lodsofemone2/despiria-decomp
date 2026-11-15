@@ -4,6 +4,7 @@
 
 #include "types.h"
 #include "task.h"
+#include "pad.h"
 
 /* dennou work: 12 bytes, pointer at 8C2EF520 */
 typedef struct DennouWork {
@@ -50,6 +51,7 @@ typedef struct MRect {
 
 extern MenuPanel menu_d_8C08B4E4[];
 extern MenuWork *g_menu_work;
+extern PadState *g_pad;
 extern FieldFxState B_8C17AAD8[];
 extern char *_nj_texture_buffer_st;
 extern char D_8C08D510[];
@@ -85,6 +87,8 @@ void bgm_play(int no, int ch);
 void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
+void se_play(int id);
+int menu_058770(int *val, int flags, int min, int max, int mode, int se, int step);
 void util_073e6c(void *src, int size, void *dst, int work);
 void pos_parse(void);
 void tex_upload_from_file(char *buf, int type, int slot, int b);
@@ -400,11 +404,111 @@ void menu_05873c(int *a, int *b)
     }
 }
 
-void menu_058770(void) { } /* STUB 0x8C058770 412 bytes */
-void menu_05890c(void) { } /* STUB 0x8C05890C 54 bytes */
-void menu_058942(void) { } /* STUB 0x8C058942 52 bytes */
-void menu_058976(void) { } /* STUB 0x8C058976 56 bytes */
-void menu_0589ae(void) { } /* STUB 0x8C0589AE 54 bytes */
+int menu_058770(int *val, int flags, int min, int max, int mode, int se, int step)
+{
+    int v;
+    int ret;
+    int inc;
+    int dec;
+    int wrap;
+    int dir;
+
+    if (g_pad->held & PAD_LTRIG) {
+        mode = 0;
+        se = -1;
+    }
+    if (flags & 1) {
+        wrap = 1;
+    } else {
+        wrap = 0;
+    }
+    switch (dir = flags & 0x1E) {
+    case 2:
+        inc = 32;
+        dec = 16;
+        break;
+    case 4:
+        inc = 128;
+        dec = 64;
+        break;
+    case 8:
+        inc = 16;
+        dec = 32;
+        break;
+    case 16:
+        inc = 64;
+        dec = 128;
+        break;
+    }
+    v = *val;
+    if (mode == 1) {
+        if (g_pad->pressed & inc) {
+            v++;
+        }
+        if (g_pad->pressed & dec) {
+            v--;
+        }
+        if (v == *val) {
+            if (g_pad->repeat & inc) {
+                v += step;
+            }
+            if (g_pad->repeat & dec) {
+                v -= step;
+            }
+        }
+    } else {
+        if (g_pad->held & inc) {
+            v += step;
+        }
+        if (g_pad->held & dec) {
+            v -= step;
+        }
+    }
+    if (wrap == 1) {
+        if (v < min) {
+            v = max;
+        } else if (v > max) {
+            v = min;
+        }
+    } else {
+        if (v < min) {
+            v = min;
+        } else if (v > max) {
+            v = max;
+        }
+    }
+    if (*val != v) {
+        ret = 1;
+        if (se >= 0) {
+            se_play(se);
+        }
+    } else {
+        ret = 0;
+    }
+    *val = v;
+    return ret;
+}
+
+int menu_05890c(int *val, int flags, int min, int max)
+{
+    return menu_058770(val, flags, min, max, 1, 0x80, 1);
+}
+
+int menu_058942(int *val, int flags, int min, int max, int se)
+{
+    return menu_058770(val, flags, min, max, 1, se, 1);
+}
+
+int menu_058976(int *val, int flags, int min, int max, int step)
+{
+    return menu_058770(val, flags, min, max, 1, 0x80, step);
+}
+
+int menu_0589ae(int *val, int flags, int min, int max)
+{
+    return menu_058770(val, flags, min, max, 0, -1, 1);
+}
+
 void menu_0589e4(void) { } /* STUB 0x8C0589E4 268 bytes */
 void menu_058af0(void) { } /* STUB 0x8C058AF0 72 bytes */
 void menu_058b38(void) { } /* STUB 0x8C058B38 200 bytes */
