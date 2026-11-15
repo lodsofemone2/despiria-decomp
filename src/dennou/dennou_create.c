@@ -179,6 +179,7 @@ extern char D_8C079920[], D_8C079928[], D_8C079948[], D_8C079950[], D_8C079958[]
 extern char D_8C079970[], D_8C079978[];
 extern char D_8C0798E8[], D_8C0798F8[], D_8C079900[], D_8C079908[], D_8C07990C[], D_8C079914[];
 extern char *D_8C08B4C4[];
+extern char *D_8C08B868[];     /* item category names */
 extern char *D_8C08B480[];
 extern GaugeDef D_8C08B828[];
 /* menu line colours at 8C2EDF90 (reloaded per access: struct members) */
@@ -1913,7 +1914,75 @@ void menu_05b820(int item, int mind)
     se_play(170);
 }
 
-void menu_05ba20(void) { } /* STUB 0x8C05BA20 900 bytes */
+/* NEAR 35: only the constant fold of `240 + x - wob + 12` (ours: x - wob + 252; ROM keeps 240 and
+ * +12 apart, same as menu_05c600); rest of the diff is the pool shift. Tried x + 240 ..., parens,
+ * (int) casts on each part. */
+void menu_05ba20(int item, int active)
+{
+    PlayerStatus *st;
+    int x;
+    int y;
+    int unused0;
+    int i;
+    int top;
+    int unused1;
+    int unused2;
+    int id;
+    char buf[32];
+    int flags;
+    int unused3;
+    TextDesc desc;
+    int wob;
+
+    st = &menu_b_8C2EDFB0;
+    menu_05861c(item, &x, &y);
+    y += 12;
+    flags = 0;
+    if (active == 1) {
+        wob = nj_sin(B_8C555CE8 * 12 * 65536.0f / 360.0f) * 3.0f;
+        sprite_create_c(6, wob + x + 36, y, -20.0f);
+        sprite_create_c(7, 240 + x - wob + 12, y, -20.0f);
+    }
+    print_text_c(D_8C08B868[g_menu_work->cursor[2]], x + 60, y, flags, -1);
+    x += 36;
+    y += 24;
+    if (active == 1) {
+        menu_058c00(x - 24, y + g_menu_work->cursor[1] * 24, 264, 24);
+    }
+    top = g_menu_work->scroll[1] - g_menu_work->cursor[1];
+    if (active == 1) {
+        menu_058680(x + 240, y, 288, top, g_menu_work->f_B70[1], 12);
+    }
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    if (g_menu_work->items[0].id != -1) {
+        for (i = 0; i < 12; i++) {
+            if (i + top >= g_menu_work->f_B70[1]) {
+                break;
+            }
+            id = g_menu_work->items[i + top].id;
+            if (util_0741fc(id) & 1) {
+                desc.color = -1;
+            } else {
+                desc.color = 0xFF808080;
+            }
+            sprite_create_c(menu_0591bc(id), x - 24, desc.y, -20.0f);
+            print_text_desc(util_074088(id), &desc);
+            sprintf(buf, "%3d", gd_item_get(id));
+            draw_ascii_string(buf, x + 192, desc.y, -20, desc.color);
+            desc.y += 24.0f;
+        }
+    } else {
+        desc.x = x + 24;
+        desc.y = y + 144;
+        print_text_desc(D_8C08B480[22], &desc);
+    }
+    menu_059724(item);
+}
+
 void menu_05bda4(void) { } /* STUB 0x8C05BDA4 272 bytes */
 void menu_05beb4(void) { } /* STUB 0x8C05BEB4 1616 bytes */
 void menu_05c504(void) { } /* STUB 0x8C05C504 252 bytes */
