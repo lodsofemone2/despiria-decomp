@@ -256,7 +256,7 @@ def _empty_fn(img, cls, run, p, a, mod, fstart):
     halfwords ending at p+4 are a dead epilogue when they equal _frame_epilogue(fstart) and no rts
     of the run comes before them. Anything else -- a second rts/nop after a dead epilogue, a bare
     rts/nop after a framed function's code or pool -- is an empty function (master_0481c4,
-    menu3_063df0, pad_064ec0, sys_071984). The SDK runtime (hand asm) is skipped."""
+    menu3_063df0, pad_064ec0). The SDK runtime (hand asm) is skipped."""
     if mod == 'crt' or p + 2 >= a or img.u16(p) != 0x000B or img.u16(p + 2) != 0x0009:
         return False
 

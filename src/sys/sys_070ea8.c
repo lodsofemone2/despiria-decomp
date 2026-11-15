@@ -1,9 +1,9 @@
-/* sys_070ea8.c -- translation unit sys_070ea8 (sys), 0x8C070EA8-0x8C071BDC, 15 functions.
+/* sys_070ea8.c -- translation unit sys_070ea8 (sys), 0x8C070EA8-0x8C071BDC, 14 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: islands */
+/* link: all */
 
 
 #include "types.h"
@@ -123,9 +123,7 @@ extern int B_8C555CF8;
 Task *sys_071bac(Task *t);
 u32 sys_071b30(Task *t);
 
-/* MATCH in TU context; EQUIV here only while sys_071984 is listed as a function (it is
- * sys_071952's dead epilogue: with it removed every function after it lines up). Loop ends at the
- * sentinel `(Task *)&g_task_list->next`, as in sys_070ed0. */
+/* Loop ends at the sentinel `(Task *)&g_task_list->next`, as in sys_070ed0. */
 int task_run_all(int layer)
 {
     Task *prev;
@@ -482,10 +480,8 @@ Task *func_8c0718e0(int priority)
     }
     return 0;
 }
-/* 0x8C071952, 0x8C071984: hidden functions (the empty one is in config/hidden_functions.csv).
- * NEAR 2 by extent only: the trailing `rts; nop` after the pool (0x8C071984) is this function's
- * dead epilogue (if/else both return), not a separate function; with sys_071984 removed the whole
- * file MATCHes. */
+/* 0x8C071952: hidden function. Its extent ends with a dead `rts; nop` after the pool (0x8C071984,
+ * if/else both return); that is not a separate function (map fix, 2026-11-15). */
 Task *sys_071952(void)
 {
     if (D_8C08C40C->cur->next->priority == D_8C08C40C->priority) {
@@ -494,10 +490,6 @@ Task *sys_071952(void)
         return 0;
     }
 }
-void sys_071984(void)
-{
-}
-/* EQUIV only through sys_071984 (see task_run_all); MATCH with that map fix. */
 int sys_071988(int type, int kill)
 {
     int unused10;

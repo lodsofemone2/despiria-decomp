@@ -1172,7 +1172,6 @@
 0x8C07154E task_create func sys
 0x8C0718E0 func_8c0718e0 func sys
 0x8C071952 sys_071952 func sys
-0x8C071984 sys_071984 func sys
 0x8C071988 sys_071988 func sys
 0x8C071A00 sys_071a00 func sys
 0x8C071A16 func_8c071a16 func sys
