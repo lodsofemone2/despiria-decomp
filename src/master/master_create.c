@@ -35,21 +35,26 @@ extern unsigned int B_8C2EDF94;
 extern char B_8C2EDF98;
 /* a *.POS file: count, then 0x30-byte hotspot records */
 typedef struct PosFile {
-    short count;
+    unsigned short count;
     PosHotspot spot[1];
 } PosFile;
+
+/* hotspot query (field_find_hotspot -> field_hotspot_test), at FieldWork+0x0C */
+typedef struct HotspotQuery {
+    float x;                    /* 0x00 (+0x0C): view left edge in POS units */
+    unsigned int hits;          /* 0x04 (+0x10): bit per spot near the centre */
+    short f14;                  /* 0x08 (+0x14) */
+    short cur;                  /* 0x0A (+0x16): current spot */
+    short sel;                  /* 0x0C (+0x18): nearest spot */
+    unsigned short f1A;         /* 0x0E (+0x1A) */
+} HotspotQuery;
 
 /* field task work (FieldWork in field.h), 0x6C bytes */
 typedef struct FieldState {
     int state;                  /* 0x00 */
     float f04;                  /* 0x04 */
     PosFile *pos_data;          /* 0x08: POS hotspot table */
-    float f0C;                  /* 0x0C */
-    int f10;                    /* 0x10 */
-    short f14;                  /* 0x14 */
-    short f16;                  /* 0x16 */
-    short f18;                  /* 0x18 */
-    unsigned short f1A;         /* 0x1A */
+    HotspotQuery q;             /* 0x0C: field_hotspot_test */
     int f1C;                    /* 0x1C */
     float zoom;                 /* 0x20: 0..1 hotspot zoom */
     char *pano_name;            /* 0x24 */
@@ -202,7 +207,7 @@ void field_st_idle(Task *task);
 void task_kill(Task *task);
 void overlay_hide(void);
 void objdraw_04e0f4(unsigned int c);
-void field_hotspot_test(PosFile *pos, float *q, int n);
+void field_hotspot_test(PosFile *pos, HotspotQuery *q, unsigned int mask);
 void field_draw(unsigned char alpha, Vec3f pos, Vec3f size);
 void draw_rect_color(Vec3f *rect, char r, char g, char b, char a);
 void njUnitMatrix(float *m);
@@ -509,9 +514,9 @@ void field_st_fade_in_setup(Task *task)
     } else {
         field_set_view_range(task, 142, 306);
     }
-    work->f0C = 0.0f;
-    work->f14 = 0;
-    work->f10 = 0;
+    work->q.x = 0.0f;
+    work->q.f14 = 0;
+    work->q.hits = 0;
     work->f48 = 1;
     work->f4C = -1;
     for (i = 0; i < 4; i++) {
@@ -557,24 +562,24 @@ void field_find_hotspot(Task *task)
     int prev;
 
     work = task->work;
-    prev = work->f16;
-    work->f0C = task->rot.y * 1344.0f / 1680.0f - 160.0f;
-    work->f10 = 0;
-    work->f14 = 0;
-    work->f16 = 0;
-    work->f18 = 0;
-    work->f1A = 0;
-    field_hotspot_test(work->pos_data, &work->f0C, work->f4C);
-    if (work->f10 == 0) {
+    prev = work->q.cur;
+    work->q.x = task->rot.y * 1344.0f / 1680.0f - 160.0f;
+    work->q.hits = 0;
+    work->q.f14 = 0;
+    work->q.cur = 0;
+    work->q.sel = 0;
+    work->q.f1A = 0;
+    field_hotspot_test(work->pos_data, &work->q, work->f4C);
+    if (work->q.hits == 0) {
         return;
     }
     if (work->f48 == 1) {
-        work->f16 = work->f18;
+        work->q.cur = work->q.sel;
         work->f48 = 0;
     } else {
-        work->f16 = prev;
+        work->q.cur = prev;
     }
-    work->f1C = work->f16;
+    work->f1C = work->q.cur;
     se_play(7);
     task->update = field_st_zoom;
     ((FieldObj *)task->obj)->f4C = 0.0f;
@@ -592,15 +597,15 @@ void field_draw_hotspot(Task *task)
     Vec3f size;
 
     work = task->work;
-    from = &work->pos_data->spot[work->f16];
+    from = &work->pos_data->spot[work->q.cur];
     to = &work->pos_data->spot[work->f1C];
-    p0.x = ((float)(from->w / 2 + from->x) - work->f0C) * 2.0f;
+    p0.x = ((float)(from->w / 2 + from->x) - work->q.x) * 2.0f;
     p0.y = (from->h / 2 + from->y) * 2;
     p0.z = -5.0f;
     s0.x = from->w * 2;
     s0.y = from->h * 2;
     s0.z = 1.0f;
-    p1.x = ((float)(to->w / 2 + to->x) - work->f0C) * 2.0f;
+    p1.x = ((float)(to->w / 2 + to->x) - work->q.x) * 2.0f;
     p1.y = (to->h / 2 + to->y) * 2;
     p1.z = 0.0f;
     s1.x = to->w * 2;
@@ -628,7 +633,7 @@ void field_draw_hotspot(Task *task)
     work->zoom += 0.125f;
     if (work->zoom >= 1.0f) {
         task->update = field_st_idle;
-        work->f16 = work->f1C;
+        work->q.cur = work->f1C;
         work->turn_frames = 0;
     }
 }
@@ -670,7 +675,7 @@ void field_draw_cursor(FieldState *work, float alpha)
     unsigned int alpha_bits;
     int rect[4];
 
-    cur = work->f16;
+    cur = work->q.cur;
     alpha_bits = (unsigned int)(alpha * 255.0f) << 24;
     for (i = 0; i < 4; i++) {
         if (work->f50[i] == cur) {
@@ -733,12 +738,12 @@ void field_st_zoom(Task *task)
         t = 1.0f;
     }
     field_draw_cursor(work, t);
-    spot = &work->pos_data->spot[work->f16];
+    spot = &work->pos_data->spot[work->q.cur];
     w = spot->w;
     h = spot->h;
     x = spot->x;
     y = spot->y;
-    pos.x = (w / 2.0f + x - work->f0C) * 2.0f;
+    pos.x = (w / 2.0f + x - work->q.x) * 2.0f;
     pos.y = (h / 2.0f + y) * 2.0f;
     pos.z = 0.0f;
     size.x = w * 2.0f;
@@ -788,25 +793,25 @@ void field_st_idle(Task *task)
     }
     if (B_8C2EF608.cur->pressed & 4) {
         work->state = 3;
-        work->f1A = 0;
+        work->q.f1A = 0;
         return;
     }
     if (B_8C2EF608.cur->pressed & 0x400) {
         work->state = 3;
-        work->f1A = 1;
+        work->q.f1A = 1;
         return;
     }
     field_draw_cursor(work, 1.0f);
     if (B_8C2EF608.cur->repeat & 0x40) {
-        work->f1C = movie_072e0e(work->f10, work->f16, -1);
-        if (work->f1C != work->f16) {
+        work->f1C = movie_072e0e(work->q.hits, work->q.cur, -1);
+        if (work->f1C != work->q.cur) {
             work->zoom = 0.0f;
             task->update = field_draw_hotspot;
             se_play(11);
         }
     } else if (B_8C2EF608.cur->repeat & 0x80) {
-        work->f1C = movie_072e0e(work->f10, work->f16, 1);
-        if (work->f1C != work->f16) {
+        work->f1C = movie_072e0e(work->q.hits, work->q.cur, 1);
+        if (work->f1C != work->q.cur) {
             work->zoom = 0.0f;
             task->update = field_draw_hotspot;
             se_play(11);
@@ -817,15 +822,15 @@ void field_st_idle(Task *task)
     } else {
         d = 0;
     }
-    if (gamedata_04cb14(work->pos_index, work->f16) == 1) {
+    if (gamedata_04cb14(work->pos_index, work->q.cur) == 1) {
         d = 0;
     }
-    spot = &work->pos_data->spot[work->f16];
+    spot = &work->pos_data->spot[work->q.cur];
     w = spot->w + d;
     h = spot->h + d;
     x = spot->x - d / 2;
     y = spot->y - d / 2;
-    pos.x = (w / 2.0f + x - work->f0C) * 2.0f;
+    pos.x = (w / 2.0f + x - work->q.x) * 2.0f;
     pos.y = (h / 2.0f + y) * 2.0f;
     pos.z = 0.0f;
     size.x = w * 2.0f;
@@ -962,7 +967,7 @@ void field_st_main(Task *task)
     }
     if (B_8C2EF608.cur->pressed & 2) {
         work->state = 3;
-        work->f1A = 2;
+        work->q.f1A = 2;
         return;
     }
     if (B_8C2EF608.cur->pressed & 4) {
@@ -1062,13 +1067,13 @@ void field_draw(unsigned char alpha, Vec3f pos, Vec3f size)
     sprite_draw(&sd, 0.0f, pos, size);
     work = B_8C2EDF68.field_task->work;
     pulse = njCos((int)((float)(B_8C555CE8 << 2) * 65536.0f / 360.0f)) * 0.1f + 1.0f;
-    mask = work->f10;
+    mask = work->q.hits;
     n = 0;
     if (mask != 0) {
         for (i = 0; i < 16; i++) {
             if ((1 << i) & mask) {
                 spot = &work->pos_data->spot[i];
-                sx = ((float)(spot->w / 2 + spot->x) - work->f0C) * 2.0f;
+                sx = ((float)(spot->w / 2 + spot->x) - work->q.x) * 2.0f;
                 if (sx > 2688) {
                     sx -= 2688;
                 }
@@ -1076,8 +1081,8 @@ void field_draw(unsigned char alpha, Vec3f pos, Vec3f size)
                     sx += 2688;
                 }
                 sy = (spot->h / 2 + spot->y) * 2;
-                if (i == work->f16) {
-                    if (work->f16 != work->f1C) {
+                if (i == work->q.cur) {
+                    if (work->q.cur != work->f1C) {
                         if (work->zoom >= 0.5f) {
                             k = (work->zoom - 0.5f) * 2.0f;
                         } else {
@@ -1097,11 +1102,100 @@ void field_draw(unsigned char alpha, Vec3f pos, Vec3f size)
         }
     }
 }
-void field_hotspot_test(PosFile *p0, float *p1, int p2) { } /* STUB 0x8C049D70 294 bytes */
-void field_049e96(void) { } /* STUB 0x8C049E96 48 bytes */
-void field_049ec6(void) { } /* STUB 0x8C049EC6 70 bytes */
-void field_049f0c(void) { } /* STUB 0x8C049F0C 44 bytes */
-void func_8c049f38(void) { } /* STUB 0x8C049F38 76 bytes */
+void field_hotspot_test(PosFile *pos, HotspotQuery *q, unsigned int mask)
+{
+    PosHotspot *p;
+    float fx;
+    int count;
+    unsigned int i;
+    short d;
+    short unused;
+    unsigned int hits;
+    int best;
+    short sel;
+
+    p = pos->spot;
+    fx = q->x + 160.0f;
+    if (fx < 0.0f) {
+        fx += 1344.0f;
+    }
+    if (fx > 1344.0f) {
+        fx -= 1344.0f;
+    }
+    count = pos->count;
+    hits = 0;
+    best = 99999;
+    for (i = 0; i < count; i++) {
+        if ((1 << i) & mask) {
+            d = abs((float)(p->x + p->w / 2) - fx);
+            if (d >= 672.0f) {
+                d = 1344.0f - d;
+            }
+            if (best > d) {
+                best = d;
+                sel = i;
+            }
+            if (d < 120) {
+                hits |= 1 << i;
+            }
+        }
+        p++;
+    }
+    q->hits = hits;
+    q->sel = sel;
+}
+int field_049e96(void)
+{
+    Task *task;
+    FieldState *work;
+
+    task = B_8C2EDF68.field_task;
+    if (task == 0) {
+        return;
+    }
+    work = task->work;
+    return work->state;
+}
+void field_049ec6(void)
+{
+    Task *task;
+    FieldState *work;
+
+    task = B_8C2EDF68.field_task;
+    if (task == 0) {
+        return;
+    }
+    script_067498();
+    work = task->work;
+    work->state = 2;
+    task->update = field_st_load_panorama;
+}
+void field_049f0c(void)
+{
+    Task *task;
+    FieldState *work;
+
+    task = B_8C2EDF68.field_task;
+    if (task == 0) {
+        return;
+    }
+    work = task->work;
+    work->state = 4;
+}
+int func_8c049f38(void)
+{
+    Task *task;
+    FieldState *work;
+
+    task = B_8C2EDF68.field_task;
+    if (task == 0) {
+        return;
+    }
+    if (task->update == field_st_load_panorama || task->update == field_st_fade_in_setup) {
+        return 1;
+    }
+    return 0;
+}
 s32 title_create(void) { return 0; } /* STUB 0x8C049F84 216 bytes */
 void field_04a05c(void) { } /* STUB 0x8C04A05C 188 bytes */
 void field_04a118(void) { } /* STUB 0x8C04A118 52 bytes */
