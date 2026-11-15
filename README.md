@@ -108,6 +108,21 @@ halfword-swapped, equally on both sides). `objdiff-cli` 3.8.3 goes in `~/.local/
     chmod +x ~/.local/bin/objdiff-cli
     objdiff-cli diff -p . -u gfx/obj_color_init draw_hgradient
 
+## Status (map pass 5, 2026-11-15)
+
+`make progress`: **1,264 of 1,372 game functions match and are linked from C (397,464 of 427,112
+bytes, 93.06 %)**; 46 TU files, 38 of them linked whole, 8 with asm islands (`/* link: islands */`).
+`make` rebuilds the original byte for byte (sha1 above).
+
+What is left (108 functions, 29,648 bytes, still assembly):
+
+* 25 functions (15,388 bytes) in TU files: 23 NEAR, 2 EQUIV. Every one is listed in
+  [docs/remaining.md](docs/remaining.md) with its class (first difference: entry register, pool
+  position, later register choice, other), what was tried and the best hypothesis; the open
+  problems behind them are in [docs/compiler.md](docs/compiler.md) (*Open problems*).
+* 83 functions (14,260 bytes) without a TU file: the C runtime (`crt`, 82: `_divls`, `memset`,
+  `sprintf`, ...; hand-written asm or SHC library code, not game C) and `gfx_010000`.
+
 ## Phases
 
 1. **Baseline** (done): relinkable split asm, byte-identical build.
@@ -117,7 +132,6 @@ halfword-swapped, equally on both sides). `objdiff-cli` 3.8.3 goes in `~/.local/
 3. **objdiff loop** (done): per-function objects, objdiff config, progress report; TU map and
    TU-based C path (`docs/WORKFLOW.md`, `docs/compiler.md` *Phase 3 integration*).
 4. **Headers** (done, checked under SHC): structs, globals and prototypes from the analysis.
-5. **Game functions** (running): convert TUs to C; first TUs linked: gfx `obj_color_init` (whole),
-   encounter `encounter_050ec4` (whole), `encounter_pick` and util `color_rgba_to_argb` (prefixes).
+5. **Game functions** (running; see Status above).
 6. **Library**: SDK names applied (`docs/library.md`); matching the Sega and CRI libraries.
 7. **Data**: turn the `.incbin` data into real data and symbols; make the image shiftable.

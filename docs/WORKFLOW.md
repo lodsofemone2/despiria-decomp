@@ -93,6 +93,9 @@ Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), 
 6. Return type: `extu.b/extu.w` before `rts` in the callee = it returns `int` from a u8/u16 value.
 7. `char` parameters/fields: signed; `mov #-96` for a colour byte means `char`, not `Uint8`.
 8. A function that only matches as the first function of a file starts a TU: propose the split.
+   Entry register rule: a function's first scratch register is the last one the previous function
+   allocated (a file head starts at r3); a wrong entry register points to a wrong boundary or
+   predecessor (docs/compiler.md). `python3 tools/nonmatch_classes.py` classifies what is left.
 9. Before more tries on a NEAR function, check docs/compiler.md "Source forms that decide a match"
    (every batch) and "Open problems" (the list-head compare `local != pointer-global` in the
    mem/task files is known and unsolved: do not spend tries on it). A NEAR function no longer
