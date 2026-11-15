@@ -72,6 +72,24 @@ typedef struct LvText {
 } LvText;                        /* 0x60 */
 
 extern char *D_8C08B954[];
+
+/* from src/menu2/menu2_060750.c */
+typedef struct MenuPos {
+    short x, y;
+    int pad[3];
+} MenuPos;                       /* 16 bytes */
+
+extern MenuPos D_8C08B4E4[];
+
+/* PmWork: 0x10 bytes, task work of menu3_0632e0 (party menu); pointer at 8C2EF548 */
+typedef struct PmWork {
+    int f00;
+    int f04;
+    int f08;
+    int f0c;
+} PmWork;
+
+extern PmWork *B_8C2EF548;
 extern char D_8C07A020[];
 
 extern M3Work *B_8C2EF540;
@@ -96,6 +114,13 @@ void gamedata_04b688(short *stats);
 int sprintf(char *buf, const char *fmt, ...);
 char *strcpy(char *dst, const char *src);
 Task *levelup_051594(LvText *desc);
+void bgm_stop(int a);
+void dennou_058230(float a, float b);
+void menu3_063370(Task *task);
+void menu3_063384(Task *task);
+void menu3_0637dc(Task *task);
+void menu3_06313c(Task *task);
+void menu_0595a8(int item, MenuPos *pos, int a);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -520,16 +545,99 @@ void menu3_062fa0(Task *task)
     work->f14 = desc.f6c;
     task->update = menu3_063204;
 }
-void menu3_06313c(void) { } /* STUB 0x8C06313C 200 bytes */
-void menu3_063204(Task *p0) { } /* STUB 0x8C063204 220 bytes */
-void menu3_0632e0(void) { } /* STUB 0x8C0632E0 144 bytes */
-void menu3_063370(void) { } /* STUB 0x8C063370 20 bytes */
-void menu3_063384(void) { } /* STUB 0x8C063384 48 bytes */
-void menu3_0633b4(void) { } /* STUB 0x8C0633B4 36 bytes */
+void menu3_06313c(Task *task)
+{
+    LvWork *work;
+    SpriteObj *obj;
+    float k;
+
+    work = task->work;
+    obj = task->obj;
+    ((SpriteObj *)task->obj)->alpha -= 0.026666667f;
+    k = ((SpriteObj *)task->obj)->alpha / 0.4f;
+    if (k < 0.0f) {
+        k = 0.0f;
+    }
+    obj->scale = 16.0f - k * 12.0f;
+    obj->fa4 = 120.0f - k * 108.0f;
+    if (((SpriteObj *)task->obj)->alpha < 0.0f) {
+        ((SpriteObj *)task->obj)->show = 0;
+        task_kill(task);
+        bgm_stop(2);
+    }
+}
+
+void menu3_063204(Task *task)
+{
+    LvWork *work;
+    SpriteObj *obj;
+    int i;
+    short stats[8];
+
+    work = task->work;
+    obj = task->obj;
+    ((SpriteObj *)task->obj)->show = 1;
+    if (work->f14 == 0) {
+        if (g_pad->pressed & 6) {
+            for (i = 0; i < 4; i++) {
+                if (work->text[i]) {
+                    work->text[i]->user_int = 2;
+                }
+            }
+            if (battle_03a218(B_8C2EDFC4, g_alua_level, stats)) {
+                task->update = menu3_062fa0;
+            } else {
+                bgm_volume_fade(2, 0, 200);
+                task->update = menu3_06313c;
+            }
+        }
+    } else {
+        work->f14--;
+    }
+}
+
+/* NEAR 16 here, MATCH as the first function of a file: a TU starts at 0x8C0632E0
+ * (proposals/tu/menu3-batch2.md). */
+Task *menu3_0632e0(int *done)
+{
+    Task *task;
+    int i;
+
+    task = task_create(0, sizeof(PmWork), menu3_063370, menu3_063384, 1, 32, 3, 0);
+    if (task == 0) {
+        return 0;
+    }
+    task->user_ptr = done;
+    B_8C2EF548 = task->work;
+    memset(B_8C2EF548, 0, sizeof(PmWork));
+    dennou_058230(1.0f, 0.0f);
+    *done = 0;
+    return task;
+}
+
+void menu3_063370(Task *task)
+{
+    task->update = menu3_0637dc;
+}
+
+void menu3_063384(Task *task)
+{
+    int i;
+
+    tex_slot_free(31);
+    if (task->user_ptr) {
+        *(int *)task->user_ptr = 1;
+    }
+}
+
+void menu3_0633b4(int item)
+{
+    menu_0595a8(item, D_8C08B4E4, 1);
+}
 void menu3_0633d8(void) { } /* STUB 0x8C0633D8 496 bytes */
 void menu3_0635c8(void) { } /* STUB 0x8C0635C8 208 bytes */
 void menu3_063698(void) { } /* STUB 0x8C063698 324 bytes */
-void menu3_0637dc(void) { } /* STUB 0x8C0637DC 256 bytes */
+void menu3_0637dc(Task *p0) { } /* STUB 0x8C0637DC 256 bytes */
 void menu3_0638dc(void) { } /* STUB 0x8C0638DC 548 bytes */
 void menu3_063b00(void) { } /* STUB 0x8C063B00 384 bytes */
 void menu3_063c80(void) { } /* STUB 0x8C063C80 140 bytes */
