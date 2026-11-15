@@ -47,6 +47,11 @@ typedef struct MenuRect {
     s16   pad[2];
 } MenuRect;
 
+/* seven stats (ATK, DEF, SPD, HP, MP, ...) */
+typedef struct SynStats {
+    s16   v[7];
+} SynStats;
+
 /* bank list entry */
 typedef struct SynBank {
     s32   slot;
@@ -79,9 +84,8 @@ typedef struct SynWork {
     u8    unk_9D0[20];           /* 0x9D0 */
     s32   cost;                  /* 0x9E4 */
     s32   side_view;             /* 0x9E8 */
-    s16   stat_delta[5];         /* 0x9EC */
-    u8    unk_9F6[4];            /* 0x9F6 */
-    s16   new_stats[7];          /* 0x9FA */
+    SynStats stat_delta;         /* 0x9EC: new - old */
+    SynStats new_stats;          /* 0x9FA */
     s32   result_id;             /* 0xA08 */
     f32   enhance_t;             /* 0xA0C */
     s32   anim_step;             /* 0xA10 */
@@ -132,7 +136,16 @@ extern char *D_8C08B404[];               /* top-menu item labels */
 extern s32 D_8C08B3C0[];                 /* movie frame counts (synth_052304) */
 extern s32 D_8C08B3D0[];                 /* synth_052394 */
 extern s32 g_money;                      /* 8C2EDFC8 */
-extern u32 g_movie_flags;                /* 8C2EDF74 */
+/* master globals (B_8C2EDF68, 40 bytes); g_movie_flags only matches as a member */
+typedef struct SynMaster {
+    s32   state;                 /* 0x00 */
+    Task *field_task;            /* 0x04 */
+    Task *battle_task;           /* 0x08 */
+    u32   movie_flags;           /* 0x0C: g_movie_flags, bit0 = movie playing */
+} SynMaster;
+extern SynMaster B_8C2EDF68;
+extern u32 g_flash_color;                /* 8C555CEC */
+extern f32 g_flash_alpha;                /* 8C555CF0 */                /* 8C2EDF74 */
 /* pad pointer: reloaded at every access, so a struct member (g_pad) */
 typedef struct SynPad {
     PadState *cur;
@@ -158,6 +171,8 @@ void synth_0557cc(Task *task);
 void synth_055a68(Task *task);
 void synth_055e4c(Task *task);
 void synth_056076(Task *task);
+void synth_056340(Task *task);
+void synth_056800(Task *task);
 void synth_05616c(Task *task);
 void synth_056d0c(Task *task);
 void synth_057278(Task *task);
@@ -187,6 +202,16 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+s32 movie_0724f0(s32 a);
+void gamedata_04c73c(s32 id);
+void gamedata_04cade(s16 *cells);
+void gamedata_04c0ee(s32 slot, s32 *genes);
+void util_07444c(s32 id, SynStats *st);
+void util_074b42(SynStats *st, s16 *genes);
+void util_074a82(SynStats *dst, SynStats *a, SynStats *b);
+void util_074bf6(SynStats *st);
+void gamedata_04c488(s32 slot, SynStats *st);
+void util_074ade(SynStats *a, SynStats *b, SynStats *delta);
 s32 menu_059176(s32 cur);
 void gd_money_add(s32 n);
 s32 gamedata_04c7c8(s32 id);
@@ -533,7 +558,7 @@ void synth_052304(void)
     movie_play_afs(0, 14, movie, D_8C08B3C0[movie]);
     movie_07257e(0, 0);
     movie_07271c(0, 1);
-    g_movie_flags |= 1;
+    B_8C2EDF68.movie_flags |= 1;
 }
 s32 synth_052394(s32 id)
 {
@@ -1881,12 +1906,72 @@ void synth_055e4c(Task *task)
         break;
     }
 }
-void synth_056076(Task *p0) { } /* STUB 0x8C056076 246 bytes */
-void synth_05616c(Task *p0) { } /* STUB 0x8C05616C 468 bytes */
-void synth_056340(void) { } /* STUB 0x8C056340 316 bytes */
+void synth_056076(Task *task)
+{
+    s32 i;
+
+    if (!movie_0724f0(0)) {
+        gamedata_04c73c(g_synth_work->result_id);
+        for (i = 0; i < 12; i++) {
+            g_synth_work->cells[i] = -g_synth_work->genes_edit[i] + g_synth_work->genes_orig[i];
+        }
+        gamedata_04cade(g_synth_work->cells);
+        B_8C2EDF68.movie_flags &= ~1;
+        g_synth_work->side_view = 1;
+        task->update = synth_056340;
+        g_flash_color = 0xFFC0C0C0;
+        g_flash_alpha = 1.0f;
+        sound_06f278(0, 0);
+        sound_06f278(1, 0);
+    }
+}
+void synth_05616c(Task *task)
+{
+    s32 unused1;
+    s32 unused2;
+    s32 unused3;
+    s32 slot;
+    s32 r;
+    SynStats base;
+    SynStats stats;
+    SynStats old;
+    MindRecord *m;
+
+    synth_0527a8();
+    menu_05890c(&g_synth_work->cursor[3], 4, 0, 1);
+    slot = g_synth_work->slot;
+    synth_053ef0(38, 0);
+    synth_053230(36);
+    menu_05ae08(37, g_minds[slot].abilities);
+    menu_draw_mind_card(35, &g_minds[slot], 0);
+    r = menu_059176(g_synth_work->cursor[3]);
+    switch (r) {
+    case 1:
+        m = &g_minds[slot];
+        gamedata_04c0ee(slot, g_synth_work->genes_edit);
+        util_07444c(m->id, &stats);
+        util_074b42(&base, m->genes);
+        util_074a82(&stats, &base, &stats);
+        util_074bf6(&stats);
+        gamedata_04c488(slot, &old);
+        util_074ade(&stats, &old, &g_synth_work->stat_delta);
+        g_synth_work->new_stats = stats;
+        g_synth_work->enhance_t = 0.0f;
+        g_synth_work->anim_step = 0;
+        g_synth_work->changed_mask = 0;
+        se_play(0x81);
+        task->update = synth_056800;
+        break;
+    case 2:
+        se_play(0x82);
+        task->update = synth_055a68;
+        break;
+    }
+}
+void synth_056340(Task *p0) { } /* STUB 0x8C056340 316 bytes */
 void synth_05647c(void) { } /* STUB 0x8C05647C 552 bytes */
 void synth_0566a4(void) { } /* STUB 0x8C0566A4 348 bytes */
-void synth_056800(void) { } /* STUB 0x8C056800 1292 bytes */
+void synth_056800(Task *p0) { } /* STUB 0x8C056800 1292 bytes */
 void synth_056d0c(Task *p0) { } /* STUB 0x8C056D0C 560 bytes */
 void synth_056f3c(void) { } /* STUB 0x8C056F3C 254 bytes */
 void synth_05703a(void) { } /* STUB 0x8C05703A 550 bytes */
