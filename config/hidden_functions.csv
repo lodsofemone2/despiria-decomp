@@ -1,0 +1,4 @@
+# Hidden functions that tools/split.py find_hidden() does not detect on its own (see its docstring).
+# address = function start; name = '' for the default <module>_<hex>; evidence = why it is a function.
+address,name,evidence
+0x8C071984,,empty function (rts/nop) right after func_8c071952's literal pool; unreferenced so no call evidence and an rts/nop is also what a dead epilogue looks like; src/sys/sys_0709bc.c compiles `void f(void) { }` there byte-identical (sys batch 1)

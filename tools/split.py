@@ -102,10 +102,10 @@ def pcrel_target(op, pc):
     return None
 
 
-def classify(img, funcs, regions):
+def classify(img, funcs, regions, txt=None, hidden_regions=None, overrides=None):
     cls = {}          # addr -> 'insn' | 'pool4' | 'pool4b' | 'pool2' | 'table'
     tables = {}       # table entry addr -> (base, target)
-    def trace(start, end):
+    def trace(start, end, cls=cls, tables=tables):
         work = [start]
         seen = set()
         while work:
@@ -177,6 +177,7 @@ def classify(img, funcs, regions):
                             cls[a] = 'table'; tables[a] = (base, t); work.append(t)
                     break
                 break   # rts / rte
+        return seen
 
     for start, end, name, mod in funcs:
         trace(start, end)
@@ -204,7 +205,104 @@ def classify(img, funcs, regions):
         if not new:
             break
         extra += new
-    return cls, tables, extra
+    hidden = find_hidden(img, cls, tables, trace, bounds, hidden_regions or [], txt or {}, overrides or {})
+    return cls, tables, extra, hidden
+
+
+# dead epilogue / padding alphabet: add #+n,r15; lds.l @r15+,pr; mov.l @r15+,rN; fmov.s @r15+,frN;
+# rts; nop; 0x0000 padding
+def _epi(op):
+    return (op >> 8 == 0x7F and not op & 0x80) or op == 0x4F26 or op & 0xF0FF == 0x60F6 or \
+        op & 0xF0FF == 0xF0F9 or op in (0x000B, 0x0009, 0x0000)
+
+
+def _pop(op):
+    """frame teardown: add #+n,r15 / add r1,r15 / lds.l @r15+,pr / mov.l @r15+,rN / fmov.s @r15+,frN"""
+    return (op >> 8 == 0x7F and not op & 0x80) or op in (0x3F1C, 0x4F26) or op & 0xF0FF == 0x60F6 or \
+        op & 0xF0FF == 0xF0F9
+
+
+def find_hidden(img, cls, tables, trace, bounds, regions, txt, overrides):
+    """Functions hidden inside another function's extent (functions.csv missed them): SHC never
+    emits unreachable code except a dead epilogue (`return` at the end of a function), so code
+    that the enclosing function's control flow does not reach, after its rts/bra + delay slot
+    [+ literal pool] [+ dead epilogue] [+ 0x0000 padding], is a function of its own when it
+      * starts like an entry: a call target anywhere (bsr target, a traced literal-pool word,
+        a 4-aligned word of the data region = a function pointer), or an SHC prologue
+        (sts.l pr / mov.l rN,@-r15 / add #-n,r15 / fmov.s frN,@-r15), or -- weakest -- it is
+        plain code (leaf function) that is reached by no fall-through, and
+      * traces cleanly: every path ends in rts inside the extent, decodes, and never runs into
+        the enclosing function's code or literal pools.
+    Repeats until nothing new turns up (a hidden function's pool can hide the next one).
+    Returns [(address, end of its region, module, tier)] with tier call|prologue|leaf|override."""
+    refs = set()
+    for a, c in list(cls.items()):
+        if c == 'insn':
+            op = img.u16(a)
+            f = flow(op, a)
+            if f and f[0] == 'bsr':
+                refs.add(f[1])
+        elif c == 'pool4' and not a & 3:
+            refs.add(img.u32(a))
+    for s, e in regions:                       # function pointers in the data regions
+        for a in range(s, e - 3, 4):
+            v = img.u32(a)
+            if 0x8C010000 <= v < 0x8C078468 and not v & 1:
+                refs.add(v)
+    out = []
+    while True:
+        new = []
+        for start, end, mod in bounds:
+            if not (0x8C010000 <= start < 0x8C078468):
+                continue
+            a = start
+            while a < end:
+                if a in cls:
+                    a += 2; continue
+                run = a
+                while a < end and a not in cls:
+                    a += 2
+                lead = True            # still in padding / dead epilogue after the unreachable point
+                for p in range(run, a, 2):
+                    op = img.u16(p)
+                    tier = 'override' if p in overrides else 'call' if p in refs else \
+                        'prologue' if is_prologue(op) else 'leaf' if lead and not _epi(op) else None
+                    if not _epi(op):
+                        lead = False
+                    if not tier:
+                        continue
+                    # dry-run trace into an overlay: must stay clean
+                    c2 = collections.ChainMap({}, cls)
+                    seen = trace(p, end, c2, collections.ChainMap({}, tables))
+                    ins = [x for x in seen if c2.get(x) == 'insn']
+                    bad = any(x in cls for x in seen)     # ran into traced code or pool words
+                    bad |= any(txt.get(x, '').startswith('.word') for x in ins)
+                    bad |= not any(img.u16(x) in (0x000B, 0x002B) for x in ins)
+                    if tier == 'leaf' and (mod == 'crt' or len(ins) < 3 or any(
+                            x != p and (x in refs or is_prologue(img.u16(x))) or _pop(img.u16(x)) for x in ins)):
+                        # too short; runs into a stronger entry; pops a frame it never pushed (the
+                        # tail of a dead epilogue); or the SDK runtime (hand asm with several entries)
+                        bad = True
+                    if bad and tier != 'override':
+                        continue
+                    trace(p, end)
+                    new.append((p, end, mod, tier))
+                    break
+        if not new:
+            break
+        out += new
+    return out
+
+
+def read_hidden_overrides(root):
+    """config/hidden_functions.csv: address,name,evidence -- hidden functions the heuristic of
+    find_hidden() misses (each row says why it is a function). {address: name or ''}."""
+    p = os.path.join(root, 'config', 'hidden_functions.csv')
+    out = {}
+    if os.path.exists(p):
+        for r in csv.DictReader(l for l in open(p) if not l.startswith('#')):
+            out[int(r['address'], 16)] = r['name'].strip()
+    return out
 
 
 def is_prologue(op):
@@ -557,10 +655,12 @@ def main():
         return None
 
     txt = objdump_text(a.objdump, a.baserom)
-    cls, tables, extra = classify(img, funcs, code_regions)
-    if extra:
-        owner = {}
-        allf = sorted(funcs + [(b, None, 'func_%08x' % b, mod) for b, e, mod in extra])
+    overrides = read_hidden_overrides(root)
+    cls, tables, extra, hidden = classify(img, funcs, code_regions, txt,
+                                          [(s, e) for n, s, e, k in REGIONS if k == 'data'], overrides)
+    if extra or hidden:
+        allf = sorted(funcs + [(b, None, 'func_%08x' % b, mod) for b, e, mod in extra] +
+                      [(b, None, overrides.get(b) or '%s_%06x' % (mod, b & 0xFFFFFF), mod) for b, e, mod, t in hidden])
         funcs = [(s, allf[i + 1][0] if i + 1 < len(allf) and any(rs <= allf[i + 1][0] < re_ and rs <= s < re_
                   for rs, re_, n in code_regions) else next(re_ for rs, re_, n in code_regions if rs <= s < re_), nm, mod)
                  for i, (s, e, nm, mod) in enumerate(allf)]
@@ -674,6 +774,9 @@ def main():
                             'xbr_reloc_branches': st['xbr'], 'xraw_newly_forced_words': st['xraw']}
     report['names'] = name_report
     report['symbols'] = {'functions': len(funcs), 'functions_added_by_split': n_extra, 'data': len(data_labels), 'bss': len(bss)}
+    report['hidden_functions'] = {'total': len(hidden), 'by_tier': dict(collections.Counter(t for b, e, m, t in hidden)),
+                                  'list': ['0x%08X %s %s' % (b, m, t) for b, e, m, t in sorted(hidden)]}
+    report['game_functions'] = nper
     os.makedirs(os.path.join(root, 'build'), exist_ok=True)
     json.dump(report, open(os.path.join(root, 'build', 'split_report.json'), 'w'), indent=1)
     print(json.dumps(report, indent=1))

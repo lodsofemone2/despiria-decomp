@@ -183,7 +183,7 @@ int sys_070ea8(void)
 /* not in symbols.txt: 0x8C070ED0, inside sys_070ea8's extent (proposal) */
 extern void mem_free(void *p);
 /* NEAR 4: loop condition registers (see task_create / mem_alloc) */
-void func_8c070ed0(void)
+void sys_070ed0(void)
 {
     Task *prev;
     Task *t;
@@ -596,7 +596,7 @@ Task *func_8c0718e0(int priority)
     return 0;
 }
 /* not in symbols.txt: 0x8C071952 and 0x8C071984, inside func_8c0718e0's extent (proposal) */
-Task *func_8c071952(void)
+Task *sys_071952(void)
 {
     if (D_8C08C40C->cur->next->priority == D_8C08C40C->priority) {
         return D_8C08C40C->cur = D_8C08C40C->cur->next;
@@ -604,7 +604,7 @@ Task *func_8c071952(void)
         return 0;
     }
 }
-void func_8c071984(void)
+void sys_071984(void)
 {
 }
 /* NEAR: loop condition registers only (see task_create) */

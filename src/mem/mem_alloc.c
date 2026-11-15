@@ -19,7 +19,7 @@ void mem_0700e4(MemBlock *blk, int size);
 void mem_070144(MemBlock *blk);
 
 /* NEAR 8: loop condition and the test after the loop get r1/r2/r3 in another order (orig
- * pool->r1 first). Same pattern in func_8c070184 and func_8c0701ea; tried for/while/goto,
+ * pool->r1 first). Same pattern in func_8c070184 and mem_0701ea; tried for/while/goto,
  * operand order, global as void * / int. */
 void *mem_alloc(int size, int flags)
 {
@@ -109,7 +109,7 @@ int func_8c070184(void)
     return 1;
 }
 /* not in symbols.txt: 0x8C0701EA, inside func_8c070184's extent (proposal) */
-int func_8c0701ea(void)
+int mem_0701ea(void)
 {
     MemBlock *blk;
     int nfwd;
@@ -136,11 +136,11 @@ int func_8c0701ea(void)
 extern int D_8C656068;
 extern int D_8C65606C[];
 extern void lib_8c0ce31a(int *a, int *b);
-void func_8c070260(void)
+void mem_070260(void)
 {
     D_8C656068 = 0;
 }
-void func_8c07026a(void)
+void mem_07026a(void)
 {
     int a;
     int b;
