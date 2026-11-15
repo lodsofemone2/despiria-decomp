@@ -1,7 +1,7 @@
 /* text_draw_string.c -- translation unit text_draw_string (gfx), 0x8C011408-0x8C0194DC, 128 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: text_render_at */
+/* link: text_render_glyphs */
 
 #include "types.h"
 #include <ninja.h>
@@ -593,9 +593,72 @@ void text_render_at(char *s, int x, int y, int z, float scale, int color, int f1
     desc.f10 = f10;
     text_render_desc(s, &desc, scale);
 }
-void print_text_small(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C01276C 64 bytes */
-s32 print_text_small_wrapped(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { return 0; } /* STUB 0x8C0127AC 216 bytes */
-void text_render_glyphs(s32 p0, u32 * p1, s32 p2) { } /* STUB 0x8C012884 392 bytes */
+void print_text_small(char *s, int x, int y, int color, int f10)
+{
+    TextDesc desc;
+
+    desc.x = x;
+    desc.y = y;
+    desc.z = 0.0f;
+    desc.color = color;
+    desc.f10 = f10;
+    text_render(s, &desc, 1.0f, 16);
+}
+
+int print_text_small_wrapped(char *s, int x, int y, int color, int f10, int n)
+{
+    int len;
+    char buf[128];
+
+    len = (int)strlen(s) / 2;
+    while (len > 0) {
+        strcpy(buf, s);
+        buf[n * 2] = 0;
+        print_text_small(buf, x, y, color, f10);
+        s += n * 2;
+        len -= n;
+        y += 24;
+    }
+    return 1;
+}
+
+void text_render_glyphs(char *s, TextDesc *desc, int max)
+{
+    Font font;
+    int i = 0;
+    Vec3 sc = {1.0f, 1.0f, 1.0f};
+    Vec3 unused;
+    Vec3 pos;
+
+    pos.x = desc->x;
+    pos.y = desc->y;
+    pos.z = desc->z;
+    for (i = 0; s[i] != 0 || s[i + 1] != 0; i++) {
+    }
+    if (i > max) {
+        i = max;
+    }
+    font.base_tex = desc->color;
+    font.text = s;
+    font.len = i;
+    font.color.argb = desc->f10;
+    font.shadow.argb = 0;
+    font.search = 0;
+    font.flags = 0;
+    if (desc->color == 3) {
+        font.shadow_ofs = 16;
+        font.adv.x = sc.x * 16.0f;
+        font.adv.y = 0.0f;
+        font.adv.z = 0.0f;
+    } else {
+        font.adv.x = sc.x * 24.0f;
+        font.adv.y = 0.0f;
+        font.adv.z = 0.0f;
+        font.shadow_ofs = 24;
+    }
+    text_draw_string(&font, pos, sc);
+    return;
+}
 void msg_glyph_update(void * p0) { } /* STUB 0x8C012A0C 592 bytes */
 s32 msg_glyph_spawn(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10) { return 0; } /* STUB 0x8C012C5C 694 bytes */
 void func_8c012f12(void) { } /* STUB 0x8C012F12 188 bytes */
