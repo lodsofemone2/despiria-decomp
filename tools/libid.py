@@ -855,7 +855,7 @@ def render_doc(rep, res, sdk):
     for i, d in enumerate(rep['game_calls_top'][:50], 1):
         w('| %d | %s | %s | %s | %d | %d |' % (i, d['address'], d['name'], d['lib'], d['calls'], d['other_refs']))
     w('')
-    w('## Name conflicts with symbols.txt (not applied)')
+    w('## Name conflicts with symbols.txt (resolved: tools/split.py makes the SDK name primary, the old guess an alias)')
     w('')
     w('Existing non-generic guesses that disagree with the SDK name at the same address (%d agree). Several' % rep['name_agreements'])
     w('are aliases (two SDK names at one address, e.g. memcpy/memmove) - the CSV lists every alias.')

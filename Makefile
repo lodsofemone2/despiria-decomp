@@ -94,7 +94,7 @@ baserom-check:
 	@echo "$(TARGET_SHA)  $(BASEROM)" | sha1sum -c - >/dev/null || { echo "$(BASEROM) is not the original 1ST_READ.BIN"; exit 1; }
 
 split: baserom-check
-	rm -rf asm
+	rm -rf asm $(BUILD)/asm
 	$(PY) tools/split.py $(BASEROM) --asm $(AS) --ld $(LD) --objdump $(OBJDUMP) --objcopy $(OBJCOPY)
 
 match:
@@ -104,6 +104,6 @@ clean:
 	rm -rf $(BUILD)
 
 distclean: clean
-	rm -rf asm
+	rm -rf asm $(BUILD)/asm
 
 -include $(wildcard $(BUILD)/asm/*.d $(BUILD)/asm/*/*.d $(BUILD)/src/*/*.d)

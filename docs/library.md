@@ -273,7 +273,7 @@ Names are C names (the ELF symbol has one more leading underscore; runtime helpe
 | 49 | 0x8C0DB0FC | njTranslateCameraPosition | ninja | 3 | 0 |
 | 50 | 0x8C0CC91A | gdFsRead | shinobi | 3 | 0 |
 
-## Name conflicts with symbols.txt (not applied)
+## Name conflicts with symbols.txt (resolved: tools/split.py makes the SDK name primary, the old guess an alias)
 
 Existing non-generic guesses that disagree with the SDK name at the same address (27 agree). Several
 are aliases (two SDK names at one address, e.g. memcpy/memmove) - the CSV lists every alias.

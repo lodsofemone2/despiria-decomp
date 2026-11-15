@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Split deSPIRIA's 1ST_READ.BIN into per-function GNU as sources + data chunks.
 
-Inputs : the original binary, config/functions.csv, config/names_all.json
+Inputs : the original binary, config/functions.csv, config/names_all.json,
+         config/lib_symbols.csv (SDK names, tools/libid.py), config/data_symbols.csv (game
+         globals, tools/gen_headers.py) -- applied by apply_names()
 Outputs: asm/<module>/<function>.s   one file per function (global symbol + .size)
          asm/lib_text.s, asm/lib_text2.s   library region units that .include the functions in order
          asm/game_functions.tsv            game functions: each one is its own object (section
@@ -9,7 +11,8 @@ Outputs: asm/<module>/<function>.s   one file per function (global symbol + .siz
          asm/game_data.s, asm/lib_data.s   data regions: labels + .incbin chunks
          linkers/1ST_READ.ld               linker script (regions at their original addresses,
                                            BSS symbols as absolute assignments)
-         symbols.txt                       address -> name for every symbol defined
+         symbols.txt                       address name kind module [aliases]: every symbol
+                                           defined; aliases = older names of the same address
 
 Classification of each halfword in the code regions:
   insn   reached by control-flow tracing from the function entry (and its branch targets)
@@ -209,24 +212,113 @@ def is_prologue(op):
 
 # ---------------------------------------------------------------- emission
 class Syms:
-    def __init__(self, funcs, data_labels, bss):
+    def __init__(self, funcs, data_labels, bss, dnames=None):
         self.fa = [f[0] for f in funcs]
         self.fn = {f[0]: f[2] for f in funcs}
         self.data = sorted(data_labels)
         self.bss = bss
+        self.dn = dnames or {}
 
     def expr(self, v, img_end):
         if BASE <= v < img_end:
             if any(s <= v < e for _, s, e, k in REGIONS if k == 'data'):
                 i = bisect.bisect_right(self.data, v) - 1
                 d = self.data[i]
-                return 'D_%08X' % d + ('+0x%X' % (v - d) if v != d else '')
+                return self.dn.get(d, 'D_%08X' % d) + ('+0x%X' % (v - d) if v != d else '')
             i = bisect.bisect_right(self.fa, v) - 1
             f = self.fa[i]
             return self.fn[f] + ('+0x%X' % (v - f) if v != f else '')
         if img_end <= v < BSS_END:
-            return 'B_%08X' % v
+            return self.dn.get(v, 'B_%08X' % v)
         return None
+
+
+GENERIC_NAME = re.compile(r'^(func_|lib_|library_|D_|B_|sub_|FUN_|unk_)|^\w+_[0-9a-f]{5,8}$')
+
+
+def apply_names(root, funcs, data_labels, bss):
+    """SDK names (config/lib_symbols.csv) and game data names (config/data_symbols.csv).
+
+    Functions: exact/masked SDK matches always take the SDK name (the old guess becomes an
+    alias); neighbourhood-/reloc-inferred ones only replace a generic name (lib_..., func_...,
+    <module>_<hex>). Several SDK names at one address (memcpy/memmove): the current name stays
+    primary if it is one of them, else the first in the CSV; the rest become aliases.
+    Data/BSS: SDK data names (exact/data, reloc-inferred/data|bss) first, then the game names
+    of data_symbols.csv, each only at an existing D_/B_ label and only if the name is not taken.
+    Names already used elsewhere are skipped (counted in the report).
+    Returns (funcs, {addr: data name}, {primary name: [aliases]}, report)."""
+    rep = collections.Counter()
+    sdk = collections.defaultdict(list)
+    p = os.path.join(root, 'config', 'lib_symbols.csv')
+    for r in (csv.DictReader(open(p)) if os.path.exists(p) else []):
+        sdk[int(r['address'], 16)].append((r['name'], r['match_kind']))
+    fstart = {f[0] for f in funcs}
+    taken = {}                       # name -> address
+    for s, e, n, m in funcs:
+        taken[n] = s
+    for d in data_labels:
+        taken['D_%08X' % d] = d
+    for b in bss:
+        taken['B_%08X' % b] = b
+    aliases = collections.defaultdict(list)
+    newname = {a: [(n, k) for n, k in sdk[a] if '/' not in k] for a in fstart if a in sdk}
+    out = []
+    for s, e, n, m in funcs:
+        rows = newname.get(s)
+        if rows:
+            names = [x for x, k in rows]
+            strong = any(k in ('exact', 'masked') for x, k in rows)
+            if n in names:
+                prim = n; rep['func_agree'] += 1
+            elif strong or GENERIC_NAME.match(n):
+                cand = [x for x in names if taken.get(x, s) == s]
+                if cand:
+                    prim = cand[0]
+                    rep['func_renamed_' + ('conflict' if not GENERIC_NAME.match(n) else 'generic')] += 1
+                else:
+                    prim = n; rep['func_name_clash'] += 1
+            else:
+                prim = n; rep['func_inferred_kept_existing'] += 1
+            if prim != n:
+                del taken[n]; taken[prim] = s
+                aliases[prim].append(n)
+            for x in names:
+                if x != prim and x not in taken:
+                    taken[x] = s; aliases[prim].append(x)
+            n = prim
+        out.append((s, e, n, m))
+    # data / bss
+    dn = {}
+    labels = set(data_labels) | set(bss)
+    cands = collections.defaultdict(list)
+    for a, rows in sdk.items():
+        for x, k in rows:
+            if k.split('/')[-1] in ('data', 'bss'):
+                cands[a].append((x, 'sdk'))
+    p = os.path.join(root, 'config', 'data_symbols.csv')
+    for r in (csv.DictReader(open(p)) if os.path.exists(p) else []):
+        cands[int(r['address'], 16)].append((r['name'], 'game'))
+    clashes = []
+    for a in sorted(cands):
+        if a not in labels:
+            rep['data_no_label'] += len(cands[a]); continue
+        old = ('D_%08X' if a in data_labels else 'B_%08X') % a
+        prim = old
+        for x, src in cands[a]:
+            if not re.match(r'^[A-Za-z_]\w*$', x):     # 'g_units[3].f_000': a field, not a symbol
+                rep['data_field_ref_skipped'] += 1; continue
+            if x == prim or x in aliases[prim]:
+                continue
+            if x in taken and taken[x] != a:
+                rep['data_name_clash'] += 1; clashes.append((a, x, taken[x])); continue
+            if prim == old:
+                del taken[old]; taken[x] = a; dn[a] = prim = x; aliases[prim].append(old)
+                rep['data_named_' + src] += 1
+            else:
+                taken[x] = a; aliases[prim].append(x); rep['data_alias_' + src] += 1
+    rep = dict(sorted(rep.items()))
+    rep['data_clash_examples'] = ['0x%08X %s (taken by 0x%08X)' % c for c in clashes[:8]]
+    return out, dn, {k: v for k, v in aliases.items() if v}, rep
 
 
 def lab(a):
@@ -366,7 +458,7 @@ def write_units(units, outdir):
                 fh.write('\t.include "%s"\n' % p)
 
 
-def write_data(img, data_labels, outdir, baserom_name):
+def write_data(img, data_labels, outdir, baserom_name, dn):
     for name, s, e, k in REGIONS:
         if k != 'data':
             continue
@@ -374,16 +466,17 @@ def write_data(img, data_labels, outdir, baserom_name):
         L = ['\t.section .data, "aw"']
         for i, c in enumerate(cuts):
             n = cuts[i + 1] if i + 1 < len(cuts) else e
+            lb = dn.get(c, 'D_%08X' % c)
             if c != s or c in data_labels:
-                L += ['\t.global D_%08X' % c, '\t.type D_%08X, @object' % c, 'D_%08X:' % c]
+                L += ['\t.global %s' % lb, '\t.type %s, @object' % lb, '%s:' % lb]
             L.append('\t.incbin "%s", 0x%X, 0x%X' % (baserom_name, c - BASE, n - c))
             if c != s or c in data_labels:
-                L.append('\t.size D_%08X, . - D_%08X' % (c, c))
+                L.append('\t.size %s, . - %s' % (lb, lb))
         with open(os.path.join(outdir, 'asm', name + '.s'), 'w') as fh:
             fh.write('\n'.join(L) + '\n')
 
 
-def write_ld(bss, outdir):
+def write_ld(bss, outdir, dn):
     L = ['/* generated by tools/split.py */', 'OUTPUT_ARCH(sh)', 'ENTRY(%s)' % 'gfx_010000', 'SECTIONS', '{']
     for name, s, e, k in REGIONS:
         sec = '.text' if k == 'code' else '.data'
@@ -394,7 +487,7 @@ def write_ld(bss, outdir):
         L.append('    ASSERT(ADDR(.%s) + SIZEOF(.%s) == 0x%08X, "%s size mismatch")' % (name, name, e, name))
     L += ['    /DISCARD/ : { *(*) }', '}', '']
     for b in sorted(bss):
-        L.append('B_%08X = 0x%08X;' % (b, b))
+        L.append('%s = 0x%08X;' % (dn.get(b, 'B_%08X' % b), b))
     with open(os.path.join(outdir, 'linkers', '1ST_READ.ld'), 'w') as fh:
         fh.write('\n'.join(L) + '\n')
 
@@ -497,14 +590,15 @@ def main():
                 data_labels.add(v)
             elif img.end <= v < BSS_END:
                 bss.add(v)
-    syms = Syms(funcs, data_labels, bss)
+    funcs, dnames, aliases, name_report = apply_names(root, funcs, data_labels, bss)
+    syms = Syms(funcs, data_labels, bss, dnames)
     baserom_name = os.path.basename(a.baserom)
 
     for it in range(4):
         st, units, numeric, symbolic, labels, lines_of = gen(img, funcs, cls, tables, txt, raw_force, syms, unit_of, root)
         write_units(units, root)
-        write_data(img, data_labels, root, baserom_name)
-        write_ld(bss, root)
+        write_data(img, data_labels, root, baserom_name, dnames)
+        write_ld(bss, root, dnames)
         # self-check: assemble each code unit, compare against the original, demote mismatches
         newbad = set()
         with tempfile.TemporaryDirectory() as td:
@@ -547,11 +641,14 @@ def main():
 
     # symbols.txt
     with open(os.path.join(root, 'symbols.txt'), 'w') as fh:
-        fh.write('# address name kind [module] -- generated by tools/split.py\n')
+        fh.write('# address name kind module [aliases] -- generated by tools/split.py (module - = none;\n'
+                 '# aliases = comma-separated older names of the same address: guesses, D_/B_ labels, SDK aliases)\n')
         allsym = [(s, n, 'func', m) for s, e, n, m in funcs] + \
-                 [(d, 'D_%08X' % d, 'data', '') for d in data_labels] + [(b, 'B_%08X' % b, 'bss', '') for b in bss]
+                 [(d, dnames.get(d, 'D_%08X' % d), 'data', '-') for d in data_labels] + \
+                 [(b, dnames.get(b, 'B_%08X' % b), 'bss', '-') for b in bss]
         for adr, n, k, m in sorted(allsym):
-            fh.write('0x%08X %s %s %s\n' % (adr, n, k, m))
+            al = aliases.get(n)
+            fh.write('0x%08X %s %s %s%s\n' % (adr, n, k, m or '-', (' ' + ','.join(al)) if al else ''))
 
     # stats per region (from the items actually emitted)
     report = {}
@@ -567,6 +664,7 @@ def main():
     nper = sum(1 for f in funcs if unit_of(f[0]) in PEROBJ_UNITS)
     report['per_object'] = {'units': list(PEROBJ_UNITS), 'functions': nper, 'grouped_fallback': 0,
                             'xbr_reloc_branches': st['xbr'], 'xraw_newly_forced_words': st['xraw']}
+    report['names'] = name_report
     report['symbols'] = {'functions': len(funcs), 'functions_added_by_split': n_extra, 'data': len(data_labels), 'bss': len(bss)}
     os.makedirs(os.path.join(root, 'build'), exist_ok=True)
     json.dump(report, open(os.path.join(root, 'build', 'split_report.json'), 'w'), indent=1)
