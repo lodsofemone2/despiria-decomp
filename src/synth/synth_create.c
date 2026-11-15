@@ -928,7 +928,7 @@ void synth_053230(s32 rect)
     s32 g;
     s32 cap;
     s32 total;
-    u32 col;
+    s32 col;
     s32 shift;
     s32 x;
     s32 y;
