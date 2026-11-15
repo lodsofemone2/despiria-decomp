@@ -339,6 +339,7 @@ typedef struct BtlLetter {
     f32  sx, sy;                 /* 0x24 */
 } BtlLetter;
 extern s32 g_soft_reset;
+extern s16 g_battle_targets[];             /* target list, -1 terminated */
 extern s16 B_8C2EC84C;
 extern char D_8C0791A8[];
 extern char D_8C0791B8[];
@@ -556,6 +557,7 @@ void gamedata_04c710(s32 id, s32 hp, s32 mp);
 void gamedata_04c6ca(s32 id, u32 status);
 u32 battle_044560(BattleUnit *u);
 s32 battle_rand_percent(s32 lo, s32 hi);
+s16 battle_party_slot_unit(s16 slot);
 s32 sprite_create(s32 id, s32 frame, f32 x, f32 y, f32 z);
 
 s32 battle_03ca76(void);
@@ -3501,7 +3503,96 @@ s32 battle_0452dc(s32 spr, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 r
     task_kill(t);
     return 1;
 }
-void battle_0453d8(BattleUnit *p0) { } /* STUB 0x8C0453D8 820 bytes */
+/* NEAR 15: register rotation in the case-3 filter after the roster test. */
+void battle_0453d8(BattleUnit *u)
+{
+    s32 i;
+    s32 n;
+    s32 r;
+    s32 act;
+    s16 list[8];
+    s32 unused_00;
+
+    r = battle_rand_percent(0, 100);
+    if (r >= 60) {
+        act = 0;
+    } else if (r >= 50) {
+        act = 2;
+    } else if (r >= 40) {
+        act = 3;
+    } else if (r >= 30) {
+        act = 4;
+    } else if (r >= 20) {
+        act = 5;
+    } else {
+        act = 1;
+    }
+    switch (act) {
+    case 0:
+        u->state = 13;
+        break;
+    case 1:
+        n = 0;
+        memset(list, -1, 16);
+        for (i = 3; i < 6; i++) {
+            if (!(g_battle_units[i].status & 1) && (g_battle_units[i].f_0BA & 1)) {
+                list[n] = i;
+                n++;
+            }
+        }
+        r = battle_rand_percent(0, n);
+        g_battle_targets[0] = list[r];
+        g_battle_targets[1] = -1;
+        u->f_046 = battle_party_slot_unit(g_battle_targets[0]);
+        u->state = 10;
+        break;
+    case 2:
+        u->state = 14;
+        break;
+    case 3:
+        n = 0;
+        memset(list, -1, 16);
+        for (i = 0; i < battle_b_8C2EDB58; i++) {
+            if (!(g_battle_reserve_party[i].status & 1) && u->roster[i] != -1
+                && i != battle_b_8C2EBA60 && i != battle_b_8C2EBA62) {
+                list[n] = i;
+                n++;
+            }
+        }
+        if (list[0] != -1) {
+            r = battle_rand_percent(0, n);
+            u->action_param[0] = list[r];
+            u->f_094 = list[r];
+            n = 0;
+            for (i = 3; i < 6; i++) {
+                if (!(g_battle_units[i].status & 1) && (g_battle_units[i].f_0BA & 1)) {
+                    g_battle_targets[n] = i;
+                    n++;
+                }
+            }
+            g_battle_targets[n] = -1;
+            u->state = 8;
+        } else {
+            u->state = 13;
+        }
+        break;
+    case 4:
+        u->action_param[0] = battle_rand_percent(1, 3);
+        u->action_param[1] = battle_rand_percent(0, battle_b_8C2EDB58);
+        u->state = 11;
+        break;
+    case 5:
+        i = party_get_member(g_battle_work, 20);
+        r = battle_rand_percent(0, i);
+        u->f_068 = g_battle_work[r].id;
+        if (u->f_068 != -1) {
+            u->state = 3;
+        } else {
+            u->state = 14;
+        }
+        break;
+    }
+}
 void battle_04570c(BattleUnit *u, s32 idx) { } /* STUB 0x8C04570C 540 bytes */
 void battle_045928(BattleUnit *p0) { } /* STUB 0x8C045928 32 bytes */
 void battle_045948(void) { } /* STUB 0x8C045948 470 bytes */
