@@ -3129,8 +3129,92 @@ void battle_0389a4(BattleUnit *self, BattleUnit *a)
         }
     }
 }
-void battle_038bdc(void) { } /* STUB 0x8C038BDC 428 bytes */
-void battle_038d88(void) { } /* STUB 0x8C038D88 480 bytes */
+void battle_038bdc(AbilDef *ab, BattleUnit *a)
+{
+    s32 i;
+    s32 n;
+    s32 start;
+    BattleUnit *list[4];
+
+    if (a->index == 0) {
+        start = 0;
+    } else {
+        start = 3;
+    }
+    for (i = start, n = 0; i < start + 3; i++) {
+        if (g_battle_units[i].f_0BA == 1 && !(g_battle_units[i].status & 1)) {
+            list[n] = &g_battle_units[i];
+            n++;
+        }
+    }
+    list[n] = 0;
+    for (i = 0; list[i] != 0; i++) {
+        switch (ab->kind) {
+        case 60:
+            list[i]->pending_kind = 4;
+            list[i]->hit_delay = battle_03bf4e(ab->f_3C);
+            list[i]->delta_atk = ab->d_atk;
+            break;
+        case 61:
+            list[i]->pending_kind = 5;
+            list[i]->hit_delay = battle_03bf4e(ab->f_3C);
+            list[i]->delta_def = ab->d_def;
+            break;
+        case 62:
+            list[i]->pending_kind = 6;
+            list[i]->hit_delay = battle_03bf4e(ab->f_3C);
+            list[i]->delta_spd = ab->d_spd;
+            break;
+        }
+    }
+}
+void battle_038d88(AbilDef *ab, BattleUnit *a)
+{
+    s32 i;
+    s32 n;
+    s32 start;
+    BattleUnit *list[4];
+
+    if (a->index == 0) {
+        start = 0;
+    } else {
+        start = 3;
+    }
+    switch (ab->kind) {
+    case 63:
+        for (i = start, n = 0; i < start + 3; i++) {
+            if (g_battle_units[i].f_0BA == 1 && !(g_battle_units[i].status & 1)) {
+                list[n] = &g_battle_units[i];
+                n++;
+            }
+        }
+        list[n] = 0;
+        for (i = 0; list[i] != 0; i++) {
+            list[i]->pending_kind = 18;
+            list[i]->hit_delay = 0;
+        }
+        break;
+    case 64:
+        for (i = start, n = 0; i < start + 3; i++) {
+            if (g_battle_units[i].f_0BA == 1 && (g_battle_units[i].status & 1)) {
+                list[n] = &g_battle_units[i];
+                n++;
+            }
+        }
+        list[n] = 0;
+        for (i = 0; list[i] != 0; i++) {
+            if (list[i]->index != 0 && list[i]->index != 3) {
+                list[i]->pending_kind = 7;
+                if (list[i]->hp > 0) {
+                    list[i]->heal_amount = 0;
+                } else {
+                    list[i]->heal_amount = 1;
+                }
+            }
+        }
+        break;
+    }
+}
 void battle_038f68(void) { } /* STUB 0x8C038F68 1026 bytes */
 void battle_03936a(void) { } /* STUB 0x8C03936A 1366 bytes */
 void battle_0398c0(void) { } /* STUB 0x8C0398C0 264 bytes */
