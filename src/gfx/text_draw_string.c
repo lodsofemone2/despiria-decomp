@@ -2243,8 +2243,47 @@ Task *sprite_create_c(int frame, float x, float y, float z)
 {
     return sprite_create_ex(6, frame, x, y, z, 1.0f, 1.0f, 1.0f);
 }
-void sprite_01692a(void) { } /* STUB 0x8C01692A 160 bytes */
-void sprite_0169ca(void) { } /* STUB 0x8C0169CA 200 bytes */
+extern char D_8C089864[];
+extern char D_8C0898A3[];
+
+/* a string drawn with the sprite font of type 35 (characters looked up in D_8C089864) */
+void sprite_01692a(char *s, float x, float y, float z)
+{
+    int idx;
+    int i;
+    char *p;
+    char *q;
+
+    i = 0;
+    for (p = s; *p != 0; p++, i++) {
+        idx = 0;
+        for (q = D_8C089864; *q != 0; q++, idx++) {
+            if (*p == *q) {
+                break;
+            }
+        }
+        func_8c016488(35, idx, x + i * 16, y, z, 0.0f, 0.0f, 0.0f, 1.0f);
+    }
+}
+
+void sprite_0169ca(char *s, float x, float y, float z, float r, float g, float b, float a)
+{
+    int idx;
+    int i;
+    char *p;
+    char *q;
+
+    i = 0;
+    for (p = s; *p != 0; p++, i++) {
+        idx = 0;
+        for (q = D_8C0898A3; *q != 0; q++, idx++) {
+            if (*p == *q) {
+                break;
+            }
+        }
+        func_8c016488(34, idx + 31, x + i * 24, y, z, r, g, b, a);
+    }
+}
 void sprite_016a92(void) { } /* STUB 0x8C016A92 206 bytes */
 void sprite_016b60(void) { } /* STUB 0x8C016B60 88 bytes */
 void draw_color_quad_f(f32 p0, f32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, s32 p7) { } /* STUB 0x8C016BB8 272 bytes */
