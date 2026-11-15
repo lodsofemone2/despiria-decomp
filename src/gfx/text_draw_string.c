@@ -1,7 +1,7 @@
 /* text_draw_string.c -- translation unit text_draw_string (gfx), 0x8C011408-0x8C0194DC, 128 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: text_render_glyphs */
+/* link: msgwin_is_done */
 
 #include "types.h"
 #include <ninja.h>
@@ -783,9 +783,80 @@ Task *msg_glyph_spawn(Task *ref, Font *src, int *state, float speed, int search,
     t->pos.x -= 2.0f;
     return t;
 }
-void func_8c012f12(void) { } /* STUB 0x8C012F12 188 bytes */
-void msgwin_destroy(void * p0) { } /* STUB 0x8C012FCE 86 bytes */
-s32 msgwin_is_done(s32 p0) { return 0; } /* STUB 0x8C013024 44 bytes */
+int func_8c012f12(char *s, int len)
+{
+    int i;
+    int n;
+
+    if (len <= 0) {
+        return -1;
+    }
+    i = 0;
+    n = 0;
+    while (i + n < len) {
+        if (s[i + n] == -1) {
+            switch (s[i + n + 1]) {
+            case 1:
+            case 13:
+            case 14:
+            case 16:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+                n += 2;
+                break;
+            case 2:
+            case 3:
+            case 12:
+                n += 4;
+                break;
+            case 0:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+                goto end;
+            }
+        } else {
+            i += 2;
+        }
+    }
+end:
+    return i / 2;
+}
+
+typedef struct MsgWin {
+    char pad00[0x44];
+    int done;                /* 0x44 */
+    char pad48[0x78];
+    Task *tasks[256];        /* 0xC0 */
+    int count;               /* 0x4C0 */
+} MsgWin;
+
+void msgwin_destroy(Task *t)
+{
+    MsgWin *w;
+    int i;
+
+    w = t->work;
+    for (i = 0; i < w->count; i++) {
+        task_kill(w->tasks[i]);
+    }
+    w->count = 0;
+}
+
+int msgwin_is_done(Task *t)
+{
+    MsgWin *w;
+
+    w = t->work;
+    if (w->done == 1) {
+        return 1;
+    }
+    return 0;
+}
 void msgwin_update(void * p0) { } /* STUB 0x8C013050 2196 bytes */
 s32 msgwin_create(s32 p0) { return 0; } /* STUB 0x8C0138E4 324 bytes */
 void text_measure(u16 * p0, s32 * p1, s32 * p2) { } /* STUB 0x8C013A28 236 bytes */
