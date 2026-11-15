@@ -13,7 +13,9 @@ typedef struct MenuPos {
 
 /* Menu2Work: 0x9E8 bytes, task work of menu2_060750; pointer at 8C2EF53C */
 typedef struct M2Work {
-    char pad000[0x9BC];
+    char pad000[0x968];
+    int cursor;                  /* 0x968 */
+    char pad96c[0x9BC - 0x96C];
     int msg_font;                /* 0x9BC */
     char pad9c0[0x9DC - 0x9C0];
     TaskFunc prev;               /* 0x9DC */
@@ -25,8 +27,8 @@ extern int B_8C2EDFB0;
 extern MenuPos D_8C08B4E4[];
 extern M2Work *g_menu2_work;
 
-int util_0743ca(int font);
-void print_text_c(int text, int x, int y, int flags, int color);
+char *util_0743ca(int font);
+void print_text_c(char *text, int x, int y, int flags, int color);
 void menu_059724(int item);
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 void task_kill(Task *task);
@@ -37,6 +39,10 @@ void pad_064f0c(void);
 void menu2_0615b8(Task *task);
 void menu2_0607e0(Task *task);
 void menu2_060848(Task *task);
+void menu_05861c(int item, int *x, int *y);
+void menu_058c00(int x, int y, int w, int h);
+extern char *D_8C08B904;
+extern char *D_8C08B908[];
 
 Task *menu2_060750(int *result)
 {
@@ -94,7 +100,27 @@ void menu2_060848(Task *task)
         }
     }
 }
-void menu2_060904(void) { } /* STUB 0x8C060904 212 bytes */
+void menu2_060904(int item)
+{
+    int i;
+    int n;
+    int unused1;
+    int unused2;
+    int x;
+    int y;
+
+    n = 3;
+    menu_059724(item);
+    menu_05861c(item, &x, &y);
+    x += 12;
+    y += 12;
+    print_text_c(D_8C08B904, x, y, 0, -1);
+    y += 24;
+    menu_058c00(x, y + g_menu2_work->cursor * 24, 144, 24);
+    for (i = 0; i < n; i++) {
+        print_text_c(D_8C08B908[i], x, i * 24 + y, 1, -1);
+    }
+}
 void menu2_0609d8(void) { } /* STUB 0x8C0609D8 736 bytes */
 void menu2_060cb8(void) { } /* STUB 0x8C060CB8 632 bytes */
 void menu2_060f30(void) { } /* STUB 0x8C060F30 492 bytes */
