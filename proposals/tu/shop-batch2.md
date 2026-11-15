@@ -46,3 +46,28 @@
 * Proposal: TU `objdraw_04e0b0` (or rather objdraw from func_8c04e050) ends after
   objdraw_04e104 (join 0x8C04E800 is `cut ok`); new TU `shop` from 0x8C04E800 to 0x8C050EC4;
   objdraw_04e800 could be renamed shop_04e800.
+
+## What a split would make linkable (measured with --src)
+
+* util: a file starting at func_8c074004 MATCHes func_8c074004..util_07435a..util_0746d4..
+  util_074708 in order; first non-MATCH is util_074738 (NEAR 3), so the prefix
+  func_8c074004..util_074708 (cut ok at util_074738? check tu_joins) would link.
+* shop: a file starting at objdraw_04e800 MATCHes objdraw_04e800..shop_04f41c (14 functions);
+  first non-MATCH is shop_04f50c (NEAR 7, register choice). The join after shop_04f41c is
+  `cut ok`.
+
+## Header / name proposals
+
+* `g_itemdata` (8C6F4878) is `ItemData *` (0x50-byte records), `g_abidata` (8C6F487C) is
+  `AbiData *` (0x58), `util_b_8C6F4884` -> 0x50-byte records with Stat5 at +0x14,
+  `battle_b_8C6F4880` -> 0x5C-byte records; layouts in src/util/util_073e6c.c.
+* `sprite_create_a(int, int, float x, float y, float z)`, `sprite_create_child(int, int, float,
+  float, float, int color, float sx, float sy)`, `sprite_create_child_a(int, int, float, float,
+  float, int color)`, `sprite_create_c(int, float, float, float)`,
+  `print_text_wrapped_desc(char *, TextDesc *, int)`, `menu_0589e4` 8 ints, `menu_059176(int)`
+  (from matched callers in objdraw_04e0b0.c).
+* TextDesc is 0x18 bytes here (float scale at +0x14, set to 1.0f by shop_04f284).
+* ShopWork: 0x8C0 int[6], 0x8D8 int[2] (`&w->pos[1]` is computed as +0x8D8 then +4, so it is an
+  array), 0x90C char * (help text), 0x930 texture slot, 0x934/0x938 prev/next TaskFunc.
+* util_0740d6 returns int (callers do not sign-extend), util_074338/util_074312/util_0742c8
+  return short (util_074100 sign-extends the result).
