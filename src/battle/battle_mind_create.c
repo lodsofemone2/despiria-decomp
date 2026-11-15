@@ -195,7 +195,8 @@ typedef struct BtlModel {
     s32   motion;                /* 0x54: texture/motion slot */
     u8    unk_58[4];
     s32   visible;               /* 0x5C */
-    u8    unk_60[8];
+    s32   f_60;                  /* 0x60: flags */
+    u8    unk_64[4];
     f32   speed;                 /* 0x68: motion speed */
     u8    unk_6c[0xC];
     s32   hp_pct;                /* 0x78 */
@@ -301,6 +302,14 @@ void battle_status_tick_b(BtlUnit *u);
 void model_set_motion(BtlModel *obj, s32 motion);
 void battle_execute_action(BtlUnit *u, s32 kind);
 s32 battle_msg_slot_any(void);
+s16 battle_effect_tex_cache(s32 effect);
+int tex_slot_ready(int slot);
+u8 battle_03c0fe(s32 a, s16 b);
+s16 battle_03c15a(s16 a, s16 b);
+s32 nop_24fde(void);
+s16 battle_slot_next(BtlSlots *slots);
+s32 battle_effect_load(char *name, s8 a, s32 slot);
+void battle_024b6c(Task *t);
 s32 battle_slot_is_set(BtlSlots *slots, char i);
 void battle_slot_clear(BtlSlots *slots, char i);
 int tex_slot_load_afs(int a, int b, int c);
@@ -429,7 +438,7 @@ s32 battle_03bf00(s16 effect);
 s16 battle_03bf24(s16 effect);
 s16 battle_03bf4e(s16 effect);
 void battle_036058(BtlUnit *u, BtlAbi *abi);
-s32 battle_effect_spawn(s16 target, s32 effect, s8 kind, s16 a, Vec3f pos, s32 b, s32 c, s32 d, s16 index, s16 action);
+Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos, s16 se1, s32 wait0, s32 wait1, s16 mode, s16 x);
 extern BtlAbi *g_abidata;
 extern s16 g_battle_targets[];
 extern BtlSlots battle_b_8C2EBA5C[];
@@ -3829,9 +3838,11 @@ typedef struct BtlMovFx {
 
 /* 28-byte movie records behind battle_b_8C6F488C */
 typedef struct BtlMovDef {
-    u8    unk_00[0x1A];
+    s16   x, y;                  /* 0x00 */
+    u8    z;                     /* 0x04 */
+    char  name[21];              /* 0x05 */
     s8    afs;                   /* 0x1A */
-    s8    f1b;
+    s8    type;                  /* 0x1B: 0 = sprite effect, 1 = movie */
 } BtlMovDef;
 
 extern BtlMovDef *battle_b_8C6F488C;
@@ -3998,7 +4009,127 @@ void battle_slot_clear(BtlSlots *slots, char i)
     }
 }
 
-s32 battle_effect_spawn(s16 p0, s32 p1, s8 p2, s16 p3, Vec3f p4, s32 p5, s32 p6, s32 p7, s16 p8, s16 p9) { return 0; } /* STUB 0x8C025112 1132 bytes */
+Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos, s16 se1, s32 wait0, s32 wait1, s16 mode, s16 x)
+{
+    Task *t;
+    s32 h;
+    s16 slot;
+    s16 depth;
+    s32 l24;
+    s32 type;
+    BtlMovFx *w;
+    s32 l12;
+    s32 i;
+    s32 n;
+    BtlModel *obj;
+
+    h = 0;
+    if (battle_b_8C2EB9BE) {
+        return;
+    }
+    if (battle_b_8C2EB9C0) {
+        return;
+    }
+    type = battle_b_8C6F488C[effect].type;
+    switch (type) {
+    case 0:
+        slot = battle_effect_tex_cache(effect);
+        if (!tex_slot_ready(slot)) {
+            h = battle_effect_load(battle_b_8C6F488C[effect].name, battle_b_8C6F488C[effect].afs, slot);
+        }
+        if ((t = task_create(4, 40, battle_effect_update, 0, 1, slot, 3, 0)) == 0) {
+            return 0;
+        }
+        t->user_int = h;
+        w = t->work;
+        if (x != 6 && x != 8) {
+            ((BtlModel *)t->obj)->f_60 |= 2;
+        }
+        obj = t->obj;
+        obj->frame = 0.0f;
+        n = 0;
+        break;
+    case 1:
+        t = task_create(4, 40, battle_024b6c, 0, 9, effect, 3, 0);
+        if (t == 0) {
+            return 0;
+        }
+        w = t->work;
+        t->user_int = 0;
+        w->movie = nop_24fde();
+        for (i = 0; g_battle_targets[i] != -1; i++) {
+        }
+        n = i;
+        battle_b_8C2EB9C0 = 1;
+        target = 0;
+        break;
+    }
+    w->slot = battle_slot_next(battle_b_8C2EBA5C);
+    if (w->slot == -1) {
+        return;
+    }
+    switch (kind) {
+    case 0:
+        t->scale.x = 1.0f;
+        t->scale.y = 1.0f;
+        t->scale.z = 1.0f;
+        t->pos.x = 0.0f;
+        t->pos.y = 0.0f;
+        battle_b_8C2EB9BE = 1;
+        battle_b_8C2EB9BC = 1;
+        break;
+    case 1:
+        if (effect != 110) {
+            t->scale.x = 2.0f;
+            t->scale.y = 2.0f;
+            t->scale.z = 2.0f;
+            t->pos.x = pos.x;
+            t->pos.y = pos.y;
+            t->pos.z = pos.z;
+            t->pos.x += 52.0f;
+        }
+        break;
+    }
+    switch (mode) {
+    case 0:
+        depth = battle_03c0fe(1, x);
+        depth += 4;
+        break;
+    case 1:
+    case 2:
+        t->pos.z = battle_b_8C6F488C[effect].z;
+        depth = battle_03c0fe(1, x);
+        depth += 4;
+        break;
+    case 3:
+        depth = battle_03c0fe(0, x);
+        t->pos.z = battle_b_8C6F488C[effect].z;
+        break;
+    case 4:
+    case 5:
+        depth = battle_03c0fe(1, x);
+        t->pos.z = battle_b_8C6F488C[effect].z;
+        break;
+    }
+    if (t->pos.z >= 0.0f) {
+        t->pos.z = -2.0f;
+    }
+    w->x = battle_b_8C6F488C[effect].x;
+    w->y = battle_b_8C6F488C[effect].y;
+    w->se[0] = se0;
+    w->se[1] = se1;
+    w->se_wait0 = wait0;
+    w->se_wait1 = wait1;
+    w->timer = 0;
+    w->played0 = 0;
+    w->played1 = 0;
+    w->state = 0;
+    w->delay = battle_03c15a(depth, w->slot);
+    w->file = effect;
+    w->count = n;
+    w->vol = battle_d_8C08A5F6[target];
+    return t;
+}
 void battle_damage_popup_update(Task * p0) { } /* STUB 0x8C02557E 3946 bytes */
 s32 battle_damage_popup(s32 p0, u8 p1, u8 p2, u8 p3, f32 p4, Vec3f p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10, s16 p11) { return 0; } /* STUB 0x8C0264E8 318 bytes */
 s32 battle_get_unit_task(s32 p0) { return 0; } /* STUB 0x8C026626 124 bytes */
@@ -4024,7 +4155,7 @@ s16 battle_unit_targets_mask(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 
 s16 battle_get_unit_pos(s16 p0, Vec3f *p1, s16 p2) { return 0; } /* STUB 0x8C02AEDC 252 bytes */
 void battle_spawn_hit_fx(s16 p0) { } /* STUB 0x8C02AFD8 92 bytes */
 s32 battle_build_target_list(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02B034 988 bytes */
-s32 battle_effect_tex_cache(s16 p0) { return 0; } /* STUB 0x8C02B410 192 bytes */
+s16 battle_effect_tex_cache(s32 p0) { return 0; } /* STUB 0x8C02B410 192 bytes */
 void battle_gauge_anim_update(Task * p0) { } /* STUB 0x8C02B4D0 216 bytes */
 s32 battle_gauge_anim(void *p0, s16 p1, s16 p2, s16 p3, s16 p4) { return 0; } /* STUB 0x8C02B5A8 184 bytes */
 s32 battle_msg_slot_alloc(void) { return 0; } /* STUB 0x8C02B660 76 bytes */
