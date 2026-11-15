@@ -64,8 +64,7 @@ typedef struct FieldState {
     int f48;                    /* 0x48 */
     int f4C;                    /* 0x4C */
     short f50[4];               /* 0x50: -1 = none */
-    short f58;                  /* 0x58 */
-    short f5A[3];               /* 0x5A */
+    short f58[4];               /* 0x58: string ids for f50[] */
     int f60;                    /* 0x60 */
     unsigned short pos_index;   /* 0x64 */
     short f66;                  /* 0x66 */
@@ -148,6 +147,11 @@ void overlay_hide(void);
 void objdraw_04e0f4(unsigned int c);
 void field_hotspot_test(PosFile *pos, float *q, int n);
 void field_draw(int alpha, Vec3f pos, Vec3f size);
+int strlen(const char *s);
+int script_0674ba(void);
+unsigned short *script_get_string(int set, int id);
+void print_text_small(unsigned short *s, int x, int y, int a, unsigned int color);
+void menu_059384(int *rect, float z, int a, unsigned int c0, unsigned int c1);
 void master_st_boot(Task *task);
 void master_st_field_init(Task *task);
 void master_st_field_load(Task *task);
@@ -590,7 +594,62 @@ void field_st_turning(Task *task)
     }
     work->turn_t++;
 }
-void field_draw_cursor(u32 p0, s32 p1) { } /* STUB 0x8C048BD8 568 bytes */
+void field_draw_cursor(FieldState *work, float alpha)
+{
+    unsigned short *str;
+    int half;
+    int i;
+    int cur;
+    int x;
+    int y;
+    unsigned int color;
+    int unused;
+    float z;
+    unsigned short code;
+    unsigned int alpha_bits;
+    int rect[4];
+
+    cur = work->f16;
+    alpha_bits = (unsigned int)(alpha * 255.0f) << 24;
+    for (i = 0; i < 4; i++) {
+        if (work->f50[i] == cur) {
+            str = script_get_string(script_0674ba(), work->f58[i]);
+            break;
+        }
+    }
+    if (i == 4) {
+        str = (unsigned short *)work->pos_data->spot[cur].label;
+    }
+    if (*str == 0x4981) {
+        work->f60 = 1;
+        str++;
+    } else {
+        work->f60 = 0;
+    }
+    code = *str;
+    str++;
+    if (code == 0x7B81) {
+        color = 0xFFFF33;
+    } else if (code == 0x7C81) {
+        color = 0x88FF88;
+    } else if (code == 0x8181) {
+        color = 0xFFFFFF;
+    } else {
+        color = 0xFFFFFF;
+        str--;
+    }
+    half = strlen((char *)str) / 2;
+    x = 320 - half / 2 * 24;
+    y = 42;
+    z = -1.0f;
+    print_text_small(str, x, y, 0, color | alpha_bits);
+    rect[0] = x - 8;
+    rect[1] = y - 4;
+    rect[2] = half * 24 + x + 8;
+    rect[3] = y + 28;
+    color = (unsigned int)(alpha * 204.0f) << 24 | 0x010101;
+    menu_059384(rect, z - 2.5f, 7, color, alpha_bits | 0xFFFFFF);
+}
 void field_st_zoom(Task * p0) { } /* STUB 0x8C048E10 402 bytes */
 void field_st_idle(Task * p0) { } /* STUB 0x8C048FA2 870 bytes */
 void field_st_main(Task * p0) { } /* STUB 0x8C049308 1308 bytes */
