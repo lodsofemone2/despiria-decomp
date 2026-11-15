@@ -103,6 +103,7 @@ typedef struct DigitPos {
     float x, y, z;
     int tex;            /* 0x0C */
     int attr;           /* 0x10 */
+    int f14;            /* 0x14 */
 } DigitPos;
 
 void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
@@ -2359,11 +2360,79 @@ void draw_digit(int ch, DigitPos *p)
     q.v1 = v + du;
     draw_sprite_uv_c(&q, p->tex, p->z, p->attr);
 }
-void draw_string_small(s8 * p0, s32 * p1) { } /* STUB 0x8C016D90 108 bytes */
-void tex_desc_init(s32 p0) { } /* STUB 0x8C016DFC 32 bytes */
-void tex_desc_clear(s32 * p0) { } /* STUB 0x8C016E1C 102 bytes */
-void tex_release(NJS_TEXLIST *tl, int n) { } /* STUB 0x8C016E82 74 bytes */
-void tex_release_ref(s32 * p0, s32 p1) { } /* STUB 0x8C016ECC 104 bytes */
+void draw_string_small(char *s, DigitPos *src)
+{
+    int unused;
+    DigitPos pos;
+
+    pos = *src;
+    pos.tex = 5;
+    while (*s != 0) {
+        if (*s != ' ') {
+            if (*s == '/') {
+                draw_digit(':', &pos);
+            } else {
+                draw_digit(*s, &pos);
+            }
+        }
+        pos.x += 12.0f;
+        s++;
+    }
+}
+
+void tex_desc_init(NJS_TEXMEMLIST *m)
+{
+    m->count = 1;
+    m->texaddr = 2;
+    m->dummy = 0;
+}
+
+void tex_desc_clear(NJS_TEXMEMLIST *m)
+{
+    m->globalIndex = -1;
+    m->bank = -1;
+    m->tspparambuffer = 0;
+    m->texparambuffer = 0;
+    m->texinfo.texaddr = 0;
+    m->texinfo.texsurface.Type = 0;
+    m->texinfo.texsurface.BitDepth = 0;
+    m->texinfo.texsurface.PixelFormat = 0;
+    m->texinfo.texsurface.nWidth = 0;
+    m->texinfo.texsurface.nHeight = 0;
+    m->texinfo.texsurface.TextureSize = 0;
+    m->texinfo.texsurface.fSurfaceFlags = 0;
+    m->texinfo.texsurface.pSurface = 0;
+    m->texaddr = 0;
+    m->count = 0;
+}
+
+void tex_release(NJS_TEXLIST *tl, int n)
+{
+    NJS_TEXMEMLIST *m;
+
+    m = (NJS_TEXMEMLIST *)tl->textures[n].texaddr;
+    if (m->texaddr & 2) {
+        njReleaseTextureLow(m);
+        _nj_tex_count--;
+        tex_desc_clear(m);
+    }
+}
+
+void tex_release_ref(NJS_TEXLIST *tl, int n)
+{
+    NJS_TEXMEMLIST *m;
+
+    m = (NJS_TEXMEMLIST *)tl->textures[n].texaddr;
+    if (m->texaddr & 2) {
+        if (m->count > 1) {
+            m->count--;
+        } else {
+            njReleaseTextureLow(m);
+            _nj_tex_count--;
+            tex_desc_clear(m);
+        }
+    }
+}
 void texlist_release(s32 p0) { } /* STUB 0x8C016F34 46 bytes */
 void func_8c016f62(void) { } /* STUB 0x8C016F62 86 bytes */
 void sprite_016f80(void) { } /* STUB 0x8C016F80 56 bytes */
