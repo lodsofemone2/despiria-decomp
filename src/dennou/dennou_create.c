@@ -188,6 +188,7 @@ extern char D_8C079970[], D_8C079978[];
 extern char D_8C0798E8[], D_8C0798F8[], D_8C079900[], D_8C079908[], D_8C07990C[], D_8C079914[];
 extern char *D_8C08B4C4[];
 extern char *D_8C08B868[];
+extern int B_8C2EF530;          /* model load handle */
 extern int D_8C08B890[];       /* item kind per category */     /* item category names */
 extern char *D_8C08B480[];
 extern GaugeDef D_8C08B828[];
@@ -242,6 +243,15 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int menu_059d4c(void);
+void menu_05a150(int item);
+void menu_059e40(int item);
+void menu_05a084(int item);
+void menu_draw_mind_card(int item, Mind *mind, int flags);
+void menu_05ae08(int item, short *list);
+int gamedata_04c05a(void);
+int model_slot_load0(int id, int b);
+void menu_05e44c(Task *task);
 int gamedata_04d010(int id);
 int crt_074caa(int id);
 void menu_05c600(int item);
@@ -2839,7 +2849,75 @@ void menu_05de0c(Task *task)
     }
 }
 
-void menu_05dff0(Task *task) { } /* STUB 0x8C05DFF0 664 bytes */
+void menu_05dff0(Task *task)
+{
+    PlayerStatus *st;
+    int unused0;
+    int cur;
+    int sel;
+    int unused1;
+    int k;
+    int moved;
+    Mind *card;
+    short *abil;
+
+    if (g_menu_work->cursor[6] < 1) {
+        draw_dialog_box(2, 0);
+    } else {
+        draw_dialog_box(3, 0);
+    }
+    st = &menu_b_8C2EDFB0;
+    moved = menu_05890c(&g_menu_work->cursor[6], 3, 0, st->mem_size);
+    k = g_menu_work->cursor[6];
+    if (moved == 0 && k < 1) {
+        menu_05890c(&g_menu_work->cursor[7], 5, 0, 1);
+    }
+    menu_05a150(17);
+    menu_059e40(12);
+    menu_05a084(17);
+    card = 0;
+    abil = 0;
+    if ((cur = menu_059d4c()) != -1) {
+        card = &st->minds[cur];
+        abil = card->abilities;
+    }
+    menu_draw_mind_card(16, card, 0);
+    menu_05ae08(15, abil);
+    sel = menu_059d4c();
+    if (B_8C2EF608.cur->pressed & PAD_A) {
+        if ((k = g_menu_work->cursor[6]) < 1) {
+            if ((k = menu_b_8C2EDFB0.field_minds[g_menu_work->cursor[7]]) >= 0) {
+                menu_b_8C2EDFB0.field_minds[g_menu_work->cursor[7]] = -1;
+                se_play(0x81);
+            } else {
+                se_play(0x83);
+            }
+        } else if (sel < 0) {
+            se_play(0x83);
+        } else if ((k = gamedata_04bfbe(sel)) >= 0) {
+            menu_b_8C2EDFB0.field_minds[k] = -1;
+            se_play(0x81);
+        } else if ((k = gamedata_04c05a()) >= 0) {
+            menu_b_8C2EDFB0.field_minds[k] = sel;
+            se_play(0x81);
+        } else {
+            se_play(0x83);
+        }
+    } else if (B_8C2EF608.cur->pressed & PAD_Y) {
+        if (sel < 0) {
+            se_play(0x83);
+            return;
+        }
+        se_play(0x81);
+        B_8C2EF530 = model_slot_load0(st->minds[sel].id, 0);
+        menu_05d238(task, menu_05e44c);
+        return;
+    } else if (B_8C2EF608.cur->pressed & PAD_B) {
+        se_play(0x82);
+        menu_05d238(task, menu_05d35c);
+    }
+}
+
 void func_8c05e288(void) { } /* STUB 0x8C05E288 242 bytes */
 void func_8c05e37a(void) { } /* STUB 0x8C05E37A 30 bytes */
 void menu_05e398(Task *task) { } /* STUB 0x8C05E398 108 bytes */
