@@ -132,6 +132,8 @@ extern int B_8C2EBA2C;
 extern int D_8C08BE14[];         /* encounter base per area */
 extern int B_8C446DAC;           /* movie_wait: frames to wait */
 extern int B_8C446DB0;           /* wait_movie: frames to wait */
+extern int B_8C446DB4;           /* background model load mask */
+extern short g_memory_roster[];
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -204,7 +206,7 @@ typedef struct Script {
     int f388;                    /* 0x388 */
     Task *portrait[8];           /* 0x38C */
     MsgWin msgwin[8];            /* 0x3AC */
-    void *f3ec;                  /* 0x3EC */
+    Task *bg;                    /* 0x3EC: background model */
     Task *choice;                /* 0x3F0 */
     Task *fade;                  /* 0x3F4: screen fade task */
     int f3f8;                    /* 0x3F8 */
@@ -295,6 +297,13 @@ void field_turn_to(Task *t, float angle, int speed);
 int field_049e96(void);
 void fade_set_rect(Task *t, float *rect);
 void fade_retarget(Task *t, int frames, int r, int g, int b, int a);
+int model_slot_load0(int id, int a);
+Task *model_create(float scale, int a, Vec3f pos);
+void model_slot_free(int slot);
+int gamedata_04be04(int id);
+int gamedata_04c25a(int slot);
+void gamedata_04bd34(int slot, int id);
+int gamedata_04c00a(void);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -1616,7 +1625,56 @@ void sc_screen_tint(Script *sc)
     sc->flags |= 2;
 }
 
-void sc_bg_load_show(void * p0) { } /* STUB 0x8C06AF1E 442 bytes */
+void sc_bg_load_show(Script *sc)
+{
+    int id;
+    int mind;
+    Vec3f pos;
+    Task *t;
+    int slot;
+
+    id = sc->args[0];
+    switch (sc->cmd_step) {
+    case 0:
+        if (sc->bg) {
+            task_kill(sc->bg);
+        }
+        B_8C446DB4 = model_slot_load0(id, 0);
+        sc->flags |= 1;
+        sc->cmd_step = 1;
+        break;
+    case 1:
+        if (file_load_done(B_8C446DB4) == 1) {
+            pos.x = 0.0f;
+            pos.y = 0.0f;
+            pos.z = 0.0f;
+            t = sc->bg = model_create(1.0f, 0, pos);
+            ((ObjWork *)t->obj)->alpha = 0.0f;
+            sc->work[0] = 20;
+            sc->cmd_step = 2;
+        }
+        break;
+    case 2:
+        t = sc->bg;
+        ((ObjWork *)t->obj)->alpha += 0.05f;
+        if (((ObjWork *)t->obj)->alpha >= 1.0f) {
+            ((ObjWork *)t->obj)->alpha = 1.0f;
+            sc->flags ^= 1;
+            if (sc->argc >= 2 && sc->args[1] == 1) {
+            } else {
+                mind = gamedata_04be04(id);
+                if (gamedata_04c25a(mind) == 1) {
+                    gamedata_04bd34(mind, id);
+                    if ((slot = gamedata_04c00a()) >= 0) {
+                        g_memory_roster[slot] = mind;
+                    }
+                }
+            }
+        }
+    }
+    sc->flags |= 2;
+}
+
 void sc_bg_fade(void * p0) { } /* STUB 0x8C06B0D8 356 bytes */
 void sc_portrait_fx(void * p0) { } /* STUB 0x8C06B23C 860 bytes */
 void sc_set_option(void * p0) { } /* STUB 0x8C06B598 92 bytes */
