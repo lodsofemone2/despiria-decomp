@@ -36,3 +36,7 @@ into 33..57, 58..87 only into 58..87; no edge crosses 32|33 or 57|58.
 - B_8C386228: 8 VMU drive records of 0x5C bytes (work ptr 0x50, work size 0x54, flags 0x08/0x0C).
 - D_8C07A208: 24 ADX partition records {ptid, fname, dir, ptinfo} (pad_065208 loads them).
 - g_file_ring_head / B_8C2EF624 behave as `volatile` (reloaded after `++`); see the file's NEAR notes.
+
+## Symbols
+- `njPrintColor` = 0x8C0DCA5A (inside njPrintSize's extent; the game's pool word is
+  `njPrintSize+0xC`). func_8c06685c is MATCH except for that relocation.

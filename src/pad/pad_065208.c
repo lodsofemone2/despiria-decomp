@@ -122,6 +122,9 @@ typedef struct VmuDrive {
 
 extern VmuDrive B_8C386228[8];
 void sys_066718(void);
+VmuDrive *sys_066500(int drive);
+extern int D_8C08BAF0;
+extern Uint8 D_8C08C9F0[];
 void sys_0666c0(int drive);
 Sint32 sys_066744(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param);
 Sint32 sys_066820(Sint32 drive, Sint32 op, Sint32 count, Uint32 max);
@@ -888,9 +891,51 @@ Sint32 sys_066820(Sint32 drive, Sint32 op, Sint32 count, Uint32 max)
     d->op = op;
     return 0;
 }
-void func_8c06685c(void) { } /* STUB 0x8C06685C 244 bytes */
-void sys_066950(void) { } /* STUB 0x8C066950 36 bytes */
-void sys_066974(void) { } /* STUB 0x8C066974 84 bytes */
+/* NEAR 2 = MATCH once symbols.txt names njPrintColor (0x8C0DCA5A, today njPrintSize+0xC) */
+void func_8c06685c(int x, int y, int drive)
+{
+    VmuDrive *d;
+    BUS_DISKINFO *info;
+
+    d = sys_066500(drive);
+    info = &d->info;
+    njPrintColor(0xFFC0C080);
+    njPrint(NJM_LOCATION(x, y), "MEM #%d", drive);
+    njPrintColor(0xFFC0C0C0);
+    y++;
+    if (d->ready) {
+        if (d->formatted) {
+            njPrint(NJM_LOCATION(x, y), "%4dFREE", info->free_user_blocks);
+        } else {
+            njPrint(NJM_LOCATION(x, y), "UNFORMAT");
+        }
+    } else if (d->op == 1) {
+        njPrint(NJM_LOCATION(x, y), "CHECKING");
+    } else {
+        njPrint(NJM_LOCATION(x, y), "--------");
+    }
+}
+int sys_066950(int drive)
+{
+    VmuDrive *d;
+
+    d = &B_8C386228[drive];
+    return d->info.free_blocks;
+}
+void sys_066974(void)
+{
+    int ret;
+
+    if (++D_8C08BAF0 > 12) {
+        if (buStat(0) != 0) {
+            return;
+        }
+        ret = pdVmsLcdWrite(1, D_8C08C9F0, 1);
+        if (ret) {
+        }
+        D_8C08BAF0 = 0;
+    }
+}
 void func_8c0669c8(void) { } /* STUB 0x8C0669C8 560 bytes */
 void sys_066bf8(void) { } /* STUB 0x8C066BF8 128 bytes */
 void sys_066c78(void) { } /* STUB 0x8C066C78 484 bytes */
