@@ -761,7 +761,44 @@ void battle_02d8d2(char *text)
     msgwin_create(&def);
     return;
 }
-void battle_02d950(void) { } /* STUB 0x8C02D950 156 bytes */
+u32 battle_02d950(int kind)
+{
+    u32 bit;
+
+    switch (kind) {
+    case 1:
+        bit = 0x8;
+        break;
+    case 2:
+        bit = 0x2;
+        break;
+    case 3:
+        bit = 0x10;
+        break;
+    case 4:
+        bit = 0x4;
+        break;
+    case 5:
+        bit = 0x200;
+        break;
+    case 6:
+        bit = 0x400;
+        break;
+    case 7:
+        bit = 0x8000;
+        break;
+    case 8:
+        bit = 0x10000;
+        break;
+    case 9:
+        bit = 0x100;
+        break;
+    default:
+        bit = 0;
+        break;
+    }
+    return bit;
+}
 void battle_02d9ec(void) { } /* STUB 0x8C02D9EC 484 bytes */
 void battle_02dbd0(void) { } /* STUB 0x8C02DBD0 1112 bytes */
 void battle_02e028(void) { } /* STUB 0x8C02E028 112 bytes */
