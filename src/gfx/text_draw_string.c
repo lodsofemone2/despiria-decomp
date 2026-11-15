@@ -2819,7 +2819,65 @@ void draw_ascii_string_scaled(char *s, int x, int y, int z, float scale, int col
         x += step;
     }
 }
-void draw_gauge(s32 p0, s32 * p1) { } /* STUB 0x8C017E5E 502 bytes */
+typedef struct Gauge {
+    int x, y, z;             /* 0x00 */
+    int w, h;                /* 0x0C */
+    float frac;              /* 0x14: filled part */
+    int flags;               /* 0x18: 2 = blink */
+    Argb col;                /* 0x1C: filled colour */
+    Uint32 bg;               /* 0x20: empty colour */
+    int frame;               /* 0x24: < 0 none, 100 plain rectangle, else window frame */
+} Gauge;
+
+void util_073024(Argb *dst, float t, Argb target);
+void draw_rect_4color(Rect *rect, float z, int c0, int c1, int c2, int c3);
+
+void draw_gauge(Gauge *g)
+{
+    Rect r;
+    int fill;
+    int w;
+    Uint32 c;
+    Argb c0;
+    Argb blink;
+    int t;
+
+    w = g->w;
+    if ((fill = w * g->frac) != 0) {
+        c0.argb = g->col.argb;
+        if (g->flags & 2) {
+            blink.argb = 0x80A0A0A0;
+            blink.c.a = c0.c.a;
+            t = (10.0f - g->frac * 10.0f) / 2.0f;
+            util_073024(&c0, (njSin(NJM_DEG_ANG((menu_b_8C555CE8 << t) % 360)) + 1.0f) / 2.0f, blink);
+        }
+        r.x0 = g->x;
+        r.y0 = g->y;
+        r.x1 = g->x + fill;
+        r.y1 = g->y + g->h;
+        c = g->col.argb;
+        draw_rect_4color(&r, g->z, c, c0.argb, c, c0.argb);
+    }
+    if (fill != w) {
+        r.x0 = g->x + fill;
+        r.y0 = g->y;
+        r.x1 = g->x + g->w;
+        r.y1 = g->y + g->h;
+        c = g->bg;
+        draw_rect_4color(&r, g->z, c, c, c, c);
+    }
+    if (g->frame >= 0) {
+        r.x0 = g->x;
+        r.y0 = g->y;
+        r.x1 = g->x + g->w;
+        r.y1 = g->y + g->h;
+        if (g->frame == 100) {
+            draw_sprite_rect(&r, g->z + 1, 0xFFA0A0A0);
+        } else {
+            draw_window_frame_inset(&r, 1, g->z + 1, -1);
+        }
+    }
+}
 void func_8c018054(void) { } /* STUB 0x8C018054 528 bytes */
 void sprite_set_frame(s32 p0, s32 p1) { } /* STUB 0x8C018264 34 bytes */
 void load_pos_file(s32 p0, s32 p1) { } /* STUB 0x8C018286 74 bytes */
