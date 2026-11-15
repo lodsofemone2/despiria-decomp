@@ -767,8 +767,8 @@ void battle_st_turn_start(Task *task)
 void battle_st_first_turn(Task *task)
 {
     s32 i;
-    s32 j;
-    s32 n;
+    int j;
+    int n;
     TurnEntry tmp;
 
     n = 0;
@@ -838,8 +838,8 @@ void battle_st_first_turn(Task *task)
 void battle_st_next_turn(Task *task)
 {
     s32 i;
-    s32 j;
-    s32 n;
+    int j;
+    int n;
     TurnEntry tmp;
 
     n = 0;
@@ -1145,8 +1145,8 @@ void battle_02dbd0(Task *task)
     float frac;
     float *w;
     s32 unused0;
-    s32 i;
-    s32 n;
+    int i;
+    int n;
     s32 unused1;
 
     obj = task->obj;
@@ -2925,9 +2925,51 @@ int battle_03264a(short kind)
         return -1;
     }
 }
-s16 text_center_x(char *s, s16 x, s16 w, s16 h) { return 0; } /* STUB 0x8C032696 106 bytes */
-void battle_032700(void) { } /* STUB 0x8C032700 116 bytes */
-void battle_032774(void) { } /* STUB 0x8C032774 90 bytes */
+s16 text_center_x(char *s, s16 x, s16 w, s16 h)
+{
+    int j;
+    int n;
+    s16 ret;
+
+    for (j = n = 0; s[j] != 0 && s[j + 1] != 0; j += 2, n++) {
+    }
+    ret = (w - (x + n) * h) / 2;
+    return ret;
+}
+/* NEAR 12: in both while conditions the ROM loads i (r3) before s (r0) and folds the +1 as
+ * s + i then @(1,r0); ours loads s first. Tried *(s + i), long/unsigned i. */
+int battle_032700(char *s, int step)
+{
+    int i;
+    int n;
+
+    i = n = 0;
+    switch (step) {
+    case 1:
+        while (s[i] != 0) {
+            i += step;
+            n++;
+        }
+        break;
+    case 2:
+        while (s[i] != 0 && s[i + 1] != 0) {
+            i += step;
+            n++;
+        }
+        break;
+    }
+    return n;
+}
+s16 battle_032774(char *s, s16 x, s16 w, s16 h)
+{
+    s32 n;
+    s16 ret;
+
+    for (n = 0; *s != 0; s++, n++) {
+    }
+    ret = (w - (x + n) * h) / 2;
+    return ret;
+}
 void battle_0327ce(void) { } /* STUB 0x8C0327CE 374 bytes */
 void battle_032944(void) { } /* STUB 0x8C032944 102 bytes */
 void battle_0329aa(void) { } /* STUB 0x8C0329AA 152 bytes */
