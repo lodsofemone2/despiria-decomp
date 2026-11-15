@@ -4,6 +4,8 @@
 
 #include "types.h"
 #include <shinobi.h>
+#include "task.h"
+#include "pad.h"
 
 /* file request ring entry (include/file.h FileRequest, with the field types this file needs) */
 typedef struct FileRequest {
@@ -124,6 +126,15 @@ extern VmuDrive B_8C386228[8];
 void sys_066718(void);
 VmuDrive *sys_066500(int drive);
 extern int D_8C08BAF0;
+extern int D_8C08BAF4;
+extern int D_8C08BAF8;
+extern int D_8C08BAFC;
+extern PadState *g_pad;
+extern void *B_8C386508;
+Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
+int sys_0707a4(void);
+void dennou_create(void);
+void sys_066c78(Task *task);
 extern Uint8 D_8C08C9F0[];
 void sys_0666c0(int drive);
 Sint32 sys_066744(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param);
@@ -936,9 +947,83 @@ void sys_066974(void)
         D_8C08BAF0 = 0;
     }
 }
-void func_8c0669c8(void) { } /* STUB 0x8C0669C8 560 bytes */
-void sys_066bf8(void) { } /* STUB 0x8C066BF8 128 bytes */
-void sys_066c78(void) { } /* STUB 0x8C066C78 484 bytes */
+/* NEAR 97 (one root cause): in both `else if (g_pad->repeat & ...)` tests the original reloads
+ * &g_pad from a new pool word (0x8C066A4C, 0x8C066A74); ours reuses r3 from the `if` test, and the
+ * register choice of everything after shifts. Tried `!= 0`, g_pad[0]/(*g_pad), else { if },
+ * `x = x + 1`, `PadState * volatile g_pad`. */
+void func_8c0669c8(void)
+{
+    int j;
+    int i;
+    int ox;
+    int oy;
+
+    if (g_pad->pressed & PAD_RTRIG) {
+        D_8C08BAFC -= 2;
+    }
+    if (g_pad->pressed & PAD_LTRIG) {
+        D_8C08BAFC += 2;
+    }
+    if (D_8C08BAFC < 4) {
+        D_8C08BAFC = 16;
+    }
+    if (D_8C08BAFC > 16) {
+        D_8C08BAFC = 4;
+    }
+    if (g_pad->repeat & PAD_LEFT) {
+        D_8C08BAF4--;
+    } else if (g_pad->repeat & PAD_RIGHT) {
+        D_8C08BAF4++;
+    }
+    if (g_pad->repeat & PAD_UP) {
+        D_8C08BAF8--;
+    } else if (g_pad->repeat & PAD_DOWN) {
+        D_8C08BAF8++;
+    }
+    if (D_8C08BAF4 < 0) {
+        D_8C08BAF4 = 0;
+    }
+    if (D_8C08BAF4 >= 48) {
+        D_8C08BAF4 = 47;
+    }
+    if (D_8C08BAF8 < 0) {
+        D_8C08BAF8 = 0;
+    }
+    if (D_8C08BAF8 >= 32) {
+        D_8C08BAF8 = 31;
+    }
+    if (g_pad->pressed & PAD_Y) {
+        D_8C08C9F0[D_8C08BAF8 * 48 + D_8C08BAF4] ^= 15;
+    }
+    ox = 64 / D_8C08BAFC;
+    oy = 64 / D_8C08BAFC;
+    njPrintSize(D_8C08BAFC);
+    njPrint(NJM_LOCATION(ox + D_8C08BAF4, oy + D_8C08BAF8), "_");
+    for (i = 0; i < 32; i++) {
+        for (j = 0; j < 48; j++) {
+            if (D_8C08C9F0[i * 48 + j]) {
+                njPrint(NJM_LOCATION(j + ox, i + oy), "*");
+            } else {
+                njPrint(NJM_LOCATION(j + ox, i + oy), " ");
+            }
+        }
+    }
+    njPrintSize(16);
+}
+void sys_066bf8(void)
+{
+    int unused;
+    Task *t;
+
+    if (sys_0707a4() & 1) {
+        dennou_create();
+        return;
+    }
+    t = task_create(0, 8, sys_066c78, 0, 9, 0, 3, 0);
+    B_8C386508 = t->work;
+    memset(B_8C386508, 0, 8);
+}
+void sys_066c78(Task *task) { } /* STUB 0x8C066C78 484 bytes */
 s32 save_vmu_info(s32 p0) { return 0; } /* STUB 0x8C066E5C 652 bytes */
 void sys_0670e8(void) { } /* STUB 0x8C0670E8 34 bytes */
 void sys_06710a(void) { } /* STUB 0x8C06710A 62 bytes */
