@@ -2360,6 +2360,18 @@ u8 battle_03c0fe(int a, s16 act);
 void gamedata_04c1a8(int id);
 s16 battle_0342ec(BattleUnit *a, BattleUnit *t, EnemyAct *act);
 int battle_03aec2(s16 code);
+/* window bar rectangle (12 bytes) */
+typedef struct BattleBar {
+    s16   x, y, w, h;
+    s16   e;
+    s16   pad;
+} BattleBar;
+typedef struct BarColors {
+    u32   c0, c1, c2, c3;
+} BarColors;
+extern BarColors battle_d_8C08A85C[2];         /* [0] frame, [1] fill */
+extern BattleBar battle_d_8C08AA7C[];
+extern BattleBar battle_b_8C2EBA70[2];
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -4052,7 +4064,45 @@ int battle_03aec2(s16 code)
         return 0;
     }
 }
-void battle_03af3c(void) { } /* STUB 0x8C03AF3C 864 bytes */
+void battle_03af3c(s16 who)
+{
+    s32 i;
+
+    switch (who) {
+    case 0:
+        battle_draw_bar(battle_d_8C08AA7C[0].x, battle_d_8C08AA7C[0].y, battle_d_8C08AA7C[0].w, battle_d_8C08AA7C[0].h, battle_d_8C08AA7C[0].e,
+                        battle_d_8C08A85C[0].c0, battle_d_8C08A85C[0].c1, battle_d_8C08A85C[0].c2, battle_d_8C08A85C[0].c3);
+        for (i = 1; i < 3; i++) {
+            battle_draw_bar(battle_d_8C08AA7C[i].x, battle_d_8C08AA7C[i].y, battle_d_8C08AA7C[i].w, battle_d_8C08AA7C[i].h, battle_d_8C08AA7C[i].e,
+                            battle_d_8C08A85C[1].c0, battle_d_8C08A85C[1].c1, battle_d_8C08A85C[1].c2, battle_d_8C08A85C[1].c3);
+        }
+        battle_draw_bar(battle_d_8C08AA7C[30].x, battle_d_8C08AA7C[30].y, battle_d_8C08AA7C[30].w, battle_d_8C08AA7C[30].h, battle_d_8C08AA7C[30].e,
+                        battle_d_8C08A85C[1].c0, battle_d_8C08A85C[1].c1, battle_d_8C08A85C[1].c2, battle_d_8C08A85C[1].c3);
+        break;
+    case 1:
+        battle_draw_bar(battle_d_8C08AA7C[3].x, battle_d_8C08AA7C[3].y, battle_d_8C08AA7C[3].w, battle_d_8C08AA7C[3].h, battle_d_8C08AA7C[3].e,
+                        battle_d_8C08A85C[0].c0, battle_d_8C08A85C[0].c1, battle_d_8C08A85C[0].c2, battle_d_8C08A85C[0].c3);
+        for (i = 4; i < 7; i++) {
+            battle_draw_bar(battle_d_8C08AA7C[i].x, battle_d_8C08AA7C[i].y, battle_d_8C08AA7C[i].w, battle_d_8C08AA7C[i].h, battle_d_8C08AA7C[i].e,
+                            battle_d_8C08A85C[1].c0, battle_d_8C08A85C[1].c1, battle_d_8C08A85C[1].c2, battle_d_8C08A85C[1].c3);
+        }
+        break;
+    case 2:
+        battle_draw_bar(battle_d_8C08AA7C[7].x, battle_d_8C08AA7C[7].y, battle_d_8C08AA7C[7].w, battle_d_8C08AA7C[7].h, battle_d_8C08AA7C[7].e,
+                        battle_d_8C08A85C[0].c0, battle_d_8C08A85C[0].c1, battle_d_8C08A85C[0].c2, battle_d_8C08A85C[0].c3);
+        for (i = 8; i < 11; i++) {
+            battle_draw_bar(battle_d_8C08AA7C[i].x, battle_d_8C08AA7C[i].y, battle_d_8C08AA7C[i].w, battle_d_8C08AA7C[i].h, battle_d_8C08AA7C[i].e,
+                            battle_d_8C08A85C[1].c0, battle_d_8C08A85C[1].c1, battle_d_8C08A85C[1].c2, battle_d_8C08A85C[1].c3);
+        }
+        break;
+    case 3:
+        battle_draw_bar(battle_b_8C2EBA70[0].x, battle_b_8C2EBA70[0].y, battle_b_8C2EBA70[0].w, battle_b_8C2EBA70[0].h, battle_b_8C2EBA70[0].e,
+                        battle_d_8C08A85C[1].c0, battle_d_8C08A85C[1].c1, battle_d_8C08A85C[1].c2, battle_d_8C08A85C[1].c3);
+        battle_draw_bar(battle_b_8C2EBA70[1].x, battle_b_8C2EBA70[1].y, battle_b_8C2EBA70[1].w, battle_b_8C2EBA70[1].h, battle_b_8C2EBA70[1].e,
+                        battle_d_8C08A85C[0].c0, battle_d_8C08A85C[0].c1, battle_d_8C08A85C[0].c2, battle_d_8C08A85C[0].c3);
+        break;
+    }
+}
 void battle_03b29c(int a, int b) { } /* STUB 0x8C03B29C 1112 bytes */
 void battle_03b6f4(void) { } /* STUB 0x8C03B6F4 260 bytes */
 void battle_03b7f8(void) { } /* STUB 0x8C03B7F8 324 bytes */
