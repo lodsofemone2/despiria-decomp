@@ -62,3 +62,4 @@ sys_0709bc,dialog_box_size,(n, &w, &h) from the DialogDef table D_8C07AEE8 (MATC
 sys_070a74,dialog_box_close,B_8C6F35C0 = 0 (MATCH)
 sys_070ea8,task_init,initialises the task list (MATCH; head of the task file)
 sys_070880,draw_texture_rect,4 NJS_TEXTURE_VTX + njDrawTexture (MATCH)
+0x8C04E800,objdraw_04e800,old name: it stores its 4 args to g_shop_work->0x90C..0x918 and only shop functions call it; it heads the shop file (shop batch 2; map pass 2)

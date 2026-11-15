@@ -551,7 +551,7 @@
 0x8C04E0B0 objdraw_04e0b0 func objdraw
 0x8C04E0F4 objdraw_04e0f4 func objdraw
 0x8C04E104 objdraw_04e104 func objdraw
-0x8C04E800 objdraw_04e800 func objdraw
+0x8C04E800 shop_04e800 func shop objdraw_04e800
 0x8C04E840 shop_create func shop
 0x8C04E99A shop_04e99a func shop
 0x8C04E9E4 shop_04e9e4 func shop

@@ -1,8 +1,9 @@
-/* gamedata_04b4b4.c -- translation unit gamedata_04b4b4 (gamedata), 0x8C04B4B4-0x8C04E0B0, 85 functions.
+/* gamedata_04b4b4.c -- translation unit gamedata_04b4b4 (gamedata), 0x8C04B4B4-0x8C04E050, 84 functions.
  * Game data: the party/Mind table (menu_b_8C2EDFB0), story flags, items and the save image.
  * All 85 functions match; one source file (pools and bsr run through the whole range).
  * Workflow: docs/WORKFLOW.md. */
 /* link: all */
+
 
 #include "types.h"
 
@@ -129,15 +130,6 @@ extern unsigned char D_8C08CFF2[];
 extern unsigned char D_8C08D012[];
 extern unsigned short D_8C08B248[];
 /* screen scale / origin (0x8C08B264) */
-typedef struct GdView {
-    float sx;                    /* 0x00 */
-    float sy;                    /* 0x04 */
-    float f08;                   /* 0x08 */
-    float x;                     /* 0x0C */
-    float y;                     /* 0x10 */
-} GdView;
-
-extern GdView D_8C08B264;
 /* story flags, game variables and item counts: g_story_flags (0x8C2EF084) */
 typedef struct GdFlags {
     unsigned char story[256];    /* 0x000 */
@@ -1610,11 +1602,4 @@ int gamedata_04dffe(void)
     if (gd_item_get(k)) {
         return 1;
     }
-}
-void func_8c04e050(float x, float y, float w, float h)
-{
-    D_8C08B264.sx = w / 640.0f;
-    D_8C08B264.sy = h / 480.0f;
-    D_8C08B264.x = x;
-    D_8C08B264.y = y;
 }

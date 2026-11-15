@@ -1,0 +1,6 @@
+# TU re-cuts that are proposed with evidence but NOT applied, because they would touch a TU that is
+# being rewritten in another worktree (its name/extent in config/tu.csv must not change meanwhile).
+# Apply them (as config/tu_overrides.csv rows + tools/tu_map.py + moving the C) once that work merged.
+# function = the function right of the join; verdict = boundary | same; blocked_by = the TU in flight.
+function,verdict,evidence,blocked_by
+sys_067168,boundary,"pad batch 2: bsr graph of the old pad_065208 TU: script_system_create..script_06806c never call sys_0664b4..sys_066xxx and vice versa; sys_067168's literal pool (B_8C386538, B_8C38653C) sits inside script_system_create, so the script VM file starts at sys_067168 (it writes the script globals next to B_8C386520/534). Not yet confirmed by a MATCH experiment, and whether that file continues past 0x8C06810C into script_get_string (today a medium jsr-span boundary) is open: the cut decides script_get_string's head",script_get_string

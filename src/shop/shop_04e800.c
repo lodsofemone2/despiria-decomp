@@ -1,6 +1,7 @@
-/* objdraw_04e0b0.c -- translation unit objdraw_04e0b0 (objdraw), 0x8C04E0B0-0x8C050EC4, 36 functions.
+/* shop_04e800.c -- translation unit shop_04e800 (shop), 0x8C04E800-0x8C050EC4, 33 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
+/* link: shop_04f41c */
 
 #include "types.h"
 #include "task.h"
@@ -94,7 +95,7 @@ void pad_064f0c(void);
 int se_play(short);
 void sound_06efb0(short, int, int);
 void menu_059518(void *, int, int, float);
-void objdraw_04e800(char *a, int b, int c, int d);
+void shop_04e800(char *a, int b, int c, int d);
 void sprite_create_child_a(int a, int b, float x, float y, float z, int color);
 void sprite_create_a(int a, int b, float x, float y, float z);
 
@@ -193,133 +194,7 @@ void util_074bf6(short *stats);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
 void menu_05ca18(int kind, int x, int y, int now, int after);
 
-int objdraw_04e0b0(ObjDrawWork *w, int arg)
-{
-    w->f64 = 300;
-    w->f68 = 1;
-    w->f6c = 256;
-    w->f70 = 256;
-    D_8C08B27C = -1;
-    return 1;
-}
-void objdraw_04e0f4(int v)
-{
-    D_8C08B27C = v;
-}
-/* NEAR 119 (mostly an 8-byte layout shift): (1) scl.y/scl.z *= use fr2/fr1, fr1/fr0 where the
- * original restarts at fr3/fr2 for each statement; (2) in the sqrt term the original loads fx and
- * fy twice ((fx*fx)*D290 via fmac with D290 loaded last), ours reuses the register. Tried compound
- * vs plain scale, 6 orders/groupings of the sqrt term. */
-void objdraw_04e104(ObjDraw *obj, float t, NJS_POINT3 pos, NJS_POINT3 scl)
-{
-    int off;
-    int k;
-    NJS_POINT3 pt[100];
-    NJS_COLOR cols[100];
-    NJS_COLOR tex[100];
-    NJS_POINT3COL p3c;
-    NJS_MATRIX m;
-    int x;
-    int y;
-    int unused2;
-    int n;
-    int u;
-    int tn;
-    float fx;
-    float fy;
-    Uint32 attr;
-    int unused3;
-    NJS_COLOR col;
-
-    if (g_movie_flags & 1) {
-        return;
-    }
-    col.argb.a = (Uint32)(obj->a * 255.0f) & 0xFF;
-    col.argb.r = (Uint32)(obj->r * 255.0f) & 0xFF;
-    col.argb.g = (Uint32)(obj->g * 255.0f) & 0xFF;
-    col.argb.b = (Uint32)(obj->b * 255.0f) & 0xFF;
-    col.color = D_8C08B27C;
-    if (col.argb.a != 255) {
-        attr = 0x80000060;
-    } else {
-        attr = 0x80000020;
-    }
-    p3c.p = pt;
-    p3c.col = cols;
-    p3c.tex = tex;
-    off = t;
-    if (off < 0) {
-        off += 0x690;
-    }
-    off %= 0x690;
-    njPushMatrix(NULL);
-    njUnitMatrix(&m);
-    scl.x *= D_8C08B264;
-    scl.y *= D_8C08B268;
-    scl.z *= D_8C08B26C;
-    njScale(&m, scl.x, scl.y, scl.z);
-    m[12] = D_8C08B270 + pos.x;
-    m[13] = D_8C08B274 + pos.y + D_8C08B298;
-    m[14] = D_8C08B278 + pos.z + D_8C08B29C + -170.0f;
-    njInitCamera(&movie_b_8C555CA0);
-    njTranslateCameraPosition(&movie_b_8C555CA0, 0.0f, 0.0f, 100.0f);
-    njSetCameraAngle(&movie_b_8C555CA0, NJM_DEG_ANG(D_8C08B288));
-    njSetCamera(&movie_b_8C555CA0);
-    njMultiMatrix(NULL, &m);
-    njSetTexture(&sprite_d_8C0810A4);
-    njTextureFilterMode(1);
-    for (k = -1; k < 4; k++) {
-        if (k == 3) {
-            tn = obj->tex + 22;
-            if (B_8C17A624[tn].used == 0) {
-                continue;
-            }
-            njSetTextureNum(tn);
-        } else if (k == -1) {
-            tn = obj->tex + 24;
-            if (B_8C17A624[tn].used == 0) {
-                continue;
-            }
-            njSetTextureNum(tn);
-        } else {
-            tn = obj->tex + k + 22;
-            if (B_8C17A624[tn].used == 0) {
-                continue;
-            }
-            njSetTextureNum(tn);
-        }
-        for (x = 0; x < 0x230; x += 28) {
-            n = 0;
-            u = x;
-            for (y = 0; y <= 480; y += 480, n++) {
-                p3c.p[n].x = (k * 559 - off + u) * D_8C08B2A0;
-                p3c.p[n].y = 240 - y;
-                fx = p3c.p[n].x;
-                fy = p3c.p[n].y;
-                p3c.p[n].z = pos.z - njCos(njAbs(njSqrt(fx * fx * D_8C08B290 + fy * fy * D_8C08B294) * 16384.0f) / D_8C08B280) * D_8C08B284;
-                p3c.tex[n].tex.u = (u << 9) / 1280;
-                p3c.tex[n].tex.v = (y << 8) / 480;
-                p3c.col[n].color = col.color;
-            }
-            u += 28;
-            for (y = 480; y >= 0; y -= 480, n++) {
-                p3c.p[n].x = (k * 559 - off + u) * D_8C08B2A0;
-                p3c.p[n].y = 240 - y;
-                fx = p3c.p[n].x;
-                fy = p3c.p[n].y;
-                p3c.p[n].z = pos.z - njCos(njAbs(njSqrt(fx * fx * D_8C08B290 + fy * fy * D_8C08B294) * 16384.0f) / D_8C08B280) * D_8C08B284;
-                p3c.tex[n].tex.u = (u << 9) / 1280;
-                p3c.tex[n].tex.v = (y << 8) / 480;
-                p3c.col[n].color = col.color;
-            }
-            p3c.num = n;
-            njDrawPolygon3D(&p3c, n, attr);
-        }
-    }
-    njSetConstantAttr(0, 0x18000);
-    njPopMatrix(1);
-}
-void objdraw_04e800(char *a, int b, int c, int d)
+void shop_04e800(char *a, int b, int c, int d)
 {
     B_8C2EF514->f90c = a;
     B_8C2EF514->f910 = b;
@@ -347,7 +222,7 @@ Task *shop_create(int shop, int arg)
     file_065b90(B_8C2EF514->tex, 1);
     shop_04e99a(task, shop_load);
     dennou_058230(0.0f, 0.1f);
-    objdraw_04e800(0, 0, 0, 0);
+    shop_04e800(0, 0, 0, 0);
     sound_06efb0(se_play(22), -1024, 0);
     return task;
 }
@@ -937,7 +812,7 @@ void shop_load(Task *task)
 
     menu_05890c(&B_8C2EF514->f8c0[0], 3, 0, 2);
     shop_04f41c(0);
-    objdraw_04e800(D_8C08B354[0], 0, 0, 0);
+    shop_04e800(D_8C08B354[0], 0, 0, 0);
     shop_04f50c(1);
     if (B_8C2EF514->tex != 0) {
         if (file_load_done(B_8C2EF514->tex) == 1) {
@@ -1001,7 +876,7 @@ void shop_050154(Task *task)
         shop_04faa0(9);
     }
     util_07322c(buf, price, 8);
-    objdraw_04e800(D_8C08B354[1], 0, 0, 0);
+    shop_04e800(D_8C08B354[1], 0, 0, 0);
     shop_04f50c(1);
     shop_04f614(2);
     if (g_pad->pressed & 4) {
@@ -1038,7 +913,7 @@ void shop_050334(Task *task)
     shop_04f778(4);
     shop_04f97c(5, 0);
     shop_04f284(7, id);
-    objdraw_04e800(D_8C08B354[6], 0, 0, 0);
+    shop_04e800(D_8C08B354[6], 0, 0, 0);
     shop_04f50c(1);
     shop_04f614(2);
     shop_04f67c(10);
@@ -1075,7 +950,7 @@ void shop_0504b8(Task *task)
     shop_04f778(4);
     shop_04f97c(5, 0);
     shop_04f284(7, id);
-    objdraw_04e800(D_8C08B354[3], 0, 0, 0);
+    shop_04e800(D_8C08B354[3], 0, 0, 0);
     shop_04f50c(1);
     shop_04f614(2);
     type = util_0740d6(id);
@@ -1118,7 +993,7 @@ void shop_0505d0(Task *task)
     shop_04f778(4);
     shop_04f284(7, id);
     util_07322c(buf, price, 8);
-    objdraw_04e800(D_8C08B354[4], 0, 0, 0);
+    shop_04e800(D_8C08B354[4], 0, 0, 0);
     shop_04f50c(1);
     shop_04f67c(10);
     shop_04f614(2);
@@ -1157,9 +1032,9 @@ void shop_0507a0(Task *task)
     shop_04fc7c(5, 0);
     shop_04f284(7, id);
     if (B_8C2EF514->f924 == 1) {
-        objdraw_04e800(D_8C08B354[5], 0, 0, 0);
+        shop_04e800(D_8C08B354[5], 0, 0, 0);
     } else {
-        objdraw_04e800(D_8C08B354[6], 0, 0, 0);
+        shop_04e800(D_8C08B354[6], 0, 0, 0);
     }
     shop_04f50c(1);
     shop_04f614(2);
@@ -1215,7 +1090,7 @@ void shop_050a08(Task *task)
     shop_04eb9c(5);
     shop_04fd80(3);
     shop_04fc7c(5, 1);
-    objdraw_04e800(D_8C08B354[4], 0, 0, 0);
+    shop_04e800(D_8C08B354[4], 0, 0, 0);
     shop_04f284(7, id);
     shop_04f50c(1);
     shop_04f614(2);
@@ -1248,7 +1123,7 @@ void shop_050bb4(Task *task)
 
     menu_05890c(&B_8C2EF514->f8c0[4], 3, 0, 1);
     shop_04fc94(8);
-    objdraw_04e800(D_8C08B354[2], 0, 0, 0);
+    shop_04e800(D_8C08B354[2], 0, 0, 0);
     shop_04f50c(1);
     if (g_pad->pressed & 4) {
         if (B_8C2EF514->f8c0[4] == 0) {
@@ -1288,7 +1163,7 @@ void shop_050d0c(Task *task)
     shop_04eb9c(3);
     shop_04fd80(3);
     util_07322c(buf, price / 2, 8);
-    objdraw_04e800(D_8C08B354[1], 0, 0, 0);
+    shop_04e800(D_8C08B354[1], 0, 0, 0);
     shop_04f284(7, id);
     shop_04f50c(1);
     B_8C2EF514->f8c0[3] = 0;

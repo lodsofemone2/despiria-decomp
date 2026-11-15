@@ -512,7 +512,7 @@ address,name,module,kind,lines,callers,callees
 0x8c04e0b0,objdraw_04e0b0,objdraw,game,10,1,0
 0x8c04e0f4,objdraw_04e0f4,objdraw,game,6,6,0
 0x8c04e104,objdraw_04e104,objdraw,game,142,1,16
-0x8c04e800,objdraw_04e800,objdraw,game,9,10,0
+0x8c04e800,shop_04e800,shop,game,9,10,0
 0x8c04e840,shop_create,shop,game,31,1,11
 0x8c04e99a,shop_04e99a,shop,game,10,6,2
 0x8c04e9e4,shop_04e9e4,shop,game,29,2,4
