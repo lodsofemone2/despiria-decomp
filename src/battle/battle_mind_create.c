@@ -294,6 +294,7 @@ void battle_status_tick_b(BtlUnit *u);
 void model_set_motion(BtlModel *obj, s32 motion);
 void battle_execute_action(BtlUnit *u, s32 kind);
 s32 battle_msg_slot_any(void);
+void battle_unit_fx_init(Task *t, BtlUnit *u);
 void battle_unit_fx_update(Task *t, BtlUnit *u);
 void print_text(char *s, s32 x, s32 y, s32 a);
 extern char *battle_d_8C08AFAC[];
@@ -3666,7 +3667,48 @@ end:
     obj->hp_pct = u->hp * 100 / u->hp_max;
     model_task_update(t);
 }
-Task *battle_enemy_model_create(BtlUnit *p0, s32 p1, s32 p2, Vec3f p3) { return 0; } /* STUB 0x8C0246FC 516 bytes */
+Task *battle_enemy_model_create(BtlUnit *u, s32 layer, s32 hidden, Vec3f pos)
+{
+    BtlModel *obj;
+    Task *t;
+    s32 m;
+
+    t = task_create(4, 0, battle_enemy_model_update, 0, 3, layer, 3, 0);
+    if (t == 0) {
+        return 0;
+    }
+    obj = t->obj;
+    ((BtlModel *)t->obj)->visible = 1;
+    t->pos.x = pos.x;
+    t->pos.y = pos.y;
+    t->pos.z = pos.z;
+    u->f_0EC = 320.0f;
+    u->f_0F0 = 240.0f;
+    u->f_0F4 = 0.0f;
+    t->user_ptr = u;
+    u->state = 5;
+    u->anim_speed = 1.0f;
+    u->icon_x = battle_d_8C08A5AC[u->index].x;
+    u->icon_y = battle_d_8C08A5AC[u->index].y;
+    u->f_118 = battle_d_8C08A5AC[u->index].z;
+    ((BtlModel *)t->obj)->alpha = 0.0f;
+    t->rot.x = 0.0f;
+    t->rot.y = 0.0f;
+    t->rot.z = 0.0f;
+    if (hidden == 0) {
+        battle_unit_fx_init(t, u);
+    } else {
+        t->scale.x = 0.0f;
+        t->scale.y = 0.0f;
+        t->scale.z = 0.0f;
+    }
+    battle_icons_hide(u);
+    m = battle_03c370(u->element);
+    battle_03c2ec(m, u);
+    battle_03c292(m, u);
+    model_set_transform(t->obj, t->scale, t->rot, t->pos);
+    return t;
+}
 void battle_effect_update(Task * p0) { } /* STUB 0x8C024900 460 bytes */
 s32 battle_effect_load(s32 p0, s8 p1, s32 p2) { return 0; } /* STUB 0x8C024ACC 160 bytes */
 void battle_024b6c(void) { } /* STUB 0x8C024B6C 1138 bytes */
@@ -3712,5 +3754,5 @@ s32 battle_check_morale(BtlUnit *p0) { return 0; } /* STUB 0x8C02B9DC 498 bytes 
 s32 battle_status_message(BtlUnit *p0) { return 0; } /* STUB 0x8C02BBCE 502 bytes */
 void battle_model_set_pos(BtlModel *p0, BtlUnit *p1) { } /* STUB 0x8C02BDC4 52 bytes */
 void battle_model_follow_unit(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BDF8 82 bytes */
-void battle_unit_fx_init(s32 p0, s32 p1) { } /* STUB 0x8C02BE4A 152 bytes */
+void battle_unit_fx_init(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BE4A 152 bytes */
 void battle_unit_fx_update(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BEE2 754 bytes */
