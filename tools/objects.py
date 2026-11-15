@@ -103,9 +103,12 @@ def tu_lines(tu, obj, part, syms, cdefined):
     start = tu['start']
     end = syms.extent(part[-1])[1] if part[-1] != tu['functions'][-1] else tu['end']
     sec = '.text.tu_' + tu['tu']
+    # the last function of a whole TU may end 2 bytes short: the original has linker padding
+    # (0x0000) up to the next 4-aligned object, which the gap fill reproduces
+    endx = 'ALIGN(ADDR(%s) + SIZEOF(%s), 4)' % (sec, sec) if part[-1] == tu['functions'][-1] \
+        else 'ADDR(%s) + SIZEOF(%s)' % (sec, sec)
     L = ['    %s 0x%08X : { %s(.text) }' % (sec, start, obj),
-         '    ASSERT(ADDR(%s) + SIZEOF(%s) == 0x%08X, "TU %s: C code does not end at 0x%08X")'
-         % (sec, sec, end, tu['tu'], end)]
+         '    ASSERT(%s == 0x%08X, "TU %s: C code does not end at 0x%08X")' % (endx, end, tu['tu'], end)]
     for f in part:
         L.append('    ASSERT(_%s == 0x%08X, "%s is not at its original address")' % (f, syms.addr[f], f))
         L.append('    %s = _%s;' % (f, f))

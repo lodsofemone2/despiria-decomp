@@ -176,6 +176,9 @@ def judge(unit, name, rom, want_diff):
         return 'STUB', 0, []
     o, oe = unit.extent(name)
     got = bytearray(unit.code[o:oe])
+    if name == unit.tu['functions'][-1] and len(want) == len(got) + 2 and want[-2:] == b'\0\0' \
+            and unit.tu['end'] % 4 == 0:
+        want = want[:-2]          # linker padding before the next (4-aligned) object
     byaddr = syms.byaddr
     nbsr = 0
     for i in range(0, min(len(got), len(want)) - 1, 2):

@@ -18,9 +18,9 @@ struct Task {
     /* 0x00C */ s32 layer;                       /* (a) asm 4 */
     /* 0x010 */ TaskFunc update;                 /* (a) asm 4 */
     /* 0x014 */ TaskFunc destroy;                /* (a) asm 4 */
-    /* 0x018 */ f32 pos[3];                      /* (a) asm 4 */
-    /* 0x024 */ f32 rot[3];                      /* (a) asm 4 */
-    /* 0x030 */ f32 scale[3];                    /* (a) asm 4 */
+    /* 0x018 */ Vec3f pos;                       /* (a) asm 4 */
+    /* 0x024 */ Vec3f rot;                       /* (a) asm 4 */
+    /* 0x030 */ Vec3f scale;                     /* (a) asm 4 */
     /* 0x03C */ f32 f_03C;                       /* (b) ld 1, st 1 */
     /* 0x040 */ void *work;                      /* (a) asm 4 */
     /* 0x044 */ void *user_ptr;                  /* (a) asm 4 */

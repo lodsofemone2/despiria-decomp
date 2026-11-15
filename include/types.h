@@ -11,6 +11,10 @@ typedef unsigned long  u32;
 typedef signed long    s32;
 typedef float          f32;
 
+/* x, y, z: the layout of Ninja's NJS_POINT3 / NJS_VECTOR (Task.pos/rot/scale are named fields:
+ * SHC compiles `t->pos.z += t->pos.x` differently from an array element, see gfx letterbox_update) */
+typedef struct Vec3f { f32 x, y, z; } Vec3f;
+
 #ifndef NULL
 #define NULL ((void *)0)
 #endif

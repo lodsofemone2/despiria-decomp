@@ -93,7 +93,7 @@ STRUCTS = [
       evidence='NOTES.md task table; sys.c task_create (header 0x60, work at +0x60); asm accesses through arg0 of %d task functions' % len(TASKFN),
       names={0x00: ('next', 'struct Task *', T), 0x04: ('priority', 's32', T), 0x08: ('kill', 's32', T),
              0x0C: ('layer', 's32', T), 0x10: ('update', 'TaskFunc', T), 0x14: ('destroy', 'TaskFunc', T),
-             0x18: ('pos', 'f32[3]', T), 0x24: ('rot', 'f32[3]', T), 0x30: ('scale', 'f32[3]', T),
+             0x18: ('pos', 'Vec3f', T), 0x24: ('rot', 'Vec3f', T), 0x30: ('scale', 'Vec3f', T),  # named fields: letterbox_update's += codegen
              0x40: ('work', 'void *', T), 0x44: ('user_ptr', 'void *', T), 0x48: ('user_int', 's32', T),
              0x4C: ('obj', 'void *', T), 0x50: ('f_50', 's32', C, 'cleared by task_create'),
              0x54: ('tail', 'struct Task *', C, 'list head only: last task (task_create writes head+0x54)')}),
@@ -176,7 +176,7 @@ STRUCTS = [
 ]
 
 # ---------------------------------------------------------------- collect accesses per struct
-TYPESZ = {'u8': 1, 's8': 1, 'char': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4}
+TYPESZ = {'u8': 1, 's8': 1, 'char': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4, 'Vec3f': 12}
 
 def ctype_size(t):
     m = re.match(r'^(.*?)\[(\d+)\]$', t)
