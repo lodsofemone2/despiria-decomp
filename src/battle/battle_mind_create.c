@@ -5242,5 +5242,113 @@ void battle_model_follow_unit(Task *t, BtlUnit *u)
         ((BtlModel *)t->obj)->scale.z = u->tint[2];
     }
 }
-void battle_unit_fx_init(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BE4A 152 bytes */
-void battle_unit_fx_update(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BEE2 754 bytes */
+void battle_unit_fx_init(Task *t, BtlUnit *u)
+{
+    switch (u->element) {
+    case 12:
+        t->scale.x = 1.0f;
+        t->scale.y = 1.0f;
+        t->scale.z = 1.0f;
+        break;
+    case 13:
+        t->scale.x = 1.0f;
+        t->scale.y = 1.0f;
+        t->scale.z = 1.0f;
+        break;
+    case 14:
+        t->scale.x = 1.0f;
+        t->scale.y = 1.0f;
+        t->scale.z = 1.0f;
+        break;
+    case 15:
+        t->scale.x = 1.0f;
+        t->scale.y = 1.0f;
+        t->scale.z = 1.0f;
+        break;
+    }
+}
+void battle_unit_fx_update(Task *t, BtlUnit *u)
+{
+    switch (u->element) {
+    case 12:
+        if (t->scale.x < 1.0f) {
+            t->scale.x += 0.04f;
+        }
+        if (t->scale.x > 1.0f) {
+            t->scale.x -= 0.04f;
+        }
+        if (t->scale.y < 1.0f) {
+            t->scale.y += 0.04f;
+        }
+        if (t->scale.y > 1.0f) {
+            t->scale.y -= 0.04f;
+        }
+        if (t->scale.z < 1.0f) {
+            t->scale.z += 0.04f;
+        }
+        if (t->scale.z > 1.0f) {
+            t->scale.z -= 0.04f;
+        }
+        break;
+    case 13:
+        if (t->scale.x < 1.0f) {
+            t->scale.x += 0.04f;
+        }
+        if (t->scale.x > 1.0f) {
+            t->scale.x -= 0.04f;
+        }
+        if (t->scale.y < 1.0f) {
+            t->scale.y += 0.04f;
+        }
+        if (t->scale.y > 1.0f) {
+            t->scale.y -= 0.04f;
+        }
+        if (t->scale.z < 1.0f) {
+            t->scale.z += 0.04f;
+        }
+        if (t->scale.z > 1.0f) {
+            t->scale.z -= 0.04f;
+        }
+        break;
+    case 14:
+        if (t->scale.x < 1.0f) {
+            t->scale.x += 0.04f;
+        }
+        if (t->scale.x > 1.0f) {
+            t->scale.x -= 0.04f;
+        }
+        if (t->scale.y < 1.0f) {
+            t->scale.y += 0.04f;
+        }
+        if (t->scale.y > 1.0f) {
+            t->scale.y -= 0.04f;
+        }
+        if (t->scale.z < 1.0f) {
+            t->scale.z += 0.04f;
+        }
+        if (t->scale.z > 1.0f) {
+            t->scale.z -= 0.04f;
+        }
+        break;
+    case 15:
+        if (t->scale.x < 1.0f) {
+            t->scale.x += 0.04f;
+        }
+        if (t->scale.x > 1.0f) {
+            t->scale.x -= 0.04f;
+        }
+        if (t->scale.y < 1.0f) {
+            t->scale.y += 0.04f;
+        }
+        if (t->scale.y > 1.0f) {
+            t->scale.y -= 0.04f;
+        }
+        if (t->scale.z < 1.0f) {
+            t->scale.z += 0.04f;
+        }
+        if (t->scale.z > 1.0f) {
+            t->scale.z -= 0.04f;
+        }
+        break;
+    }
+}
