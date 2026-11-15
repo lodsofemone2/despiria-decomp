@@ -243,18 +243,22 @@ extern int battle_b_8C2EB9D0;
 extern int B_8C2EB9D4;
 extern int battle_b_8C2EB9D8;    /* enemy group */
 extern void *B_8C2EB9DC;         /* enemy message text */
-extern short battle_b_8C452950[]; /* AI candidate lists, -1 terminated */
-extern short battle_b_8C45295C[];
-extern short B_8C452962[];
-extern short B_8C452968[];
-extern short B_8C452976[];
-extern short B_8C452984[];
-extern short B_8C452992[];
-extern short B_8C4529A0;         /* list lengths */
-extern short B_8C4529A2;
-extern short B_8C4529A4;
-extern short B_8C4529A6;
-extern short B_8C4529A8;
+/* AI candidate lists (-1 terminated) and their lengths: one struct at 8C452950 */
+typedef struct AiLists {
+    short l950[6];
+    short l95c[3];
+    short l962[3];
+    short l968[7];
+    short l976[7];
+    short l984[7];
+    short l992[7];
+    short n9a0;
+    short n9a2;
+    short n9a4;
+    short n9a6;
+    short n9a8;
+} AiLists;
+extern AiLists battle_b_8C452950;
 extern char *D_8C08C058[];       /* AI command names (from 130) */
 extern char *D_8C08C244[];       /* AI error messages */
 extern short B_8C2EC6F8;         /* battle turn */
@@ -620,8 +624,11 @@ void *script_get_string(Script *sc, int i)
     return sc->str_data + sc->str_index[i];
 }
 
-/* NEAR 1: case 2 `sc->work[0]--`: the original loads sc into r0 once and stores through
- * `add r0,r1` (tried --, -= 1, += -1, = wait - 1, = wait + -1) */
+/* NEAR 7: case 2 `sc->work[0]--`: the original loads sc into r0 once (offset in r2, value in r3)
+ * and stores through `add r0,r1`; ours puts sc in r3 and the offset in r0. ~35 forms tried
+ * (fix/pool-placement list + fix2/script: (&x[0])[0]--, (*sc).work[0]--, work[(int)0], (void)x--,
+ * -= 1U, -= (char)1, x = (int)(x - 1U) and other casts (all NEAR 34), x = -1 + x, volatile work[],
+ * braced case 2, empty else / inverted if). Same family as battle_02dbd0's `f_087 |= 1`. */
 void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
 {
     MsgWinDesc desc;
@@ -880,7 +887,8 @@ void sc_item_used_msg(Script *sc)
     script_item_message(sc, 1);
 }
 /* NEAR 11: open problem 1 (`t != g_task_list`: original pool address in r1, local in r3); the
- * struct-member form of g_task_list changes nothing */
+ * struct-member form of g_task_list changes nothing; t/next as block-scoped locals of the -2
+ * branch (NEAR 11), `if (t != head) do { } while ((t = next) != head)` (NEAR 32) */
 void sc_msg_close(Script *sc)
 {
     int unused0;
@@ -1128,8 +1136,6 @@ void sc_choice_add(Script *sc)
         w->items[w->count++] = script_get_string(sc, sc->args[i]);
     }
 }
-/* NEAR: register rotation r2/r3 in `B_8C386580.h = w->count * 24 + 8` (tried operand order and
- * casts), and case 2 `sc->work[0]-- == 0`: the original reloads the 0x37C offset before the store */
 void sc_choice_run(Script *sc)
 {
     Task *task;
@@ -1168,10 +1174,9 @@ void sc_choice_run(Script *sc)
             w->sel = sc->args[0] - 1;
             sc->flags |= 1;
             sc->cmd_step = 1;
-            B_8C386580.x = pos.x - 4;
-            B_8C386580.y = pos.y - 4;
-            B_8C386580.w = maxw * 24 + 8;
-            B_8C386580.h = w->count * 24 + 8;
+            /* one comma expression: a SET_RECT-style macro in the original */
+            B_8C386580.x = pos.x - 4, B_8C386580.y = pos.y - 4,
+                B_8C386580.w = maxw * 24 + 8, B_8C386580.h = w->count * 24 + 8;
         case 1:
             if (w->anim < 1.0f) {
                 break;
@@ -1430,8 +1435,8 @@ void script_069bd8(Script *sc, int entry, int rot)
     field_049ec6();
 }
 
-/* NEAR: register rotation (r1/r2/r3) through the slot-6 (map flip) branch from the
- * `switch (sc->cmd_step)` load on; the slot branch matches */
+/* `switch (slot)` with one case + default (not if/else) and `else` after the break-ending
+ * then-block in case 0 */
 void script_portrait_load(Script *sc, PortraitPos *pos)
 {
     Task *t;
@@ -1445,9 +1450,10 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
     int afs;
 
     w = B_8C2EDF68.field_task->work;
-    if ((slot = sc->args[1]) == 6) {
+    switch (slot = sc->args[1]) {
+    case 6:
         switch (sc->cmd_step) {
-        case 0:
+        case 0: {
             name = script_b_8C2F0428[sc->area][sc->args[0]];
             script_b_8C446DA8 = 0;
             if (util_0734bc(name) == 65) {
@@ -1464,13 +1470,15 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
             if (script_b_8C446DA8 == 0) {
                 script_069bd8(sc, sc->args[0], sc->args[2]);
                 break;
+            } else {
+                g_flash_color = 0xFF000000;
+                g_flash_alpha = 0.0f;
+                sc->work[1] = 12;
+                sc->cmd_step = 1;
+                sc->flags |= 1;
             }
-            g_flash_color = 0xFF000000;
-            g_flash_alpha = 0.0f;
-            sc->work[1] = 12;
-            sc->cmd_step = 1;
-            sc->flags |= 1;
             break;
+        }
         case 1:
             if (sc->work[1]-- == 0) {
                 g_flash_alpha = 1.0f;
@@ -1491,7 +1499,8 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
             }
             break;
         }
-    } else {
+        break;
+    default:
         tslot = script_06cd34(slot);
         switch (sc->cmd_step) {
         case 0:
@@ -2818,6 +2827,9 @@ void script_06cb16(Task *t)
     ((ObjWork *)t->obj)->alpha -= 1.0f / 6.0f;
     if (((ObjWork *)t->obj)->alpha <= 0.0f) {
         ((ObjWork *)t->obj)->alpha = 0.0f;
+    } else {
+        /* empty else (macro residue?): its `bra` is the dump point that takes script_06ca88's
+         * 0.1f and this function's 1/6 pool */
     }
 }
 
@@ -2930,18 +2942,20 @@ void battle_ai_update(Task *t)
     int mask;
 
     mask = t->user_int;
-    if (mask && file_load_done(mask) == 1) {
-        hdr = file_load_get_ptr(mask);
-        sc = t->work;
-        sc->file = hdr;
-        sc->pc = sc->f16e;
-        base = (char *)hdr;
-        sc->labels = (void *)(base + hdr->labels);
-        sc->code = (unsigned short *)(base + hdr->code);
-        sc->f014 = (void *)(base + hdr->f08);
-        sc->str_index = (unsigned short *)(base + hdr->str_index);
-        sc->str_data = (unsigned short *)(base + hdr->str_data);
-        t->update = 0;
+    if (mask) {
+        if (file_load_done(mask) == 1) {
+            hdr = file_load_get_ptr(mask);
+            sc = t->work;
+            sc->file = hdr;
+            sc->pc = sc->f16e;
+            base = (char *)hdr;
+            sc->labels = (void *)(base + hdr->labels);
+            sc->code = (unsigned short *)(base + hdr->code);
+            sc->f014 = (void *)(base + hdr->f08);
+            sc->str_index = (unsigned short *)(base + hdr->str_index);
+            sc->str_data = (unsigned short *)(base + hdr->str_data);
+            t->update = 0;
+        }
     }
 }
 
@@ -2991,50 +3005,50 @@ void battle_ai_06ced2(void)
     grp = sound_06e740(id);
     for (i = 0; i < 5; i++) {
         if ((c = sound_06e768(id, i)) >= 0 && util_074382(c, grp) == 1) {
-            battle_b_8C452950[n++] = c;
+            battle_b_8C452950.l950[n++] = c;
         }
     }
-    battle_b_8C452950[n] = -1;
-    B_8C4529A0 = n;
+    battle_b_8C452950.l950[n] = -1;
+    battle_b_8C452950.n9a0 = n;
     cntA = cntB = 0;
     n = 0;
     for (i = lim = sound_06e65a(id) + 5; i < lim + 8; i++) {
         if (sound_06e7bc(i) == 1) {
-            B_8C452968[n++] = i;
-            B_8C452984[cntA++] = i;
+            battle_b_8C452950.l968[n++] = i;
+            battle_b_8C452950.l984[cntA++] = i;
         }
     }
-    B_8C452968[n] = -1;
-    B_8C4529A6 = n;
+    battle_b_8C452950.l968[n] = -1;
+    battle_b_8C452950.n9a6 = n;
     n = 0;
     for (i = lim = sound_06e682(id) + 5; i < lim + 8; i++) {
         if (sound_06e7bc(i) == 1) {
-            B_8C452976[n++] = i;
-            B_8C452992[cntB++] = i;
+            battle_b_8C452950.l976[n++] = i;
+            battle_b_8C452950.l992[cntB++] = i;
         }
     }
-    B_8C452976[n] = -1;
-    B_8C4529A8 = n;
+    battle_b_8C452950.l976[n] = -1;
+    battle_b_8C452950.n9a8 = n;
     n = 0;
     for (i = lim = sound_06e65a(id) + 1; i < lim + 2; i++) {
         if (sound_06e7bc(i) == 1) {
-            battle_b_8C45295C[n++] = i;
-            B_8C452984[cntA++] = i;
+            battle_b_8C452950.l95c[n++] = i;
+            battle_b_8C452950.l984[cntA++] = i;
         }
     }
-    battle_b_8C45295C[n] = -1;
-    B_8C4529A2 = n;
+    battle_b_8C452950.l95c[n] = -1;
+    battle_b_8C452950.n9a2 = n;
     n = 0;
     for (i = lim = sound_06e682(id) + 1; i < lim + 2; i++) {
         if (sound_06e7bc(i) == 1) {
-            B_8C452962[n++] = i;
-            B_8C452992[cntB++] = i;
+            battle_b_8C452950.l962[n++] = i;
+            battle_b_8C452950.l992[cntB++] = i;
         }
     }
-    B_8C452962[n] = -1;
-    B_8C4529A4 = n;
-    B_8C452984[cntA] = -1;
-    B_8C452992[cntB] = -1;
+    battle_b_8C452950.l962[n] = -1;
+    battle_b_8C452950.n9a4 = n;
+    battle_b_8C452950.l984[cntA] = -1;
+    battle_b_8C452950.l992[cntB] = -1;
 }
 
 void battle_ai_06d18c(Task *t)
@@ -3092,6 +3106,10 @@ void battle_ai_pre_cmd(Script *sc, int cmd)
     }
 }
 
+/* EQUIV: the original dumps this function's second pool (battle_b_8C446DCC, B_8C446DE8) after
+ * its own rts; ours defers it to battle_ai_06d3d4's while-entry bra (06d3d4 +8 bytes, everything
+ * after shifts by -2: the sc_ai_* bsr EQUIVs). Tried: for/goto loop forms in 06d3d4, trailing
+ * `return;` (dead epilogue, NEAR 8), if/else around the body (NEAR 33), const data in between. */
 void battle_ai_post_cmd(Script *sc, int cmd)
 {
     int i;
@@ -3154,7 +3172,7 @@ void sc_ai_random_candidate(Script *sc)
     short *p;
     short *list;
 
-    p = list = battle_b_8C452950;
+    p = list = battle_b_8C452950.l950;
     n = 0;
     while (*p++ != -1) {
         n++;
@@ -3170,16 +3188,16 @@ void sc_ai_candidates(Script *sc)
 
     switch (sc->args[0]) {
     case 0:
-        p = list = battle_b_8C45295C;
+        p = list = battle_b_8C452950.l95c;
         break;
     case 1:
-        p = list = B_8C452962;
+        p = list = battle_b_8C452950.l962;
         break;
     case 2:
-        p = list = B_8C452968;
+        p = list = battle_b_8C452950.l968;
         break;
     case 3:
-        p = list = B_8C452976;
+        p = list = battle_b_8C452950.l976;
         break;
     }
     n = 0;
@@ -3378,22 +3396,22 @@ void sc_ai_query_value(Script *sc)
     mode = sc->args[0];
     switch (mode) {
     case 102:
-        v = B_8C4529A2;
+        v = battle_b_8C452950.n9a2;
         break;
     case 103:
-        v = B_8C4529A6;
+        v = battle_b_8C452950.n9a6;
         break;
     case 104:
-        v = B_8C4529A2 + B_8C4529A6;
+        v = battle_b_8C452950.n9a2 + battle_b_8C452950.n9a6;
         break;
     case 106:
-        v = B_8C4529A4;
+        v = battle_b_8C452950.n9a4;
         break;
     case 107:
-        v = B_8C4529A8;
+        v = battle_b_8C452950.n9a8;
         break;
     case 108:
-        v = B_8C4529A4 + B_8C4529A8;
+        v = battle_b_8C452950.n9a4 + battle_b_8C452950.n9a8;
         break;
     }
     sc->var[9] = v;
@@ -3498,7 +3516,7 @@ void sc_ai_select_target(Script *sc)
             x = sound_06e682(sound_06e902());
             break;
         case 102:
-            battle_ai_06d3d4(sc, battle_b_8C45295C);
+            battle_ai_06d3d4(sc, battle_b_8C452950.l95c);
             return;
         default:
             x = sound_06e902();
@@ -3576,7 +3594,7 @@ void sc_ai_find_unit(Script *sc)
     int v;
     short *p;
 
-    p = battle_b_8C452950;
+    p = battle_b_8C452950.l950;
     best = -1;
     for (;;) {
         c = *p++;
@@ -3607,7 +3625,7 @@ void sc_ai_count_state(Script *sc)
 
     state = sc->args[0];
     if (state == 100) {
-        sc->var[9] = B_8C4529A0;
+        sc->var[9] = battle_b_8C452950.n9a0;
         return;
     }
     n = 0;
@@ -3782,10 +3800,10 @@ int battle_ai_06e334(int set, AiCand *dst)
     } else if (set == 120) {
         n = 0;
         for (i = 0; ; ) {
-            if (battle_b_8C452950[i] == -1) {
+            if (battle_b_8C452950.l950[i] == -1) {
                 break;
             }
-            dst->id = battle_b_8C452950[i++];
+            dst->id = battle_b_8C452950.l950[i++];
             dst++;
             n++;
         }
@@ -3793,40 +3811,40 @@ int battle_ai_06e334(int set, AiCand *dst)
         n = 0;
         if (set == 102 || set == 104) {
             for (i = 0; ; ) {
-                if (battle_b_8C45295C[i] == -1) {
+                if (battle_b_8C452950.l95c[i] == -1) {
                     break;
                 }
-                dst->id = battle_b_8C45295C[i++];
+                dst->id = battle_b_8C452950.l95c[i++];
                 dst++;
                 n++;
             }
         }
         if (set == 103 || set == 104) {
             for (i = 0; ; ) {
-                if (B_8C452968[i] == -1) {
+                if (battle_b_8C452950.l968[i] == -1) {
                     break;
                 }
-                dst->id = B_8C452968[i++];
+                dst->id = battle_b_8C452950.l968[i++];
                 dst++;
                 n++;
             }
         }
         if (set == 106 || set == 108) {
             for (i = 0; ; ) {
-                if (B_8C452962[i] == -1) {
+                if (battle_b_8C452950.l962[i] == -1) {
                     break;
                 }
-                dst->id = B_8C452962[i++];
+                dst->id = battle_b_8C452950.l962[i++];
                 dst++;
                 n++;
             }
         }
         if (set == 107 || set == 108) {
             for (i = 0; ; ) {
-                if (B_8C452976[i] == -1) {
+                if (battle_b_8C452950.l976[i] == -1) {
                     break;
                 }
-                dst->id = B_8C452976[i++];
+                dst->id = battle_b_8C452950.l976[i++];
                 dst++;
                 n++;
             }

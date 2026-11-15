@@ -1,7 +1,7 @@
 /* pad_065208.c -- translation unit pad_065208 (pad), 0x8C065208-0x8C0664B4, 33 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: islands */
+/* link: all */
 
 
 #include "types.h"
@@ -42,7 +42,10 @@ typedef struct AfsPartition {
 } AfsPartition;
 
 extern AfsPartition D_8C07A208[];
-extern volatile int g_file_ring_head;
+/* The ring head is a struct member: file_load_name/afs reload its pool word for the wrap
+ * test after `head++` (a plain or volatile int keeps the address register). */
+typedef struct { int head; } FileRingHead;
+extern FileRingHead g_file_ring_head;
 extern char D_8C07A388[];
 extern volatile int B_8C2EF624;
 extern FileRequest g_file_ring[32];
@@ -304,7 +307,7 @@ void pad_065260(void)
     unsigned int i;
     int unused;
 
-    g_file_ring_head = 0;
+    g_file_ring_head.head = 0;
     B_8C2EF624 = 0;
     r = g_file_ring;
     for (i = 0; i < 32; i++) {
@@ -471,16 +474,12 @@ void pad_065726(int port, int code)
     }
     return;
 }
-/* NEAR 7: only the ring-head wrap differs: after `g_file_ring_head++` the original reloads
- * the pool address for the `== 32` test (and resets through r0/r2); ours reuses the address
- * register loaded by the `bit = 1 << ...` statement. volatile, `+= 1`, `= + 1`, pre/post
- * increment and `bit = 1 << head++` do not give it (file_load_service's lone `B++` matches). */
 int file_load_name(int afs, char *name, void *dest, int size, int param)
 {
     FileRequest *r;
     int bit;
 
-    r = &g_file_ring[g_file_ring_head];
+    r = &g_file_ring[g_file_ring_head.head];
     memset(r, 0, sizeof(FileRequest));
     r->afs = afs;
     r->packed = 0;
@@ -497,24 +496,20 @@ int file_load_name(int afs, char *name, void *dest, int size, int param)
     r->state = 1;
     r->param = param;
     r->is_afs = 0;
-    bit = 1 << g_file_ring_head;
-    g_file_ring_head++;
-    if (g_file_ring_head == 32) {
-        g_file_ring_head = 0;
+    bit = 1 << g_file_ring_head.head;
+    g_file_ring_head.head++;
+    if (g_file_ring_head.head == 32) {
+        g_file_ring_head.head = 0;
     }
     return bit;
 }
 
-/* NEAR 8: only the ring-head wrap differs: after `g_file_ring_head++` the original reloads
- * the pool address for the `== 32` test (and resets through r0/r2); ours reuses the address
- * register loaded by the `bit = 1 << ...` statement. volatile, `+= 1`, `= + 1`, pre/post
- * increment and `bit = 1 << head++` do not give it (file_load_service's lone `B++` matches). */
 int file_load_afs(int afs, int entry, void *dest, int size, int param)
 {
     FileRequest *r;
     int bit;
 
-    r = &g_file_ring[g_file_ring_head];
+    r = &g_file_ring[g_file_ring_head.head];
     memset(r, 0, sizeof(FileRequest));
     r->afs = afs;
     r->name[0] = 0;
@@ -532,10 +527,10 @@ int file_load_afs(int afs, int entry, void *dest, int size, int param)
     r->param = param;
     r->is_afs = 1;
     r->entry = entry;
-    bit = 1 << g_file_ring_head;
-    g_file_ring_head++;
-    if (g_file_ring_head == 32) {
-        g_file_ring_head = 0;
+    bit = 1 << g_file_ring_head.head;
+    g_file_ring_head.head++;
+    if (g_file_ring_head.head == 32) {
+        g_file_ring_head.head = 0;
     }
     return bit;
 }
@@ -548,7 +543,7 @@ int file_open(int afs, char *name, void *dest, int size)
     int bit;
 
     file_065f88(afs);
-    r = &g_file_ring[g_file_ring_head];
+    r = &g_file_ring[g_file_ring_head.head];
     strcpy(r->name, name);
     r->dest = dest;
     if ((r->gdfs = gdFsOpen(r->name, 0)) == 0) {
@@ -574,7 +569,7 @@ int file_open(int afs, char *name, void *dest, int size)
     gdFsRead(r->gdfs, r->sectors, r->buffer);
     gdFsClose(r->gdfs);
     r->state = 3;
-    bit = 1 << g_file_ring_head;
+    bit = 1 << g_file_ring_head.head;
     return bit;
 }
 void *file_065ad8(char *name, int *psize)
@@ -630,16 +625,15 @@ void file_load_set_slot(int req, int a, int b)
     r->f_050 = a;
     r->f_054 = b;
 }
-/* NEAR 9: the original keeps i in r3 from `1 << i` for the ring index (mov #112,r0; mul.l r0,r3);
- * ours reloads i. Nested ifs, && forms, operand orders tried. */
+/* int i against an unsigned bound (cmp/hs; an unsigned i reloads i for the ring index) */
 int file_load_done(unsigned int bits)
 {
     int ok;
-    unsigned int i;
+    int i;
     int unused;
 
     ok = 1;
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < sizeof(g_file_ring) / sizeof(g_file_ring[0]); i++) {
         if (((1 << i) & bits) && g_file_ring[i].state != 3) {
             return 0;
         }
@@ -772,9 +766,6 @@ char *sys_0660c8(char *p)
     p += *(int *)p + 4;
     return p;
 }
-/* NEAR 15 (2 in substance): the original starts the loop body with an empty pool-dump point
- * (`bra 0x8C066112; nop`), like open problem 2; tried `;`, `{}`, `if (1)`, do-while(0),
- * `continue` forms and `&&`. */
 void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
 {
     NJS_TEXMEMLIST *t;
@@ -783,6 +774,10 @@ void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
 
     found = -1;
     for (i = 0; i < D_8C16B600; i++) {
+        if (0) {
+            found = -1; /* dead code (macro residue): gives the loop-top `bra next` and the
+                         * original's register for `found` */
+        }
         if (found < 0) {
             if (D_8C16B5FC[i].globalIndex == -1) {
                 found = i;
