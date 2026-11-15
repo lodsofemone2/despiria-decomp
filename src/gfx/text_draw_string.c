@@ -422,18 +422,71 @@ int text_draw_char_ex(char *s, SprFont *font, int angle, Vec3 pos, Vec3 scale)
     njDrawSprite2D(&spr, 0, pos.z + -10.0f, 35);
     return 1;
 }
-void print_text(s32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C0120E0 52 bytes */
-void print_text_desc(s32 p0, s32 p1) { } /* STUB 0x8C012114 34 bytes */
-void print_text_c(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C012136 52 bytes */
-void print_text_ex(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C01216A 52 bytes */
-void print_number(s16 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C01219E 102 bytes */
+typedef struct TextDesc {
+    float x, y, z;
+    int color;
+    int f10;
+} TextDesc;
+
+void text_render_desc(char *s, TextDesc *desc, float scale);
+void text_render_at(char *s, int x, int y, int z, float scale, int color, int f10);
+
+void print_text(char *s, int x, int y, int color)
+{
+    text_render_at(s, x, y, 0, 1.0f, color, -1);
+    return;
+}
+
+void print_text_desc(char *s, TextDesc *desc)
+{
+    text_render_desc(s, desc, 1.0f);
+    return;
+}
+
+void print_text_c(char *s, int x, int y, int color, int f10)
+{
+    text_render_at(s, x, y, 0, 1.0f, color, f10);
+    return;
+}
+
+void print_text_ex(char *s, int x, int y, int z, int color, int f10)
+{
+    text_render_at(s, x, y, z, 1.0f, color, f10);
+    return;
+}
+
+void print_number(short code, int x, int y, int color, int f10)
+{
+    char buf[4] = {0, 0, 0, 0};
+    float z;
+
+    *(short *)buf = code;
+    z = -15.0f;
+    text_render_at(buf, x, y, z, 1.0f, color, f10);
+    return;
+}
 s32 print_text_wrapped(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C012204 224 bytes */
 s32 print_text_wrapped_center(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C0122E4 276 bytes */
 s32 print_text_wrapped_desc(u32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C0123F8 256 bytes */
 void print_text_wrapped0(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C0124F8 46 bytes */
-void text_render(f32 p0, s32 p1, s32 * p2, s32 p3) { } /* STUB 0x8C012526 478 bytes */
-void text_render_desc(u32 p0, s32 p1, s32 p2) { } /* STUB 0x8C012704 30 bytes */
-void text_render_at(u32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { } /* STUB 0x8C012722 74 bytes */
+void text_render(char *s, TextDesc *desc, float scale, int flag) { } /* STUB 0x8C012526 478 bytes */
+void text_render_desc(char *s, TextDesc *desc, float scale)
+{
+    text_render(s, desc, scale, 0);
+}
+
+void text_render_at(char *s, int x, int y, int z, float scale, int color, int f10)
+{
+    int unused;
+    TextDesc desc;
+
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.color = color;
+    desc.f10 = f10;
+    text_render_desc(s, &desc, scale);
+}
 void print_text_small(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C01276C 64 bytes */
 s32 print_text_small_wrapped(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { return 0; } /* STUB 0x8C0127AC 216 bytes */
 void text_render_glyphs(s32 p0, u32 * p1, s32 p2) { } /* STUB 0x8C012884 392 bytes */
