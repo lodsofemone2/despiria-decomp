@@ -343,6 +343,8 @@ void battle_030eac(BattleUnit *src);
 unsigned int strlen(const char *);
 int battle_032ae0(int n, char *buf);
 s16 battle_032a42(char c);
+int sprintf(char *, const char *, ...);
+char *strcat(char *, const char *);
 
 void battle_load_party(void);
 void battle_load_enemies(void);
@@ -3513,10 +3515,34 @@ s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
     }
     return -1;
 }
-void battle_033604(void) { } /* STUB 0x8C033604 44 bytes */
-void battle_033630(void) { } /* STUB 0x8C033630 36 bytes */
-void battle_confused_msg(char *name) { } /* STUB 0x8C033654 88 bytes */
-void battle_0336ac(char *s, s16 x, s16 y, s16 w, s16 h) { } /* STUB 0x8C0336AC 128 bytes */
+void battle_033604(char *s)
+{
+    memset(B_8C2EC7B2, 0, 64);
+    sprintf(B_8C2EC7B2, "%s", s);
+}
+void battle_033630(void)
+{
+    memset(B_8C2EC7B2, 0, 64);
+}
+void battle_confused_msg(char *name)
+{
+    char buf[40];
+
+    memset(buf, 0, 40);
+    strcpy(buf, name);
+    strcat(buf, "\x82\xCD\x81\x41\x8D\xAC\x97\x90\x82\xB5\x82\xC4\x82\xA2\x82\xE9\x81\x49"); /* "wa, konran shite iru!" */
+    battle_0336ac(buf, 0, 312, 640, 24);
+}
+void battle_0336ac(char *s, s16 x, s16 y, s16 w, s16 h)
+{
+    char buf[64];
+    s16 cx;
+
+    memset(buf, 0, 64);
+    strcpy(buf, s);
+    cx = text_center_x(buf, 0, w, h);
+    print_text(buf, x + cx, y, 1);
+}
 void battle_03372c(BattleUnit *u) { } /* STUB 0x8C03372C 1438 bytes */
 void battle_033cca(void) { } /* STUB 0x8C033CCA 108 bytes */
 void battle_033d36(void) { } /* STUB 0x8C033D36 158 bytes */
