@@ -21,6 +21,8 @@ typedef struct DennouFx {
 
 extern DennouWork *dennou_b_8C2EF520;
 extern char D_8C079898[];
+extern float g_dennou_slide;
+extern float g_dennou_slide_speed;
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 void task_kill(Task *task);
@@ -205,10 +207,32 @@ void dennou_update(Task *task)
         break;
     }
 }
-void dennou_058230(void) { } /* STUB 0x8C058230 30 bytes */
-void dennou_05824e(void) { } /* STUB 0x8C05824E 22 bytes */
-void dennou_058264(void) { } /* STUB 0x8C058264 12 bytes */
-void dennou_058270(void) { } /* STUB 0x8C058270 62 bytes */
+void dennou_058230(float slide, float speed)
+{
+    g_dennou_slide = slide;
+    g_dennou_slide_speed = speed;
+}
+
+float dennou_05824e(void)
+{
+    return g_dennou_slide;
+}
+
+float dennou_058264(void)
+{
+    return g_dennou_slide_speed;
+}
+
+float dennou_058270(void)
+{
+    g_dennou_slide += g_dennou_slide_speed;
+    if (g_dennou_slide < 0.0f) {
+        g_dennou_slide = 0.0f;
+    } else if (g_dennou_slide > 1.0f) {
+        g_dennou_slide = 1.0f;
+    }
+    return g_dennou_slide;
+}
 s32 menu_create(s32 p0) { return 0; } /* STUB 0x8C0582AE 482 bytes */
 void menu_058490(void) { } /* STUB 0x8C058490 72 bytes */
 void menu_0584d8(void) { } /* STUB 0x8C0584D8 116 bytes */
