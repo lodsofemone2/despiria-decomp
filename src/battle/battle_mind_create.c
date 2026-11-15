@@ -4717,11 +4717,15 @@ s16 battle_unit_targets_mask(BtlUnit *u, s16 a, s16 b)
 
     mask = 0;
     res = 0;
-    if (a >= 0 && u->f_0A0[a] != -1) {
-        mask |= 1;
+    if (a >= 0) {
+        if (u->f_0A0[a] != -1) {
+            mask |= 1;
+        }
     }
-    if (b >= 0 && u->f_0A4[b] != -1) {
-        mask |= 2;
+    if (b >= 0) {
+        if (u->f_0A4[b] != -1) {
+            mask |= 2;
+        }
     }
     switch (mask) {
     case 0:
