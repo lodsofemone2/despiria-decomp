@@ -50,6 +50,9 @@ void ADXF_LoadPartition(int ptid, char *fname, void *dir, void *ptinfo);
 void *gdFsGetWorkHn(void);
 int gdFsStopRd(void *gdfs);
 void gdFsClose(void *gdfs);
+void *gdFsOpen(char *name, void *dir);
+int gdFsGetFileSize(void *gdfs, int *size);
+int gdFsRead(void *gdfs, int nsct, void *buf);
 void lib_8c0c6ab8(int adxf);
 void file_065fb0(void);
 void file_065f88(int afs);
@@ -352,7 +355,44 @@ int file_load_afs(int afs, int entry, void *dest, int size, int param)
     }
     return bit;
 }
-s32 file_open(s32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C065968 368 bytes */
+int file_open(int afs, char *name, void *dest, int size)
+{
+    int fsize;
+    int unused1;
+    int unused2;
+    FileRequest *r;
+    int bit;
+
+    file_065f88(afs);
+    r = &g_file_ring[g_file_ring_head];
+    strcpy(r->name, name);
+    r->dest = dest;
+    if ((r->gdfs = gdFsOpen(r->name, 0)) == 0) {
+        error_report(1, r->name);
+        return 0;
+    }
+    if (size == 0) {
+        gdFsGetFileSize(r->gdfs, &fsize);
+    } else {
+        fsize = size;
+    }
+    r->size = fsize;
+    r->sectors = (fsize + 0x7FF) >> 11;
+    r->size_aligned = r->sectors << 11;
+    if ((r->buffer = r->dest) == 0) {
+        if ((r->buffer = sys_malloc(r->size_aligned + 32)) == 0) {
+            error_report(2, r->name);
+            gdFsClose(r->gdfs);
+            return 0;
+        }
+    }
+    r->data = r->buffer;
+    gdFsRead(r->gdfs, r->sectors, r->buffer);
+    gdFsClose(r->gdfs);
+    r->state = 3;
+    bit = 1 << g_file_ring_head;
+    return bit;
+}
 void file_065ad8(void) { } /* STUB 0x8C065AD8 184 bytes */
 void file_065b5c(void) { } /* STUB 0x8C065B5C 52 bytes */
 void file_065b90(void) { } /* STUB 0x8C065B90 52 bytes */
