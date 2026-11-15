@@ -1,6 +1,7 @@
 /* pad_065208.c -- translation unit pad_065208 (pad), 0x8C065208-0x8C06810C, 88 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
+/* link: pad_065208 */
 
 #include "types.h"
 #include <shinobi.h>

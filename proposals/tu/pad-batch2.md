@@ -44,3 +44,24 @@ into 33..57, 58..87 only into 58..87; no edge crosses 32|33 or 57|58.
 ## Symbols
 - `njPrintColor` = 0x8C0DCA5A (inside njPrintSize's extent; the game's pool word is
   `njPrintSize+0xC`). func_8c06685c is MATCH except for that relocation.
+
+## Idioms found (for docs/compiler.md)
+- `for (;;)` and `while (1)` differ: `for (;;)` emits the entry `bra` to a bottom `bra top`
+  (file_065dac, tex_upload_from_file MATCH only with `for (;;)`).
+- `while (c) ;` emits `bra cond; nop` (an empty pool-dump point) before the loop, `do {} while (c);`
+  does not (sys_0664d6 = do-while, save_vmu_info's buStat wait = while).
+- `long`/`Sint32` locals are not narrowed for a char store: `buf[11] = i + '0'` loads `int i`
+  with `mov.b` but `Sint32 i` with `mov.l` (save_vmu_info).
+- An empty then-branch `if (f & 1) { } else { ... }` gives `bt else; bra end` + a pool dump
+  (script_op_command).
+- `return; call();`: an unreachable call after `return` still makes SHC save pr
+  (file_065f88, a disabled body).
+- Uint32 (unsigned long) loop counters compare unsigned against Sint32 fields (`cmp/hs`), where
+  `unsigned int` gives `cmp/ge` (func_8c065e32).
+
+## Open-problem candidate: value reuse across a conditional branch
+func_8c0669c8 (NEAR 97), sys_066c78 (15), script_task_update (15), script_run (6),
+script_op_command (8): at an else-if / after a `tst; bt`, the original never reuses a register
+that holds a tracked value (pool address or loaded pointer); it reloads into the next free
+register. Ours reuses it. Many other else-if chains in the same file match, so it depends on
+something not yet identified (all five involve a value loaded in the condition itself).
