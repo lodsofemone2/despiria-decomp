@@ -16,11 +16,22 @@ function of the same file resolves to that function's ORIGINAL address, and the 
 const data (.rodata, .data) to where those bytes sit in the original data region.
 
 Verdict per function:
-  MATCH    bytes identical (a bsr to a function of the file is compared by callee name, so
-           stubs of the wrong size do not count against it)
+  MATCH    bytes identical over the function's extent: every instruction halfword, every pool
+           word (float/int constants included) and the padding. The only words not taken
+           literally are the ones that carry a relocation in our object: they are resolved to
+           an address (symbols.txt by name, aliases included; a same-file function = its
+           original address; the file's .rodata/.data = where those bytes sit in the original
+           data region) and that address must equal the ROM word. Data sections are placed only
+           when all their bytes match the ROM and every pointer word in them (named or
+           section-relative) resolves to the ROM's value (Unit.verify_data).
   EQUIV    same instruction stream once layout is factored out (pool words and alignment
-           padding dropped, PC-relative loads compared by value, branches by target). The C is
-           right; neighbours (usually a stub before it) are not yet.
+           padding dropped, PC-relative loads -- mov.w, mov.l and mova targets in data -- compared
+           by value, branches by target ordinal, bsr out of the function by callee name). Also a
+           function whose only difference is a bsr displacement to the same callee (a function
+           between differs in size). The C is right; neighbours are not yet.
+  Map pass 4 audit: until then MATCH tolerated bsr displacements (callee compared by name) and
+  EQUIV compared a `mova` target by its offset only, not its value (a wrong float constant
+  loaded through mova was reported EQUIV).
   NEAR n   n differing halfwords (side-by-side diff printed for single-function requests)
   STUB     still a stub;  MISSING  not defined in the file
 "(after stub)" means an earlier function of the TU is still a stub or missing, so the register
@@ -84,7 +95,9 @@ def layout_free(rd16, rd32, start, length, symname):
         elif top == 0xD or (h >> 8) == 0xC7:             # mov.l @(disp,pc),Rn / mova
             ea = (a & ~3) + 4 + 4 * (h & 0xFF)
             skip.update((ea, ea + 2))
-            toks.append(('movl', n, rd32(ea)) if top == 0xD else ('mova', ea))
+            # mova: the target is usually a float pool word (`mova L,r0; fmov @r0,frN`); its value
+            # is compared like a mov.l pool word (before the map pass-4 audit only its offset was)
+            toks.append(('movl', n, rd32(ea)) if top == 0xD else ('mova', ea, rd32(ea)))
         elif top in (0xA, 0xB) or (h >> 8) in (0x89, 0x8B, 0x8D, 0x8F):
             d = ((h & 0xFFF) ^ 0x800) - 0x800 if top in (0xA, 0xB) else ((h & 0xFF) ^ 0x80) - 0x80
             toks.append(['br', h & 0xF000 if top in (0xA, 0xB) else h & 0xFF00, a + 4 + 2 * d])
@@ -95,8 +108,8 @@ def layout_free(rd16, rd32, start, length, symname):
         if isinstance(t, list):
             tgt = t[2]
             t = ('br', t[1], ('@%d' % pos[tgt]) if tgt in pos else symname(tgt) or 'out')
-        elif t[0] == 'mova':
-            t = ('mova', ('@%d' % pos[t[1]]) if t[1] in pos else t[1] - start)
+        elif t[0] == 'mova':      # into code (jump table base): by ordinal; into data: by value
+            t = ('mova', ('@%d' % pos[t[1]]) if t[1] in pos else ('=%08X' % (t[2] & 0xFFFFFFFF)))
         out.append(t)
     return out
 
@@ -131,6 +144,7 @@ class Unit:
         dplace = {}
         for i, s in elf.data_sections():
             dplace[i] = T.place_data(elf, i, s, syms)
+        self.verify_data(elf, ti, dplace, syms)
         for off, typ, sym, addend in elf.relocs(ti):
             if typ != 1:  # R_SH_DIR32
                 self.unresolved.append('reloc type %d at +%X' % (typ, off))
@@ -155,6 +169,44 @@ class Unit:
                 self.unresolved.append('%s at +%X' % (nm or 'section %d' % sym['shndx'], off))
                 v = 0
             struct.pack_into('<I', self.code, off, (v + a) & 0xFFFFFFFF)
+
+    def verify_data(self, elf, ti, dplace, syms):
+        """Strict data check (map pass 4 audit): T.place_data masks every relocated word it cannot
+        resolve by name -- pointers into the file's own sections (a `char *tbl[]` of string
+        literals, a table of same-file function pointers). Once all sections are placed, compute
+        those words (target section's placement / the function's original address + addend) and
+        compare them with the ROM; a section with a differing or unresolvable word is not placed
+        (its references stay unresolved, so no function using it can MATCH)."""
+        rom = T.rom()
+        changed = True
+        while changed:
+            changed = False
+            for i, s in elf.data_sections():
+                base = dplace.get(i)
+                if base is None:
+                    continue
+                blob = elf.data(s)
+                for off, typ, sym, addend in elf.relocs(i):
+                    nm = sym['name']
+                    if typ == 1 and nm.startswith('_') and nm[1:] in syms.addr:
+                        continue                  # resolved by name and compared by place_data
+                    a = struct.unpack_from('<I', blob, off)[0] + (addend or 0)
+                    v = None
+                    if typ == 1 and sym['shndx'] in dplace and dplace[sym['shndx']] is not None:
+                        v = dplace[sym['shndx']] + sym['value'] + a
+                    elif typ == 1 and sym['shndx'] == ti:
+                        t = sym['value'] + a
+                        fl = sorted(elf.functions())
+                        own = [(o, n) for o, n in fl if o <= t]
+                        if own and own[-1][1] in syms.addr:
+                            v = syms.addr[own[-1][1]] + t - own[-1][0]
+                    r = struct.unpack_from('<I', rom, base - T.BASE + off)[0]
+                    if v is None or (v & 0xFFFFFFFF) != r:
+                        self.unresolved.append('data %s+%X: %s (ROM %08X)' % (
+                            s['name'], off, 'unresolvable' if v is None else '%08X' % (v & 0xFFFFFFFF), r))
+                        dplace[i] = None
+                        changed = True
+                        break
 
     def extent(self, name):
         o = self.off[name]
@@ -181,6 +233,11 @@ def judge(unit, name, rom, want_diff):
             and unit.tu['end'] % 4 == 0:
         want = want[:-2]          # linker padding before the next (4-aligned) object
     byaddr = syms.byaddr
+    if bytes(got) == want:
+        return 'MATCH', 0, []
+    # a bsr whose displacement differs only because a function between caller and callee has
+    # another size (a stub, a NEAR) is not a MATCH (strict rule, map pass 4): it is EQUIV, with
+    # the callee named in the detail
     nbsr = 0
     for i in range(0, min(len(got), len(want)) - 1, 2):
         hg, hw = struct.unpack_from('<H', got, i)[0], struct.unpack_from('<H', want, i)[0]
@@ -194,7 +251,8 @@ def judge(unit, name, rom, want_diff):
                 nbsr += 1
     got = bytes(got)
     if got == want:
-        return 'MATCH', 0, []
+        return 'EQUIV', 0, (['  bsr displacement only (%d bsr): a function between caller and callee '
+                             'differs in size' % nbsr] if want_diff else [])
     code = unit.code
 
     def r16o(a): return struct.unpack_from('<H', rom, a - BASE)[0]
