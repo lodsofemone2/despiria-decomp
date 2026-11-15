@@ -345,6 +345,8 @@ int battle_032ae0(int n, char *buf);
 s16 battle_032a42(char c);
 int sprintf(char *, const char *, ...);
 char *strcat(char *, const char *);
+void srand(unsigned int seed);
+int timer_count(void);
 
 void battle_load_party(void);
 void battle_load_enemies(void);
@@ -3543,7 +3545,126 @@ void battle_0336ac(char *s, s16 x, s16 y, s16 w, s16 h)
     cx = text_center_x(buf, 0, w, h);
     print_text(buf, x + cx, y, 1);
 }
-void battle_03372c(BattleUnit *u) { } /* STUB 0x8C03372C 1438 bytes */
+void battle_03372c(BattleUnit *u)
+{
+    s32 r;
+    s16 da;
+    s16 dd;
+    s16 ds;
+
+    srand(timer_count());
+    r = battle_rand_percent(0, 100);
+    da = u->f_018 - u->f_00C;
+    dd = u->f_01A - u->f_00E;
+    ds = u->f_01C - u->f_010;
+    da = 0;
+    if (r > 95) {
+        u->mood = 5;
+    } else if (r >= 80) {
+        u->mood = 4;
+    } else if (r >= 20) {
+        u->mood = 3;
+    } else if (r >= 5) {
+        u->mood = 2;
+    } else {
+        u->mood = 1;
+    }
+    if (u->cheer) {
+        u->mood++;
+    }
+    if (u->mood < 1) {
+        u->mood = 1;
+    } else if (u->mood > 5) {
+        u->mood = 5;
+    }
+    if (u->f_100 > 99) {
+        u->f_100 = 99;
+    }
+    if (u->f_102 > 99) {
+        u->f_102 = 99;
+    }
+    switch (u->mood) {
+    case 1:
+        u->f_012 = u->f_00C * 0.8f;
+        u->f_014 = u->f_00E * 0.8f;
+        u->f_016 = u->f_010 * 0.8f;
+        u->atk = da + u->f_012;
+        u->def = dd + u->f_014;
+        u->spd = ds + u->f_016;
+        u->crit_rate = 0;
+        u->f_104 = u->f_100 * 0.8f;
+        u->stat_resist = u->f_102 * 0.8f;
+        break;
+    case 2:
+        u->f_012 = u->f_00C * 0.9f;
+        u->f_014 = u->f_00E * 0.9f;
+        u->f_016 = u->f_010 * 0.9f;
+        u->atk = da + u->f_012;
+        u->def = dd + u->f_014;
+        u->spd = ds + u->f_016;
+        u->crit_rate = 5;
+        u->f_104 = u->f_100 * 0.9f;
+        u->stat_resist = u->f_102 * 0.9f;
+        break;
+    case 3:
+        u->f_012 = u->f_00C * 1.0f;
+        u->f_014 = u->f_00E * 1.0f;
+        u->f_016 = u->f_010 * 1.0f;
+        u->atk = da + u->f_012;
+        u->def = dd + u->f_014;
+        u->spd = ds + u->f_016;
+        u->crit_rate = 10;
+        u->f_104 = u->f_100 * 1.0f;
+        u->stat_resist = u->f_102 * 1.0f;
+        break;
+    case 4:
+        u->f_012 = u->f_00C * 1.1f;
+        u->f_014 = u->f_00E * 1.1f;
+        u->f_016 = u->f_010 * 1.1f;
+        u->atk = da + u->f_012;
+        u->def = dd + u->f_014;
+        u->spd = ds + u->f_016;
+        u->crit_rate = 25;
+        u->f_104 = u->f_100 * 1.1f;
+        u->stat_resist = u->f_102 * 1.1f;
+        break;
+    case 5:
+        u->f_012 = u->f_00C * 1.2f;
+        u->f_014 = u->f_00E * 1.2f;
+        u->f_016 = u->f_010 * 1.2f;
+        u->atk = da + u->f_012;
+        u->def = dd + u->f_014;
+        u->spd = ds + u->f_016;
+        u->crit_rate = 34;
+        u->f_104 = u->f_100 * 1.2f;
+        u->stat_resist = u->f_102 * 1.2f;
+        break;
+    }
+    if (u->f_012 > 255) {
+        u->f_012 = 255;
+    }
+    if (u->f_014 > 255) {
+        u->f_014 = 255;
+    }
+    if (u->f_016 > 255) {
+        u->f_016 = 255;
+    }
+    if (u->atk > 255) {
+        u->atk = 255;
+    }
+    if (u->def > 255) {
+        u->def = 255;
+    }
+    if (u->spd > 255) {
+        u->spd = 255;
+    }
+    if (u->f_104 > 99) {
+        u->f_104 = 99;
+    }
+    if (u->stat_resist > 99) {
+        u->stat_resist = 99;
+    }
+}
 void battle_033cca(void) { } /* STUB 0x8C033CCA 108 bytes */
 void battle_033d36(void) { } /* STUB 0x8C033D36 158 bytes */
 void battle_033dd4(void) { } /* STUB 0x8C033DD4 44 bytes */
