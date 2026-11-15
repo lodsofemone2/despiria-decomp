@@ -3,6 +3,7 @@
 # make         assemble + link build/1ST_READ.BIN and compare its sha1 with the original
 # make match   compile every src/**/*.c function with SHC (Wine) and compare it with the original
 # make objdiff progress   objdiff.json / progress report (see README)
+# make check-headers tumap  header checks (gcc + SHC) / regenerate the TU map
 
 BASEROM    ?= baserom/1ST_READ.BIN
 TARGET_SHA := 87820e867f693ed27ac325431f05715c499a8616
@@ -26,7 +27,7 @@ C_FUNCS    := config/c_functions.txt
 ELF        := $(BUILD)/1ST_READ.elf
 OUT        := $(BUILD)/1ST_READ.BIN
 
-.PHONY: all check split clean distclean baserom-check objdiff progress match
+.PHONY: all check split clean distclean baserom-check objdiff progress match check-headers tumap
 
 all: check
 
@@ -89,6 +90,15 @@ $(BUILD)/objdiff/tu/%.base.o:
 
 objdiff: $(OBJDIFF_OBJS)
 	$(PY) tools/objdiff_config.py
+
+# headers: host gcc (strict C89, layout assertions) and Hitachi SHC 5.1 (+ SDK headers)
+check-headers:
+	$(PY) tools/check_headers.py
+	$(PY) tools/check_headers.py --shc
+
+# regenerate config/tu.csv + tu_joins.csv from the split (asm/game_text.cls) and tu_overrides.csv
+tumap:
+	$(PY) tools/tu_map.py
 
 progress:
 	$(PY) tools/progress.py

@@ -7,7 +7,11 @@ Checks, all as negative-array-size typedefs (C89 has no static_assert):
   * offsetof every field == the offset in config/struct_offsets.json (written by gen_headers.py,
     the same numbers as the /* 0x.. */ comments).
 
-  python3 tools/check_headers.py [--cc gcc]
+With --shc the same checks run through Hitachi SHC 5.1 (tools/tu.py: the game's flags, include
+path = include/ + the Katana SDK's Include/), plus the SDK headers game code uses (<shinobi.h>,
+<ninja.h>, <kamui2.h>) alone and together with all game headers:
+
+  python3 tools/check_headers.py [--cc gcc] [--shc]       (make check-headers runs both)
 """
 import json, os, subprocess, sys, tempfile
 
@@ -64,5 +68,58 @@ def main():
         print('check_headers: OK -- %d headers, %d structs, %d size/offset assertions' % (len(hdrs), len(tab), n))
     return rc
 
+SDK_HEADERS = ['shinobi.h', 'ninja.h', 'kamui2.h', 'sg_xpt.h']
+
+
+def main_shc():
+    """Compile every header with SHC: alone, all together with the size/offset assertions, and
+    next to the SDK headers. Returns 0 when SHC accepts all of them."""
+    import tempfile
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import tu as T
+    inc = os.path.join(ROOT, 'include')
+    tab = json.load(open(os.path.join(ROOT, 'config', 'struct_offsets.json')))
+    hdrs = sorted(f for f in os.listdir(inc) if f.endswith('.h'))
+    jobs = [('%s alone' % h, '#include "%s"\nint shc_chk_%s;\n' % (h, h.replace('.', '_'))) for h in hdrs]
+    jobs += [('<%s> alone' % h, '#include <%s>\nint shc_chk_sdk;\n' % h) for h in SDK_HEADERS]
+    # SHC's offsetof is not an integer constant expression for array bounds (error 2126), so the
+    # values are compiled into a table in .data and compared after the compile
+    allg = ['#include <stddef.h>'] + ['#include "%s"' % h for h in hdrs]
+    want, vals = [], []
+    for name, d in sorted(tab.items()):
+        want.append(('sizeof(%s)' % name, DOCUMENTED.get(name, d['size'])))
+        vals.append('sizeof(%s)' % name)
+        for fname, off in d['fields']:
+            want.append(('offsetof(%s, %s)' % (name, fname), off))
+            vals.append('offsetof(%s, %s)' % (name, fname))
+    n = len(want)
+    allg.append('unsigned long shc_chk_layout[] = {\n    ' + ',\n    '.join(vals) + '\n};')
+    layout_job = ('all game headers + %d size/offset values' % n, '\n'.join(allg) + '\n')
+    jobs.append(('all game headers + SDK headers', '\n'.join('#include <%s>' % h for h in SDK_HEADERS[:3]) + '\n' +
+                 '\n'.join('#include "%s"' % h for h in hdrs) + '\nint shc_chk_mix;\n'))
+    rc = 0
+    for name, text in jobs + [layout_job]:
+        with tempfile.TemporaryDirectory() as wd:
+            try:
+                elf, _, _ = T.compile_text(text, wd, 'hdrchk')
+            except T.CompileError as e:
+                print('SHC FAIL %s\n%s' % (name, str(e)[:3000])); rc = 1
+                continue
+            if (name, text) == layout_job:
+                import struct
+                i, sec = elf.section('.data')
+                got = struct.unpack('<%dI' % n, elf.data(sec)[:4 * n]) if sec else ()
+                bad = [(w, v, g) for (w, v), g in zip(want, got) if v != g]
+                if len(got) != n or bad:
+                    print('SHC FAIL layout: %s' % ', '.join('%s = 0x%X, expected 0x%X' % (w, g, v) for w, v, g in bad[:20]))
+                    rc = 1
+    if rc == 0:
+        print('check_headers --shc: OK -- %d game headers, %d SDK headers, %d size/offset assertions under SHC 5.1'
+              % (len(hdrs), len(SDK_HEADERS), n))
+    return rc
+
+
 if __name__ == '__main__':
+    if '--shc' in sys.argv:
+        sys.exit(main_shc())
     sys.exit(main())
