@@ -107,18 +107,24 @@ extern Sint32 B_8C71F388;
 
 /* VMU drive state (8 drives, 0x5C each) */
 typedef struct VmuDrive {
-    int f_00;
-    int f_04;
-    int f_08;                   /* 0x08 */
-    int f_0C;                   /* 0x0C */
-    char pad10[0x40];
+    short ready;                /* 0x00: mounted and readable */
+    short formatted;            /* 0x02: buGetDiskInfo succeeded */
+    int stat;                   /* 0x04 */
+    int count;                  /* 0x08: progress */
+    int max;                    /* 0x0C */
+    int op;                     /* 0x10: operation in progress */
+    BUS_DISKINFO info;          /* 0x14 */
+    int connected;              /* 0x4C */
     void *work;                 /* 0x50: buMountDisk work area */
     int worksize;               /* 0x54 */
-    int f_58;
+    int capacity;               /* 0x58 */
 } VmuDrive;
 
 extern VmuDrive B_8C386228[8];
 void sys_066718(void);
+void sys_0666c0(int drive);
+Sint32 sys_066744(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param);
+Sint32 sys_066820(Sint32 drive, Sint32 op, Sint32 count, Uint32 max);
 void pad_065726(int port, int code);
 
 
@@ -799,14 +805,89 @@ void sys_066644(int drive)
     VmuDrive *d;
 
     d = &B_8C386228[drive];
-    d->f_08 = 0;
-    d->f_0C = 0;
+    d->count = 0;
+    d->max = 0;
 }
-void func_8c066666(void) { } /* STUB 0x8C066666 90 bytes */
-void sys_0666c0(void) { } /* STUB 0x8C0666C0 88 bytes */
-void sys_066718(void) { } /* STUB 0x8C066718 44 bytes */
-void sys_066744(void) { } /* STUB 0x8C066744 220 bytes */
-void sys_066820(void) { } /* STUB 0x8C066820 60 bytes */
+void func_8c066666(int drive)
+{
+    VmuDrive *d;
+    int unused;
+
+    d = &B_8C386228[drive];
+    if (d->work == 0) {
+        return;
+    }
+    if (buUnmount(drive) == 0) {
+        sys_free(d->work);
+        sys_0666c0(drive);
+    }
+}
+void sys_0666c0(int drive)
+{
+    VmuDrive *d;
+
+    d = &B_8C386228[drive];
+    d->count = 0;
+    d->max = 0;
+    d->op = 0;
+    d->ready = 0;
+    d->formatted = 0;
+    d->work = 0;
+    memset(&d->info, 0, sizeof(d->info));
+}
+void sys_066718(void)
+{
+    int unused;
+
+    buSetCompleteCallback(sys_066744);
+    buSetProgressCallback(sys_066820);
+}
+Sint32 sys_066744(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
+{
+    VmuDrive *d;
+    int ret;
+
+    d = &B_8C386228[drive];
+    switch (op) {
+    case 18:
+        d->connected = 1;
+        d->worksize = (stat << 9) + 32;
+        d->capacity = stat;
+        sys_0665dc(drive);
+        break;
+    case 1:
+        if (stat == 0) {
+            d->ready = 1;
+            if ((ret = buGetDiskInfo(drive, &d->info)) == 0) {
+                d->formatted = 1;
+            }
+            d->stat = 0;
+        }
+        break;
+    case 2:
+        if (d->work) {
+            sys_free(d->work);
+        }
+        sys_0666c0(drive);
+        d->connected = 0;
+        break;
+    default:
+        d->stat = stat;
+        buGetDiskInfo(drive, &d->info);
+    }
+    d->op = 0;
+    return 0;
+}
+Sint32 sys_066820(Sint32 drive, Sint32 op, Sint32 count, Uint32 max)
+{
+    VmuDrive *d;
+
+    d = &B_8C386228[drive];
+    d->count = count;
+    d->max = max;
+    d->op = op;
+    return 0;
+}
 void func_8c06685c(void) { } /* STUB 0x8C06685C 244 bytes */
 void sys_066950(void) { } /* STUB 0x8C066950 36 bytes */
 void sys_066974(void) { } /* STUB 0x8C066974 84 bytes */
