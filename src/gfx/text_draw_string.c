@@ -1303,12 +1303,7 @@ void debug_show_memory(void)
     }
 }
 
-/* a texture slot, B_8C2EB594[] (the first 26 from D_8C078530) */
-typedef struct TexSlot {
-    char *name;              /* 0x00 */
-    int size;                /* 0x04 */
-    int id;                  /* 0x08 */
-} TexSlot;
+/* the sprite texture names, B_8C2EB594[] (the first 26 from D_8C078530) */
 
 /* sprite texture slot info, g_tex_slots[] (anim_frame_count reads the same rows as int[10]
  * from B_8C17A618 = &g_tex_slots[0].counts) */
@@ -1322,8 +1317,8 @@ typedef struct TexSlotInfo {
     short f26;               /* 0x26 */
 } TexSlotInfo;
 
-extern TexSlot B_8C2EB594[];
-extern const TexSlot D_8C078530[26];
+extern NJS_TEXNAME B_8C2EB594[];
+extern const NJS_TEXNAME D_8C078530[26];
 extern TexSlotInfo g_tex_slots[];
 extern int B_8C17AF3C;
 
@@ -1337,8 +1332,8 @@ void tex_slots_init(void)
         B_8C2EB594[i] = D_8C078530[i];
     }
     for (i = 0; i < 59; i++) {
-        B_8C2EB594[i].size = 0x800000;
-        B_8C2EB594[i].id = i;
+        B_8C2EB594[i].attr = 0x800000;
+        B_8C2EB594[i].texaddr = i;
     }
     for (i = 0; i < 59; i++) {
         g_tex_slots[i].loaded = 0;
@@ -1822,9 +1817,9 @@ int func_8c01595c(char *dir, char *name, int slot)
     }
     njSetTexture(&sprite_d_8C0810A4);
     tex_slot_free(slot);
-    B_8C2EB594[slot].name = name;
-    B_8C2EB594[slot].id = slot;
-    B_8C2EB594[slot].size = 0x800000;
+    B_8C2EB594[slot].filename = name;
+    B_8C2EB594[slot].texaddr = slot;
+    B_8C2EB594[slot].attr = 0x800000;
     file_065f88(dir);
     if (njLoadTextureNum(slot) != 1) {
         return 0;
@@ -2433,11 +2428,60 @@ void tex_release_ref(NJS_TEXLIST *tl, int n)
         }
     }
 }
-void texlist_release(s32 p0) { } /* STUB 0x8C016F34 46 bytes */
-void func_8c016f62(void) { } /* STUB 0x8C016F62 86 bytes */
-void sprite_016f80(void) { } /* STUB 0x8C016F80 56 bytes */
-void gfx_frame_setup(void) { } /* STUB 0x8C016FB8 72 bytes */
-void tex_slot_upload(int slot, int w, int h) { } /* STUB 0x8C017000 236 bytes */
+void texlist_release(NJS_TEXLIST *tl)
+{
+    int i;
+
+    for (i = 0; i < tl->nbTexture; i++) {
+        tex_release_ref(tl, i);
+    }
+}
+
+void sprite_016f80(void);
+
+int func_8c016f62(void)
+{
+    int unused;
+
+    sprite_016f80();
+    goto end;
+end:
+    return 1;
+}
+
+void sprite_016f80(void)
+{
+    _nj_texerr_.n = -1;
+    _nj_texerr_.globalIndex = -1;
+    _nj_texerr_.texerr = 0;
+    _nj_texerr_.gdstat = 0;
+    _nj_texerr_.gderr = 0;
+}
+
+void gfx_frame_setup(void)
+{
+    njExitPrint();
+    njGarbageTexture(B_8C17AF70, sprite_d_8C0810A4.nbTexture);
+    njInitPrint(0, 0, 0);
+    njPrintSize(16);
+}
+
+void tex_slot_upload(int slot, int w, int h)
+{
+    NJS_TEXINFO info;
+    int r;
+
+    njSetTexture(&sprite_d_8C0810A4);
+    njSetTextureInfo(&info, (Uint16 *)B_8C17D020, 0x901, w, h);
+    njSetTextureName(&B_8C2EB594[slot], &info, slot, 0x40800000);
+    B_8C17D020[0] = B_8C17D020[1] = 0;
+    r = njLoadTextureNum(slot);
+    g_tex_slots[slot].w = w;
+    g_tex_slots[slot].h = h;
+    g_tex_slots[slot].f08 = slot;
+    g_tex_slots[slot].loaded = 1;
+    g_tex_slots[slot].f26 = 0;
+}
 s32 tex_cache_find(s32 p0, s32 * p1) { return 0; } /* STUB 0x8C0170EC 220 bytes */
 void draw_sprite_rect(u32 p0, s32 * p1, u32 p2) { } /* STUB 0x8C0171C8 440 bytes */
 void draw_sprite_uv(f32 p0, s32 * p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { } /* STUB 0x8C017380 404 bytes */
