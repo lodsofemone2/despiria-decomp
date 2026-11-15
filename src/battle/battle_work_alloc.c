@@ -2765,11 +2765,91 @@ void battle_load_enemies(void)
         }
     }
 }
-s16 battle_party_slot_unit(s16 slot) { return 0; } /* STUB 0x8C0323B0 104 bytes */
-s16 battle_032418(s16 cur) { return 0; } /* STUB 0x8C032418 104 bytes */
+s16 battle_party_slot_unit(s16 slot)
+{
+    s16 unit;
+
+    unit = -1;
+    switch (slot) {
+    case 0:
+        unit = 4;
+        break;
+    case 1:
+        unit = 3;
+        break;
+    case 2:
+        unit = 5;
+        break;
+    case 3:
+        unit = 1;
+        break;
+    case 4:
+        unit = 0;
+        break;
+    case 5:
+        unit = 2;
+        break;
+    }
+    return unit;
+}
+s16 battle_032418(s16 cur)
+{
+    s16 slot;
+
+    slot = -1;
+    switch (cur) {
+    case 0:
+        slot = 4;
+        break;
+    case 1:
+        slot = 3;
+        break;
+    case 2:
+        slot = 5;
+        break;
+    case 3:
+        slot = 1;
+        break;
+    case 4:
+        slot = 0;
+        break;
+    case 5:
+        slot = 2;
+        break;
+    }
+    return slot;
+}
 void battle_032480(void) { } /* STUB 0x8C032480 306 bytes */
-void battle_0325b2(void) { } /* STUB 0x8C0325B2 76 bytes */
-void battle_0325fe(void) { } /* STUB 0x8C0325FE 76 bytes */
+int battle_0325b2(short kind)
+{
+    switch (kind) {
+    case 1:
+        return 0;
+    case 2:
+        return 1;
+    case 4:
+        return 0;
+    case 5:
+        return 1;
+    default:
+        return -1;
+    }
+}
+int battle_0325fe(short kind)
+{
+    switch (kind) {
+    case 0:
+        return 0;
+    case 2:
+        return 1;
+    case 3:
+        return 2;
+    case 5:
+        return 3;
+    default:
+        return -1;
+    }
+}
 /* battle: fragment at 0x8C03264A (sample-20). */
 
 int battle_03264a(short kind)
