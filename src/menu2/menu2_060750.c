@@ -2,7 +2,7 @@
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
 
-/* link: menu2_0615b8 */
+/* link: all */
 #include "types.h"
 #include "task.h"
 #include <ninja.h>
@@ -591,8 +591,9 @@ void menu2_0615b8(Task *task)
         }
     }
 }
-/* NEAR: open problem 1 (g_pad variant): the `else if (g_pad->repeat & 0x40)` test reloads &g_pad
- * in the ROM (ours keeps it in r3); plus the shift from menu2_06111c. */
+/* The forced pool dump in the final `scroll == 0` test lands where the ROM has it only with
+ * `a && b` + a nested `if (pressed & 4)` here: three nested ifs dump it 2 instructions early
+ * (the nesting costs nothing in bytes but counts toward SHC's pool-distance budget). */
 void menu2_06185c(Task *task)
 {
     int n;
@@ -647,13 +648,11 @@ void menu2_06185c(Task *task)
     if (old != g_menu2_work->top[1]) {
         g_menu2_work->timer = 0;
     }
-    if (gamedata_04df68(n)) {
-        if (gamedata_04dfc2(n)) {
-            if (g_pad_work.cur->pressed & 4) {
-                se_play(0x81);
-                gamedata_04dfe0(n);
-                g_menu2_work->timer = 0;
-            }
+    if (gamedata_04df68(n) && gamedata_04dfc2(n)) {
+        if (g_pad_work.cur->pressed & 4) {
+            se_play(0x81);
+            gamedata_04dfe0(n);
+            g_menu2_work->timer = 0;
         }
     }
     menu2_0609d8(30);
