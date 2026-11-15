@@ -495,10 +495,13 @@ void menu2_061554(M2Slot *list, M2Name *names, int n)
     }
     util_073b74(0, n, list);
 }
+/* NEAR: menu2_0607fe is reached with bsr here because 06111c (NEAR) is 6 bytes short (orig: jsr,
+ * just out of bsr range); and the `else if (g_pad->pressed & 2)` branch uses r3 (orig r2, as in
+ * saveload save_check_file). */
 void menu2_0615b8(Task *task)
 {
-    int unused;
     int n;
+    int unused;
 
     if (task->user_int == 0) {
         g_menu2_work->names_tab[0] = B_8C6F4890;
