@@ -51,7 +51,7 @@
 
 * util: a file starting at func_8c074004 MATCHes func_8c074004..util_07435a..util_0746d4..
   util_074708 in order; first non-MATCH is util_074738 (NEAR 3), so the prefix
-  func_8c074004..util_074708 (cut ok at util_074738? check tu_joins) would link.
+  func_8c074004..util_074708 would link (the join before util_074738 is `cut ok`).
 * shop: a file starting at objdraw_04e800 MATCHes objdraw_04e800..shop_04f41c (14 functions);
   first non-MATCH is shop_04f50c (NEAR 7, register choice). The join after shop_04f41c is
   `cut ok`.
