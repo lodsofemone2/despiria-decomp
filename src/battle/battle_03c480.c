@@ -1160,8 +1160,6 @@ draw:
     battle_03b29c(1, 0);
     return 0;
 }
-/* NEAR 47: r2/r3 swapped in the `g_battle_units[0].state = 11` blocks (same instructions), which
- * also turns the last action_param store into an add form. */
 s32 battle_03dc10(s8 sel)
 {
     void *work;
@@ -1248,28 +1246,27 @@ s32 battle_03dc10(s8 sel)
                 g_battle_units[0].action_step = 0.03f;
                 g_battle_units[0].f_085 = 1;
                 return 1;
-            }
-            if (c == -1 && d == -1) {
+            } else if (c == -1 && d == -1) {
                 g_battle_units[0].state = 11;
                 g_battle_units[0].action_step = 0.03f;
                 g_battle_units[0].f_085 = 1;
                 g_battle_units[0].action_param[0] = -1;
                 g_battle_units[0].action_param[1] = -1;
                 return 1;
-            }
-            if (battle_b_8C2EBA60 == b || battle_b_8C2EBA62 == b) {
+            } else if (battle_b_8C2EBA60 == b || battle_b_8C2EBA62 == b) {
                 g_battle_units[0].state = 11;
                 g_battle_units[0].action_step = 0.03f;
                 g_battle_units[0].f_085 = 1;
                 g_battle_units[0].action_param[0] = -1;
                 g_battle_units[0].action_param[1] = -1;
                 return 1;
+            } else {
+                battle_b_8C2EDD50 = a + 1;
+                sel = b;
             }
-            battle_b_8C2EDD50 = a + 1;
-            sel = b;
         }
-        if (g_battle_units[battle_b_8C2EDD50].status & 8) {
-        } else {
+        if (g_battle_units[battle_b_8C2EDD50].status & 8) goto cancel;
+        {
             g_battle_units[0].state = 11;
             g_battle_units[0].action_param[0] = battle_b_8C2EDD50;
             g_battle_units[0].action_param[1] = sel;
@@ -1277,6 +1274,7 @@ s32 battle_03dc10(s8 sel)
             return 1;
         }
     }
+cancel:
     if (g_pad_work.cur->pressed & 2) {
         se_play(0x82);
         return 2;
