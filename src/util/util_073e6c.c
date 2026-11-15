@@ -47,10 +47,28 @@ typedef struct Rec4884 {
     short f1e;                  /* 0x1E */
     short f20;                  /* 0x20 */
     short abi;                  /* 0x22 */
-    u8 pad24[0x2C];
+    u8 pad24[0x2A];
+    char f4e[2];                /* 0x4E */
 } Rec4884;
 
+/* 0x5C-byte records behind battle_b_8C6F4880 */
+typedef struct BattleRec {
+    u8 pad00[0x4A];
+    short f4a[4];               /* 0x4A */
+    char f52[3];                /* 0x52 */
+    char f55;                   /* 0x55 */
+    u8 pad56[6];
+} BattleRec;
+
+typedef struct SortEnt {
+    int idx;
+    float val;
+} SortEnt;
+
 extern ItemData *g_itemdata;
+extern BattleRec *battle_b_8C6F4880;
+extern int D_8C07B2C8[];
+void util_073b74(int from, int n, SortEnt *ent);
 extern Rec4884 *util_b_8C6F4884;
 extern char D_8C07B276[];        /* "\x81\x40\x81\x40\x81H\x81H\x81H\x81\x40\x81\x40" (fullwidth "  ???  ") */
 extern char D_8C07B285[];        /* 13 rows of 5 bytes */
@@ -254,11 +272,58 @@ char util_0745ce(int i, int j)
 {
     return D_8C07B285[i * 5 + j - 12];
 }
-void util_0745f8(void) { } /* STUB 0x8C0745F8 104 bytes */
-void util_074660(void) { } /* STUB 0x8C074660 116 bytes */
-void util_0746d4(void) { } /* STUB 0x8C0746D4 52 bytes */
-void util_074708(void) { } /* STUB 0x8C074708 48 bytes */
-void util_074738(void) { } /* STUB 0x8C074738 48 bytes */
+int util_0745f8(int *a)
+{
+    int i;
+    int sum;
+
+    sum = 0;
+    for (i = 0; i < 12; i++) {
+        sum += a[i];
+    }
+    for (i = 0; i < 13; i++) {
+        if (D_8C07B2C8[i] > sum) {
+            break;
+        }
+    }
+    return i;
+}
+void util_074660(SortEnt *ent, int j)
+{
+    int i;
+    Rec4884 *p;
+
+    p = util_b_8C6F4884;
+    for (i = 0; i < 66; i++) {
+        ent[i].idx = i;
+        ent[i].val = p->f4e[j];
+        p++;
+    }
+    util_073b74(0, 66, ent);
+}
+int util_0746d4(int i)
+{
+    int v = battle_b_8C6F4880[i].f55;
+
+    if (v < 0) {
+        v = 0;
+    }
+    return v + 79;
+}
+short util_074708(int i, int j)
+{
+    return battle_b_8C6F4880[i].f4a[j];
+}
+/* NEAR 3: original keeps p in r0 and loads j into r3 for mov.b @(r0,r3); ours reloads p
+ * (tried *(p + j), int return, assignment inside the index) */
+char util_074738(int i, int j)
+{
+    int unused;
+    char *p;
+
+    p = battle_b_8C6F4880[i].f52;
+    return p[j];
+}
 void func_8c074768(void) { } /* STUB 0x8C074768 538 bytes */
 void func_8c074982(void) { } /* STUB 0x8C074982 32 bytes */
 void util_0749a2(void) { } /* STUB 0x8C0749A2 24 bytes */
