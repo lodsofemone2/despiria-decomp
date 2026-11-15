@@ -2276,6 +2276,8 @@ void battle_03bbd0(BattleUnit *t, s16 category, s16 kind);
 void battle_0373b4(BattleUnit *t, BattleUnit *caster, AbilDef *ab);
 s32 battle_rand_percent(s32 lo, s32 hi);
 void battle_gauge_anim(f32 *g, s16 v, s16 max, int a, int b);
+s16 battle_0348a0(BattleUnit *u);
+void battle_0387a8(BattleUnit *u);
 
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
@@ -2668,7 +2670,7 @@ void battle_036058(BattleUnit *caster, AbilDef *ab)
 void battle_0373b4(BattleUnit *t, BattleUnit *caster, AbilDef *ab) { } /* STUB 0x8C0373B4 910 bytes */
 void battle_037742(void) { } /* STUB 0x8C037742 394 bytes */
 void battle_status_effects_update(BattleUnit *u) { } /* STUB 0x8C0378CC 3804 bytes */
-void battle_0387a8(void) { } /* STUB 0x8C0387A8 140 bytes */
+void battle_0387a8(BattleUnit *u) { } /* STUB 0x8C0387A8 140 bytes */
 void battle_038834(void) { } /* STUB 0x8C038834 280 bytes */
 void battle_03894c(void) { } /* STUB 0x8C03894C 88 bytes */
 void battle_0389a4(void) { } /* STUB 0x8C0389A4 568 bytes */
