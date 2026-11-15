@@ -84,11 +84,6 @@ typedef struct SysTexRef {
     int *dst;                   /* 0x08 */
 } SysTexRef;
 
-/* texture memory list entry as the game indexes it: 20 bytes (R10.1 NJS_TEXMEMLIST is 68) */
-typedef struct TexMemEnt {
-    int globalIndex;            /* 0x00 */
-    int f_04[4];
-} TexMemEnt;
 
 extern int D_8C08B9EC[];
 extern int D_8C0C496C[];
@@ -96,7 +91,7 @@ extern SysTexRef D_8C08BA60[];
 extern int D_8C0C493C[12];
 extern int B_8C6F4898;
 extern int B_8C6F489C;
-extern TexMemEnt *D_8C16B5FC;
+extern NJS_TEXMEMLIST *D_8C16B5FC;
 extern Uint32 D_8C16B600;
 
 int movie_072db8(int v);
@@ -614,9 +609,12 @@ char *sys_0660c8(char *p)
     p += *(int *)p + 4;
     return p;
 }
+/* NEAR 15 (2 in substance): the original starts the loop body with an empty pool-dump point
+ * (`bra 0x8C066112; nop`), like open problem 2; tried `;`, `{}`, `if (1)`, do-while(0),
+ * `continue` forms and `&&`. */
 void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
 {
-    TexMemEnt *t;
+    NJS_TEXMEMLIST *t;
     int found;
     unsigned int i;
 
@@ -630,8 +628,8 @@ void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
     }
     t = &D_8C16B5FC[found];
     t->globalIndex = gidx;
-    njGetTexSurface((NJS_TEXMEMLIST *)t, surface);
-    njSetTextureParam((NJS_TEXMEMLIST *)t);
+    njGetTexSurface(t, surface);
+    njSetTextureParam(t);
 }
 void tex_upload_from_file(void *buf, int type, int a, int b) { } /* STUB 0x8C066188 508 bytes */
 s32 afs_find_by_name(s32 p0) { return 0; } /* STUB 0x8C066384 246 bytes */
