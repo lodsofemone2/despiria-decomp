@@ -354,11 +354,65 @@ int gamedata_04bb46(GdSortEnt *list, int n)
     }
     return ret;
 }
-void gamedata_04bd34(int slot, int id) { } /* STUB 0x8C04BD34 44 bytes */
-void gamedata_04bd60(void) { } /* STUB 0x8C04BD60 74 bytes */
-void func_8c04bdaa(void) { } /* STUB 0x8C04BDAA 90 bytes */
-int gamedata_04be04(int id) { return 0; } /* STUB 0x8C04BE04 106 bytes */
-void gamedata_04be6e(void) { } /* STUB 0x8C04BE6E 72 bytes */
+void gamedata_04bd34(int slot, int id)
+{
+    gamedata_04b7fa(slot, id, util_b_8C6F4884[id].eq);
+}
+void gamedata_04bd60(int slot, int id, int *src)
+{
+    int i;
+    short eq[12];
+
+    for (i = 0; i < 12; i++) {
+        eq[i] = src[i];
+    }
+    gamedata_04b7fa(slot, id, eq);
+}
+void func_8c04bdaa(int *list)
+{
+    int i;
+    int k;
+
+    for (i = 0; i < 6; i++) {
+        if ((k = *list) >= 0) {
+            B_8C2EDFB0.party[i] = gamedata_04be04(k);
+        } else {
+            B_8C2EDFB0.party[i] = -1;
+        }
+        list++;
+    }
+}
+int gamedata_04be04(int id)
+{
+    GdChar *p;
+    int i;
+    int free;
+
+    p = B_8C2EDFB0.chars;
+    free = -1;
+    for (i = 0; i < 66; i++) {
+        if (B_8C2EDFB0.chars[i].id == id) {
+            return i;
+        }
+        if (free < 0) {
+            if (B_8C2EDFB0.chars[i].id < 0) {
+                free = i;
+            }
+        }
+    }
+    return free;
+}
+int gamedata_04be6e(int id)
+{
+    int i;
+
+    for (i = 0; i < 66; i++) {
+        if (B_8C2EDFB0.chars[i].id == id) {
+            return 1;
+        }
+    }
+    return 0;
+}
 int gamedata_04beb6(int id)
 {
     GameData *t;
