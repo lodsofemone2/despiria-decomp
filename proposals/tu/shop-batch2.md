@@ -19,3 +19,28 @@
   it is only EQUIV (pool alignment).
 * Until the split lands, nothing of this TU can be linked (the linkable prefix starts at the
   optimised head).
+
+## objdraw_04e0b0: the file starts at least one function earlier, at func_8c04e050
+
+* `objdraw_04e0b0` is NEAR 14 as the TU head (r2/r3 swapped from its first statement). With the
+  real C of its predecessor `func_8c04e050` (0x8C04E050, today the last function of
+  gamedata_04b4b4) as `--prefix`, it MATCHes:
+
+      void func_8c04e050(float a, float b, float c, float d)
+      { D_8C08B264 = c / 640.0f; D_8C08B268 = d / 480.0f; D_8C08B270 = a; D_8C08B274 = b; }
+
+  Stand-ins (`void f(void) {}`, `int f(int *a) { return a[1]; }`) do not (NEAR 23 / 14).
+  func_8c04e050 also writes D_8C08B264..D_8C08B274, the neighbours of objdraw's D_8C08B27C..
+  D_8C08B2A0. Proposal: move the join gamedata_04b4b4 | objdraw_04e0b0 to before func_8c04e050
+  (whether it starts even earlier was not tested).
+
+## objdraw_04e0b0: the shop file starts at objdraw_04e800 (0x8C04E800), not at shop_create
+
+* `objdraw_04e800` stores its 4 args to g_shop_work->0x90C..0x918 and is called only by shop
+  functions (Ghidra: shop_create, shop_load, shop_050154 ... shop_050d0c).
+* A file that starts at objdraw_04e800 (objdraw_04e0b0..objdraw_04e104 removed) gives
+  objdraw_04e800, shop_create, shop_04e99a, shop_04e9e4 all MATCH; with the
+  objdraw_04e104 stub in front, objdraw_04e800 is NEAR 13 (register choice).
+* Proposal: TU `objdraw_04e0b0` (or rather objdraw from func_8c04e050) ends after
+  objdraw_04e104 (join 0x8C04E800 is `cut ok`); new TU `shop` from 0x8C04E800 to 0x8C050EC4;
+  objdraw_04e800 could be renamed shop_04e800.
