@@ -2222,10 +2222,27 @@ Task *sprite_create_child(int type, int frame, float x, float y, float z, Task *
     sys_071a9c(t, parent);
     return t;
 }
-void sprite_create_a(u32 p0, s32 p1, s32 p2) { } /* STUB 0x8C016810 62 bytes */
-void sprite_create_child_a(u32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C01684E 70 bytes */
-void sprite_create_b(u32 p0, u32 p1, u32 p2, s32 p3) { } /* STUB 0x8C016894 90 bytes */
-void sprite_create_c(u32 p0, s32 p1) { } /* STUB 0x8C0168EE 714 bytes */
+Task *sprite_create_a(int type, int frame, float x, float y, float z)
+{
+    return sprite_create_ex(type, frame, x, y, z, 1.0f, 1.0f, 1.0f);
+}
+
+Task *sprite_create_child_a(int type, int frame, float x, float y, float z, Task *parent)
+{
+    return sprite_create_child(type, frame, x, y, z, parent, 1.0f, 1.0f);
+}
+
+Task *sprite_create_b(int frame, float x, float y, float z, float a, float sx, float sy)
+{
+    int unused[2];
+
+    return sprite_create_ex(6, frame, x, y, z, a, sx, sy);
+}
+
+Task *sprite_create_c(int frame, float x, float y, float z)
+{
+    return sprite_create_ex(6, frame, x, y, z, 1.0f, 1.0f, 1.0f);
+}
 void sprite_01692a(void) { } /* STUB 0x8C01692A 160 bytes */
 void sprite_0169ca(void) { } /* STUB 0x8C0169CA 200 bytes */
 void sprite_016a92(void) { } /* STUB 0x8C016A92 206 bytes */
