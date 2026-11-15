@@ -28,12 +28,11 @@ extern int B_8C6F4864;
 void util_073a2a(void);
 int util_073a3c(void);
 
-/* NEAR 13: r1/r5 swapped (state base vs size); tried a do-while pointer loop, size as the
- * reassigned 2nd parameter, a state pointer local, -speed (worse) */
+/* `register int size` puts size in r5 (the original's; plain int gives r1/r5 swapped). */
 void util_073e6c(int *src, int unused, u8 *dst, int limit)
 {
     int i;
-    int size;
+    register int size;
 
     for (i = 0; i < N; i++) {
         B_8C6F3840[i] = 0;
