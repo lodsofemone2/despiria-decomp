@@ -94,7 +94,7 @@ void print_text_desc(char *text, TextDesc *desc);
 
 float dennou_05824e(void);
 void saveload_05ef9a(int x, int y, int slot);
-float nj_sin(int angle);
+void menu_059518(SlRect *rect, int n, int color, float alpha);
 void draw_sprite_rect(SlRect *rect, float z, int color);
 void saveload_05ea6c(Task *task, TaskFunc next);
 void saveload_05eab8(Task *task);
@@ -261,7 +261,38 @@ void saveload_05ed9e(int x, int y, int drive)
     desc.color = color;
     print_text_desc(D_8C08B8EC[drive], &desc);
 }
-void saveload_05ee1c(void) { } /* STUB 0x8C05EE1C 382 bytes */
+void saveload_05ee1c(int x, int y, int w, int h, int page)
+{
+    int i;
+    int idx;
+    SlRect unused;
+    SlRect frame;
+    float fade;
+    SlRect rect;
+    int color;
+
+    fade = dennou_05824e();
+    frame.x0 = x - 4;
+    frame.y0 = y - 4;
+    frame.x1 = w + 8;
+    frame.y1 = h + 8;
+    menu_059518(&frame, 2, 0xC0020202, fade);
+    if (fade != 1.0f) {
+        return;
+    }
+    for (i = 0; i < 2; i++) {
+        idx = page * 2 + i;
+        saveload_05ed9e(x, i * 24 + y, idx);
+        if (idx == saveload_05ed04()) {
+            rect.x0 = x;
+            rect.y0 = i * 24 + y;
+            rect.x1 = x + 120;
+            rect.y1 = (i + 1) * 24 + y;
+            color = ((int)(njCos((int)(B_8C555CE8 * 12 * 65536.0f / 360.0f)) * 64.0f) + 191) << 24 | 0x00FF5050;
+            draw_sprite_rect(&rect, -20.0f, color);
+        }
+    }
+}
 void saveload_05ef9a(int x, int y, int slot) { } /* STUB 0x8C05EF9A 1226 bytes */
 void saveload_05f464(int px, int py)
 {
@@ -289,7 +320,7 @@ void saveload_05f464(int px, int py)
     rect.y0 = y;
     rect.x1 = x + w;
     rect.y1 = y + h;
-    color = ((int)(nj_sin((int)(B_8C555CE8 * 6 * 65536.0f / 360.0f)) * 64.0f) + 191) << 24 | 0x00FF5050;
+    color = ((int)(njCos((int)(B_8C555CE8 * 6 * 65536.0f / 360.0f)) * 64.0f) + 191) << 24 | 0x00FF5050;
     draw_sprite_rect(&rect, -30.0f, color);
 }
 void saveload_draw_header(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C05F5E0 444 bytes */
