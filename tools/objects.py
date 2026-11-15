@@ -7,18 +7,28 @@ Inputs : asm/game_functions.tsv   (tools/split.py: name, module, start, end, sym
          config/c_functions.txt   hand-asm slot: functions assembled from src/<module>/<fn>.s
                                   instead of asm/ (tools/cpath_roundtrip.sh)
 Modes  : mk  -> build/objects.mk     GAME_OBJS / GAME_ASM_OBJS / GAME_SRC_OBJS / GAME_TU_OBJS
+                                     (prerequisites: an islands TU needs its object AND the asm
+                                     objects of all its functions)
          ld  -> build/game_text.ld   one output section per asm function, one per linked TU
-                                     (+ its string/const data at their original addresses),
-                                     ASSERTs, and the symbol aliases between C and asm names
+                                     prefix or islands run (+ its string/const data at their
+                                     original addresses), ASSERTs, and the symbol aliases between
+                                     C and asm names; also build/game_link.rsp (the objects ld
+                                     links) and build/game_link.json (what comes from C)
+         verify <bin>                after the link: every function linked from C must be
+                                     byte-identical to the original (names the function if not;
+                                     the sha1 check stays the final judge)
 
-A linked TU's object (build/src/<module>/<tu>.o, compiled by `tools/tu.py cc`) replaces the asm
-objects of the functions it covers. Its .text is placed at the TU's start; every covered
+An islands TU (/* link: islands */, tools/islands.py) contributes one section per run of MATCH
+functions, placed at the run's original address with ASSERTs on its end and on every function
+symbol; its other functions take their asm objects. A prefix-linked TU's object
+(build/src/<module>/<tu>.o, compiled by `tools/tu.py cc`) replaces the asm objects of the
+functions it covers. Its .text is placed at the TU's start; every covered
 function must land on its original address and the section must end exactly where the next
 function starts (ASSERTs). SHC names a C function `_name`: the asm side keeps calling `name`, so
 the script defines `name = _name;` for each C function and `_X = X;` for every symbol the C
 object imports (X from symbols.txt, aliases resolved to the primary name).
 """
-import argparse, os, re, subprocess, sys
+import argparse, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tu as T  # noqa: E402
@@ -66,6 +76,89 @@ def linked(funcs):
         for f in part:
             out[f] = (tu, obj, part)
     return out
+
+
+def islands_map():
+    """{function: tu row} for the functions of every islands TU."""
+    out = {}
+    for tu, path in T.islands_tus(T.TUs()):
+        for f in tu['functions']:
+            out[f] = tu
+    return out
+
+
+def load_manifest(tu):
+    import islands
+    obj = T.object_path(tu)
+    mp = islands.manifest_path(obj)
+    if not os.path.exists(mp) or os.path.getmtime(mp) < os.path.getmtime(obj):
+        sys.exit('%s: manifest %s missing or older than the object (rebuild it: rm %s; make)' % (obj, mp, obj))
+    return json.load(open(mp))
+
+
+def islands_lines(tu, man, syms, cdefined):
+    """TU-level linker script lines of an islands TU: data sections, aliases for the symbols the
+    carved object imports, and a check that runs + islands partition the TU."""
+    obj = T.object_path(tu)
+    elf = T.Elf(obj)
+    fns = tu['functions']
+    covered = [f for r in man['runs'] for f in r['functions']]
+    if covered != man['c_functions'] or any(man['verdicts'][f][0] != 'MATCH' for f in covered):
+        sys.exit('%s: manifest runs disagree with its verdicts' % obj)
+    L = ['    /* TU %s: islands, %d/%d functions from C in %d runs */' % (tu['tu'], len(covered), len(fns),
+                                                                      len(man['runs']))]
+    secs = {s['name'] for i, s in elf.data_sections()}
+    for d in man['data']:
+        if d['section'] not in secs:
+            sys.exit('%s: no section %s' % (obj, d['section']))
+        L.append('    %s.tu_%s 0x%08X : { %s(%s) }' % (d['section'], tu['tu'], d['addr'], obj, d['section']))
+    for u in elf.undefined():
+        if not u.startswith('_') or u[1:] in cdefined:
+            continue
+        x = u[1:]
+        if x not in syms.addr:
+            sys.exit('%s: undefined symbol %s (no %s in symbols.txt)' % (obj, u, x))
+        L.append('    %s = %s;' % (u, syms.primary[x]))
+    return L
+
+
+def run_lines(tu, run, syms):
+    obj = T.object_path(tu)
+    sec = run['section']
+    fns = tu['functions']
+    last = run['functions'][-1] == fns[-1]
+    endx = ('ALIGN(ADDR(%s) + SIZEOF(%s), 4)' if last else 'ADDR(%s) + SIZEOF(%s)') % (sec, sec)
+    L = ['    %s 0x%08X : { %s(%s) }' % (sec, run['start'], obj, sec),
+         '    ASSERT(%s == 0x%08X, "TU %s: C run %s..%s does not end at 0x%08X")' % (
+             endx, run['end'], tu['tu'], run['functions'][0], run['functions'][-1], run['end'])]
+    for f in run['functions']:
+        L.append('    ASSERT(_%s == 0x%08X, "%s is not at its original address")' % (f, syms.addr[f], f))
+        L.append('    %s = _%s;' % (f, f))
+    return L
+
+
+def verify(binary, manifest):
+    """Compare every function linked from C with the original bytes."""
+    rom = T.rom()
+    out = open(binary, 'rb').read()
+    man = json.load(open(manifest))
+    syms = T.Symbols()
+    bad = []
+    for f, tu in man['c_functions']:
+        s, e = syms.extent(f)
+        a, b = s - T.BASE, e - T.BASE
+        if out[a:b] != rom[a:b]:
+            k = next(i for i in range(b - a) if out[a + i] != rom[a + i])
+            n = sum(1 for i in range(b - a) if out[a + i] != rom[a + i])
+            bad.append('%s (TU %s, linked from C as MATCH): %d bytes differ from the original, first at 0x%08X'
+                       % (f, tu, n, s + k))
+    if bad:
+        print('ERROR: functions linked from C are not byte-identical after the link:', file=sys.stderr)
+        for l in bad:
+            print('  ' + l, file=sys.stderr)
+        sys.exit(1)
+    print('verify: %d functions linked from C are byte-identical (%d TUs)' % (
+        len(man['c_functions']), len(man['tus'])))
 
 
 def obj_of(n, m, cset, lmap):
@@ -156,32 +249,40 @@ def tu_lines(tu, obj, part, syms, cdefined):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('mode', choices=('mk', 'ld'))
+    ap.add_argument('mode', choices=('mk', 'ld', 'verify'))
     ap.add_argument('out')
     ap.add_argument('--tsv', default='asm/game_functions.tsv')
     ap.add_argument('--cfuncs', default='config/c_functions.txt')
     ap.add_argument('--objdump', default='sh-elf-objdump')
+    ap.add_argument('--manifest', default='build/game_link.json')
     a = ap.parse_args()
+    if a.mode == 'verify':
+        return verify(a.out, a.manifest)
     funcs = read_tsv(a.tsv)
     cset = read_cfuncs(a.cfuncs, funcs)
     lmap = linked(funcs)
+    imap = islands_map()
     L = []
     if a.mode == 'mk':
         L.append('# generated by tools/objects.py -- do not edit')
         objs = []
         for n, m, s, e, o in funcs:
-            ob = obj_of(n, m, cset, lmap)
-            if ob not in objs:
-                objs.append(ob)
+            obs = [obj_of(n, m, cset, lmap)]
+            if n in imap:       # islands: the TU object + every asm object (ld links what it needs)
+                obs = [T.object_path(imap[n]), obj_of(n, m, cset, {})]
+            for ob in obs:
+                if ob not in objs:
+                    objs.append(ob)
         L.append('GAME_OBJS := \\')
         L += ['\t%s \\' % ob for ob in objs]
         L.append('')
-        tuobjs = sorted({v[1] for v in lmap.values()})
+        tuobjs = sorted({v[1] for v in lmap.values()} | {T.object_path(t) for t in imap.values()})
         L.append('GAME_TU_OBJS := %s' % ' '.join(tuobjs))
         L.append('GAME_ASM_OBJS := $(filter build/asm/%,$(GAME_OBJS))')
         L.append('GAME_SRC_OBJS := $(filter-out $(GAME_TU_OBJS),$(filter build/src/%,$(GAME_OBJS)))')
         for ob in tuobjs:
-            L.append('%s: %s $(wildcard include/*.h) tools/tu.py' % (ob, ob.replace('build/', '', 1)[:-2] + '.c'))
+            L.append('%s: %s $(wildcard include/*.h) tools/tu.py tools/islands.py tools/match.py symbols.txt'
+                     % (ob, ob.replace('build/', '', 1)[:-2] + '.c'))
         # objdiff (make objdiff): per TU, target = the asm objects of its functions (ld -r),
         # base = the whole TU file compiled with its stubs (when the file exists)
         tus = T.TUs()
@@ -204,16 +305,41 @@ def main():
     else:
         syms = T.Symbols()
         cdefined = set(lmap)
+        mans = {}
+        for tu in {t['tu']: t for t in imap.values()}.values():
+            mans[tu['tu']] = load_manifest(tu)
+            cdefined |= set(mans[tu['tu']]['c_functions'])
         L.append('/* generated by tools/objects.py -- game code placement: asm functions + linked TUs */')
-        done = set()
+        done, used = set(), []
+        cfuncs, tumode = [], {}
         for n, m, s, e, o in funcs:
             if n in lmap:
                 tu, obj, part = lmap[n]
                 if obj not in done:
-                    done.add(obj)
+                    done.add(obj); used.append(obj)
                     L += tu_lines(tu, obj, part, syms, cdefined)
+                    tumode[tu['tu']] = 'whole' if len(part) == len(tu['functions']) else 'prefix'
+                cfuncs.append([n, tu['tu']])
                 continue
-            obj = obj_of(n, m, cset, lmap)
+            if n in imap:
+                tu = imap[n]
+                man = mans[tu['tu']]
+                obj = T.object_path(tu)
+                if obj not in done:
+                    done.add(obj)
+                    if man['runs']:
+                        used.append(obj)
+                    L += islands_lines(tu, man, syms, cdefined)
+                    tumode[tu['tu']] = 'whole' if len(man['c_functions']) == len(tu['functions']) else 'islands'
+                run = next((r for r in man['runs'] if r['functions'][0] == n), None)
+                if run:
+                    L += run_lines(tu, run, syms)
+                if n in man['c_functions']:
+                    cfuncs.append([n, tu['tu']])
+                    continue
+            obj = obj_of(n, m, cset, lmap)     # islands: the asm object (or hand-asm slot)
+            if obj not in used:
+                used.append(obj)
             if n in cset:
                 sec, o = symoff_from_object(a.objdump, obj, n)
             else:
@@ -223,6 +349,12 @@ def main():
     os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
     with open(a.out, 'w') as fh:
         fh.write('\n'.join(L) + '\n')
+    if a.mode == 'ld':
+        d = os.path.dirname(a.out) or '.'
+        with open(os.path.join(d, 'game_link.rsp'), 'w') as fh:
+            fh.write('\n'.join(used) + '\n')
+        with open(os.path.join(d, 'game_link.json'), 'w') as fh:
+            json.dump({'tus': tumode, 'c_functions': cfuncs}, fh, indent=0)
 
 
 if __name__ == '__main__':

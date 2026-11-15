@@ -13,12 +13,16 @@ Compiler flags: SHC_FLAGS (docs/compiler.md) for every TU; a file that was built
 so with a directive comment `/* shc: -optimize=1 */` (file_flags, shc_flags).
 
 Linking (docs/WORKFLOW.md): a directive comment in the file,
+    /* link: islands */        every function that MATCHes in the whole file is linked from C, the
+                               others ("islands") from their asm objects (tools/islands.py); the
+                               normal directive: no matching prefix needed, stubs allowed
     /* link: all */            the whole TU (no stubs left)
     /* link: <function> */     the TU's prefix up to and including <function>
-makes `make` compile the file truncated after that function and link the object in place of the
-asm objects of those functions. A prefix may only end where config/tu_joins.csv says cut=ok (no
-literal pool or bsr reaches from the prefix into the rest), so the truncated file compiles to
-the original bytes. Every function of the prefix must MATCH (tools/match.py).
+`islands` compiles the whole file and links the MATCH runs at their original addresses. The
+prefix forms make `make` compile the file truncated after that function and link the object in
+place of the asm objects of those functions. A prefix may only end where config/tu_joins.csv says
+cut=ok (no literal pool or bsr reaches from the prefix into the rest), so the truncated file
+compiles to the original bytes. Every function of the prefix must MATCH (tools/match.py).
 
 CLI:
   tools/tu.py cc <src.c> <out.o>     compile for linking (honours the link directive)
@@ -29,8 +33,9 @@ CLI:
                                      TU files when no name is given
   tools/tu.py info <tu|function>     TU of a function, its functions and cut points
   tools/tu.py linked                 TUs linked from C (link directives) and their extent
+                                     (islands TUs: from the last `make`)
 """
-import csv, glob, os, re, struct, subprocess, sys, tempfile, time
+import csv, glob, json, os, re, struct, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 0x8C010000
@@ -256,6 +261,9 @@ def definitions(text):
     return out
 
 
+ISLANDS = 'islands'
+
+
 def link_directive(text):
     m = LINK_RE.search(text)
     return m.group(1) if m else None
@@ -267,6 +275,8 @@ def linked_part(tu, text, tus):
     d = link_directive(text)
     if not d:
         return None, 'no link directive'
+    if d == ISLANDS:
+        return None, ISLANDS
     fns = tu['functions']
     defs = definitions(text)
     names = [x[0] for x in defs]
@@ -574,6 +584,21 @@ def linked_tus(tus):
     return out
 
 
+def islands_tus(tus):
+    """[(tu row, source path)] for every TU file with /* link: islands */."""
+    out = []
+    for path in sorted(glob.glob(os.path.join(ROOT, 'src', '*', '*.c'))):
+        tu = tus.by_name.get(os.path.splitext(os.path.basename(path))[0])
+        if tu is not None and link_directive(open(path, encoding='latin-1').read()) == ISLANDS:
+            out.append((tu, path))
+    return out
+
+
+def object_path(tu):
+    """The object `make` links for a TU file (relative to ROOT)."""
+    return 'build/src/%s/%s.o' % (tu['module'], tu['tu'])
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -585,6 +610,22 @@ def main():
         if tu is None:
             sys.exit('%s: not a TU file (name must be a tu of config/tu.csv)' % src)
         whole = '--whole' in sys.argv
+        src_text = open(src, encoding='latin-1').read()
+        if not whole and link_directive(src_text) == ISLANDS:
+            import islands
+            with tempfile.TemporaryDirectory() as wd:
+                try:
+                    elf, _, diag = compile_text(src_text, wd, tu['tu'])
+                    man = islands.carve(tu, src_text, src, elf.path, out)
+                except CompileError as e:
+                    sys.exit('%s: SHC failed\n%s' % (src, e))
+                except islands.IslandError as e:
+                    sys.exit(str(e))
+            n = len(man['c_functions'])
+            print('CC %s -> %s (islands: %d/%d functions from C in %d runs%s)' % (
+                os.path.relpath(src, ROOT), out, n, len(tu['functions']), len(man['runs']),
+                (', FORCED %s' % ','.join(man['forced'])) if man['forced'] else ''))
+            return
         try:
             if whole:       # objdiff base: the whole file, stubs included
                 text = open(src, encoding='latin-1').read()
@@ -648,6 +689,16 @@ def main():
                                                              len(tu['functions']), part[-1]))
         except ValueError as e:
             sys.exit(str(e))
+        import islands
+        for tu, path in islands_tus(tus):
+            mp = islands.manifest_path(os.path.join(ROOT, object_path(tu)))
+            if os.path.exists(mp):
+                man = json.load(open(mp))
+                print('%s  %s  %d/%d functions from C (islands, %d runs)' % (
+                    tu['tu'], os.path.relpath(path, ROOT), len(man['c_functions']), len(tu['functions']),
+                    len(man['runs'])))
+            else:
+                print('%s  %s  islands (not built yet: make)' % (tu['tu'], os.path.relpath(path, ROOT)))
     else:
         sys.exit(__doc__)
 

@@ -117,7 +117,9 @@ def layout_free(rd16, rd32, start, length, symname):
 class Unit:
     """One compiled TU file, placed and relocated."""
 
-    def __init__(self, tu, src, syms, prefix=None, listing=False, text=None):
+    def __init__(self, tu, src, syms, prefix=None, listing=False, text=None, elf=None):
+        """elf: an already compiled object of `text` (tools/islands.py judges the object `make`
+        links instead of compiling the file a second time)."""
         self.tu, self.src, self.syms = tu, src, syms
         if text is None:
             text = open(src, encoding='latin-1').read()
@@ -125,8 +127,11 @@ class Unit:
             text = prefix + '\n' + text
         self.defs = {d[0]: d for d in T.definitions(text)}
         self.order = [d[0] for d in T.definitions(text)]
-        with tempfile.TemporaryDirectory() as wd:
-            self.elf, self.listing, self.diag = T.compile_text(text, wd, tu['tu'], listing)
+        if elf is None:
+            with tempfile.TemporaryDirectory() as wd:
+                self.elf, self.listing, self.diag = T.compile_text(text, wd, tu['tu'], listing)
+        else:
+            self.elf, self.listing, self.diag = elf, None, ''
         elf = self.elf
         ti, ts = elf.section('.text')
         if ts is None:
@@ -145,6 +150,7 @@ class Unit:
         for i, s in elf.data_sections():
             dplace[i] = T.place_data(elf, i, s, syms)
         self.verify_data(elf, ti, dplace, syms)
+        self.dplace = dplace
         for off, typ, sym, addend in elf.relocs(ti):
             if typ != 1:  # R_SH_DIR32
                 self.unresolved.append('reloc type %d at +%X' % (typ, off))
@@ -360,6 +366,7 @@ def run_tu(tu, names, syms, tus, rom, a, want_diff):
         # function (tools/tu.py cc), and SHC then dumps the pending pools at that file end, so an
         # EQUIV in the whole file can be a MATCH as a prefix (e.g. a function whose pool the whole
         # file defers into a stub after it)
+        upgraded = []
         for k, n, part in prefix_candidates(tu, unit, res, tus, link):
             text = open(src, encoding='latin-1').read()
             end = unit_def_end(text, n)
@@ -372,14 +379,21 @@ def run_tu(tu, names, syms, tus, rom, a, want_diff):
                 for f in part:
                     if res[f][0] != 'MATCH':
                         res[f] = ('MATCH', 0)
+                        upgraded.append(f)
                         if not a.quiet:
                             print('%-32s MATCH  (as the linked prefix through %s; EQUIV in the whole file)' % (f, n))
                 link = 'all' if k == len(fns) - 1 else n
                 break
         c = collections.Counter(v for v, k in res.values())
+        # /* link: islands */ links every function that MATCHes in the whole file (tools/islands.py);
+        # a prefix directive is only worth it when a function MATCHes as a cut prefix alone
+        nwhole = sum(1 for f in fns if res[f][0] == 'MATCH') - sum(1 for f in fns if f in upgraded)
+        hint = '/* link: islands */ (%d MATCH from C)' % nwhole if nwhole else 'nothing yet'
+        if link and (link == 'all' or upgraded):
+            hint = '/* link: %s */' % link + (' (%d MATCH only as this prefix)' % len(upgraded) if upgraded else '')
         print('== %s: %d functions: %s; linkable: %s' % (
             tu['tu'], len(fns), ', '.join('%d %s' % (c[k], k) for k in ('MATCH', 'EQUIV', 'NEAR', 'STUB', 'MISSING', 'FAIL') if c[k]),
-            ('/* link: %s */' % link) if link else 'nothing yet'))
+            hint))
     if unit.unresolved and not a.quiet:
         print('  unresolved relocations: %s' % ', '.join(unit.unresolved[:8]))
     if a.asm and unit.listing:

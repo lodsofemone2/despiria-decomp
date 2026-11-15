@@ -4,10 +4,12 @@
   matched  tools/match.py says MATCH for the function in its TU file (TU context, see
            tools/match.py); results are cached in build/progress_cache.json per TU file
            (key: the file, the headers and the tools that judge it)
-  linked   the function is covered by a /* link: ... */ directive, i.e. `make` builds it from
-           C and the sha1 check proves it byte-identical
-  waiting  matched but not linked: behind its TU's first non-MATCH function (the blocker, named
-           per TU and in the blocker queue), or before it with no directive / cut point yet
+  linked   the function's bytes come from C in the final link: build/game_link.json, written by
+           `make` (tools/objects.py ld): MATCH functions of /* link: islands */ TUs plus the
+           functions of prefix / all directives; the sha1 check and `objects.py verify` prove them
+           byte-identical. Without a build: the prefix directives only (a note says so)
+  waiting  matched but not linked, with the reason per TU (no directive, prefix directive,
+           MATCH only as a cut prefix, build older than the source)
 
   python3 tools/progress.py [--json] [--no-match]
 """
@@ -72,9 +74,23 @@ def main():
         for k, res in results.items():
             matched |= {f for f, v in res.items() if v[0] == 'MATCH'}
     try:
-        linked = {f for tu, p, part, _ in T.linked_tus(tus) for f in part}
+        prefix = {tu['tu']: part for tu, p, part, _ in T.linked_tus(tus)}
     except ValueError as e:
         sys.exit(str(e))
+    isl = {tu['tu'] for tu, p in T.islands_tus(tus)}
+    lj = os.path.join(ROOT, 'build', 'game_link.json')
+    note = None
+    if os.path.exists(lj):
+        man = json.load(open(lj))
+        linked = {f for f, t in man['c_functions']}
+        newer = [os.path.basename(p) for p in glob.glob(os.path.join(ROOT, 'src', '*', '*.c'))
+                 if os.path.getmtime(p) > os.path.getmtime(lj)]
+        if newer:
+            note = 'linked = the last make; %d TU files changed since (%s): run make' % (
+                len(newer), ', '.join(sorted(newer)[:4]) + (' ...' if len(newer) > 4 else ''))
+    else:
+        linked = {f for part in prefix.values() for f in part}
+        note = 'no build/game_link.json: linked counts prefix directives only; run make'
     size = {n: e - s for n, m, s, e, o in funcs}
     tot = collections.defaultdict(lambda: [0] * 8)   # funcs, bytes, matched f/b, linked f/b, waiting f/b
     for n, m, s, e, o in funcs:
@@ -87,8 +103,9 @@ def main():
                 t[4] += 1; t[5] += e - s
             if n in matched and n not in linked:
                 t[6] += 1; t[7] += e - s
-    # per TU: the first non-MATCH function blocks every matched function after it
-    rows, queue, whole = [], [], []
+    # per TU: how it is linked and why matched functions are not
+    rows, queue, modes = [], [], collections.Counter()
+    whole = []
     for k in sorted(results):
         tu = tus.by_name[k]
         fns = tu['functions']
@@ -96,32 +113,31 @@ def main():
         nl = sum(1 for f in fns if f in linked)
         nm = sum(1 for f in fns if res.get(f, ['?'])[0] == 'MATCH')
         wait = [f for f in fns if res.get(f, ['?'])[0] == 'MATCH' and f not in linked]
-        if nl == len(fns):
+        mode = 'whole' if nl == len(fns) else 'islands' if k in isl else 'prefix' if k in prefix else 'none'
+        modes[mode] += 1
+        if mode == 'whole':
             whole.append(k)
             continue
-        first = next((f for f in fns if res.get(f, ['?'])[0] != 'MATCH'), None)
-        if first is None:
-            why = '-; everything MATCHes: add /* link: all */'
-            blocked = []
+        if mode == 'islands':
+            why = 'islands: %d asm' % (len(fns) - nl)
+            if wait:
+                why += '; waiting: not MATCH in the whole file (MATCH only as a cut prefix) or build stale'
+        elif mode == 'prefix':
+            why = 'prefix through %s' % prefix[k][-1]
+            if wait:
+                why += '; use /* link: islands */'
         else:
-            v = res.get(first, ['?', 0])
-            why = '%s %s%s' % (first, v[0], (' %d' % v[1]) if v[0] == 'NEAR' else '')
-            i = fns.index(first)
-            blocked = [f for f in wait if fns.index(f) > i]
-            cut = [f for f in fns[:i] if tus.cut.get(f)]
-            linkable = cut[-1] if cut else None
-            if linkable and fns.index(linkable) + 1 > nl:
-                why += '; /* link: %s */ possible' % linkable
-            elif i and not cut and i > nl:
-                why += '; no cut point before it'
-            queue.append((sum(size.get(f, 0) for f in blocked), len(blocked), first, why.split(';')[0], k))
+            why = 'no link directive' + ('; add /* link: islands */' if nm else '')
+        if wait:
+            queue.append((sum(size.get(f, 0) for f in wait), len(wait), k, why.split(';')[0]))
         rows.append((k, nl, nm, len(wait), len(fns), why))
     if a.json:
         json.dump({'modules': {k: dict(zip(('functions', 'bytes', 'matched_functions', 'matched_bytes',
                                             'linked_functions', 'linked_bytes', 'waiting_functions', 'waiting_bytes'), v))
                                for k, v in tot.items()},
-                   'blockers': [dict(zip(('waiting_bytes', 'waiting_functions', 'blocker', 'verdict', 'tu'), q))
-                                for q in sorted(queue, reverse=True)]}, sys.stdout, indent=1)
+                   'tu_link_modes': dict(modes), 'note': note,
+                   'waiting': [dict(zip(('waiting_bytes', 'waiting_functions', 'tu', 'link'), q))
+                               for q in sorted(queue, reverse=True)]}, sys.stdout, indent=1)
         print()
         return
     print('%-10s %20s %22s %22s %22s' % ('module', 'functions / bytes', 'matched (strict)', 'linked',
@@ -133,18 +149,22 @@ def main():
             print('-' * 102)
         print('%-10s %7d / %9d %5d %8d %6.2f%% %5d %8d %6.2f%% %5d %8d %6.2f%%' % (
             k, f, b, mf, mb, 100.0 * mb / b, lf, lb, 100.0 * lb / b, wf, wb, 100.0 * wb / b))
-    # per TU file: what stops the link from going further (one line per TU not linked whole)
+    # per TU file not linked whole: how it is linked
     print()
-    print('%-22s %9s %9s %7s  %s' % ('TU file', 'linked', 'matched', 'waiting', 'first blocker (verdict); note'))
+    print('%-22s %9s %9s %7s  %s' % ('TU file', 'linked', 'matched', 'waiting', 'link mode; note'))
     for k, nl, nm, nw, n, why in rows:
         print('%-22s %4d/%-4d %4d/%-4d %7d  %s' % (k, nl, n, nm, n, nw, why))
+    print('TU files: %d linked whole, %d with asm islands, %d on prefix linking, %d without a directive'
+          % (modes['whole'], modes['islands'], modes['prefix'], modes['none']))
     print('linked whole (%d): %s' % (len(whole), ' '.join(whole)))
-    print()
-    print('blocker queue (matched functions waiting behind each first non-MATCH, most bytes first):')
-    for wb, wf, first, v, k in sorted(queue, reverse=True):
-        if wf:
-            print('  %8d bytes %4d fn  %-28s %-10s (%s)' % (wb, wf, first, v[len(first) + 1:], k))
-
+    if queue:
+        print()
+        print('matched but not linked (most bytes first):')
+        for wb, wf, k, why in sorted(queue, reverse=True):
+            print('  %8d bytes %4d fn  %-22s %s' % (wb, wf, k, why))
+    if note:
+        print()
+        print('note: ' + note)
 
 if __name__ == '__main__':
     main()

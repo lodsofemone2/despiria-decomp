@@ -8,8 +8,10 @@ Both are big-endian copies (tools/elf_swap.py: objdiff 3.8 decodes SH big-endian
 also loses SHC's leading '_' so its functions pair with the asm symbols). `make objdiff` builds
 them and this file; objdiff rebuilds a unit with `make <path>`.
 Functions after a stub compile in the wrong context (see tools/match.py): judge them with
-tools/match.py, which also knows EQUIV. Progress categories are the modules; a unit is
-`complete` when its whole TU is linked from C (/* link: all */).
+tools/match.py, which also knows EQUIV. A function counts when it is MATCH and linked: with
+/* link: islands */ every MATCH function of the file is linked from C, no matching prefix needed.
+Progress categories are the modules; a unit is `complete` when every function of its TU is linked
+from C (link: all, or an islands TU whose last `make` linked all of them: build/game_link.json).
 """
 import argparse, json, os, sys
 
@@ -28,6 +30,11 @@ def main():
         linked = {tu['tu']: part for tu, p, part, _ in T.linked_tus(tus)}
     except ValueError as e:
         sys.exit(str(e))
+    lj = os.path.join(T.ROOT, 'build', 'game_link.json')
+    if os.path.exists(lj):
+        for f, t in json.load(open(lj))['c_functions']:
+            if f not in linked.get(t, []):
+                linked.setdefault(t, []).append(f)
     units, mods = [], []
     for tu in tus.rows:
         m = tu['module']

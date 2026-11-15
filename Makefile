@@ -33,8 +33,11 @@ all: check
 
 # Game code: one object per asm function (GAME_OBJS from build/objects.mk), except the functions
 # of translation units linked from C: a TU file src/<module>/<tu>.c with a /* link: ... */
-# directive is compiled to build/src/<module>/<tu>.o and replaces their asm objects
-# (docs/WORKFLOW.md, tools/tu.py). config/c_functions.txt: hand-asm slot (src/<module>/<fn>.s).
+# directive is compiled to build/src/<module>/<tu>.o. `link: islands` links every MATCH function
+# from C and keeps the asm objects of the rest (tools/islands.py); a prefix directive replaces the
+# asm objects of the prefix (docs/WORKFLOW.md, tools/tu.py). tools/objects.py ld writes the
+# placement (build/game_text.ld) and the objects ld really links (build/game_link.rsp); `check`
+# verifies every C function byte for byte before the sha1. config/c_functions.txt: hand-asm slot.
 NO_OBJS_GOALS := split clean distclean baserom-check
 ifeq ($(filter $(NO_OBJS_GOALS),$(MAKECMDGOALS)),)
 -include $(BUILD)/objects.mk
@@ -58,21 +61,23 @@ $(BUILD)/src/%.o: src/%.s
 	$(AS) $(ASFLAGS) --MD $(@:.o=.d) $< -o $@
 
 # src/<module>/<tu>.c (TU file with a link directive) -> build/src/<module>/<tu>.o: Hitachi SHC 5.1
-# (Wine, tools/shc/hitachi) with the flags of docs/compiler.md, then elfcnv to ELF; the file is
-# cut after the last linked function first. Prerequisites (headers) come from build/objects.mk.
+# (Wine, tools/shc/hitachi) with the flags of docs/compiler.md, then elfcnv to ELF; islands: the
+# whole file, judged and carved into MATCH runs (+ <tu>.islands.json); prefix: the file is cut
+# after the last linked function first. Prerequisites (headers) come from build/objects.mk.
 $(BUILD)/src/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	@$(PY) tools/tu.py cc $< $@
 
 $(ELF): $(GAME_OBJS) $(UNIT_OBJS) $(LDSCRIPT) $(BUILD)/game_text.ld
-	@echo "LD $@ ($(words $(GAME_OBJS)) game objects incl. $(words $(GAME_TU_OBJS)) C TUs + $(words $(UNIT_OBJS)) units)"
+	@echo "LD $@ ($$(wc -l < $(BUILD)/game_link.rsp) game objects incl. $(words $(GAME_TU_OBJS)) C TUs + $(words $(UNIT_OBJS)) units)"
 	@$(LD) -EL --no-warn-rwx-segments --no-check-sections -T $(LDSCRIPT) -Map $(BUILD)/1ST_READ.map -o $@ \
-		$(GAME_OBJS) $(UNIT_OBJS)
+		@$(BUILD)/game_link.rsp $(UNIT_OBJS)
 
 $(OUT): $(ELF)
 	$(OBJCOPY) -O binary $< $@
 
 check: $(OUT)
+	@$(PY) tools/objects.py verify $(OUT)
 	@test $$(stat -c %s $(OUT)) -eq $(TARGET_SIZE) || { echo "size mismatch: $$(stat -c %s $(OUT))"; exit 1; }
 	@echo "$(TARGET_SHA)  $(OUT)" | sha1sum -c -
 
