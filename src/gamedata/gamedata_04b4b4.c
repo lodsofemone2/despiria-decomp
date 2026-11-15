@@ -99,6 +99,7 @@ extern MindDef *util_b_8C6F4884;
 char util_074498(int id);
 void util_074b42(GdBonus *b, short *eq);
 void util_074bf6(GdBonus *b);
+void gamedata_04d31a(short *equip, GdStats *base, GdStats *out);
 void util_073b74(int first, int n, GdSortEnt *list);
 int util_0741fc(int id);
 int util_0740d6(int id);
@@ -1112,11 +1113,70 @@ void gamedata_04d140(int id)
         g->f0e = max;
     }
 }
-void gamedata_04d1be(void) { } /* STUB 0x8C04D1BE 66 bytes */
-int gamedata_04d200(void) { return 0; } /* STUB 0x8C04D200 50 bytes */
-void gamedata_04d232(void) { } /* STUB 0x8C04D232 90 bytes */
-void gamedata_04d28c(void) { } /* STUB 0x8C04D28C 142 bytes */
-void gamedata_04d31a(void) { } /* STUB 0x8C04D31A 320 bytes */
+void gamedata_04d1be(GdStats *out)
+{
+    GameData *g;
+
+    g = &B_8C2EDFB0;
+    out->f0c = g->f0c;
+    out->f06 = g->f06;
+    out->f08 = g->f08;
+    out->f0a = g->f0a;
+    out->f10 = g->f10;
+    out->f12 = g->f12;
+}
+int gamedata_04d200(void)
+{
+    GdStats base;
+    GdStats total;
+    short equip[4];
+
+    gamedata_04d1be(&base);
+    gamedata_04d10a(equip);
+    gamedata_04d31a(equip, &base, &total);
+    return total.f0c;
+}
+void gamedata_04d232(short *equip, int id)
+{
+    switch (util_0740d6(id)) {
+    case 10:
+        equip[0] = id;
+        break;
+    case 11:
+        equip[1] = id;
+        break;
+    case 12:
+        equip[2] = id;
+        break;
+    case 13:
+        equip[3] = id;
+        break;
+    }
+}
+void gamedata_04d28c(void)
+{
+    GameData *g;
+    int k;
+
+    g = &B_8C2EDFB0;
+    k = g->f1c;
+    if (k != -1 && !gd_item_get(k)) {
+        g->f1c = -1;
+    }
+    k = g->f1e;
+    if (k != -1 && !gd_item_get(k)) {
+        g->f1e = -1;
+    }
+    k = g->f20;
+    if (k != -1 && !gd_item_get(k)) {
+        g->f20 = -1;
+    }
+    k = g->f22;
+    if (k != -1 && !gd_item_get(k)) {
+        g->f22 = -1;
+    }
+}
+void gamedata_04d31a(short *equip, GdStats *base, GdStats *out) { } /* STUB 0x8C04D31A 320 bytes */
 void gamedata_04d45a(void) { } /* STUB 0x8C04D45A 202 bytes */
 s32 gd_party_name_level(s32 p0) { return 0; } /* STUB 0x8C04D524 1512 bytes */
 void gamedata_04db0c(void) { } /* STUB 0x8C04DB0C 934 bytes */
