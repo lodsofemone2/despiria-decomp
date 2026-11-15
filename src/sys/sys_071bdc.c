@@ -1,9 +1,9 @@
-/* sys_071bdc.c -- translation unit sys_071bdc (sys), 0x8C071BDC-0x8C072FF8, 37 functions.
+/* sys_071bdc.c -- translation unit sys_071bdc (sys), 0x8C071BDC-0x8C072AB4, 25 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: islands */
+/* link: all */
 
 
 #include "types.h"
@@ -260,9 +260,9 @@ void mwPlySetSrfPntBuf(MwPlyObj *ply, int n, void *buf, int size);
 void mwPlySetSrfPos(MwPlyObj *ply, int n, float x, float y, float z);
 void mwPlySetImgPos(MwPlyObj *ply, int n, float u, float v);
 
-/* NEAR 16: register choice only (r1/r2 swapped from the first instruction). EQUIV with
+/* (Was NEAR 16 as a file head: register choice only (r1/r2 swapped from the first instruction). EQUIV with
  * --prefix 'extern int zz; void zdummy(int a){ zz = a; }': the original file had something
- * before this function. It MATCHes after the real sys_071c16: movie.c and the task code are one file. */
+ * before this function. It MATCHes after the real sys_071c16: movie.c and the task code are one file.) */
 void movie_stop_all(void)
 {
     Movie *mv;
@@ -663,193 +663,4 @@ void movie_072a86(void)
     for (i = 1; i < 4; i++) {
         func_8c07245e(i);
     }
-}
-typedef struct MvCam {
-    float px, py, pz;        /* 0x00 */
-    float rx;                /* 0x0C */
-    float ry;                /* 0x10 */
-    float dist;              /* 0x14 */
-    float fov;               /* 0x18 */
-} MvCam;
-
-extern MvCam D_8C08C514;
-void movie_072c7c(void);
-
-/* movie_072ab4 matches; movie_072ac0 (0x8C072AC0, 316 bytes) is NEAR:
- * the original starts with r3 instead of r2, dumps a literal pool after the first `bra`
- * (0x8C072B04) and reloads &g_pad for the first inner `if` of the 0x10000 block, where ours
- * reuses r2 -> 312 bytes instead of 316, so everything after it compiles 4 bytes early. */
-void movie_072ab4(void)
-{
-    movie_072c7c();
-}
-void movie_072ac0(void)
-{
-    if (g_pad_work.cur->held & 0x40) {
-        D_8C08C514.ry += 2.0f;
-    }
-    if (g_pad_work.cur->held & 0x80) {
-        D_8C08C514.ry -= 2.0f;
-    }
-    if (D_8C08C514.ry >= 360.0f) {
-        D_8C08C514.ry -= 360.0f;
-    } else if (D_8C08C514.ry < 0.0f) {
-        D_8C08C514.ry += 360.0f;
-    }
-    if (g_pad_work.cur->held & 0x10000) {
-        if (g_pad_work.cur->held & 0x10) {
-            D_8C08C514.dist -= 0.5f;
-        }
-        if (g_pad_work.cur->held & 0x20) {
-            D_8C08C514.dist += 0.5f;
-        }
-        if (D_8C08C514.dist > 60.0f) {
-            D_8C08C514.dist = 60.0f;
-        } else if (D_8C08C514.dist < 15.0f) {
-            D_8C08C514.dist = 15.0f;
-        }
-    } else {
-        if (g_pad_work.cur->held & 0x10) {
-            D_8C08C514.rx -= 2.0f;
-        }
-        if (g_pad_work.cur->held & 0x20) {
-            D_8C08C514.rx += 2.0f;
-        }
-        if (D_8C08C514.rx > 60.0f) {
-            D_8C08C514.rx = 60.0f;
-        } else if (D_8C08C514.rx < -60.0f) {
-            D_8C08C514.rx = -60.0f;
-        }
-    }
-}
-void movie_072bfc(float ry, float rx, float dist)
-{
-    MvCam *cam;
-
-    cam = &D_8C08C514;
-    cam->ry = ry;
-    cam->rx = rx;
-    cam->dist = dist;
-}
-void movie_072c3c(float x, float y, float z)
-{
-    MvCam *cam;
-
-    cam = &D_8C08C514;
-    cam->px = x;
-    cam->py = y;
-    cam->pz = z;
-}
-void movie_072c7c(void)
-{
-    movie_072bfc(0.0f, 0.0f, 30.0f);
-    movie_072c3c(0.0f, 0.0f, 0.0f);
-}
-typedef struct MvPoint3 {
-    float x, y, z;
-} MvPoint3;
-
-extern int movie_b_8C555CA0;
-void njInitCamera(void *cam);
-void njUnitMatrix(float *m);
-void njRotateXYZ(float *m, int ax, int ay, int az);
-void njCalcPoint(float *m, MvPoint3 *ps, MvPoint3 *pd);
-void njTranslateCameraPosition(void *cam, float x, float y, float z);
-void njPointCameraInterest(void *cam, float x, float y, float z);
-void njSetCameraAngle(void *cam, int ang);
-void njSetCamera(void *cam);
-
-/* NEAR (layout only): instructions identical; the original dumps the last literal pool right
- * after this function, ours defers it to the first `bra` of movie_072db8. Cause not found. */
-void movie_072ca0(void)
-{
-    MvCam *cam;
-    MvPoint3 unused;
-    float mtx[16];
-    MvPoint3 v;
-    MvPoint3 p;
-
-    cam = &D_8C08C514;
-    njInitCamera(&movie_b_8C555CA0);
-    njUnitMatrix(mtx);
-    njRotateXYZ(mtx, (int)(cam->rx * 65536.0f / 360.0f), (int)(cam->ry * 65536.0f / 360.0f), 0);
-    v.x = v.y = 0.0f;
-    v.z = cam->dist;
-    njCalcPoint(mtx, &v, &p);
-    njTranslateCameraPosition(&movie_b_8C555CA0, p.x, p.y, p.z);
-    njPointCameraInterest(&movie_b_8C555CA0, cam->px, cam->py, cam->pz);
-    njSetCameraAngle(&movie_b_8C555CA0, (int)(cam->fov * 65536.0f / 360.0f));
-    njSetCamera(&movie_b_8C555CA0);
-}
-int movie_072db8(unsigned int *list)
-{
-    int n;
-    int base;
-
-    n = 0;
-    base = (int)list;
-    for (;; n++, list++) {
-        if (*list > 0xFFFFFF) {
-            if (*list != 0xFFFFFFFF) {
-                break;
-            }
-        } else {
-            *list += base;
-        }
-    }
-    return n;
-}
-int movie_072e0e(unsigned int mask, int bit, int step)
-{
-    unsigned int i;
-
-    if ((~(1 << bit) & mask) == 0) {
-        return bit;
-    }
-    for (i = 1; i < 32; i++) {
-        bit += step;
-        if (bit > 31) {
-            bit = 0;
-        } else if (bit < 0) {
-            bit = 31;
-        }
-        if ((1 << bit) & mask) {
-            break;
-        }
-    }
-    return bit;
-}
-/* out is a byte-colour struct (script_get_string's Rgba8): with named fields SHC re-reads the
- * low byte of col from the stack after each shift, as the original does; `unsigned char *out`
- * with out[3]..out[0] reuses the shifted register (was NEAR 6). */
-typedef struct Rgba8 {
-    unsigned char r, g, b, a;
-} Rgba8;
-
-void movie_072e7e(unsigned int col, Rgba8 *out)
-{
-    out->a = col;
-    col >>= 8;
-    out->b = col;
-    col >>= 8;
-    out->g = col;
-    col >>= 8;
-    out->r = col;
-}
-/* movie_072eb4 + movie_072f44: movie_072f44 (0x8C072F44, 92 bytes incl. pool) is a hidden
- * function (found by tools/split.py). */
-void movie_072eb4(unsigned int col, float *r, float *g, float *b, float *a)
-{
-    *a = (float)(col >> 24 & 0xFF) / 255.0f;
-    *r = (float)(col >> 16 & 0xFF) / 255.0f;
-    *g = (float)(col >> 8 & 0xFF) / 255.0f;
-    *b = (float)(col & 0xFF) / 255.0f;
-}
-void movie_072f44(unsigned char a, unsigned char r, unsigned char g, unsigned char b, unsigned int *out)
-{
-    *out = (a << 24 & 0xFF000000) | (r << 16 & 0xFF0000) | (g << 8 & 0xFF00) | (b & 0xFF);
-}
-void movie_072fa0(unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned int *out)
-{
-    *out = (a << 24 & 0xFF000000) | (r << 16 & 0xFF0000) | (g << 8 & 0xFF00) | (b & 0xFF);
 }

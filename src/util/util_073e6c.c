@@ -3,6 +3,7 @@
  * 12-bit offset + 4-bit length + THRESHOLD 2). This file was built with optimisation on
  * (no parameter spills, filled delay slots, r8-r14 locals), unlike the rest of the game. */
 /* shc: -optimize=1 */
+/* link: islands */
 
 #include "types.h"
 
