@@ -1,7 +1,7 @@
 /* mem_alloc.c -- translation unit mem_alloc (mem), 0x8C06FFF8-0x8C0702F0, 9 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: islands */
+/* link: all */
 
 #include "types.h"
 
