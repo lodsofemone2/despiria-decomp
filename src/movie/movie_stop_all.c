@@ -615,7 +615,52 @@ int movie_072db8(unsigned int *list)
     }
     return n;
 }
-void movie_072e0e(void) { } /* STUB 0x8C072E0E 112 bytes */
-void movie_072e7e(void) { } /* STUB 0x8C072E7E 54 bytes */
-void movie_072eb4(void) { } /* STUB 0x8C072EB4 236 bytes */
-void movie_072fa0(void) { } /* STUB 0x8C072FA0 88 bytes */
+int movie_072e0e(unsigned int mask, int bit, int step)
+{
+    unsigned int i;
+
+    if ((~(1 << bit) & mask) == 0) {
+        return bit;
+    }
+    for (i = 1; i < 32; i++) {
+        bit += step;
+        if (bit > 31) {
+            bit = 0;
+        } else if (bit < 0) {
+            bit = 31;
+        }
+        if ((1 << bit) & mask) {
+            break;
+        }
+    }
+    return bit;
+}
+/* NEAR 6: the original re-reads the low byte of col from the stack (mov.b @(4,r15)) after each
+ * shift; ours reuses the shifted register. Tried `col = col >> 8`, casts, char *out. */
+void movie_072e7e(unsigned int col, unsigned char *out)
+{
+    out[3] = col;
+    col >>= 8;
+    out[2] = col;
+    col >>= 8;
+    out[1] = col;
+    col >>= 8;
+    out[0] = col;
+}
+/* movie_072eb4 + movie_072f44: movie_072f44 (0x8C072F44, 92 bytes incl. pool) is missing from
+ * symbols.txt, so match.py counts movie_072eb4 as NEAR. */
+void movie_072eb4(unsigned int col, float *r, float *g, float *b, float *a)
+{
+    *a = (float)(col >> 24 & 0xFF) / 255.0f;
+    *r = (float)(col >> 16 & 0xFF) / 255.0f;
+    *g = (float)(col >> 8 & 0xFF) / 255.0f;
+    *b = (float)(col & 0xFF) / 255.0f;
+}
+void movie_072f44(unsigned char a, unsigned char r, unsigned char g, unsigned char b, unsigned int *out)
+{
+    *out = (a << 24 & 0xFF000000) | (r << 16 & 0xFF0000) | (g << 8 & 0xFF00) | (b & 0xFF);
+}
+void movie_072fa0(unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned int *out)
+{
+    *out = (a << 24 & 0xFF000000) | (r << 16 & 0xFF0000) | (g << 8 & 0xFF00) | (b & 0xFF);
+}
