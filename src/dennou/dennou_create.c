@@ -156,6 +156,7 @@ extern char *D_8C08B494[];
 extern char D_8C0798A4[], D_8C0798B4[], D_8C0798BC[], D_8C0798C4[], D_8C0798C8[], D_8C0798D8[];
 extern char D_8C0798E8[], D_8C0798F8[], D_8C079900[], D_8C079908[], D_8C07990C[], D_8C079914[];
 extern char *D_8C08B4C4[];
+extern char *D_8C08B480[];
 extern GaugeDef D_8C08B828[];
 /* menu line colours at 8C2EDF90 (reloaded per access: struct members) */
 typedef struct MenuLineColors {
@@ -208,6 +209,8 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int util_073432(char *text, int w);
+float dennou_05824e(void);
 char *util_0743ca(int id);
 int gamedata_04bfbe(int id);
 void text_render_desc(char *text, TextDesc *desc, float scale);
@@ -1277,7 +1280,37 @@ void menu_059e40(int item)
     }
 }
 
-void menu_05a084(void) { } /* STUB 0x8C05A084 204 bytes */
+void menu_05a084(int item)
+{
+    int x;
+    int y;
+    int z;
+    int w;
+    int unused0;
+    float slide;
+    int unused1;
+    TextDesc desc;
+
+    x = 40;
+    y = 360;
+    w = 264;
+    z = -30;
+    slide = dennou_05824e();
+    if (slide != 1.0f) {
+        return;
+    }
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 1;
+    desc.color = -1;
+    desc.x = util_073432(D_8C08B480[23], w) + x;
+    print_text_desc(D_8C08B480[23], &desc);
+    desc.y += 24.0f;
+    desc.x = util_073432(D_8C08B480[24], w) + x;
+    print_text_desc(D_8C08B480[24], &desc);
+}
+
 void menu_05a150(void) { } /* STUB 0x8C05A150 584 bytes */
 void menu_draw_mind_card(s32 p0, f32 p1, s32 p2, s16 * p3, u32 p4) { } /* STUB 0x8C05A398 1764 bytes */
 void menu_05aa7c(void) { } /* STUB 0x8C05AA7C 908 bytes */
