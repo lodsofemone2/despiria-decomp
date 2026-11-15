@@ -237,6 +237,24 @@ extern char D_8C07A8B0[];        /* stat change format */
 extern int B_8C446DC8;           /* party menu result */
 extern int g_soft_reset;
 extern int battle_b_8C446DCC;     /* AI log count */
+extern int B_8C2EB9C4;           /* battle AI state */
+extern int B_8C2EB9C8;
+extern int battle_b_8C2EB9D0;
+extern int B_8C2EB9D4;
+extern int battle_b_8C2EB9D8;    /* enemy group */
+extern int B_8C2EB9DC;
+extern short battle_b_8C452950[]; /* AI candidate lists, -1 terminated */
+extern short battle_b_8C45295C[];
+extern short B_8C452962[];
+extern short B_8C452968[];
+extern short B_8C452976[];
+extern short B_8C452984[];
+extern short B_8C452992[];
+extern short B_8C4529A0;         /* list lengths */
+extern short B_8C4529A2;
+extern short B_8C4529A4;
+extern short B_8C4529A6;
+extern short B_8C4529A8;
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -498,6 +516,12 @@ void battle_ai_06ced2(void);
 int battle_ai_load(Script *sc);
 void battle_ai_update(Task *t);
 void battle_ai_destroy(Task *t);
+int sound_06e65a(int id);
+int sound_06e682(int id);
+int sound_06e740(int id);
+int sound_06e768(int id, int i);
+int sound_06e7bc(int i);
+int util_074382(int c, int grp);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -2855,7 +2879,75 @@ Task *battle_ai_create(int a, int id)
     return t;
 }
 
-void battle_ai_06ced2(void) { } /* STUB 0x8C06CED2 698 bytes */
+/* NEAR: `list[n] = -1`: the original materialises -1 before the pool address of the list
+ * (ours after), which shifts the register rotation; tried 0xFFFF, (short)-1 */
+void battle_ai_06ced2(void)
+{
+    int i;
+    int n;
+    int lim;
+    int c;
+    int grp;
+    int id;
+    int cntA;
+    int cntB;
+
+    B_8C2EB9C4 = 0;
+    B_8C2EB9C8 = 0;
+    battle_b_8C2EB9D0 = 0;
+    B_8C2EB9D4 = 0;
+    B_8C2EB9DC = 0;
+    id = battle_b_8C2EB9D8;
+    n = 0;
+    grp = sound_06e740(id);
+    for (i = 0; i < 5; i++) {
+        if ((c = sound_06e768(id, i)) >= 0 && util_074382(c, grp) == 1) {
+            battle_b_8C452950[n++] = c;
+        }
+    }
+    battle_b_8C452950[n] = -1;
+    B_8C4529A0 = n;
+    cntA = cntB = 0;
+    n = 0;
+    for (i = lim = sound_06e65a(id) + 5; i < lim + 8; i++) {
+        if (sound_06e7bc(i) == 1) {
+            B_8C452968[n++] = i;
+            B_8C452984[cntA++] = i;
+        }
+    }
+    B_8C452968[n] = -1;
+    B_8C4529A6 = n;
+    n = 0;
+    for (i = lim = sound_06e682(id) + 5; i < lim + 8; i++) {
+        if (sound_06e7bc(i) == 1) {
+            B_8C452976[n++] = i;
+            B_8C452992[cntB++] = i;
+        }
+    }
+    B_8C452976[n] = -1;
+    B_8C4529A8 = n;
+    n = 0;
+    for (i = lim = sound_06e65a(id) + 1; i < lim + 2; i++) {
+        if (sound_06e7bc(i) == 1) {
+            battle_b_8C45295C[n++] = i;
+            B_8C452984[cntA++] = i;
+        }
+    }
+    battle_b_8C45295C[n] = -1;
+    B_8C4529A2 = n;
+    n = 0;
+    for (i = lim = sound_06e682(id) + 1; i < lim + 2; i++) {
+        if (sound_06e7bc(i) == 1) {
+            B_8C452962[n++] = i;
+            B_8C452992[cntB++] = i;
+        }
+    }
+    B_8C452962[n] = -1;
+    B_8C4529A4 = n;
+    B_8C452984[cntA] = -1;
+    B_8C452992[cntB] = -1;
+}
+
 void battle_ai_06d18c(Task *t)
 {
     Script *sc;
