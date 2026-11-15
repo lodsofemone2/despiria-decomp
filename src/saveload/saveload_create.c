@@ -20,7 +20,8 @@ typedef struct SlFile {
 
 /* VMU drive state returned by sys_066500 */
 typedef struct SlDrive {
-    char pad00[0x4C];
+    short f_00;
+    char pad02[0x4C - 2];
     int ready;               /* 0x4C */
 } SlDrive;
 
@@ -46,14 +47,16 @@ typedef struct SlRecord {
 
 /* SaveLoadWork: 0xC4 bytes, task work of saveload_create; pointer at 8C2EF534 */
 typedef struct SlState {
-    int result;              /* 0x00 */
+    int mode;                /* 0x00: 1 = save */
     int f_04;                /* 0x04 */
     int base;                /* 0x08 */
     int page;                /* 0x0C */
     int col;                 /* 0x10 */
     int row;                 /* 0x14 */
     int cursor;              /* 0x18 */
-    char pad1c[0x28 - 0x1C];
+    int f_1c;                /* 0x1C */
+    int load_slot;           /* 0x20 */
+    int loaded;              /* 0x24 */
     void *buf;               /* 0x28 */
     SlFile entry[4];         /* 0x2C */
     int status[4];           /* 0x7C */
@@ -63,7 +66,7 @@ typedef struct SlState {
     Task *fade;              /* 0xB4 */
     TaskFunc prev;           /* 0xB8 */
     TaskFunc next;           /* 0xBC */
-    int f_c0;                /* 0xC0 */
+    int flash;               /* 0xC0 */
 } SlState;
 
 extern SlState *B_8C2EF534;
@@ -74,6 +77,9 @@ extern char D_8C08B8A4[];         /* VMU file name, slot digit at [11] */
 extern char *D_8C08B8B4[];       /* saveload messages */
 extern char *D_8C08B8EC[];
 extern char D_8C079CF4[];         /* "Lv %2d" */
+extern char D_8C079CFC[];         /* "SAVE" */
+extern char D_8C079D04[];         /* "LOAD" */
+extern int B_8C2EF538;
 extern NJS_POINT3 D_8C079CE8;
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -96,6 +102,11 @@ int buGetFileInfo(int drive, char *name, SlFile *info);
 SlDrive *sys_066500(int drive);
 void print_text_desc(char *text, TextDesc *desc);
 void draw_ascii_string_desc(char *text, TextDesc *desc);
+void draw_rect_4color(SlRect *rect, float z, int c0, int c1, int c2, int c3);
+void menu_059338(SlRect *rect, int n, int color, float z);
+int buStat(int drive);
+int buLoadFileEx(int drive, char *name, void *buf, int a, int b);
+void se_play(int id);
 void format_playtime(char *buf, int time);
 int sprintf(char *buf, const char *fmt, ...);
 unsigned long strlen(const char *s);
@@ -125,7 +136,7 @@ Task *saveload_create(int *result, int mode)
     *result = 0;
     B_8C2EF534 = task->work;
     memset(B_8C2EF534, 0, sizeof(SlState));
-    B_8C2EF534->result = mode;
+    B_8C2EF534->mode = mode;
     B_8C2EF534->base = master_0481b8();
     B_8C2EF534->page = 0;
     pos = D_8C079CDC;
@@ -429,8 +440,105 @@ void saveload_05f464(int px, int py)
     color = ((int)(njCos((int)(B_8C555CE8 * 6 * 65536.0f / 360.0f)) * 64.0f) + 191) << 24 | 0x00FF5050;
     draw_sprite_rect(&rect, -30.0f, color);
 }
-void saveload_draw_header(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C05F5E0 444 bytes */
-s32 save_load_file(void) { return 0; } /* STUB 0x8C05F79C 480 bytes */
+void saveload_draw_header(int x, int y)
+{
+    SlRect rect;
+    int unused;
+    TextDesc desc;
+    int w;
+    char *msg;
+    int color;
+    int n;
+
+    x += 48;
+    w = 432;
+    if (B_8C2EF534->mode == 1) {
+        color = 0xA04040A0;
+    } else {
+        color = 0xA0A04040;
+    }
+    n = B_8C2EF534->flash;
+    if (n > 0) {
+        n *= 6;
+        color += n << 16 | n << 8 | n;
+    }
+    rect.x0 = 0;
+    rect.y0 = y;
+    rect.x1 = 640;
+    rect.y1 = y + 48;
+    draw_rect_4color(&rect, -40.0f, color, color, color, color);
+    rect.x0 = x + 8;
+    rect.y0 = y - 16;
+    rect.x1 = x + 88;
+    rect.y1 = y + 8;
+    menu_059338(&rect, 1, 0xC0020202, -20.0f);
+    desc.x = rect.x0;
+    desc.y = y - 16;
+    desc.z = -10.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    if (B_8C2EF534->mode == 1) {
+        draw_ascii_string_desc(D_8C079CFC, &desc);
+    } else {
+        draw_ascii_string_desc(D_8C079D04, &desc);
+    }
+    msg = B_8C2EF534->msg;
+    if (msg != NULL) {
+        desc.x = w / 2 + x - (int)strlen(msg) / 2 * 24 / 2;
+        desc.y = y + 12;
+        print_text_desc(msg, &desc);
+    }
+}
+int save_load_file(void)
+{
+    int i;
+    int unused1;
+    int unused2;
+    int drive;
+    SlDrive *dev;
+    char unused3[20];
+    int ret;
+    int stat;
+
+    if (B_8C2EF534->loaded == 0) {
+        for (i = 0; i < 4; i++) {
+            memset(&B_8C2EF534->rec[i], 0, sizeof(SlRecord));
+        }
+        B_8C2EF534->loaded = 1;
+        B_8C2EF538 = 0;
+    }
+    drive = saveload_05ed04();
+    dev = sys_066500(drive);
+    stat = buStat(drive);
+    if (dev->ready == 0) {
+        se_play(0x83);
+        return 1;
+    }
+    if (dev->f_00 == 0) {
+        return 0;
+    }
+    if (stat == -1) {
+        return 0;
+    }
+    if (B_8C2EF538 == 1 && stat == 0) {
+        B_8C2EF534->rec[B_8C2EF534->load_slot - 1] = *(SlRecord *)((char *)B_8C2EF534->buf + 128);
+        if (saveload_05ebb0(&B_8C2EF534->rec[B_8C2EF534->load_slot - 1]) == 0) {
+            B_8C2EF534->status[B_8C2EF534->load_slot - 1] = 3;
+        }
+    }
+    while (B_8C2EF534->load_slot < 4) {
+        if (B_8C2EF534->status[B_8C2EF534->load_slot] == 1) {
+            memset(B_8C2EF534->buf, 0, 512);
+            D_8C08B8A4[11] = B_8C2EF534->load_slot + '0';
+            ret = buLoadFileEx(drive, D_8C08B8A4, B_8C2EF534->buf, 1, 1);
+            B_8C2EF538 = 1;
+            B_8C2EF534->load_slot++;
+            return 0;
+        }
+        B_8C2EF534->load_slot++;
+    }
+    return 2;
+}
 void saveload_05f97c(Task * p0) { } /* STUB 0x8C05F97C 528 bytes */
 void saveload_05fb8c(void) { } /* STUB 0x8C05FB8C 152 bytes */
 void saveload_05fc24(void) { } /* STUB 0x8C05FC24 432 bytes */
