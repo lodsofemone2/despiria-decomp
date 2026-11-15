@@ -92,8 +92,13 @@ typedef struct PmWork {
 extern PmWork *B_8C2EF548;
 
 /* PtWork: 0x58 bytes, task work of party_menu_create; pointer at 8C2EF54C */
+typedef struct PtEntry {
+    int id;                      /* g_minds index */
+    int f04;
+} PtEntry;
+
 typedef struct PtWork {
-    u8 pad00[0x38];
+    PtEntry ent[7];              /* 0x00 */
     int f38;                     /* 0x38 */
     int f3c;                     /* 0x3C */
     int f40;                     /* 0x40 */
@@ -120,6 +125,10 @@ extern char *D_8C08B98C[];       /* key names of the button config */
 extern char D_8C07A078[];
 extern char *D_8C08B978[];       /* reset dialog lines */
 extern char D_8C07A07C[];
+extern char *D_8C08B9B0[];
+extern char *D_8C08B9B8[];
+extern char *D_8C08B9BC[];
+extern char D_8C07A1A0[];
 extern u8 B_8C2EDF90;            /* button config: one byte per action, 9 bytes */
 extern u8 B_8C2EDF91;
 extern u8 B_8C2EDF92;
@@ -188,6 +197,12 @@ float dennou_058264(void);
 float dennou_058270(void);
 void pad_064f0c(void);
 int util_074498(int id);
+int menu3_063ef4(int id);
+int menu3_063f5c(void);
+void util_07330c(char *buf, int val, int digits);
+char *strcat(char *dst, const char *src);
+int util_073432(char *text, int w);
+void menu_059338(M3Rect *rect, float z, int style, u32 color);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
 void menu3_0638dc(Task *task);
@@ -1074,7 +1089,61 @@ int menu3_063f5c(void)
     }
     return v;
 }
-void menu3_063f8c(void) { } /* STUB 0x8C063F8C 664 bytes */
+/* NEAR 11: one register at `if (B_8C2EF54C->f38 == 0)` (ROM evicts y's r2, ours x's r1; same
+ * kind as 063b00), the rest is pool placement. Tried short/long/unsigned w, h; as file head. */
+void menu3_063f8c(void)
+{
+    int pad;
+    TextDesc desc;
+    int x;
+    int y;
+    int w;
+    int h;
+    int z;
+    int i;
+    int cur;
+    int val;
+    char buf[64];
+    M3Rect rect;
+
+    w = 280;
+    h = 96;
+    x = 320 - w / 2;
+    y = 240 - h / 2;
+    z = -10;
+    if (B_8C2EF54C->f38 == 0) {
+        val = menu3_063f5c();
+        i = 0;
+    } else {
+        i = B_8C2EF54C->ent[B_8C2EF54C->f3c].id;
+        val = menu3_063ef4(g_minds[i].id);
+        i = 1;
+    }
+    util_07330c(buf, val, 7);
+    strcat(buf, D_8C08B9B8[0]);
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 1;
+    desc.color = -1;
+    desc.x = util_073432(D_8C08B9B0[i], w) + x;
+    print_text_desc(D_8C08B9B0[i], &desc);
+    desc.y += 24.0f;
+    desc.x = util_073432(buf, w) + x;
+    print_text_desc(buf, &desc);
+    desc.y += 24.0f;
+    desc.x = util_073432(D_8C08B9BC[0], w) + x;
+    print_text_desc(D_8C08B9BC[0], &desc);
+    desc.y += 24.0f;
+    draw_ascii_string(D_8C07A1A0, 272, desc.y, z, -1);
+    cur = B_8C2EF54C->f40;
+    menu_058c26(cur * 56 + 272, desc.y, z - 1, 48, 24);
+    rect.x0 = x;
+    rect.y0 = y;
+    rect.x1 = x + w;
+    rect.y1 = y + h;
+    menu_059338(&rect, z - 2, 1, 0xC0020202);
+}
 void pad_064224(void) { } /* STUB 0x8C064224 346 bytes */
 void pad_06437e(void) { } /* STUB 0x8C06437E 426 bytes */
 void pad_064528(void) { } /* STUB 0x8C064528 208 bytes */
