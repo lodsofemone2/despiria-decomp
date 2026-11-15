@@ -66,6 +66,15 @@ typedef struct PortraitPos {
     float sy;                    /* 0x08 */
 } PortraitPos;
 
+/* work of the portrait fade-out task (script_06cb5a) */
+typedef struct FadeWork {
+    int pad00;
+    Task **owner;                /* 0x04 */
+    int pad08;
+    int alpha;                   /* 0x0C: percent */
+    int frames;                  /* 0x10 */
+} FadeWork;
+
 /* message layouts (8 bytes), D_8C08BEC0 */
 typedef struct MsgLayout {
     short x;                     /* 0x00 */
@@ -131,7 +140,7 @@ typedef struct ObjWork {
     int kind;                    /* 0x50 */
     int pad54[2];
     int f5c;                     /* 0x5C */
-    int pad60;
+    int f60;                     /* 0x60 */
     Rgba8 col;                   /* 0x64 */
     float sx;                    /* 0x68 */
     float sy;                    /* 0x6C */
@@ -261,6 +270,10 @@ int tex_slot_load_file(int file, char *name, int slot);
 void file_065b90(int mask, int a);
 void file_065bc4(int mask, int a);
 void movie_07271c(int a, int b);
+int tex_slot_width(int slot);
+void tex_slot_free(int slot);
+void sys_066494(int slot);
+void script_06cb5a(Task *t);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -1310,7 +1323,91 @@ void sc_portrait_show(Script *sc)
     sc->flags |= 2;
 }
 
-void sc_portrait_anim(void * p0) { } /* STUB 0x8C06A520 1036 bytes */
+void sc_portrait_anim(Script *sc)
+{
+    Task *t;
+    Task *nt;
+    int slot;
+    int tslot;
+    int unused0;
+    int unused1;
+    float frames;
+    FadeWork *aw;
+
+    slot = sc->args[0];
+    tslot = script_06cd34(slot);
+    if (sc->args[1] == 4) {
+        frames = 5.0f;
+    } else {
+        frames = 6.0f;
+    }
+    if ((t = sc->portrait[slot]) == 0) {
+        return;
+    }
+    switch (sc->cmd_step) {
+    case 0:
+        if (sc->argc >= 2) {
+            switch (sc->args[1]) {
+            case 4:
+                sc->f384 = tex_slot_width(tslot);
+                sc->f388 = t->pos.x + t->scale.x * sc->f384 / 2.0f;
+            case 3:
+                sc->work[0] = frames;
+                sc->work[1] = ((ObjWork *)t->obj)->alpha * 100.0f;
+                sc->cmd_step = 1;
+                sc->flags |= 1;
+                break;
+            default:
+                script_06cc10(&sc->portrait[slot]);
+                ((ObjWork *)t->obj)->f5c = 0;
+                tex_slot_free(script_06cd34(slot));
+                return;
+            }
+        } else {
+            if (slot == 3) {
+                sys_066494(33);
+                nt = task_create(0, 76, (int)script_06cb5a, 0, 1, 33, 3, 0);
+                sc->portrait[7] = nt;
+                ((ObjWork *)nt->obj)->f5c = ((ObjWork *)t->obj)->f5c;
+                ((ObjWork *)nt->obj)->f60 = ((ObjWork *)t->obj)->f60;
+                ((ObjWork *)nt->obj)->alpha = ((ObjWork *)t->obj)->alpha;
+                nt->scale.x = t->scale.x;
+                nt->scale.y = t->scale.y;
+                nt->pos.x = t->pos.x;
+                nt->pos.y = t->pos.y;
+                nt->pos.z = t->pos.z - 0.5f;
+                aw = nt->work;
+                aw->owner = &sc->portrait[7];
+                aw->alpha = ((ObjWork *)t->obj)->alpha * 100.0f / 5.0f;
+                aw->frames = 11;
+                script_06cc10(&sc->portrait[slot]);
+                tex_slot_free(script_06cd34(slot));
+                return;
+            } else {
+                sc->work[0] = 6;
+                sc->work[1] = ((ObjWork *)t->obj)->alpha * 100.0f;
+                sc->cmd_step = 1;
+                sc->flags |= 1;
+            }
+        }
+    case 1:
+        if (--sc->work[0] < 0) {
+            ((ObjWork *)t->obj)->alpha = 0.0f;
+            ((ObjWork *)t->obj)->f5c = 0;
+            script_06cc10(&sc->portrait[slot]);
+            tex_slot_free(script_06cd34(slot));
+            sc->flags &= ~1;
+        } else {
+            ((ObjWork *)t->obj)->alpha = (float)sc->work[0] * sc->work[1] * 0.01f / frames;
+        }
+        sc->flags |= 2;
+        if (sc->args[1] == 4) {
+            t->scale.x *= 1.4f;
+            t->pos.x = sc->f388 - sc->f384 * t->scale.x / 2.0f;
+        }
+    }
+}
+
 void sc_play_movie_wait(void * p0) { } /* STUB 0x8C06A92C 516 bytes */
 void sc_play_movie(void * p0) { } /* STUB 0x8C06AB30 260 bytes */
 void sc_wait_movie(void * p0) { } /* STUB 0x8C06AC34 252 bytes */
@@ -1376,7 +1473,7 @@ void script_06c6f0(void) { } /* STUB 0x8C06C6F0 276 bytes */
 void script_bg_update(void * p0) { } /* STUB 0x8C06C804 644 bytes */
 void script_06ca88(void) { } /* STUB 0x8C06CA88 142 bytes */
 void script_06cb16(void) { } /* STUB 0x8C06CB16 68 bytes */
-void script_06cb5a(void) { } /* STUB 0x8C06CB5A 114 bytes */
+void script_06cb5a(Task *t) { } /* STUB 0x8C06CB5A 114 bytes */
 void script_06cbcc(MsgWin *win) { } /* STUB 0x8C06CBCC 68 bytes */
 void script_06cc10(Task **t) { } /* STUB 0x8C06CC10 44 bytes */
 void script_06cc3c(int len, int a, short *pos) { } /* STUB 0x8C06CC3C 84 bytes */
