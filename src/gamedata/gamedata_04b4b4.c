@@ -100,8 +100,17 @@ char util_074498(int id);
 void util_074b42(GdBonus *b, short *eq);
 void util_074bf6(GdBonus *b);
 void util_073b74(int first, int n, GdSortEnt *list);
-extern unsigned char g_story_flags[];
-extern unsigned short g_bitflags16[];
+int util_0741fc(int id);
+/* story flags, game variables and item counts: g_story_flags (0x8C2EF084) */
+typedef struct GdFlags {
+    unsigned char story[256];    /* 0x000 */
+    int gvars[8];                /* 0x100: g_gvars */
+    int items[147];              /* 0x120: g_items */
+    unsigned short bits[64];     /* 0x36C: g_bitflags16 */
+    char pad3ec[0xA0];
+} GdFlags;                       /* 0x48C */
+
+extern GdFlags g_story_flags;
 
 int gd_item_get(int id);
 void gd_item_add(int id, int n);
@@ -114,13 +123,13 @@ int gamedata_04d200(void);
 
 void gamedata_04b4b4(void)
 {
-    unsigned char *flags;
+    GdFlags *flags;
     GameData *g;
     char *p;
     int i;
 
-    flags = g_story_flags;
-    memset(flags, 0, 0x48C);
+    flags = &g_story_flags;
+    memset(flags, 0, sizeof(GdFlags));
     g = &B_8C2EDFB0;
     p = (char *)g;
     for (i = 0; i < sizeof(GameData); i++) {
@@ -857,24 +866,68 @@ void gamedata_04cade(short *in)
         gd_item_add(i + 111, *in++);
     }
 }
-/* NEAR 5: the flag word is loaded into r2 and the bit number into r3 in the original, r3/r2 here;
- * tried (1 << bit) & w, != 0, a (unsigned short) cast. */
 int gamedata_04cb14(int idx, int bit)
 {
     if (idx < 0 || idx >= 64) {
         return 0;
     }
-    if (g_bitflags16[idx] & 1 << bit) {
+    if (g_story_flags.bits[idx] & 1 << bit) {
         return 1;
     }
     return 0;
 }
-int gd_item_get(int id) { return 0; } /* STUB 0x8C04CB60 28 bytes */
-void gd_item_set(s32 p0, s32 p1) { } /* STUB 0x8C04CB7C 22 bytes */
-s32 gd_var_get(s32 p0) { return 0; } /* STUB 0x8C04CB92 32 bytes */
-void gd_var_set(s32 p0, s32 p1) { } /* STUB 0x8C04CBB2 26 bytes */
-void gd_item_add(int id, int n) { } /* STUB 0x8C04CBCC 184 bytes */
-void gamedata_04cc84(void) { } /* STUB 0x8C04CC84 40 bytes */
+int gd_item_get(int id)
+{
+    return g_story_flags.items[id];
+}
+void gd_item_set(int id, int n)
+{
+    g_story_flags.items[id] = n;
+}
+int gd_var_get(int id)
+{
+    return g_story_flags.gvars[id];
+}
+void gd_var_set(int id, int v)
+{
+    g_story_flags.gvars[id] = v;
+}
+void gd_item_add(int id, int n)
+{
+    int flags;
+    int k;
+    int max;
+
+    flags = util_0741fc(id);
+    k = id;
+    if (id >= 144) {
+        return;
+    }
+    g_story_flags.items[k] += n;
+    if (!(flags & 8)) {
+        if (g_story_flags.items[k] >= 1) {
+            g_story_flags.items[k] = 1;
+        }
+    }
+    if (g_story_flags.items[k] < 0) {
+        g_story_flags.items[k] = 0;
+    } else {
+        if (id >= 111 && id < 123) {
+            max = 999;
+        } else {
+            max = 99;
+        }
+        if (g_story_flags.items[k] > max) {
+            g_story_flags.items[k] = max;
+        }
+    }
+}
+void gamedata_04cc84(int id)
+{
+    if (util_0741fc(id) & 16) {
+        gd_item_add(id, -1);
+    }
+}
 void gamedata_04ccac(void) { } /* STUB 0x8C04CCAC 116 bytes */
 void gamedata_04cd20(void) { } /* STUB 0x8C04CD20 216 bytes */
 void gamedata_04cdf8(void) { } /* STUB 0x8C04CDF8 142 bytes */
