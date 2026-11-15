@@ -1377,7 +1377,7 @@ typedef struct SprObj {
 void obj_sprite_init(SprObj *o, int arg)
 {
     o->f84 = 0.0f;
-    njUnitMatrix(o->m);
+    njUnitMatrix(&o->m);
     o->f90 = o->f98 = 0;
     o->f94 = o->f9C = 255;
 }
@@ -1842,10 +1842,45 @@ void tex_slot_set_size(TexHdr *hdr, int slot)
     g_tex_slots[slot].h = hdr->h;
     g_tex_slots[slot].f08 = slot;
 }
-void tex_slot_set_flag(s32 p0, s16 p1) { } /* STUB 0x8C015AF0 30 bytes */
-s32 tex_slot_width(s32 p0) { return 0; } /* STUB 0x8C015B0E 40 bytes */
-s32 tex_slot_load_file(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C015B36 122 bytes */
-s32 tex_slot_load_afs(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C015BB0 124 bytes */
+void tex_slot_set_flag(int slot, int flag)
+{
+    g_tex_slots[slot].loaded = flag;
+}
+
+int tex_slot_width(int slot)
+{
+    return g_tex_slots[slot].w;
+}
+
+int file_load_name(int afs, char *name, void *dest, int size, int param);
+int file_load_afs(int afs, int entry, void *dest, int size, int param);
+void file_load_set_slot(int req, int a, int b);
+
+int tex_slot_load_file(int afs, char *name, int slot)
+{
+    int req;
+
+    if (slot < 0 || slot >= 59) {
+        return 0;
+    }
+    req = file_load_name(afs, name, _nj_texture_buffer_st, 0, 1);
+    g_tex_slots[slot].anims[0] = 0;
+    file_load_set_slot(req, slot, 0);
+    return req;
+}
+
+int tex_slot_load_afs(int afs, int entry, int slot)
+{
+    int req;
+
+    if (slot < 0 || slot >= 59) {
+        return 0;
+    }
+    req = file_load_afs(afs, entry, _nj_texture_buffer_st, 0, 1);
+    g_tex_slots[slot].anims[0] = 0;
+    file_load_set_slot(req, slot, 0);
+    return req;
+}
 s32 overlay_draw(void) { return 0; } /* STUB 0x8C015C2C 612 bytes */
 s32 overlay_hide(void) { return 0; } /* STUB 0x8C015E90 30 bytes */
 s32 overlay_show(s32 p0) { return 0; } /* STUB 0x8C015EAE 40 bytes */
