@@ -3748,8 +3748,6 @@ typedef struct BtlFx {
 extern TexSlot g_tex_slots[];
 extern f32 D_8C08A6A4;
 
-/* NEAR: one literal-pool dump 2 instructions later than the original (before the
- * fmov into fr12 instead of after `mov.w #0x84,r0`); see battle_mind_update. */
 void battle_effect_update(Task *t)
 {
     s32 h;
@@ -3765,13 +3763,21 @@ void battle_effect_update(Task *t)
         return;
     }
     if (t->user_int == 0 && g_tex_slots[((BtlModel *)t->obj)->motion].f_026 == 0) {
-        if (e->se[0] >= 0 && !e->played0 && e->se_wait0-- <= 0) {
-            sound_06ed00(e->se[0], e->vol);
-            e->played0 = 1;
+        if (e->se[0] >= 0) {
+            if (!e->played0) {
+                if (e->se_wait0-- <= 0) {
+                    sound_06ed00(e->se[0], e->vol);
+                    e->played0 = 1;
+                }
+            }
         }
-        if (e->se[1] >= 0 && !e->played1 && e->se_wait1-- <= 0) {
-            sound_06ed00(e->se[1], e->vol);
-            e->played1 = 1;
+        if (e->se[1] >= 0) {
+            if (!e->played1) {
+                if (e->se_wait1-- <= 0) {
+                    sound_06ed00(e->se[1], e->vol);
+                    e->played1 = 1;
+                }
+            }
         }
         obj->frame += D_8C08A6A4;
         ((BtlModel *)t->obj)->visible = 1;
