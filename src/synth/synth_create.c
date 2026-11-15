@@ -17,6 +17,8 @@ typedef struct Rect {
 typedef struct SynGameData {
     u8    unk_00[0x18];
     s32   money;                 /* 0x18 */
+    u8    unk_1c[0xBA];
+    MindRecord minds[66];        /* 0xD6 */
 } SynGameData;
 
 /* NJS_POINT3COL */
@@ -108,6 +110,7 @@ typedef struct SynRank {
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
 extern s32 D_8C08B3B0[];
+extern char *D_8C08B39C;                 /* ability list title */
 extern char *D_8C08B428[];               /* top-menu description, two lines per item */
 extern MenuRect menu_d_8C08B4E4[];       /* panel rects */
 extern float D_8C08B414;                 /* gene orb ring radius */
@@ -156,6 +159,10 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+void menu_059338(Rect *r, float z, s32 style, u32 color);
+s32 gd_item_get(s32 id);
+u32 battle_03baa0(s32 ability);
+char *util_07427a(s32 ability);
 void menu_05864c(int item, int *x, int *y);
 s32 gamedata_04b7c2(void);
 Task *sprite_create_child_a(s32 slot, s32 id, float x, float y, float z, u32 color);
@@ -958,8 +965,91 @@ void synth_05398c(s32 rect)
         print_text_desc(util_0749a2(i), &desc);
     }
 }
-void synth_053be0(void) { } /* STUB 0x8C053BE0 504 bytes */
-void func_8c053dd8(void) { } /* STUB 0x8C053DD8 280 bytes */
+void synth_053be0(s32 rect)
+{
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    s32 z;
+    s32 i;
+    s32 slot;
+    s32 unused;
+    SynSprite desc;
+    char buf[16];
+    Rect r;
+    u32 col;
+    s32 n;
+
+    z = -10;
+    w = 0x178;
+    h = 84;
+    menu_05861c(rect, &x, &y);
+    r.x = x;
+    r.y = y;
+    r.w = x + w;
+    r.h = y + h;
+    menu_059338(&r, z - 2, 1, 0xC0020202);
+    x += 12;
+    y += 6;
+    slot = g_synth_work->slot;
+    if (slot < 0) {
+        return;
+    }
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.a = 0;
+    desc.b = -1;
+    for (i = 0; i < 12; i++) {
+        desc.x = i / 3 * 88 + x;
+        desc.y = i % 3 * 24 + y;
+        n = gd_item_get(i + 111);
+        sprintf(buf, "%3d", n);
+        if (n == 999) {
+            col = 0xFFFF3333;
+        } else {
+            col = -1;
+        }
+        draw_ascii_string(buf, desc.x + 32.0f, desc.y, desc.z, col);
+        print_text_desc(util_0749a2(i), &desc);
+    }
+}
+void func_8c053dd8(s32 unused0)
+{
+    MindRecord *m;
+    SynGameData *gd;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 id;
+    s32 unused1;
+    s32 lh;
+    s32 unused2;
+    SynSprite desc;
+
+    gd = &menu_b_8C2EDFB0;
+    x = 0x168;
+    y = 0x118;
+    lh = 24;
+    print_text_c(D_8C08B39C, x, y, 0, -1);
+    y += lh;
+    id = g_synth_work->bank[g_synth_work->cursor_target[1]].slot;
+    m = &gd->minds[id];
+    desc.x = x;
+    desc.y = y;
+    desc.z = -10.0f;
+    desc.a = 1;
+    desc.b = -1;
+    for (i = 0; i < 5; i++) {
+        id = m->abilities[i];
+        if (id >= 0) {
+            desc.b = battle_03baa0(id);
+            desc.y = i * 24 + y;
+            print_text_desc(util_07427a(id), &desc);
+        }
+    }
+}
 void synth_053ef0(void) { } /* STUB 0x8C053EF0 960 bytes */
 void synth_0542b0(void) { } /* STUB 0x8C0542B0 544 bytes */
 void synth_0544d0(void) { } /* STUB 0x8C0544D0 690 bytes */
