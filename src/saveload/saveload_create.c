@@ -594,26 +594,28 @@ void saveload_05f97c(Task *task)
     }
     drive = saveload_05ed04();
     master_048194(drive);
-    if (sys_06710a(drive) == 0 && (g_pad->pressed & 4)) {
-        if (sys_0670e8(drive) == 1) {
-            se_play(0x81);
-            save_write(drive);
-            B_8C2EF534->load_slot = 0;
-            B_8C2EF534->loaded = 0;
-            if (B_8C2EF534->mode == 1) {
-                saveload_05ea6c(task, saveload_05fb8c);
+    if (sys_06710a(drive) == 0) {
+        if (g_pad->pressed & 4) {
+            if (sys_0670e8(drive) == 1) {
+                se_play(0x81);
+                save_write(drive);
+                B_8C2EF534->load_slot = 0;
+                B_8C2EF534->loaded = 0;
+                if (B_8C2EF534->mode == 1) {
+                    saveload_05ea6c(task, saveload_05fb8c);
+                } else {
+                    saveload_05ea6c(task, saveload_0602a2);
+                }
             } else {
-                saveload_05ea6c(task, saveload_0602a2);
+                if (B_8C2EF534->mode == 1) {
+                    sound_06ff2a(14);
+                } else {
+                    sound_06ff2a(12);
+                }
+                se_play(0x83);
             }
-        } else {
-            if (B_8C2EF534->mode == 1) {
-                sound_06ff2a(14);
-            } else {
-                sound_06ff2a(12);
-            }
-            se_play(0x83);
+            return;
         }
-        return;
     }
     if (g_pad->pressed & 2) {
         se_play(0x82);
