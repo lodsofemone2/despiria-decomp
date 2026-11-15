@@ -2,6 +2,7 @@
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
 
+/* link: menu2_060f30 */
 #include "types.h"
 #include "task.h"
 #include <ninja.h>
