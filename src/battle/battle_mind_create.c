@@ -4651,6 +4651,7 @@ void battle_status_tick_c(BtlUnit *u)
 void battle_status_update(BtlUnit *p0, s32 p1) { } /* STUB 0x8C027DE2 1040 bytes */
 void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
 /* part 3 declarations */
+int abs(int);
 /* message slots (8C2EB9B0): in-use flags and the next slot */
 typedef struct BtlMsgSlots {
     s16   used[5];
@@ -5045,7 +5046,75 @@ s32 battle_msg_slot_any(void)
     }
     return 0;
 }
-void battle_gauge_step(BtlUnit *p0, BtlAluaState *p1) { } /* STUB 0x8C02B6F4 744 bytes */
+void battle_gauge_step(BtlUnit *u, BtlAluaState *st)
+{
+    s16 a;
+    s16 b;
+    s16 sum;
+
+    a = 0;
+    b = 0;
+    sum = 0;
+    if (!st->f5) {
+        st->f0 += st->f4;
+        if (st->f0 > st->f2) {
+            st->f0 = st->f2;
+            st->f5 ^= 1;
+        }
+    } else {
+        st->f0 -= st->f4;
+        if (st->f0 < 0) {
+            st->f0 = 0;
+            st->f5 ^= 1;
+        }
+    }
+    if (u->status & 1) {
+        return;
+    }
+    switch (u->index) {
+    case 0:
+        if (g_battle_units[1].f_0BA == 1 && !(g_battle_units[1].status & 1)) {
+            a = 43;
+            b = g_battle_units[1].def / 255.0f * 57.0f;
+            sum += (a + b) / 2 * 120 / 100;
+        }
+        if (g_battle_units[2].f_0BA == 1 && !(g_battle_units[2].status & 1)) {
+            a = 43;
+            b = g_battle_units[2].def / 255.0f * 57.0f;
+            sum += (a + b) / 2 * 120 / 100;
+        }
+        break;
+    case 3:
+        if (g_battle_units[4].f_0BA == 1 && !(g_battle_units[4].status & 1)) {
+            a = 43;
+            b = g_battle_units[4].def / 255.0f * 57.0f;
+            sum += (a + b) / 2 * 120 / 100;
+        }
+        if (g_battle_units[5].f_0BA == 1 && !(g_battle_units[5].status & 1)) {
+            a = 43;
+            b = g_battle_units[5].def / 255.0f * 57.0f;
+            sum += (a + b) / 2 * 120 / 100;
+        }
+        break;
+    }
+    if (u->no_guard) {
+        sum = 0;
+    }
+    if (sum > 120) {
+        sum = 120;
+    }
+    if (sum < 0) {
+        sum = 0;
+    }
+    a = abs((s16)u->f_0FC - sum);
+    b = u->f_10A;
+    if (b > sum) {
+        battle_gauge_anim(&u->f_0FC, a, 120, 0, 120);
+    } else if (b < sum) {
+        battle_gauge_anim(&u->f_0FC, a, 120, 1, 120);
+    }
+    u->f_10A = sum;
+}
 s32 battle_check_morale(BtlUnit *p0) { return 0; } /* STUB 0x8C02B9DC 498 bytes */
 s32 battle_status_message(BtlUnit *p0) { return 0; } /* STUB 0x8C02BBCE 502 bytes */
 void battle_model_set_pos(BtlModel *obj, BtlUnit *u)
