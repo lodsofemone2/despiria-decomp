@@ -213,8 +213,6 @@ int sound_06e7bc(int id)
     }
     return 1;
 }
-/* NEAR only because sound_06e892 (below) is not in symbols.txt: its 112 bytes count to sound_06e832.
- * Blocks linking past sound_06e7bc (tools/objects.py wants exactly the listed TU functions). */
 int sound_06e832(int id)
 {
     u32 st;
@@ -232,7 +230,7 @@ int sound_06e832(int id)
     }
     return 0;
 }
-/* 0x8C06E892, 112 bytes: not in symbols.txt (hidden inside sound_06e832's extent) */
+/* 0x8C06E892, 112 bytes: hidden function */
 int sound_06e892(int id)
 {
     BattleUnit *u;

@@ -86,8 +86,8 @@ void mem_070144(MemBlock *blk)
         blk->next = blk->next->next;
     }
 }
-/* NEAR: own code differs only in the loop condition registers (as mem_alloc); the symbol
- * extent also covers three unnamed functions below (proposal). */
+/* NEAR: own code differs only in the loop condition registers (as mem_alloc; docs/compiler.md
+ * open problem 1). */
 int func_8c070184(void)
 {
     MemBlock *blk;
@@ -108,7 +108,7 @@ int func_8c070184(void)
     }
     return 1;
 }
-/* not in symbols.txt: 0x8C0701EA, inside func_8c070184's extent (proposal) */
+/* 0x8C0701EA: hidden function (tools/split.py find_hidden) */
 int mem_0701ea(void)
 {
     MemBlock *blk;
@@ -132,7 +132,7 @@ int mem_0701ea(void)
     }
     return 0;
 }
-/* not in symbols.txt: 0x8C070260 and 0x8C07026A (proposal); globals 0x8C656068/0x8C65606C unnamed */
+/* 0x8C070260, 0x8C07026A: hidden functions; B_8C656068 = ring index, B_8C65606C = int[64] ring */
 extern int B_8C656068;
 extern int B_8C65606C[];
 extern void lib_8c0ce31a(int *a, int *b);

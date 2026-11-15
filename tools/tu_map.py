@@ -245,7 +245,7 @@ def main():
             if k is None or k == 0:
                 sys.exit('%s: %s is not a game function after the first' % (p, r['function']))
             j = k - 1
-            verdict[j], conf[j] = r['verdict'], 'high'
+            verdict[j], conf[j] = r['verdict'], (r.get('confidence') or 'high').strip()
             (diff if r['verdict'] == 'boundary' else same)[j]['match'] += 1
             example[j]['match'] = r['evidence'].replace(' ', '_')
     # non-adjacent jsr calls: some boundary must lie between caller and callee

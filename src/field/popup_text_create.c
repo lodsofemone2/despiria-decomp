@@ -272,9 +272,7 @@ typedef struct LabelBox {
 
 extern LabelBox D_8C08B184;
 
-/* NEAR 10: r2/r3 swapped in the first stores -- register state from the predecessor in the
- * original file (MATCH with a stand-in predecessor ending in a for loop, see
- * proposals/tu/field-batch1.md: the TU starts before this function).
+/* NEAR 10 as a file head (r2/r3 swapped in the first stores); MATCH after popup_text_create.
  * Writes f_0 twice (b overwrites a): as in the original. */
 void field_046334(int a, int b, int c, int d, int e, int f)
 {

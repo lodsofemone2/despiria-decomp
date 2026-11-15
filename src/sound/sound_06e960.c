@@ -136,7 +136,7 @@ extern char D_8C07AA7C[];
 extern char D_8C07AA88[];
 int sound_06eedc(int v);
 
-/* NEAR 12 here (entry registers r2/r3 swapped); MATCH as the first function of its own file. */
+/* Head of its own file: NEAR 12 after sound_06e940 (entry registers r2/r3 swapped). */
 void sound_06e960(int port, short bank, short no)
 {
     SePort *p;
@@ -385,8 +385,7 @@ void sound_06f058(int ch)
     b->f0C = 0;
     b->f10 = 0;
 }
-/* NEAR 2: only the pool word for the initializer data (D_8C07AA70): match.py cannot place const
- * data holding relocations, so it stays 0 in our object. The code is identical. */
+/* The initializer (D_8C07AA70) is const data with relocations: placed by tools/tu.py place_data. */
 void sound_06f08c(int ch)
 {
     BgmChan *b;
@@ -488,12 +487,11 @@ int sound_06f342(int ch)
 {
     return sound_b_8C452C60[ch].state;
 }
-/* NEAR only because sound_06f38a (below) is not in symbols.txt: its bytes count to func_8c06f368. */
 int func_8c06f368(int ch)
 {
     return sound_b_8C452C60[ch].no;
 }
-/* 0x8C06F38A, 44 bytes: not in symbols.txt (hidden inside func_8c06f368's extent) */
+/* 0x8C06F38A, 44 bytes: hidden function */
 int sound_06f38a(int ch)
 {
     return sound_b_8C452C60[ch].vol;

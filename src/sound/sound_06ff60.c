@@ -100,8 +100,9 @@ void sound_06fd1c(int id, int *width, int *lines);
 extern s32 B_8C2EDF78;
 extern s32 sys_b_8C555CFC;
 
-/* sound_06ff60..sound_06ffe0 (+ the unlisted sound_06ffd0) MATCH compiled as their own file; match.py
- * shows NEAR 8 only because sound_06ffd0 is not in symbols.txt (its 16 bytes count to sound_06ff60). */
+/* sound_06ff60..sound_06ffe0 (with the hidden sound_06ffd0) MATCH as their own file. The same list
+ * head (D_8C08C29C) is mem_alloc's: these may be the start of mem.c (open: mem_alloc does not
+ * match after them either, docs/compiler.md open problem 1). */
 int sound_06ff60(void *heap, int size)
 {
     if (heap == 0) {
@@ -118,7 +119,7 @@ int sound_06ff60(void *heap, int size)
     mem_d_8C08C29C->prev->size = size;
     return 1;
 }
-/* 0x8C06FFD0, 16 bytes: not in symbols.txt (hidden inside sound_06ff60's extent) */
+/* 0x8C06FFD0, 16 bytes: hidden function */
 void sound_06ffd0(void)
 {
     mem_d_8C08C29C->prev = mem_d_8C08C29C->next = mem_d_8C08C29C;

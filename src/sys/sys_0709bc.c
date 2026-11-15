@@ -90,7 +90,7 @@ extern void draw_line(int x0, int y0, int x1, int y1, f32 pri, u32 c0, u32 c1);
 extern void print_text_desc(char *text, TextDesc *desc);
 extern Task *sprite_create_c(int id, f32 x, f32 y, f32 pri);
 
-/* NEAR 31 (17 with the proposed TU split): r1/r2/r3 rotation in rect.y1 and the two calls after
+/* NEAR 17: r1/r2/r3 rotation in rect.y1 and the two calls after
  * it, and one in the item loop. Tried operand orders and a Rect struct (fixed the rest). */
 void draw_dialog_box(int n, int arg1)
 {

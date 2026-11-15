@@ -22,8 +22,7 @@ void util_073024(Color *dst, float t, Color target)
     dst->c[0] = ((float)target.c[0] - (float)dst->c[0]) * t + dst->c[0];
 }
 /* util_0730f0 + util_07319e: byte-identical (checked with a by-address compare); util_07319e
- * (0x8C07319E, 82 bytes) is missing from symbols.txt, so match.py counts util_0730f0 as NEAR
- * and the link cannot pass it. See proposals/tu/util-batch1.md. */
+ * (0x8C07319E, 82 bytes) is a hidden function (tools/split.py). */
 unsigned int util_0730f0(unsigned int a, unsigned int b, float t)
 {
     float fb;
@@ -427,8 +426,8 @@ void util_073b74(short lo, short n, SortItem *a)
     }
     util_073a74(lo, n, a);
 }
-/* func_8c073db8 + util_073dfe: byte-identical; util_073dfe (0x8C073DFE, 110 bytes) is missing
- * from symbols.txt, so match.py counts func_8c073db8 as NEAR. */
+/* func_8c073db8 + util_073dfe: byte-identical; util_073dfe (0x8C073DFE, 110 bytes) is a hidden
+ * function (tools/split.py). */
 int func_8c073db8(int a, int b, float scale)
 {
     int c;

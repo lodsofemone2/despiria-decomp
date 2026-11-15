@@ -152,6 +152,82 @@ mostly that runtime library, not game C.
   pointer global. These allocate registers differently: `menu_05b580` matches only with
   `D_8C08B480[12]`, not with a separate `D_8C08B4B0` pointer.
 
+### Source forms that decide a match (batch 1, deduplicated)
+
+Each line: the form that matches, what the other form does, where it was found.
+
+* **Array element vs named field.** A compound `w->v[2] -= w->v[0]` loads the source offset
+  first; named fields (`w->b -= w->a`) set the destination offset first. Use an array when the asm
+  computes the source address first (field effect work `v[]`, levelup letter `f[8]`).
+* **Index folding.** `w->v[(int)(i + 2)]` keeps `i + 2` as one index (no `+8` folded into the
+  displacement); plain `w->v[i + 2]` folds the constant (field_046acc).
+* **`p->arr[i]` vs `p[i]`.** `DialogDef *p; p->item[i]` loads the base first; `s16 *p; p[i]` loads
+  `i` first (sys_0709bc). Struct-of-array parameters behave like named fields, plain arrays
+  like indexing: `Pos16 *pos; pos->x` vs `short pos[2]` gave 81 vs 2 differing halfwords
+  (util_0737c0).
+* **`B[0].field` vs `B->field`.** For a global array of structs, `D_8C08B8E8[0].x` gives the
+  original `mov.w @(2,rN)` form; `D_8C08B8E8->x` and a separate pointer global do not
+  (saveload); `B_8C6F35B8->textures = ...` matched where `[0].` did not (sys_07045c). Try both.
+* **Constant-index table entries are one pool word.** `D_8C08B8B4[8]` (not a separate symbol for
+  the entry) when the pool holds the entry's address (saveload_05ef9a, menu_05b580).
+* **`if (f)` vs `if (f != 0.0f)`** compile differently for floats; so can `if (x)` / `x != 0`
+  for ints. A float compare may need the constant first (`0.0f < x`). Try each.
+* **`x /= c` vs `x = x / c`** can differ in what is reloaded (the compound form computes the
+  address once); the batch used the compound form (`scale /= 2.0f`, `frames /= 30`).
+* **Unsigned index caching.** Whether a scaled index stays in a register can depend on the
+  index being `unsigned`; try it when the original reuses the index register (menu2 tried it).
+* **Struct argument vs separate params.** A struct passed by value is copied to the stack
+  (`__quick_evn_mvn`); Ghidra shows it as several params. Struct-field params (`Rect *r`) and
+  array params allocate differently (draw_dialog_box: a `Rect` struct fixed most of it).
+* **`if (x) continue;`** at the top of a loop body vs `if (!x) { ... }`: the continue form gives
+  the original `bra` to the increment (task_run_all, mem_alloc).
+* **`else if` after a `return`.** `if (a) { ...; return; } else if (b)` and the plain `if` give
+  different block order; `else` after return matched in saveload_05fc24 / save_load_file.
+* **Trailing switch case without `break`.** Whether the last `case` has a `break` changes the
+  final `bra`; follow the asm.
+* **Assignment inside a condition**: `if ((obj = t->obj) == 0)` keeps the value in its register
+  for the test; a separate statement reloads it (sys task code).
+* **Chained assignment stores the rightmost first.** `c.r = c.g = c.b = 1.0f` stores b, g, r;
+  `p->prev = p->next = v` stores next first (popup_text_create, sound_06ffd0).
+* **Argument evaluation is right to left**: the last argument is computed first; a float
+  argument is evaluated in its position among the int ones (draw_window_frame_inset: the float
+  3rd arg between r6 and r5; draw_ascii_string_scaled: 5th arg between the stacked col and r7).
+* **Short destination -> `muls.w`** and narrow (`mov.w`) loads of int operands: `key->x = i * dx
+  + x` with a `short` field reads the low halves of the int locals (popup_text_create).
+* **Return types**: a callee whose result is never used proves nothing about its return type;
+  `extu.b/extu.w` before `rts` in the callee means it returns `int` from a u8/u16. `strlen` must
+  be compared as `(int)strlen(s) <= 10` (signed `cmp/gt`) when <string.h> is included.
+* **Predecessor matters.** A function NEAR only in its register choice at entry (r2/r3 swapped)
+  usually needs its real predecessor in the file (or starts a file): test with
+  `match.py <fn> --prefix '...'` and with the real neighbour's C (`--src` with both).
+
+### Open problems
+
+1. **Pointer-global compare in mem.c / task code.** `blk != D_8C08C29C`, `t != g_task_list`:
+   the original emits pool address -> value -> local with the address in r1 and the LOCAL in r3
+   (allocated first, emitted last): mem_alloc at 0x8C070062 `mov.l pool,r1; mov.l @r1,r2;
+   mov.l @r15,r3; cmp/eq r2,r3`; ours gives r3/r2/r1. Tried and ruled out: loop forms, operand
+   swap, void*/int/char* casts, volatile, array and `*&` global forms, `(a!=b)!=0`, five
+   stand-in predecessors, flags -loop -speed -case -goptimize -rtnext -noinline; in the map pass
+   also: the real predecessors (sound_06ff60..sound_06ffe0 before mem_alloc: those three match,
+   mem_alloc stays NEAR 8, so it is not a file-boundary / predecessor effect), the global as a
+   constant-address macro `(*(MemBlock **)0x8C08C29C)`, as a struct member `MEM.head`,
+   `register` local, `b - G == 0`. **Finding:** the ROM has this exact sequence (`mov.l pool,rA;
+   mov.l @rA,rB; mov.l @(local),rC; cmp/eq`) 16 times in all game code and the pool address is
+   never r3 (15x r1, 1x r2); 15 of the 16 are in mem_alloc, func_8c070184, mem_0701ea,
+   sys_070ed0, task_run_all, task_create, func_8c0718e0, sys_071988 (0x8C06FFF8-0x8C0719E0, the
+   mem and task files) and one in sc_msg_close. Our SHC never emits this order for the forms
+   above, and no matched function contains the construct, so the mem/task files were most likely
+   built differently (another SHC release or option set); game_frame and draw_dialog_box have a
+   related reload difference (`&g_pad` reloaded from a new pool word). Unsolved.
+2. **Empty pool-dump point before a switch** (saveload_06004c): the original has `bra next; nop`
+   with an empty dump right before the switch and keeps r0 = &B_8C2EF534 across it; ours has
+   none. Tried default first/last, do-while(0), goto label.
+3. **encounter_check: an address reload** (NEAR 2 in substance; match.py counts 22 halfwords
+   because the extra instruction shifts the pools): the original reloads a pool address for a
+   second test where ours reuses the register. Tried &&/|| inversions, nested if with goto,
+   if/else, casts.
+
 ## Tools
 
 * `tools/shc/hitachi <tool> args…` runs any SDK tool (`shc`, `elfcnv`, `sbver`, `asmsh`, `lnk`…)
@@ -189,9 +265,16 @@ mostly that runtime library, not game C.
   or `bsr`: `cut=ok` in `config/tu_joins.csv`). The rest of the TU stays asm. Proven in the build:
   gfx `obj_color_init` was linked through `draw_box_shaded` (9 of 17 functions) before the whole TU,
   `encounter_pick` is linked through `encounter_050fd4` (4 of 5), `color_rgba_to_argb` through
-  `util_073024` (2 of 25).
+  `util_07322c`, `saveload_create` through `saveload_05ef9a`.
+* A prefix is compiled from the file **cut after its last function**, and SHC dumps every pending
+  literal pool at the end of a file. A function whose pool the whole file defers into the next
+  function (EQUIV in TU context) can therefore MATCH as the end of a linked prefix; `match.py`
+  judges the linkable prefix that way (sound_06f920).
 * Functions after a stub are judged in TU context anyway (`match.py`: EQUIV / NEAR / "after stub"),
   so out-of-order work is visible but only a matched prefix is linked.
+* String literals and `const` data, including tables of pointers / initialised local arrays
+  (`void *bufs[3] = {...}` in bgm_chan_init), are placed where their bytes are in the original
+  (`tu.py place_data` resolves the relocated words through symbols.txt).
 
 ## Not verified
 
@@ -202,5 +285,7 @@ mostly that runtime library, not game C.
   `extern` symbols from symbols.txt).
 * Whether `-loop`/`-rtnext`/`-macsave` matter in other code (tested on one file only).
 * String literals and `const` data from C are placed by searching the game data region for their
-  bytes (`tools/tu.py place_data`); no linked TU has any yet. C-defined `static`/initialised
-  variables and `.bss` are refused by the link (globals stay in asm).
+  bytes (`tools/tu.py place_data`, relocated words resolved through symbols.txt); proven in the
+  build by sound_06e960 (bgm_chan_init's pointer initialiser). A section whose bytes occur twice
+  is refused. C-defined `static`/initialised variables and `.bss` are refused by the link
+  (globals stay in asm).
