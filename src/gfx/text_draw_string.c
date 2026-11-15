@@ -6,6 +6,10 @@
 #include "types.h"
 #include <ninja.h>
 #include "task.h"
+#include "pad.h"
+
+extern PadState *g_pad;
+extern u32 g_mode_bits;
 
 extern char sprite_d_8C0810A4[];
 void nj_set_texture(void *texlist);
@@ -828,11 +832,30 @@ end:
 }
 
 typedef struct MsgWin {
-    char pad00[0x44];
+    char pad00[0x18];
+    Rgba color;              /* 0x18 */
+    Rgba shadow;             /* 0x1C */
+    char pad20[0x08];
+    int f28;                 /* 0x28 */
+    int dx;                  /* 0x2C: advance per glyph, horizontal text */
+    int dy;                  /* 0x30: advance per glyph, vertical text */
+    int vertical;            /* 0x34 */
+    int font;                /* 0x38 */
+    char *text;              /* 0x3C */
+    int wait;                /* 0x40 */
     int done;                /* 0x44 */
-    char pad48[0x78];
+    int f48;                 /* 0x48 */
+    int timer;               /* 0x4C */
+    int states[2][10];       /* 0x50 */
+    int n;                   /* 0xA0 */
+    int page;                /* 0xA4 */
+    int pos;                 /* 0xA8 */
+    int fAC;                 /* 0xAC */
+    int stop;                /* 0xB0 */
+    Vec3 at;                 /* 0xB4 */
     Task *tasks[256];        /* 0xC0 */
     int count;               /* 0x4C0 */
+    int nowait;              /* 0x4C4 */
 } MsgWin;
 
 void msgwin_destroy(Task *t)
@@ -857,7 +880,216 @@ int msgwin_is_done(Task *t)
     }
     return 0;
 }
-void msgwin_update(void * p0) { } /* STUB 0x8C013050 2196 bytes */
+int util_0736bc(int id);
+int dict_get_state(int id);
+void dict_set_state(int id, unsigned char state);
+int script_0674f8(void);
+
+/* NEAR 5: the switch's default. The original's out-of-range jump and cases 8-11 go straight to
+ * the switch end and a dead `bra` over the pool follows case 20/21; here the dead bra only
+ * appears with an explicit `default: break;`, whose dispatch then targets that bra (same open
+ * problem as master_create). Tried: no default, `default: ;`, `case 8..11: default:`, a for loop
+ * with `default: continue;`, a double `break;`. */
+void msgwin_update(Task *t)
+{
+    int unused;
+    int i;
+    Font font;
+    MsgWin *w = t->work;
+    Font *o = t->obj;
+    Vec3 sc = {1.0f, 1.0f, 1.0f};
+    unsigned char op;
+    unsigned short code;
+    unsigned char bit;
+    int base;
+
+    if (w->text[w->pos] == 0 && w->text[w->pos + 1] == 0) {
+        w->done = 1;
+        return;
+    }
+    do {
+        if (w->wait > w->timer) {
+        } else {
+            while (w->text[w->pos] == -1) {
+                op = w->text[w->pos + 1];
+                switch (op) {
+                case 0:
+                    if (w->vertical == 0) {
+                        w->at.x = 0.0f;
+                        w->at.y += w->dy;
+                    } else {
+                        w->at.x += w->dx;
+                        w->at.y = 0.0f;
+                    }
+                    w->n++;
+                    if (w->n >= 10) {
+                        for (i = 0; i < w->count; i++) {
+                            task_kill(w->tasks[i]);
+                        }
+                        w->count = 0;
+                        for (i = 0; i < 10; i++) {
+                            w->states[w->page ^ 1][i] = 0;
+                        }
+                        w->at.x = 0.0f;
+                        w->at.y = 0.0f;
+                        w->at.z = 0.0f;
+                        w->page ^= 1;
+                        w->n = 0;
+                    }
+                    break;
+                case 1:
+                    w->wait = (unsigned short)w->text[w->pos + 2];
+                    if (w->wait == 0) {
+                        w->nowait = 1;
+                    } else {
+                        w->nowait = 0;
+                    }
+                    w->pos += 2;
+                    break;
+                case 2:
+                    w->color.r = w->text[w->pos + 2] * 15;
+                    w->color.g = w->text[w->pos + 3] * 15;
+                    w->color.b = w->text[w->pos + 4] * 15;
+                    w->color.a = w->text[w->pos + 5] * 15;
+                    w->pos += 4;
+                    break;
+                case 22:
+                    w->color.r = w->color.g = w->color.b = w->color.a = 255;
+                    break;
+                case 3:
+                    w->shadow.r = w->text[w->pos + 2] * 15;
+                    w->shadow.g = w->text[w->pos + 3] * 15;
+                    w->shadow.b = w->text[w->pos + 4] * 15;
+                    w->shadow.a = w->text[w->pos + 5] * 15;
+                    w->pos += 4;
+                    break;
+                case 4:
+                    w->font = 0;
+                    break;
+                case 5:
+                    w->font = 1;
+                    break;
+                case 6:
+                    w->font = 2;
+                    break;
+                case 7:
+                    w->f28 = 7;
+                    break;
+                case 12:
+                    w->dx = (int)(w->text + w->pos + 2);
+                    w->dy = (int)(w->text + w->pos + 4);
+                    w->pos += 4;
+                    break;
+                case 13:
+                    w->pos += 2;
+                    break;
+                case 14:
+                    w->pos += 2;
+                    break;
+                case 15:
+                    break;
+                case 16:
+                    w->pos += 2;
+                    break;
+                case 17:
+                    break;
+                case 18:
+                    w->stop = 1;
+                    break;
+                case 19:
+                    w->pos += 2;
+                    break;
+                case 20:
+                case 21:
+                    if (op == 21) {
+                        base = 180;
+                    } else {
+                        base = 0;
+                    }
+                    code = *(unsigned short *)(w->text + w->pos + 2);
+                    bit = (unsigned char)code & 7;
+                    code = util_0736bc(code >> 4);
+                    if (dict_get_state(base + code) != bit) {
+                        dict_set_state(base + code, bit | 8);
+                        w->color.r = w->color.b = 90;
+                        w->color.g = w->color.a = 255;
+                    }
+                    w->pos += 2;
+                    break;
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                default:
+                    break;
+                }
+                w->pos += 2;
+            }
+            if (w->text[w->pos] == 0 && w->text[w->pos + 1] == 0) {
+                w->done = 1;
+                return;
+            }
+            if (w->stop == 1) {
+                if (g_pad->pressed & 6) {
+                    w->stop = 0;
+                }
+            }
+            if (w->stop == 1) {
+                return;
+            }
+            w->timer = 0;
+            font.base_tex = w->font;
+            font.text = w->text + w->pos;
+            font.len = 2;
+            font.color.c.a = w->color.a;
+            font.color.c.r = w->color.r;
+            font.color.c.g = w->color.g;
+            font.color.c.b = w->color.b;
+            font.shadow.c.a = w->shadow.a;
+            font.shadow.c.r = w->shadow.r;
+            font.shadow.c.g = w->shadow.g;
+            font.shadow.c.b = w->shadow.b;
+            if (w->vertical == 0 && script_0674f8() == 0) {
+                if (w->at.x == 0.0f) {
+                    font.flags = 1;
+                } else if (w->text[w->pos + 2] == 0 && w->text[w->pos + 2 + 1] == 0) {
+                    font.flags = 3;
+                } else if (w->text[w->pos + 2] == -1 && w->text[w->pos + 2 + 1] == 0) {
+                    font.flags = 3;
+                } else if (w->text[w->pos + 2] == -1 && w->text[w->pos + 2 + 1] == 18) {
+                    if (w->text[w->pos + 2 + 2] == -1 && w->text[w->pos + 2 + 3] == 0) {
+                        font.flags = 3;
+                    } else if (w->text[w->pos + 2 + 2] == 0 && w->text[w->pos + 2 + 3] == 0) {
+                        font.flags = 3;
+                    } else {
+                        font.flags = 2;
+                    }
+                } else {
+                    font.flags = 2;
+                }
+            } else {
+                font.flags = 0;
+            }
+            if (w->count < 256) {
+                w->tasks[w->count] = msg_glyph_spawn(t, &font, &w->states[w->page][w->n], 0.1f, w->vertical, w->at, sc);
+                w->count++;
+            }
+            if (w->vertical == 0) {
+                w->at.x += w->dx;
+            } else {
+                w->at.y += w->dy;
+            }
+            w->pos += 2;
+        }
+    } while (w->nowait == 1);
+    w->timer++;
+    if ((g_pad->held & 2) && t->user_int < 5 && !(g_mode_bits & 2)) {
+        t->user_int++;
+        msgwin_update(t);
+    } else {
+        t->user_int = 0;
+    }
+}
 s32 msgwin_create(s32 p0) { return 0; } /* STUB 0x8C0138E4 324 bytes */
 void text_measure(u16 * p0, s32 * p1, s32 * p2) { } /* STUB 0x8C013A28 236 bytes */
 s32 font_glyph_uv(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C013B14 396 bytes */
