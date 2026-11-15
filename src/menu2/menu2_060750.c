@@ -16,13 +16,14 @@ typedef struct MenuPos {
 /* Menu2Work: 0x9E8 bytes, task work of menu2_060750; pointer at 8C2EF53C */
 typedef struct M2Slot {
     int id;
-    int num;
+    float key;                   /* sort key */
 } M2Slot;
 
 typedef struct M2Name {
     char name[26];
     unsigned char file[2];       /* 0x1A */
-    short glyph[4];              /* 0x1C */
+    short glyph[3];              /* 0x1C */
+    short sort;                  /* 0x22 */
 } M2Name;
 
 typedef struct M2Rect {
@@ -52,7 +53,11 @@ typedef struct M2Work {
     int tab_row;                 /* 0x974 */
     char pad978[0x97C - 0x978];
     int top;                     /* 0x97C */
-    char pad980[0x9A8 - 0x980];
+    char pad980[0x988 - 0x980];
+    M2Name *names_tab[2];        /* 0x988 */
+    int count_tab[2];            /* 0x990 */
+    int num_tab[2];              /* 0x998 */
+    char **glyph_tab[2];         /* 0x9A0 */
     M2Name *names;               /* 0x9A8 */
     char **glyphs;               /* 0x9AC */
     int load;                    /* 0x9B0 */
@@ -111,6 +116,24 @@ int crt_074d10(int c);
 int gamedata_04c7c8(int id);
 extern M2Colors D_8C079FA0;
 extern char D_8C079F90[];
+extern M2Name *B_8C6F4890;
+extern M2Name *B_8C6F4894;
+extern char **B_8C6F4898;
+extern char **B_8C6F489C;
+extern unsigned short B_8C2EDF84;
+extern unsigned short B_8C2EDF86;
+extern unsigned short B_8C2EDF88;
+extern unsigned short B_8C2EDF8A;
+void util_073b74(int a, int n, M2Slot *list);
+void util_074660(M2Work *w, int a);
+void draw_dialog_box(int a, int b);
+void se_play(int id);
+int menu_05890c(int *p, int a, int b, int c);
+void menu2_06185c(Task *task);
+void menu2_061b44(Task *task);
+void menu2_0607c4(Task *task);
+void menu2_0607fe(Task *task, TaskFunc next);
+void menu2_060904(int item);
 
 Task *menu2_060750(int *result)
 {
@@ -461,8 +484,77 @@ void menu2_0614cc(int item)
     y += 24;
     menu_059724(item);
 }
-void menu2_061554(void) { } /* STUB 0x8C061554 100 bytes */
-void menu2_0615b8(Task *p0) { } /* STUB 0x8C0615B8 676 bytes */
-void menu2_06185c(void) { } /* STUB 0x8C06185C 744 bytes */
-void menu2_061b44(void) { } /* STUB 0x8C061B44 436 bytes */
+void menu2_061554(M2Slot *list, M2Name *names, int n)
+{
+    int i;
+
+    for (i = 0; i < n; i++) {
+        list[i].id = i;
+        list[i].key = names->sort;
+        names++;
+    }
+    util_073b74(0, n, list);
+}
+void menu2_0615b8(Task *task)
+{
+    int unused;
+    int n;
+
+    if (task->user_int == 0) {
+        g_menu2_work->names_tab[0] = B_8C6F4890;
+        g_menu2_work->glyph_tab[0] = B_8C6F4898;
+        g_menu2_work->count_tab[0] = 0x93;
+        g_menu2_work->num_tab[0] = 0x99;
+        g_menu2_work->names_tab[1] = B_8C6F4894;
+        g_menu2_work->glyph_tab[1] = B_8C6F489C;
+        g_menu2_work->count_tab[1] = 60;
+        g_menu2_work->num_tab[1] = 61;
+        g_menu2_work->load = 0;
+        task->user_int = 1;
+    }
+    draw_dialog_box(1, 0);
+    n = 3;
+    menu_05890c(&g_menu2_work->cursor, 3, 0, n - 1);
+    menu2_060904(25);
+    if (task->user_int != 0) {
+        if (g_pad->pressed & 4) {
+            g_menu2_work->load = 0;
+            g_menu2_work->row = 0;
+            g_menu2_work->top = 0;
+            g_menu2_work->timer = 0;
+            switch (g_menu2_work->cursor) {
+            case 0:
+                g_menu2_work->names = g_menu2_work->names_tab[0];
+                g_menu2_work->glyphs = g_menu2_work->glyph_tab[0];
+                g_menu2_work->count = g_menu2_work->count_tab[0];
+                menu2_061554(g_menu2_work->items, g_menu2_work->names_tab[0], g_menu2_work->num_tab[0]);
+                g_menu2_work->row = B_8C2EDF86;
+                g_menu2_work->top = B_8C2EDF84;
+                menu2_0607fe(task, menu2_06185c);
+                break;
+            case 1:
+                g_menu2_work->names = g_menu2_work->names_tab[1];
+                g_menu2_work->glyphs = g_menu2_work->glyph_tab[1];
+                g_menu2_work->count = g_menu2_work->count_tab[1];
+                menu2_061554(g_menu2_work->items, g_menu2_work->names_tab[1], g_menu2_work->num_tab[1]);
+                g_menu2_work->row = B_8C2EDF8A;
+                g_menu2_work->top = B_8C2EDF88;
+                menu2_0607fe(task, menu2_06185c);
+                break;
+            case 2:
+                g_menu2_work->col = 0;
+                g_menu2_work->tab_row = 0;
+                util_074660(g_menu2_work, 0);
+                menu2_0607fe(task, menu2_061b44);
+                break;
+            }
+            se_play(0x81);
+        } else if (g_pad->pressed & 2) {
+            menu2_0607fe(task, menu2_0607c4);
+            se_play(0x82);
+        }
+    }
+}
+void menu2_06185c(Task *p0) { } /* STUB 0x8C06185C 744 bytes */
+void menu2_061b44(Task *p0) { } /* STUB 0x8C061B44 436 bytes */
 void menu2_061cf8(void) { } /* STUB 0x8C061CF8 1132 bytes */
