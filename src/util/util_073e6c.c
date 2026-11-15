@@ -39,6 +39,10 @@ typedef struct Stat5 {
     short v0, v1, v2, v3, v4;
 } Stat5;
 
+typedef struct Stat7 {
+    short v0, v1, v2, v3, v4, v5, v6;
+} Stat7;
+
 /* 0x50-byte records behind B_8C6F4884 */
 typedef struct Rec4884 {
     short f00;                  /* 0x00 */
@@ -78,6 +82,10 @@ extern int D_8C08D214[];
 extern int D_8C08D254[];
 int toupper(int c);
 int rand(void);
+void *memset(void *p, int c, unsigned int n);
+extern Stat7 D_8C07B304[];
+extern int D_8C07B3AC[];
+extern int D_8C07B3DC[];
 int strcmp(const char *a, const char *b);
 extern Rec4884 *util_b_8C6F4884;
 extern char D_8C07B276[];        /* "\x81\x40\x81\x40\x81H\x81H\x81H\x81\x40\x81\x40" (fullwidth "  ???  ") */
@@ -122,7 +130,7 @@ char *util_0740ac(int i)
 {
     return g_itemdata[i].desc;
 }
-short util_0740d6(int i)
+int util_0740d6(int i)
 {
     return g_itemdata[i].type;
 }
@@ -428,8 +436,81 @@ void util_074ade(Stat5 *a, Stat5 *b, Stat5 *out)
     out->v3 = a->v3 - b->v3;
     out->v4 = a->v4 - b->v4;
 }
-void util_074b42(void) { } /* STUB 0x8C074B42 180 bytes */
-void util_074bf6(void) { } /* STUB 0x8C074BF6 180 bytes */
-void crt_074caa(void) { } /* STUB 0x8C074CAA 78 bytes */
-void crt_074cf8(void) { } /* STUB 0x8C074CF8 24 bytes */
-void crt_074d10(void) { } /* STUB 0x8C074D10 36 bytes */
+void util_074b42(Stat7 *out, short *mul)
+{
+    int unused1;
+    int m;
+    int i;
+    int unused2;
+    Stat7 *p;
+
+    memset(out, 0, sizeof(Stat7));
+    p = D_8C07B304;
+    for (i = 0; i < 12; i++) {
+        m = mul[i];
+        out->v0 += p->v0 * m;
+        out->v1 += p->v1 * m;
+        out->v2 += p->v2 * m;
+        out->v3 += p->v3 * m;
+        out->v4 += p->v4 * m;
+        p++;
+    }
+}
+void util_074bf6(Stat7 *s)
+{
+    if (s->v0 > 255) {
+        s->v0 = 255;
+    } else if (s->v0 < 0) {
+        s->v0 = 0;
+    }
+    if (s->v1 > 255) {
+        s->v1 = 255;
+    } else if (s->v1 < 0) {
+        s->v1 = 0;
+    }
+    if (s->v2 > 255) {
+        s->v2 = 255;
+    } else if (s->v2 < 0) {
+        s->v2 = 0;
+    }
+    if (s->v5 > 255) {
+        s->v5 = 255;
+    }
+    if (s->v6 > 255) {
+        s->v6 = 255;
+    }
+    if (s->v3 > 999) {
+        s->v3 = 999;
+    }
+    if (s->v4 > 999) {
+        s->v4 = 999;
+    }
+}
+int crt_074caa(int i)
+{
+    int r;
+
+    switch (util_0740d6(i)) {
+    case 10:
+        r = 100;
+        break;
+    case 11:
+        r = 101;
+        break;
+    case 12:
+    case 13:
+        r = 102;
+        break;
+    default:
+        r = 0;
+    }
+    return r;
+}
+int crt_074cf8(int i)
+{
+    return D_8C07B3AC[i];
+}
+int crt_074d10(int i)
+{
+    return D_8C07B3DC[i];
+}
