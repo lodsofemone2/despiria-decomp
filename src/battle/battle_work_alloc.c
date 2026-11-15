@@ -2322,6 +2322,9 @@ s16 battle_0349cc(s16 a, s16 b);
 int battle_03c370(int elem);
 void battle_03c2ec(int cls, BattleUnit *u);
 extern AbilDef *g_abidata;
+void *memcpy(void *, const void *, unsigned int);
+extern s16 battle_b_8C2EDB58;                   /* party roster size */
+s16 battle_0325b2(s16 slot);
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -3294,7 +3297,105 @@ void battle_038f68(AbilDef *ab, BattleUnit *a)
         }
     }
 }
-void battle_03936a(void) { } /* STUB 0x8C03936A 1366 bytes */
+void battle_03936a(AbilDef *ab, BattleUnit *a)
+{
+    s32 i;
+    s32 n;
+    s32 unused[4];
+    BattleUnit *p;
+    BattleUnit *list[7];
+    s16 party[7];
+    s16 enemy[7];
+
+    switch (ab->kind) {
+    case 69:
+        p = &g_battle_units[1];
+        if (p->f_0BA == 1 && !(p->status & 1)) {
+            p->f_174 = 16;
+            p->f_070 = p->state;
+            p->f_06C = p->phase;
+            p->state = 25;
+            p->mp_drain = p->mp;
+            p->mp_drain_step = p->mp_drain / 30.0f;
+            battle_gauge_anim(&p->f_0FC, p->mp, p->mp_max, 0, 88);
+        }
+        p = &g_battle_units[2];
+        if (p->f_0BA == 1 && !(p->status & 1)) {
+            p->f_174 = 16;
+            p->f_070 = p->state;
+            p->f_06C = p->phase;
+            p->state = 25;
+            p->mp_drain = p->mp;
+            p->mp_drain_step = p->mp_drain / 30.0f;
+            battle_gauge_anim(&p->f_0FC, p->mp, p->mp_max, 0, 88);
+        }
+        p = &g_battle_units[4];
+        if (p->f_0BA == 1 && !(p->status & 1)) {
+            p->f_174 = 16;
+            p->f_070 = p->state;
+            p->f_06C = p->phase;
+            p->state = 25;
+            p->mp_drain = p->mp;
+            p->mp_drain_step = p->mp_drain / 30.0f;
+            battle_gauge_anim(&p->f_0FC, p->mp, p->mp_max, 0, 88);
+        }
+        p = &g_battle_units[5];
+        if (p->f_0BA == 1 && !(p->status & 1)) {
+            p->f_174 = 16;
+            p->f_070 = p->state;
+            p->f_06C = p->phase;
+            p->state = 25;
+            p->mp_drain = p->mp;
+            p->mp_drain_step = p->mp_drain / 30.0f;
+            battle_gauge_anim(&p->f_0FC, p->mp, p->mp_max, 0, 88);
+        }
+        break;
+    case 70:
+        memcpy(party, g_battle_units[0].roster_model, 12);
+        party[6] = -1;
+        memcpy(enemy, g_battle_units[3].roster_model, 12);
+        enemy[6] = -1;
+        for (i = 0, n = 0; i < 6; i++) {
+            if (g_battle_units[i].index != 0 && g_battle_units[i].index != 3) {
+                if (g_battle_units[i].f_0BA == 1 && !(g_battle_units[i].status & 1)) {
+                    list[n] = &g_battle_units[i];
+                    n++;
+                }
+            }
+        }
+        list[n] = 0;
+        for (i = 0; list[i] != 0; i++) {
+            if (list[i]->index <= 2) {
+                for (n = 0; n < battle_b_8C2EDB58; n++) {
+                    if (party[n] == -1) {
+                        break;
+                    }
+                }
+                list[i]->swap_slot = list[i]->index;
+                list[i]->f_0D0 = n;
+                list[i]->f_094 = battle_0325b2(list[i]->index);
+                party[n] = 1;
+            }
+            if (list[i]->index >= 4) {
+                for (n = 0; n < 6; n++) {
+                    if (enemy[n] == -1) {
+                        break;
+                    }
+                }
+                list[i]->swap_mind = list[i]->index;
+                list[i]->swap_slot = n;
+                enemy[n] = 1;
+            }
+            list[i]->action_timer = 0.0f;
+            list[i]->state = 26;
+        }
+        break;
+    case 71:
+        g_battle_units[0].no_guard = 1;
+        g_battle_units[3].no_guard = 1;
+        break;
+    }
+}
 void battle_0398c0(void) { } /* STUB 0x8C0398C0 264 bytes */
 void battle_0399c8(void) { } /* STUB 0x8C0399C8 176 bytes */
 void battle_039a78(void) { } /* STUB 0x8C039A78 622 bytes */
