@@ -10,3 +10,7 @@
   (`13 - p->rank`).
 * `g_pad` (8C2EF608): the menu_0589e4 tests only match as `B_8C2EF608.cur` (struct member, pool word
   re-fetched per access), as in master_create.
+* `menu_b_8C2EDF90` / `menu_b_8C2EDF94` (menu line colours) only match as members of one struct at
+  8C2EDF90 (menu_0595a8: NEAR 35 -> MATCH; as scalars a pool address is reused across stores).
+* `MenuPanel` table at 8C08B4E4 (16-byte entries): s16 x, y, w, h, x0, y0; s32 corner at 0x0C.
+* `draw_window_frame_inset(rect, int style, float z, int color)`: z is the 3rd argument.

@@ -63,7 +63,7 @@ typedef struct MenuPanel {
     short x, y;              /* 0x00: final position */
     short w, h;              /* 0x04 */
     short x0, y0;            /* 0x08: slide-in start */
-    short f_0C, f_0E;
+    int corner;              /* 0x0C: frame corner style 0..3 */
 } MenuPanel;
 
 typedef struct MRect {
@@ -124,6 +124,13 @@ typedef struct MemoryRoster {
 } MemoryRoster;
 extern MemoryRoster g_memory_size;
 extern GaugeDef D_8C08B828[];
+/* menu line colours at 8C2EDF90 (reloaded per access: struct members) */
+typedef struct MenuLineColors {
+    int light;               /* 8C2EDF90 */
+    int dark;                /* 8C2EDF94 */
+} MenuLineColors;
+extern MenuLineColors menu_b_8C2EDF90;
+extern int g_play_time;
 extern MenuPanel menu_d_8C08B4E4[];
 extern MenuWork *g_menu_work;
 /* pad globals: g_pad is the first member of a struct (address reloaded per access) */
@@ -168,6 +175,9 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void draw_line(int x0, int y0, int x1, int y1, float z, int c0, int c1);
+void format_playtime(char *buf, int t);
+void draw_ascii_string(char *s, int x, int y, int z, int color);
 void draw_window_frame_inset(MRect *rect, int style, float z, int color);
 void menu_0592ec(MRect *rect, int style, int color);
 void menu_059338(MRect *rect, float z, int style, int color);
@@ -934,9 +944,87 @@ void menu_059540(int x, int y, int w, int h, int style, int c0, int c1, int c2, 
     draw_window_frame_inset(&rect, style, -30.0f, -1);
 }
 
-void menu_0595a8(void) { } /* STUB 0x8C0595A8 380 bytes */
-void menu_059724(int item) { } /* STUB 0x8C059724 36 bytes */
-void menu_059748(void) { } /* STUB 0x8C059748 100 bytes */
+void menu_0595a8(int item, MenuPanel *tab, float z)
+{
+    int unused0;
+    int unused1;
+    int unused2;
+    int unused3;
+    MenuPanel *p;
+    int c_a;
+    int c_b;
+    int c_c;
+    int c_d;
+    int x;
+    int y;
+    int unused4;
+    int unused5;
+    int vx;
+    int hy;
+    int inset;
+    float lz;
+
+    lz = -30.0f;
+    p = &tab[item];
+    inset = 8;
+    menu_05861c(item, &x, &y);
+    switch (p->corner) {
+    case 0:
+        vx = inset;
+        c_a = menu_b_8C2EDF90.light;
+        c_b = menu_b_8C2EDF90.dark;
+        hy = inset + 24;
+        c_c = menu_b_8C2EDF90.light;
+        c_d = menu_b_8C2EDF90.dark;
+        break;
+    case 1:
+        vx = p->w - inset;
+        c_a = menu_b_8C2EDF90.dark;
+        c_b = menu_b_8C2EDF90.light;
+        hy = inset + 24;
+        c_c = menu_b_8C2EDF90.light;
+        c_d = menu_b_8C2EDF90.dark;
+        break;
+    case 2:
+        vx = inset;
+        c_a = menu_b_8C2EDF90.light;
+        c_b = menu_b_8C2EDF90.dark;
+        hy = p->h - inset;
+        c_c = menu_b_8C2EDF90.dark;
+        c_d = menu_b_8C2EDF90.light;
+        break;
+    case 3:
+        vx = p->w - inset;
+        c_a = menu_b_8C2EDF90.dark;
+        c_b = menu_b_8C2EDF90.light;
+        hy = p->h - inset;
+        c_c = menu_b_8C2EDF90.dark;
+        c_d = menu_b_8C2EDF90.light;
+        break;
+    }
+    draw_line(x, y + hy, x + p->w, y + hy, lz, c_a, c_b);
+    draw_line(x + vx, y, x + vx, y + p->h, lz, c_c, c_d);
+}
+
+void menu_059724(int item)
+{
+    menu_0595a8(item, menu_d_8C08B4E4, g_dennou_slide);
+}
+
+void menu_059748(int item)
+{
+    char buf[32];
+    int x;
+    int y;
+
+    menu_05861c(item, &x, &y);
+    x += 12;
+    y += 12;
+    format_playtime(buf, g_play_time);
+    draw_ascii_string(buf, x, y, -20, -1);
+    menu_059724(item);
+}
+
 void menu_status_page(s32 p0, s32 p1) { } /* STUB 0x8C0597AC 1440 bytes */
 void menu_059d4c(void) { } /* STUB 0x8C059D4C 84 bytes */
 void func_8c059da0(void) { } /* STUB 0x8C059DA0 160 bytes */
