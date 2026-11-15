@@ -258,6 +258,15 @@ extern short B_8C4529A8;
 extern char *D_8C08C058[];       /* AI command names (from 130) */
 extern char *D_8C08C244[];       /* AI error messages */
 extern short B_8C2EC6F8;         /* battle turn */
+typedef struct AiState {
+    unsigned int flags[2];       /* 8C2EBA38: 64 flags */
+    unsigned char vars[16];      /* 8C2EBA40 */
+} AiState;
+
+extern AiState B_8C2EBA38;
+extern int B_8C452A34;           /* AI iterator: position */
+extern int B_8C452A38;           /* target set */
+extern int B_8C452A3C;           /* mode */
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -340,12 +349,13 @@ typedef struct AiLog {
 
 extern AiLog B_8C446DD0[];
 
-/* a battle-AI position query (72 bytes), battle_ai_06e334 / sound_06e542 */
-typedef struct AiPos {
-    int f00;                     /* 0x00 */
-    float y;                     /* 0x04 */
-    int pad08[16];
-} AiPos;
+/* a battle-AI candidate (8 bytes): lists of 9 filled by battle_ai_06e334 / sound_06e542 */
+typedef struct AiCand {
+    int id;                      /* 0x00: -1 ends the list */
+    float d;                     /* 0x04 */
+} AiCand;
+
+extern AiCand sc_b_8C4529AC[];   /* AI iterator candidates */
 
 /* battle unit (0x194 bytes), battle_0327ce */
 typedef struct BtlUnit {
@@ -581,9 +591,9 @@ int sound_06e768(int id, int i);
 int sound_06e7bc(int i);
 int util_074382(int c, int grp);
 int sound_06e638(int id);
-int battle_ai_06e334(int b, AiPos *pos);
-void sound_06e542(int a, AiPos *pos);
-void util_073b74(int a, int b, AiPos *pos);
+int battle_ai_06e334(int b, AiCand *pos);
+void sound_06e542(int a, AiCand *pos);
+void util_073b74(int a, int b, AiCand *pos);
 void sound_06e918(int kind);
 void sound_06e940(int tgt, int a);
 int sound_06e902(void);
@@ -600,6 +610,7 @@ int util_074312(int c);
 short util_074338(int c);
 int battle_0399c8(int i, int state);
 void battle_ai_06d3d4(Script *sc, short *list);
+int sound_06e832(int i);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -3124,17 +3135,17 @@ void battle_ai_06d44a(Script *sc, int a, int b)
 {
     int res;
     int d;
-    AiPos pos;
+    AiCand list[9];
 
-    res = battle_ai_06e334(b, &pos);
-    sound_06e542(a, &pos);
-    util_073b74(0, res, &pos);
-    d = pos.y;
+    res = battle_ai_06e334(b, list);
+    sound_06e542(a, list);
+    util_073b74(0, res, list);
+    d = list[0].d;
     if (d < 0) {
         d = -d;
     }
     sc->var[9] = d;
-    sc->var[8] = pos.f00;
+    sc->var[8] = list[0].id;
 }
 
 void sc_ai_random_candidate(Script *sc)
@@ -3618,13 +3629,140 @@ void sc_ai_set_message(Script *sc)
     B_8C2EB9DC = script_get_string(sc, sc->args[0]);
 }
 
-void sc_ai_flag_set(void * p0) { } /* STUB 0x8C06DF60 132 bytes */
-void sc_ai_flag_clear(void * p0) { } /* STUB 0x8C06DFE4 122 bytes */
-void sc_ai_flag_test(void * p0) { } /* STUB 0x8C06E05E 146 bytes */
-void sc_ai_var_set(void * p0) { } /* STUB 0x8C06E0F0 80 bytes */
-void sc_ai_var_get(void * p0) { } /* STUB 0x8C06E140 84 bytes */
-void sc_ai_iter_begin(void * p0) { } /* STUB 0x8C06E194 312 bytes */
-void sc_ai_iter_reset(void * p0) { } /* STUB 0x8C06E2CC 20 bytes */
-void sc_ai_iter_next(void * p0) { } /* STUB 0x8C06E2E0 84 bytes */
-int battle_ai_06e334(int b, AiPos *pos) { return 0; } /* STUB 0x8C06E334 526 bytes */
-void sound_06e542(int a, AiPos *pos) { } /* STUB 0x8C06E542 246 bytes */
+void sc_ai_flag_set(Script *sc)
+{
+    int b;
+    int w;
+    int n;
+
+    if ((n = sc->args[0]) > 63) {
+        return;
+    }
+    if (n < 0) {
+        error_report(3, D_8C08C244[7]);
+    }
+    w = n / 32;
+    b = n % 32;
+    B_8C2EBA38.flags[w] |= 1 << b;
+}
+
+void sc_ai_flag_clear(Script *sc)
+{
+    int b;
+    int w;
+    int n;
+
+    if ((n = sc->args[0]) > 63) {
+        return;
+    }
+    if (n < 0) {
+        error_report(3, D_8C08C244[7]);
+    }
+    w = n / 32;
+    b = n % 32;
+    B_8C2EBA38.flags[w] &= ~(1 << b);
+}
+
+void sc_ai_flag_test(Script *sc)
+{
+    int b;
+    int w;
+    int n;
+
+    if ((n = sc->args[0]) > 63) {
+        return;
+    }
+    if (n < 0) {
+        error_report(3, D_8C08C244[7]);
+    }
+    w = n / 32;
+    b = n % 32;
+    if (B_8C2EBA38.flags[w] & (1 << b)) {
+        sc->var[9] = 1;
+    } else {
+        sc->var[9] = 0;
+    }
+}
+
+void sc_ai_var_set(Script *sc)
+{
+    int n;
+
+    if ((n = sc->args[0]) > 15) {
+        return;
+    }
+    if (n < 0) {
+        error_report(3, D_8C08C244[6]);
+    }
+    B_8C2EBA38.vars[n] = sc->args[1];
+}
+
+void sc_ai_var_get(Script *sc)
+{
+    int n;
+
+    if ((n = sc->args[0]) > 15) {
+        return;
+    }
+    if (n < 0) {
+        error_report(3, D_8C08C244[6]);
+    }
+    sc->var[9] = B_8C2EBA38.vars[n];
+}
+
+void sc_ai_iter_begin(Script *sc)
+{
+    int n;
+    int base;
+    int i;
+    int res;
+
+    B_8C452A34 = 0;
+    B_8C452A38 = sc->args[0];
+    B_8C452A3C = sc->args[1];
+    if (B_8C452A3C == 5) {
+        n = 0;
+        base = sound_06e65a(battle_b_8C2EB9D8);
+        if (B_8C452A38 == 102 || B_8C452A38 == 104) {
+            for (i = base + 1; i < base + 3; i++) {
+                if (sound_06e832(i) == 1) {
+                    sc_b_8C4529AC[n++].id = i;
+                }
+            }
+        }
+        i = base + 5;
+        if (B_8C452A38 == 103 || B_8C452A38 == 104) {
+            for (; i < base + 13; i++) {
+                if (sound_06e832(i) == 1) {
+                    sc_b_8C4529AC[n++].id = i;
+                }
+            }
+        }
+        sc_b_8C4529AC[n].id = -1;
+    } else {
+        res = battle_ai_06e334(B_8C452A38, sc_b_8C4529AC);
+        sound_06e542(B_8C452A3C, sc_b_8C4529AC);
+        util_073b74(0, res, sc_b_8C4529AC);
+    }
+}
+
+void sc_ai_iter_reset(Script *sc)
+{
+    B_8C452A34 = 0;
+}
+
+void sc_ai_iter_next(Script *sc)
+{
+    int d;
+
+    d = sc_b_8C4529AC[B_8C452A34].d;
+    if (d < 0) {
+        d = -d;
+    }
+    sc->var[9] = d;
+    sc->var[8] = sc_b_8C4529AC[B_8C452A34].id;
+    B_8C452A34++;
+}
+
+int battle_ai_06e334(int b, AiCand *pos) { return 0; } /* STUB 0x8C06E334 526 bytes */
+void sound_06e542(int a, AiCand *pos) { } /* STUB 0x8C06E542 246 bytes */
