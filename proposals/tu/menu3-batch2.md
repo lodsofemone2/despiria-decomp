@@ -75,3 +75,21 @@ mov.l @(r0,r3),r1`, ours `mov r3,r1; add #72,r1; mov.l @r1,r3`): NEAR 36, all of
 pad_read_port compares `p->f_030 > p->f_032` as `mov.w; mov.w; cmp/hi` with no extu: SHC's
 unsigned short vs unsigned short compare. With f_032 s16 (pad.h) our SHC emits extu.w for f_030
 and a signed compare; with `(u16)p->f_032` it matches. f_030 and f_034 are already u16.
+
+## Open problem 1, g_pad variant: what the alias test really shows
+
+menu2_061cf8 has the same effect without any else: `x = g_pad->f_020; y = g_pad->f_022;` reloads
+&g_pad from the SAME pool word for the second statement (0x8C061E6A), and menu2_06185c's
+`else if (g_pad->repeat & 0x40)` also reloads from the same word. So the original compiler (or
+declaration) drops the tracked &g_pad between statements/branches where ours keeps it; the
+"new pool word" in the other cases is only because the old pool had already been dumped. The
+B_8C2EF608 alias works because a second symbol forces the reload, not because the source had
+two names. `volatile` on g_pad changes nothing. Affected here: menu3 0628dc, 0637dc, pad_0645f8,
+pad_064800; menu2 0615b8, 06185c, 061cf8.
+
+## menu2 M2Work: sel[4] / top[4] arrays
+
+menu2_06185c passes `W + 0x968 + 4` and `W + 0x978 + 4` and menu2_061b44 `W + 0x968 + 8/12`
+(two adds = array member with a constant index), so the cursor fields at 0x968 are `int sel[4]`
+and 0x978 `int top[4]` (top[1] = first visible row). Changed in src/menu2/menu2_060750.c; all
+previously matching functions still match.
