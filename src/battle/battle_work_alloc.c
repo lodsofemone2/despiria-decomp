@@ -2277,7 +2277,7 @@ s16 battle_034490(BattleUnit *caster, BattleUnit *t, AbilDef *ab);
 s16 battle_034696(BattleUnit *caster, AbilDef *ab);
 void battle_03c3f4(int a);
 s16 battle_03bf4e(s16 a);
-void battle_03bbd0(BattleUnit *t, s16 category, s16 kind);
+void battle_03bbd0(BattleUnit *t, int category, int kind);
 void battle_0373b4(BattleUnit *t, BattleUnit *caster, AbilDef *ab);
 s32 battle_rand_percent(s32 lo, s32 hi);
 void battle_gauge_anim(f32 *g, s16 v, s16 max, int a, int b);
@@ -2381,6 +2381,19 @@ typedef struct Rgb8 {
     u8    r, g, b;
 } Rgb8;
 extern Rgb8 D_8C08AC40[];                      /* colour per ability category */
+/* hit animation timing record (28 bytes), battle_b_8C6F488C[] */
+typedef struct HitAnim {
+    u8    unk_00[18];
+    s16   f_12;
+    s16   f_14;
+    s16   f_16;
+    s16   delay;                 /* 0x18 */
+    s16   f_1A;
+} HitAnim;
+extern HitAnim *battle_b_8C6F488C;
+extern char D_8C078FA4[];
+void battle_03bf78(char *s, f32 x, f32 y, f32 sc, f32 r, f32 g, f32 b, f32 a, s16 shadow);
+void draw_color_quad_f(char *s, f32 x, f32 y, f32 sc, f32 r, f32 g, f32 b, f32 a);
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -4236,13 +4249,128 @@ u32 battle_03baa0(s16 id)
     col = D_8C08AC40[cat].r << 16 | D_8C08AC40[cat].g << 8 | D_8C08AC40[cat].b | 0xFF000000;
     return col;
 }
-void battle_03bb14(s16 x, s16 y, s16 who) { } /* STUB 0x8C03BB14 188 bytes */
-void battle_03bbd0(BattleUnit *t, s16 category, s16 kind) { } /* STUB 0x8C03BBD0 776 bytes */
-void battle_03bed8(void) { } /* STUB 0x8C03BED8 40 bytes */
-void battle_03bf00(void) { } /* STUB 0x8C03BF00 36 bytes */
-void battle_03bf24(void) { } /* STUB 0x8C03BF24 42 bytes */
-s16 battle_03bf4e(s16 a) { return 0; } /* STUB 0x8C03BF4E 42 bytes */
-void battle_03bf78(void) { } /* STUB 0x8C03BF78 148 bytes */
+void battle_03bb14(s16 x, s16 y, s16 who)
+{
+    char name[10];
+    char lv[8];
+
+    if (g_battle_units[0].f_11E) {
+        memset(name, 0, 10);
+        memset(lv, 0, 6);
+        strcpy(name, D_8C078FA4);
+        battle_03bf78(name, x, y, -1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0);
+        battle_037742(g_battle_units[who].element, lv);
+        print_text(lv, x + 48, y, 1);
+    }
+}
+void battle_03bbd0(BattleUnit *t, int category, int kind)
+{
+    if (t->f_162) {
+        switch (category) {
+        case 0:
+            t->hit_damage /= 10;
+            if (t->hit_damage < 1) {
+                t->hit_damage = 1;
+            }
+            break;
+        case 1:
+            if (kind == 10) {
+                t->heal_amount /= 10;
+                if (t->heal_amount < 1) {
+                    t->heal_amount = 1;
+                }
+            } else if (kind == 12) {
+                t->heal_amount = 0;
+            } else if (kind == 15) {
+                t->heal_amount = 0;
+            }
+            break;
+        case 2:
+            if (kind == 13) {
+                t->heal_amount = 0;
+            } else if (kind == 35) {
+                if (t->delta_atk != 0) {
+                    t->delta_atk /= 10;
+                    t->delta_def /= 10;
+                    t->delta_spd /= 10;
+                }
+            } else if (kind == 30) {
+                if (t->delta_atk != 0) {
+                    t->delta_atk /= 10;
+                }
+            } else if (kind == 31) {
+                if (t->delta_def != 0) {
+                    t->delta_def /= 10;
+                }
+            } else if (kind == 32) {
+                if (t->delta_spd != 0) {
+                    t->delta_spd /= 10;
+                }
+            } else if (kind == 33) {
+                if (t->delta_052 != 0) {
+                    t->delta_052 /= 10;
+                }
+            } else if (kind == 34) {
+                if (t->delta_054 != 0) {
+                    t->delta_054 /= 10;
+                }
+            } else if (kind == 45) {
+                if (t->delta_atk != 0) {
+                    t->delta_atk /= 10;
+                    t->delta_def /= 10;
+                    t->delta_spd /= 10;
+                }
+            } else if (kind == 40) {
+                if (t->delta_atk != 0) {
+                    t->delta_atk /= 10;
+                }
+            } else if (kind == 41) {
+                if (t->delta_def != 0) {
+                    t->delta_def /= 10;
+                }
+            } else if (kind == 42) {
+                if (t->delta_spd != 0) {
+                    t->delta_spd /= 10;
+                }
+            } else if (kind == 43) {
+                if (t->delta_052 != 0) {
+                    t->delta_052 /= 10;
+                }
+            } else if (kind == 44) {
+                if (t->delta_054 != 0) {
+                    t->delta_054 /= 10;
+                }
+            } else if (kind == 24) {
+                t->pending_hit = -1;
+                t->hit_damage = -1;
+            }
+            break;
+        }
+    }
+}
+s16 battle_03bed8(s16 id)
+{
+    return battle_b_8C6F488C[id].f_12;
+}
+s16 battle_03bf00(s16 id)
+{
+    return battle_b_8C6F488C[id].f_14;
+}
+s16 battle_03bf24(s16 id)
+{
+    return battle_b_8C6F488C[id].f_16;
+}
+s16 battle_03bf4e(s16 id)
+{
+    return battle_b_8C6F488C[id].delay;
+}
+void battle_03bf78(char *s, f32 x, f32 y, f32 sc, f32 r, f32 g, f32 b, f32 a, s16 shadow)
+{
+    if (shadow) {
+        draw_color_quad_f(s, x + 2.0f, y + 2.0f, sc, 0.0f, 0.0f, 0.0f, a);
+    }
+    draw_color_quad_f(s, x, y, sc, r, g, b, a);
+}
 void battle_03c00c(void) { } /* STUB 0x8C03C00C 242 bytes */
 u8 battle_03c0fe(int a, s16 act) { return 0; } /* STUB 0x8C03C0FE 92 bytes */
 void battle_03c15a(void) { } /* STUB 0x8C03C15A 50 bytes */
