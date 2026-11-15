@@ -2617,7 +2617,6 @@ void battle_st_rewards(Task *t)
         t->update = battle_st_rewards_items;
     }
 }
-/* NEAR: instructions match; pool padding differs with the stub-shifted start address. */
 void battle_st_rewards_show(Task *t)
 {
     s16 x;
@@ -2648,7 +2647,8 @@ void battle_st_rewards_show(Task *t)
         if (battle_b_8C2EDED0 >= 0.0f) battle_b_8C2EDEC2 -= 32;
         if (battle_b_8C2EDED0 >= 0.5f) battle_b_8C2EDEC6 -= 32;
         if (battle_b_8C2EDED0 >= 1.0f) battle_b_8C2EDECA -= 32;
-        if ((battle_b_8C2EDED0 += 0.5f) >= 1.0f) battle_b_8C2EDED0 = 1.0f;
+        battle_b_8C2EDED0 += 0.5f;
+        if (battle_b_8C2EDED0 >= 1.0f) battle_b_8C2EDED0 = 1.0f;
         if (battle_b_8C2EDEC2 <= 144) {
             battle_b_8C2EDEC2 = 144;
             if (B_8C2EDDD8[1] == -1 && B_8C2EDDD8[2] == -1) battle_b_8C2EDDF2++;
