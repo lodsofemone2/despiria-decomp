@@ -3440,9 +3440,6 @@ void battle_034acc(s16 kind, s16 target)
     }
     battle_b_8C2EC790[k] = 0;
 }
-/* NEAR 31: `poison_dose < hit_damage` (effect 20) allocates r2/r1 in the ROM, r3/r2 here (the
- * ascending-vs-descending order of Open problem 1); the rest is the pool placed 4 bytes apart.
- * Tried the swapped compare and !(>=). Nested ifs (index test, then status) fixed the reloads. */
 void battle_034fd8(BattleUnit *user, s16 mode, s16 item)
 {
     s32 k;
@@ -3490,12 +3487,14 @@ void battle_034fd8(BattleUnit *user, s16 mode, s16 item)
                 battle_b_8C2EC790[k]->pending_hit = -1;
                 battle_b_8C2EC790[k]->hit_damage = battle_034708(battle_b_8C2EC790[k], pw, item);
                 if (battle_b_8C2EC790[k]->index != 0 && battle_b_8C2EC790[k]->index != 3) {
-                    if (!(battle_b_8C2EC790[k]->status & 8) && !(user->status & 1) && battle_b_8C2EC790[k]->poison_dose < battle_b_8C2EC790[k]->hit_damage) {
-                        battle_b_8C2EC790[k]->poison_dose = battle_b_8C2EC790[k]->hit_damage;
-                        battle_b_8C2EC790[k]->f_09C = 16;
-                        battle_b_8C2EC790[k]->sealed_ability = -1;
-                        battle_b_8C2EC7AE = 1;
-                        battle_b_8C2EC790[k]->f_0C8 = 1;
+                    if (!(battle_b_8C2EC790[k]->status & 8) && !(user->status & 1)) {
+                        if (battle_b_8C2EC790[k]->poison_dose < battle_b_8C2EC790[k]->hit_damage) {
+                            battle_b_8C2EC790[k]->poison_dose = battle_b_8C2EC790[k]->hit_damage;
+                            battle_b_8C2EC790[k]->f_09C = 16;
+                            battle_b_8C2EC790[k]->sealed_ability = -1;
+                            battle_b_8C2EC7AE = 1;
+                            battle_b_8C2EC790[k]->f_0C8 = 1;
+                        }
                     }
                 }
             } else if (ab->kind == 23) {
