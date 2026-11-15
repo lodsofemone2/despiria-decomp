@@ -2108,9 +2108,71 @@ int tex_slot_ready(int slot)
     }
     return 0;
 }
-s32 sprite_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C0163CC 188 bytes */
-void func_8c016488(void) { } /* STUB 0x8C016488 244 bytes */
-s32 sprite_create_scaled(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C01657C 228 bytes */
+int sprite_create(int type, int frame, float x, float y, float z)
+{
+    Task *t;
+    SprDrawObj *o;
+
+    t = task_create(4, 0, 0, 0, 1, type, 3, 0);
+    if (t == 0) {
+        return 0;
+    }
+    ((SprDrawObj *)t->obj)->visible = 1;
+    o = t->obj;
+    o->frame = frame;
+    t->pos.x = x;
+    t->pos.y = y;
+    t->pos.z = z;
+    ((SprDrawObj *)t->obj)->a = 1.0f;
+    task_kill(t);
+    return 1;
+}
+
+int func_8c016488(int type, int frame, float x, float y, float z, float r, float g, float b, float a)
+{
+    Task *t;
+    SprDrawObj *o;
+
+    t = task_create(4, 0, 0, 0, 1, type, 3, 0);
+    if (t == 0) {
+        return 0;
+    }
+    ((SprDrawObj *)t->obj)->visible = 1;
+    o = t->obj;
+    o->frame = frame;
+    t->pos.x = x;
+    t->pos.y = y;
+    t->pos.z = z;
+    o->r = r;
+    o->g = g;
+    o->b = b;
+    ((SprDrawObj *)t->obj)->a = a;
+    task_kill(t);
+    return 1;
+}
+
+int sprite_create_scaled(int type, int frame, float x, float y, float z, float sx, float sy)
+{
+    Task *t;
+    SprDrawObj *o;
+
+    t = task_create(4, 0, 0, 0, 1, type, 3, 0);
+    if (t == 0) {
+        return 0;
+    }
+    ((SprDrawObj *)t->obj)->visible = 1;
+    o = t->obj;
+    o->frame = frame;
+    ((SprDrawObj *)t->obj)->a = 1.0f;
+    t->pos.x = x;
+    t->pos.y = y;
+    t->pos.z = z;
+    t->scale.x = sx;
+    t->scale.y = sy;
+    t->scale.z = 1.0f;
+    task_kill(t);
+    return 1;
+}
 void sprite_anim_loop_update(void * p0) { } /* STUB 0x8C016660 94 bytes */
 s32 sprite_create_ex(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { return 0; } /* STUB 0x8C0166BE 234 bytes */
 s32 sprite_create_child(u32 p0, s32 p1, u32 p2, s32 p3, s32 p4, s32 p5) { return 0; } /* STUB 0x8C0167A8 104 bytes */
