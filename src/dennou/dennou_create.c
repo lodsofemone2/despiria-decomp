@@ -209,6 +209,9 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void menu_059540(int x, int y, int w, int h, int style, int c0, int c1, int c2, int c3);
+void menu_058c00(int x, int y, int w, int h);
+void print_text_c(char *text, int x, int y, int flags, int color);
 int util_073432(char *text, int w);
 float dennou_05824e(void);
 char *util_0743ca(int id);
@@ -1311,7 +1314,65 @@ void menu_05a084(int item)
     print_text_desc(D_8C08B480[24], &desc);
 }
 
-void menu_05a150(void) { } /* STUB 0x8C05A150 584 bytes */
+void menu_05a150(int item)
+{
+    PlayerStatus *st;
+    int unused0;
+    int unused1;
+    int unused2;
+    int unused3;
+    int x;
+    int y;
+    int id;
+    int i;
+    int color;
+    int c0;
+    int c1;
+    float scale;
+    int gap;
+    int unused4;
+    TextDesc desc;
+    int unused5;
+    char *text;
+
+    st = &menu_b_8C2EDFB0;
+    menu_05861c(item, &x, &y);
+    print_text_c(D_8C08B480[15], x, y - 24, 1, -1);
+    c0 = c1 = 0xC0020202;
+    x += 12;
+    y += 12;
+    y += 2;
+    gap = 20;
+    scale = gap / 24.0f;
+    if (g_menu_work->cursor[6] < 1) {
+        menu_058c00(g_menu_work->cursor[7] * gap * 8 + x, y, gap * 7, gap);
+    }
+    color = -1;
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = color;
+    c0 = c1 = 0xC0020202;
+    for (i = 0; i < 2; i++) {
+        id = st->field_minds[i];
+        menu_059540(i * gap * 8 + x - 4, y - 4, gap * 7 + 8, gap + 8, 1, c0, c0, c1, c1);
+        if (id < 0) {
+            text = D_8C08B4C4[0];
+            desc.color = -1;
+        } else {
+            text = util_0743ca(st->minds[id].id);
+            if (st->minds[id].dead != 0) {
+                desc.color = 0xFFFF6666;
+            } else {
+                desc.color = -1;
+            }
+        }
+        desc.x = i * gap * 8 + x + (7 - strlen(text) / 2) * gap / 2;
+        text_render_desc(text, &desc, scale);
+    }
+}
+
 void menu_draw_mind_card(s32 p0, f32 p1, s32 p2, s16 * p3, u32 p4) { } /* STUB 0x8C05A398 1764 bytes */
 void menu_05aa7c(void) { } /* STUB 0x8C05AA7C 908 bytes */
 void menu_05ae08(void) { } /* STUB 0x8C05AE08 560 bytes */
