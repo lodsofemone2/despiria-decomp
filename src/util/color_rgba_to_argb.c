@@ -70,8 +70,53 @@ int util_0731f0(int n)
     }
     return digits;
 }
-void util_07322c(void) { } /* STUB 0x8C07322C 224 bytes */
-void util_07330c(void) { } /* STUB 0x8C07330C 212 bytes */
+void util_07322c(unsigned short *dst, int value, int ndigits)
+{
+    int i;
+    int j;
+    int d;
+    int started;
+
+    started = 0;
+    j = 0;
+    for (i = ndigits - 1; i > 0; i--, j++) {
+        d = value / D_8C07B220[i];
+        if (started == 0 && d == 0) {
+            dst[j] = 0x4081;
+        } else {
+            started = 1;
+            dst[j] = ((d + 0x824F) >> 8 & 0xFF) | ((d + 0x824F) & 0xFF) << 8;
+        }
+        value -= D_8C07B220[i] * d;
+    }
+    dst[j++] = ((value + 0x824F) >> 8 & 0xFF) | ((value + 0x824F) & 0xFF) << 8;
+    dst[j] = 0;
+}
+/* NEAR 26: layout identical; from the body after `continue` on, every scratch register is
+ * rotated by one (original starts the block with r3, ours with r2). continue / goto / empty-then
+ * / nested-if forms all give the same. */
+void util_07330c(unsigned short *dst, int value, int ndigits)
+{
+    int i;
+    int j;
+    int d;
+    int started;
+
+    started = 0;
+    j = 0;
+    for (i = ndigits - 1; i > 0; i--) {
+        d = value / D_8C07B220[i];
+        if (started == 0 && d == 0) {
+            continue;
+        }
+        started = 1;
+        dst[j] = ((d + 0x824F) >> 8 & 0xFF) | ((d + 0x824F) & 0xFF) << 8;
+        value -= D_8C07B220[i] * d;
+        j++;
+    }
+    dst[j++] = ((value + 0x824F) >> 8 & 0xFF) | ((value + 0x824F) & 0xFF) << 8;
+    dst[j] = 0;
+}
 void util_0733e0(void) { } /* STUB 0x8C0733E0 82 bytes */
 void util_073432(void) { } /* STUB 0x8C073432 74 bytes */
 void util_07347c(void) { } /* STUB 0x8C07347C 64 bytes */
