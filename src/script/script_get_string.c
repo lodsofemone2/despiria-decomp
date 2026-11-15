@@ -443,6 +443,13 @@ void sys_070584(int a, int b);
 FxWork *script_06c53c(Task *t, int type);
 int util_073780(int n);
 int rand(void);
+float njCos(int ang);
+float njSin(int ang);
+void script_06ca88(Task *t);
+void script_bg_update(Task *t);
+void script_06c6f0(Task *t);
+void script_portrait_update(Task *t);
+void script_06cb16(Task *t);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -2504,12 +2511,70 @@ void sc_nopcb(Script *sc)
 {
 }
 
-FxWork * script_06c53c(Task *t, int type) { return 0; } /* STUB 0x8C06C53C 156 bytes */
-void script_portrait_update(void * p0) { } /* STUB 0x8C06C5D8 280 bytes */
-void script_06c6f0(void) { } /* STUB 0x8C06C6F0 276 bytes */
-void script_bg_update(void * p0) { } /* STUB 0x8C06C804 644 bytes */
-void script_06ca88(void) { } /* STUB 0x8C06CA88 142 bytes */
-void script_06cb16(void) { } /* STUB 0x8C06CB16 68 bytes */
+FxWork *script_06c53c(Task *t, int type)
+{
+    int unused;
+    FxWork *w;
+    TaskFunc fn;
+
+    switch (type) {
+    case 0:
+        fn = script_06ca88;
+        break;
+    case 1:
+        ((ObjWork *)t->obj)->f60 |= 16;
+        fn = script_bg_update;
+        break;
+    case 2:
+        fn = script_06c6f0;
+        break;
+    case 3:
+        fn = script_portrait_update;
+        break;
+    case 4:
+    case 5:
+        break;
+    case 6:
+        fn = script_06cb16;
+        break;
+    }
+    t->update = fn;
+    w = t->work;
+    t->user_int = 0;
+    return w;
+}
+
+void script_portrait_update(Task *t)
+{
+    FxWork *w;
+    int unused;
+    float x0;
+    float y0;
+    float sp;
+    float amp;
+    int ang;
+
+    w = t->work;
+    x0 = w->u.mv.x;
+    y0 = w->u.mv.y;
+    sp = w->u.mv.dx + rand() % 2;
+    amp = w->u.mv.dy;
+    if (w->f20 < 100) {
+        w->f20 += 5;
+        if (w->f20 >= 100) {
+            w->f20 = 100;
+        }
+    }
+    amp *= w->f20 / 100.0f;
+    ang = (w->u.mv.f1c += sp) * 65536.0f / 360.0f;
+    t->pos.x = x0 + njCos(ang) * amp;
+    t->pos.y = y0 + njSin(ang) * amp;
+}
+
+void script_06c6f0(Task *t) { } /* STUB 0x8C06C6F0 276 bytes */
+void script_bg_update(Task *t) { } /* STUB 0x8C06C804 644 bytes */
+void script_06ca88(Task *t) { } /* STUB 0x8C06CA88 142 bytes */
+void script_06cb16(Task *t) { } /* STUB 0x8C06CB16 68 bytes */
 void script_06cb5a(Task *t) { } /* STUB 0x8C06CB5A 114 bytes */
 void script_06cbcc(MsgWin *win) { } /* STUB 0x8C06CBCC 68 bytes */
 void script_06cc10(Task **t) { } /* STUB 0x8C06CC10 44 bytes */
