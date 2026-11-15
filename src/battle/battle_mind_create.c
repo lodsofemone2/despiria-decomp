@@ -426,7 +426,7 @@ s16 battle_0340e0(BtlUnit *a, BtlUnit *b);
 s32 battle_build_target_list(BtlUnit *u, s16 a, s16 b);
 extern BtlSkill *battle_b_8C6F4888;
 extern char D_8C078A88[];
-void battle_status_update(BtlUnit *u, s32 a);
+void battle_status_update(BtlUnit *u, s16 phase);
 void battle_pick_targets(void);
 extern s16 battle_b_8C2EBA60;
 extern s16 battle_b_8C2EBA62;
@@ -4647,7 +4647,7 @@ void battle_status_tick_c(BtlUnit *u)
         }
     }
 }
-void battle_status_update(BtlUnit *p0, s32 p1) { } /* STUB 0x8C027DE2 1040 bytes */
+void battle_status_update(BtlUnit *p0, s16 p1) { } /* STUB 0x8C027DE2 1040 bytes */
 void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
 void battle_unit_set_dead(BtlUnit *p0) { } /* STUB 0x8C02ABE6 86 bytes */
 void battle_pick_targets(void) { } /* STUB 0x8C02AC3C 512 bytes */
