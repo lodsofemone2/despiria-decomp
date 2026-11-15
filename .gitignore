@@ -10,3 +10,4 @@ __pycache__/
 # match.py / experiments
 src/**/_prefix_tmp.c
 src/**/_try.c
+/objdiff.json

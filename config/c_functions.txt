@@ -1,0 +1,3 @@
+# Game functions linked from the C path instead of asm/ (one name per line, # comments).
+# Each needs src/<module>/<name>.c (compiled through the SHC HOOK in the Makefile) or
+# src/<module>/<name>.s (assembled as is). See README "Per-function objects".

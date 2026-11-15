@@ -39,7 +39,12 @@ generated or local, and gitignored.
 | `config/functions.csv`, `config/names_all.json` | function list + names from the static analysis (`despiria-decomp/`, NOTES.md) |
 | `tools/split.py` | traces control flow per function, classifies code / literal pools / jump tables, writes the sources |
 | `asm/<module>/<function>.s` | one file per function: global symbol, `.type`, `.size`, its trailing literal pool |
-| `asm/{game,lib}_text.s`, `lib_text2.s` | code regions; they `.include` the functions in address order (one assembly unit per region, so PC-relative loads and branches across functions resolve) |
+| `asm/lib_text.s`, `lib_text2.s` | library code regions; they `.include` the functions in address order (one assembly unit per region) |
+| `asm/game_functions.tsv` | game functions (one object each): name, module, start, end, symbol offset in its section |
+| `include/macro.inc` | `xbsr`/`xbra`: branches out of a per-function object as `.word` + explicit `R_SH_IND12W` |
+| `config/c_functions.txt` | functions linked from the C path (empty for now) |
+| `tools/objects.py` | object list (`build/objects.mk`) + per-function placement (`build/game_text.ld`) |
+| `tools/objdiff_config.py`, `tools/elf_swap.py`, `tools/progress.py`, `tools/cpath_roundtrip.sh` | see below |
 | `asm/{game,lib}_data.s` | data regions: a global `D_xxxxxxxx` label at every address code refers to, `.incbin` between labels |
 | `linkers/1ST_READ.ld` | regions at their original addresses + BSS symbols (`B_xxxxxxxx`) |
 | `symbols.txt` | address, name, kind (func/data/bss), module |
@@ -53,13 +58,58 @@ Words that are not reached by tracing stay `.word`; instructions the assembler c
 `.word 0xNNNN /* mnemonic */`. split.py re-assembles its output and demotes any mismatch, so the
 build stays byte-identical.
 
+## Per-function objects (phase 3)
+
+Every game function (`8C010000-8C078468`, 1,329 functions) is its own object
+`build/asm/<module>/<fn>.o` with its own section `.text.<fn>`; the library stays in region units.
+`build/game_text.ld` (INCLUDEd by `linkers/1ST_READ.ld`) gives each function an output section
+at its original address. Touching one `.s` reassembles only that object and relinks.
+
+- **2 mod 4 functions**: GNU as computes `mov.l @(disp,PC)` and checks `.long` alignment
+  relative to the section start, so a function at 2 mod 4 starts after a 2-byte pad (a copy of
+  the halfword before it) and its section is placed 2 bytes early. The pad overlaps the end of
+  the previous object with identical bytes, hence `ld --no-check-sections`; per-function
+  `ASSERT`s in `build/game_text.ld` catch real overruns, the sha1 check the rest.
+  `as --no-pad-sections` keeps section sizes exact.
+- **References out of the function**: `bra`/`bsr` use `xbra`/`xbsr` (relocation, any target
+  symbol + offset). PC-relative loads (`mov.l`/`mov.w`/`mova`) into another function's pool
+  have no usable relocation (`R_SH_DIR8WPL` rejects targets at 2 mod 4 from the PC) and are
+  `.word 0xNNNN /* mnemonic */`: 484 instructions, nearly all loads from pools SHC emitted
+  inside the *next* function (pending literals flushed at its first branch) -- a hint that
+  phase 5 will have to compile neighbouring functions as one translation unit.
+
+### C path
+
+List a function in `config/c_functions.txt` and add `src/<module>/<fn>.c` (or `.s`): `make`
+then links `build/src/<module>/<fn>.o` instead of the asm object. Any ELF `.o` that defines
+the global `<fn>` in a code section (and no other allocated section) fits; `tools/objects.py`
+reads the symbol's offset in its section and places it on the original address. The `.c`
+rule is the **SHC HOOK** block in the `Makefile` (`SHC_CC`, `SHC_TO_ELF`, empty until phase 2
+has the compiler). `tools/cpath_roundtrip.sh [fn]` proves the slot: it copies a function's asm
+to `src/`, links it through the C path, checks the sha1 and objdiff, and restores the tree.
+
+### objdiff and progress
+
+    make objdiff     # objdiff.json + big-endian copies under build/objdiff/
+    make progress    # matched functions / bytes per module (tools/progress.py, --json)
+
+One objdiff unit per function (`<module>/<fn>`); target = asm object, base = C-path object
+(only when a source exists). objdiff 3.8's SuperH backend decodes big-endian only, so both
+sides are converted by `tools/elf_swap.py` (code halfword-swapped; 32-bit literals show
+halfword-swapped, equally on both sides). `objdiff-cli` 3.8.3 goes in `~/.local/bin`:
+
+    curl -fsSL -o ~/.local/bin/objdiff-cli \
+        https://github.com/encounter/objdiff/releases/download/v3.8.3/objdiff-cli-linux-x86_64
+    chmod +x ~/.local/bin/objdiff-cli
+    objdiff-cli diff -p . -u gfx/print_number print_number
+
 ## Phases
 
 1. **Baseline** (done): relinkable split asm, byte-identical build.
 2. **SHC identification** (done): Hitachi SHC 5.1 (Katana SDK R10.1) at `-optimize=0 -size`; see
    `docs/compiler.md` and `docs/sample-20.md`. `make match` (needs the SDK and Wine, see
    `tools/shc/hitachi`) compiles `src/**/*.c` and compares each function with the original.
-3. **objdiff loop**: per-function objects, objdiff config, progress report.
+3. **objdiff loop** (done): per-function objects, objdiff config, progress report.
 4. **Headers**: structs, globals and prototypes from the analysis.
 5. **Game functions**: replace asm functions with C one at a time, keeping the build matching.
 6. **Library**: identify / match the Sega and CRI SDK libraries.
