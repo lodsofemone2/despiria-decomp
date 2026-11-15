@@ -47,13 +47,9 @@ typedef struct TextDesc {
 
 typedef struct M2Work {
     M2Slot items[301];           /* 0x000 */
-    int cursor;                  /* 0x968 */
-    int row;                     /* 0x96C */
-    int col;                     /* 0x970: tab column */
-    int tab_row;                 /* 0x974 */
-    char pad978[0x97C - 0x978];
-    int top;                     /* 0x97C */
-    char pad980[0x988 - 0x980];
+    int sel[4];                  /* 0x968: [0] list (0 = left, else right tab), [1] row,
+                                  * [2] tab column, [3] tab row */
+    int top[4];                  /* 0x978: [1] first visible row */
     M2Name *names_tab[2];        /* 0x988 */
     int count_tab[2];            /* 0x990 */
     int num_tab[2];              /* 0x998 */
@@ -64,7 +60,9 @@ typedef struct M2Work {
     int load_buf;                /* 0x9B4 */
     int count;                   /* 0x9B8 */
     int msg_font;                /* 0x9BC */
-    char pad9c0[0x9DC - 0x9C0];
+    int f9c0;                    /* 0x9C0 */
+    char pad9c4[0x9D8 - 0x9C4];
+    int scroll;                  /* 0x9D8: rows left to scroll, signed */
     TaskFunc prev;               /* 0x9DC */
     TaskFunc next;               /* 0x9E0 */
     int timer;                   /* 0x9E4 */
@@ -134,6 +132,15 @@ void menu2_061b44(Task *task);
 void menu2_0607c4(Task *task);
 void menu2_0607fe(Task *task, TaskFunc next);
 void menu2_060904(int item);
+int menu_0589e4(int *row, int *top, int a, int b, int c, int d, int e, int max);
+void gamedata_04dfe0(int id);
+int model_slot_load0(int id, int a);
+void menu2_0609d8(int item);
+void menu2_060cb8(int item);
+void menu2_060f30(int item);
+void menu2_06111c(void);
+void menu2_0615b8(Task *task);
+void menu2_061cf8(Task *task);
 
 Task *menu2_060750(int *result)
 {
@@ -207,7 +214,7 @@ void menu2_060904(int item)
     y += 12;
     print_text_c(D_8C08B904[0], x, y, 0, -1);
     y += 24;
-    menu_058c00(x, y + g_menu2_work->cursor * 24, 144, 24);
+    menu_058c00(x, y + g_menu2_work->sel[0] * 24, 144, 24);
     for (i = 0; i < n; i++) {
         print_text_c(D_8C08B908[i], x, i * 24 + y, 1, -1);
     }
@@ -233,16 +240,16 @@ void menu2_0609d8(int item)
     int ox;
 
     menu_05861c(item, &x, &y);
-    sprintf(buf, D_8C079F88, g_menu2_work->top + 1, g_menu2_work->count);
+    sprintf(buf, D_8C079F88, g_menu2_work->top[1] + 1, g_menu2_work->count);
     draw_ascii_string(buf, x + 168, y - 24, -20, -1);
     color = -1;
-    if (g_menu2_work->cursor == 0) {
+    if (g_menu2_work->sel[0] == 0) {
         off = 0;
     } else {
         off = 180;
     }
-    menu_058c00(x, y + g_menu2_work->row * 24, 288, 24);
-    top = g_menu2_work->top - g_menu2_work->row;
+    menu_058c00(x, y + g_menu2_work->sel[1] * 24, 288, 24);
+    top = g_menu2_work->top[1] - g_menu2_work->sel[1];
     menu_058680(x + 288, y, 360, top, g_menu2_work->count, 15);
     desc.x = x;
     desc.y = y;
@@ -261,7 +268,7 @@ void menu2_0609d8(int item)
             } else {
                 color = -1;
             }
-            if (i != g_menu2_work->row) {
+            if (i != g_menu2_work->sel[1]) {
                 color -= 0x505050;
             }
             desc.x = x + ox;
@@ -296,7 +303,7 @@ void menu2_060cb8(int item)
 
     g_menu2_work->timer = 999;
     menu_05861c(item, &x, &y);
-    if (g_menu2_work->cursor == 0) {
+    if (g_menu2_work->sel[0] == 0) {
         off = 0;
     } else {
         off = 180;
@@ -306,7 +313,7 @@ void menu2_060cb8(int item)
     desc.z = -10.0f;
     desc.flags = 0;
     desc.color = -1;
-    id = g_menu2_work->items[g_menu2_work->top].id;
+    id = g_menu2_work->items[g_menu2_work->top[1]].id;
     if ((ok = gamedata_04df68(id + off)) != 0) {
         if (gamedata_04dfc2(id + off)) {
             desc.x = x + 16;
@@ -358,12 +365,12 @@ void menu2_060f30(int item)
         }
         return;
     }
-    if (g_menu2_work->cursor == 0) {
+    if (g_menu2_work->sel[0] == 0) {
         id = 0;
     } else {
         id = 180;
     }
-    id += g_menu2_work->items[g_menu2_work->top].id;
+    id += g_menu2_work->items[g_menu2_work->top[1]].id;
     if (gamedata_04df68(id) == 0 || gamedata_04dfc2(id)) {
         return;
     }
@@ -437,7 +444,7 @@ void menu2_06111c(void)
     fade = dennou_058270();
     ys[0] = fade * (y0 + 480.0f) - 480.0f;
     ys[1] = fade * (y0 - 480.0f) + 480.0f;
-    menu_058c00(g_menu2_work->col * colw + x0, ys[0] + g_menu2_work->tab_row * rowh, w, rowh);
+    menu_058c00(g_menu2_work->sel[2] * colw + x0, ys[0] + g_menu2_work->sel[3] * rowh, w, rowh);
     i = 0;
     for (j = 0; j < 4; j++) {
         colors = D_8C079FA0;
@@ -517,22 +524,22 @@ void menu2_0615b8(Task *task)
     }
     draw_dialog_box(1, 0);
     n = 3;
-    menu_05890c(&g_menu2_work->cursor, 3, 0, n - 1);
+    menu_05890c(&g_menu2_work->sel[0], 3, 0, n - 1);
     menu2_060904(25);
     if (task->user_int != 0) {
         if (g_pad->pressed & 4) {
             g_menu2_work->load = 0;
-            g_menu2_work->row = 0;
-            g_menu2_work->top = 0;
+            g_menu2_work->sel[1] = 0;
+            g_menu2_work->top[1] = 0;
             g_menu2_work->timer = 0;
-            switch (g_menu2_work->cursor) {
+            switch (g_menu2_work->sel[0]) {
             case 0:
                 g_menu2_work->names = g_menu2_work->names_tab[0];
                 g_menu2_work->glyphs = g_menu2_work->glyph_tab[0];
                 g_menu2_work->count = g_menu2_work->count_tab[0];
                 menu2_061554(g_menu2_work->items, g_menu2_work->names_tab[0], g_menu2_work->num_tab[0]);
-                g_menu2_work->row = B_8C2EDF86;
-                g_menu2_work->top = B_8C2EDF84;
+                g_menu2_work->sel[1] = B_8C2EDF86;
+                g_menu2_work->top[1] = B_8C2EDF84;
                 menu2_0607fe(task, menu2_06185c);
                 break;
             case 1:
@@ -540,13 +547,13 @@ void menu2_0615b8(Task *task)
                 g_menu2_work->glyphs = g_menu2_work->glyph_tab[1];
                 g_menu2_work->count = g_menu2_work->count_tab[1];
                 menu2_061554(g_menu2_work->items, g_menu2_work->names_tab[1], g_menu2_work->num_tab[1]);
-                g_menu2_work->row = B_8C2EDF8A;
-                g_menu2_work->top = B_8C2EDF88;
+                g_menu2_work->sel[1] = B_8C2EDF8A;
+                g_menu2_work->top[1] = B_8C2EDF88;
                 menu2_0607fe(task, menu2_06185c);
                 break;
             case 2:
-                g_menu2_work->col = 0;
-                g_menu2_work->tab_row = 0;
+                g_menu2_work->sel[2] = 0;
+                g_menu2_work->sel[3] = 0;
                 util_074660(g_menu2_work, 0);
                 menu2_0607fe(task, menu2_061b44);
                 break;
@@ -558,6 +565,124 @@ void menu2_0615b8(Task *task)
         }
     }
 }
-void menu2_06185c(Task *p0) { } /* STUB 0x8C06185C 744 bytes */
-void menu2_061b44(Task *p0) { } /* STUB 0x8C061B44 436 bytes */
-void menu2_061cf8(void) { } /* STUB 0x8C061CF8 1132 bytes */
+void menu2_06185c(Task *task)
+{
+    int n;
+    int pad1;
+    int pad2;
+    int old;
+
+    draw_dialog_box(6, 0);
+    old = g_menu2_work->top[1];
+    if (g_menu2_work->scroll == 0) {
+        if (menu_0589e4(&g_menu2_work->sel[1], &g_menu2_work->top[1], 32, 16, 0, 14, 0,
+                        g_menu2_work->count - 1) == 0) {
+            if (g_pad->repeat & 0x80) {
+                g_menu2_work->scroll = 15;
+            } else if (g_pad->repeat & 0x40) {
+                g_menu2_work->scroll = -15;
+            }
+        }
+    }
+    if (g_menu2_work->scroll != 0) {
+        if (g_menu2_work->scroll > 0) {
+            g_menu2_work->top[1]++;
+            g_menu2_work->scroll--;
+        } else {
+            g_menu2_work->top[1]--;
+            g_menu2_work->scroll++;
+        }
+        n = g_menu2_work->top[1] - g_menu2_work->sel[1];
+        if (n < 0) {
+            if (g_menu2_work->sel[1] > 0) {
+                g_menu2_work->sel[1]--;
+            } else {
+                g_menu2_work->top[1] = g_menu2_work->sel[1];
+                g_menu2_work->scroll = 0;
+            }
+        } else if (n > g_menu2_work->count - 16) {
+            if (g_menu2_work->sel[1] < 14) {
+                g_menu2_work->sel[1]++;
+            } else {
+                g_menu2_work->top[1] = g_menu2_work->count + g_menu2_work->sel[1] - 15;
+                g_menu2_work->scroll = 0;
+            }
+        }
+        if (old != g_menu2_work->top[1]) {
+            se_play(0x84);
+        }
+    }
+    n = g_menu2_work->items[g_menu2_work->top[1]].id;
+    if (g_menu2_work->sel[0]) {
+        n += 180;
+    }
+    if (old != g_menu2_work->top[1]) {
+        g_menu2_work->timer = 0;
+    }
+    if (gamedata_04df68(n) && gamedata_04dfc2(n) && (g_pad->pressed & 4)) {
+        se_play(0x81);
+        gamedata_04dfe0(n);
+        g_menu2_work->timer = 0;
+    }
+    menu2_0609d8(30);
+    menu2_060cb8(31);
+    if (g_menu2_work->sel[0] == 0) {
+        menu2_060f30(32);
+    }
+    if ((g_pad->pressed & 2) && g_menu2_work->scroll == 0) {
+        if (g_menu2_work->sel[0] == 0) {
+            B_8C2EDF86 = g_menu2_work->sel[1];
+            B_8C2EDF84 = g_menu2_work->top[1];
+        } else {
+            B_8C2EDF8A = g_menu2_work->sel[1];
+            B_8C2EDF88 = g_menu2_work->top[1];
+        }
+        menu2_0607fe(task, menu2_0615b8);
+        se_play(0x82);
+    }
+}
+
+void menu2_061b44(Task *task)
+{
+    int id;
+    int max;
+
+    draw_dialog_box(7, 0);
+    if (g_menu2_work->sel[3] < 16) {
+        max = 3;
+    } else {
+        max = 1;
+    }
+    if (menu_05890c(&g_menu2_work->sel[2], 5, 0, max) == 0) {
+        if (g_menu2_work->sel[2] >= 2) {
+            max = 15;
+        } else {
+            max = 16;
+        }
+        menu_05890c(&g_menu2_work->sel[3], 3, 0, max);
+    }
+    menu2_06111c();
+    id = g_menu2_work->sel[2] + g_menu2_work->sel[3] * 4;
+    if (id >= 66) {
+        id = -1;
+    } else {
+        id = g_menu2_work->items[id].id;
+    }
+    if (g_pad->pressed & 0x204) {
+        if (gamedata_04c7c8(id) == 0) {
+            se_play(0x83);
+            return;
+        }
+        se_play(0x81);
+        g_menu2_work->load = model_slot_load0(id, 0);
+        g_menu2_work->msg_font = id;
+        g_menu2_work->f9c0 = 1;
+        task->update = menu2_061cf8;
+        return;
+    }
+    if (g_pad->pressed & 2) {
+        menu2_0607fe(task, menu2_0615b8);
+        se_play(0x82);
+    }
+}
+void menu2_061cf8(Task *p0) { } /* STUB 0x8C061CF8 1132 bytes */
