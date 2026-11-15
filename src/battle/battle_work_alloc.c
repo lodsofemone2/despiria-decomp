@@ -2328,6 +2328,16 @@ s16 battle_0325b2(s16 slot);
 BattleUnit *battle_0327ce(s16 who);
 extern char *D_8C08A8AC[];                      /* status message strings */
 s16 battle_039f10(s16 idx);
+extern s16 B_8C2EC840;                         /* line step x (+1/-1) */
+extern s16 B_8C2EC842;                         /* line step y */
+extern s16 B_8C2EC844;                         /* |dx| */
+extern s16 B_8C2EC846;                         /* |dy| */
+extern s16 B_8C2EC848;                         /* error term */
+extern s32 D_8C08A8EC[];                       /* EXP needed per level */
+typedef struct Rect {
+    int x0, y0, x1, y1;
+} Rect;
+void draw_rect_4color(Rect *rect, float z, int c0, int c1, int c2, int c3);
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -3641,11 +3651,89 @@ s16 battle_039f10(s16 idx)
     }
     return list[0];
 }
-void battle_03a08c(void) { } /* STUB 0x8C03A08C 396 bytes */
-void battle_03a218(void) { } /* STUB 0x8C03A218 166 bytes */
-void battle_03a2be(void) { } /* STUB 0x8C03A2BE 30 bytes */
-void battle_draw_bar(s16 x, s16 y, s16 w, s16 h, s16 e, u32 c0, u32 c1, u32 c2, u32 c3) { } /* STUB 0x8C03A2DC 100 bytes */
-float battle_03a340(s16 a, s16 b, s16 c) { return 0.0f; } /* STUB 0x8C03A340 92 bytes */
+int battle_03a08c(f32 *x, f32 *y, f32 tx, f32 ty)
+{
+    if (!B_8C2EC7AC) {
+        B_8C2EC844 = tx - *x;
+        B_8C2EC846 = ty - *y;
+        if (B_8C2EC844 < 0) {
+            B_8C2EC840 = -1;
+            B_8C2EC844 = -B_8C2EC844;
+        } else {
+            B_8C2EC840 = 1;
+        }
+        if (B_8C2EC846 < 0) {
+            B_8C2EC842 = -1;
+            B_8C2EC846 = -B_8C2EC846;
+        } else {
+            B_8C2EC842 = 1;
+        }
+        B_8C2EC848 = 0;
+        B_8C2EC7AC = 1;
+    }
+    if (B_8C2EC844 >= B_8C2EC846) {
+        *x += B_8C2EC840;
+        B_8C2EC848 += B_8C2EC846;
+        if (B_8C2EC848 >= B_8C2EC844) {
+            *y += B_8C2EC842;
+            B_8C2EC848 -= B_8C2EC844;
+        }
+    } else {
+        *y += B_8C2EC842;
+        if ((B_8C2EC848 += B_8C2EC844) >= B_8C2EC846) {
+            *x += B_8C2EC840;
+            B_8C2EC848 -= B_8C2EC846;
+        }
+    }
+    if (*x <= tx && *y <= ty) {
+        B_8C2EC7AC = 0;
+        return 1;
+    }
+    return 0;
+}
+int battle_03a218(s32 exp, s16 lv, GdStats *s)
+{
+    memset(s, 0, 14);
+    if (lv < 99 && exp >= D_8C08A8EC[lv]) {
+        s->atk = battle_rand_percent(2, 5);
+        s->def = battle_rand_percent(1, 4);
+        s->spd = battle_rand_percent(1, 4);
+        s->hp = battle_rand_percent(5, 11);
+        return 1;
+    }
+    return 0;
+}
+s32 battle_03a2be(s32 lv)
+{
+    return D_8C08A8EC[lv];
+}
+void battle_draw_bar(s16 x, s16 y, s16 w, s16 h, s16 e, u32 c0, u32 c1, u32 c2, u32 c3)
+{
+    Rect r;
+
+    r.x0 = x;
+    r.y0 = y;
+    r.x1 = x + w;
+    r.y1 = y + h;
+    draw_rect_4color(&r, e, c0, c1, c2, c3);
+}
+float battle_03a340(s16 a, s16 b, s16 c)
+{
+    f32 fa;
+    f32 fb;
+    f32 r;
+
+    r = 0.0f;
+    if (a > 0) {
+        fb = b;
+        fa = a;
+        r = fa / fb * c;
+        if (r < 1.0f) {
+            r = 1.0f;
+        }
+    }
+    return r;
+}
 void battle_03a39c(void) { } /* STUB 0x8C03A39C 840 bytes */
 void battle_03a6e4(void) { } /* STUB 0x8C03A6E4 2014 bytes */
 void battle_03aec2(void) { } /* STUB 0x8C03AEC2 122 bytes */
