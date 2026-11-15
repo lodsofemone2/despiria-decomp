@@ -94,32 +94,34 @@ def main():
         if k == 'ALL':
             print('-' * 86)
         print('%-10s %8d / %9d %7d %8d %6.2f%% %7d %8d %6.2f%%' % (k, f, b, mf, mb, 100.0 * mb / b, lf, lb, 100.0 * lb / b))
-    # per TU file: what stops the link from going further
-    size = {n: e - s for n, m, s, e, o in funcs}
+    # per TU file: what stops the link from going further (one line per TU not linked whole)
     print()
-    print('%-22s %9s %9s  %s' % ('TU file', 'matched', 'linked', 'not fully linked because'))
+    print('%-22s %9s %9s  %s' % ('TU file', 'linked', 'matched', 'first blocker (verdict); note'))
+    whole = []
     for k in sorted(results):
         tu = tus.by_name[k]
         fns = tu['functions']
         res = results[k]
         nl = sum(1 for f in fns if f in linked)
         nm = sum(1 for f in fns if res.get(f, ['?'])[0] == 'MATCH')
-        why = ''
-        if nl < len(fns):
-            first = next((f for f in fns if res.get(f, ['?'])[0] != 'MATCH'), None)
-            if first is None:
-                why = 'everything MATCHes: add /* link: all */'
-            else:
-                v = res.get(first, ['?', 0])
-                why = 'first non-MATCH: %s %s%s' % (first, v[0], (' %d' % v[1]) if v[0] == 'NEAR' else '')
-                i = fns.index(first)
-                cut = [f for f in fns[:i] if tus.cut.get(f)]
-                linkable = cut[-1] if cut else None
-                if linkable and fns.index(linkable) + 1 > nl:
-                    why += '; /* link: %s */ possible' % linkable
-                elif i and not cut and i > nl:
-                    why += '; no cut point before it'
-        print('%-22s %4d/%-4d %4d/%-4d  %s' % (k, nm, len(fns), nl, len(fns), why))
+        if nl == len(fns):
+            whole.append(k)
+            continue
+        first = next((f for f in fns if res.get(f, ['?'])[0] != 'MATCH'), None)
+        if first is None:
+            why = '-; everything MATCHes: add /* link: all */'
+        else:
+            v = res.get(first, ['?', 0])
+            why = '%s %s%s' % (first, v[0], (' %d' % v[1]) if v[0] == 'NEAR' else '')
+            i = fns.index(first)
+            cut = [f for f in fns[:i] if tus.cut.get(f)]
+            linkable = cut[-1] if cut else None
+            if linkable and fns.index(linkable) + 1 > nl:
+                why += '; /* link: %s */ possible' % linkable
+            elif i and not cut and i > nl:
+                why += '; no cut point before it'
+        print('%-22s %4d/%-4d %4d/%-4d  %s' % (k, nl, len(fns), nm, len(fns), why))
+    print('linked whole (%d): %s' % (len(whole), ' '.join(whole)))
 
 
 if __name__ == '__main__':

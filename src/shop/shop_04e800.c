@@ -1008,7 +1008,7 @@ void shop_0505d0(Task *task)
         return;
     }
 }
-/* NEAR 21: list[pos[1] + 1]: the original adds 1 to the index (add #1, @r0) where SHC folds it
+/* NEAR 6: list[pos[1] + 1]: the original adds 1 to the index (add #1, @r0) where SHC folds it
  * into the displacement (@(8,r0)); tried (int)(i + 1) (unfolds but then reloads g_shop_work),
  * 1 + i, + 1U. */
 void shop_0507a0(Task *task)
