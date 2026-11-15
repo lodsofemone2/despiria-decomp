@@ -103,7 +103,7 @@ SlDrive *sys_066500(int drive);
 void print_text_desc(char *text, TextDesc *desc);
 void draw_ascii_string_desc(char *text, TextDesc *desc);
 void draw_rect_4color(SlRect *rect, float z, int c0, int c1, int c2, int c3);
-void menu_059338(SlRect *rect, int n, int color, float z);
+void menu_059338(SlRect *rect, float z, int n, int color);
 int buStat(int drive);
 int buLoadFileEx(int drive, char *name, void *buf, int a, int b);
 void se_play(int id);
@@ -457,8 +457,7 @@ void saveload_draw_header(int x, int y)
     } else {
         color = 0xA0A04040;
     }
-    n = B_8C2EF534->flash;
-    if (n > 0) {
+    if ((n = B_8C2EF534->flash) > 0) {
         n *= 6;
         color += n << 16 | n << 8 | n;
     }
@@ -471,7 +470,7 @@ void saveload_draw_header(int x, int y)
     rect.y0 = y - 16;
     rect.x1 = x + 88;
     rect.y1 = y + 8;
-    menu_059338(&rect, 1, 0xC0020202, -20.0f);
+    menu_059338(&rect, -20.0f, 1, 0xC0020202);
     desc.x = rect.x0;
     desc.y = y - 16;
     desc.z = -10.0f;
@@ -482,8 +481,7 @@ void saveload_draw_header(int x, int y)
     } else {
         draw_ascii_string_desc(D_8C079D04, &desc);
     }
-    msg = B_8C2EF534->msg;
-    if (msg != NULL) {
+    if ((msg = B_8C2EF534->msg) != NULL) {
         desc.x = w / 2 + x - (int)strlen(msg) / 2 * 24 / 2;
         desc.y = y + 12;
         print_text_desc(msg, &desc);
