@@ -132,9 +132,7 @@ typedef struct TexSlotR {
 /* title screen work, 0x50 bytes (title_create) */
 typedef struct TitleWork {
     Task *task[3];              /* 0x00 */
-    int sel;                    /* 0x0C: menu cursor */
-    int f10[3];                 /* 0x10 */
-    int f1C;                    /* 0x1C */
+    int menu[5];                /* 0x0C: menu cursors (0 = title menu, 1 = options, 4 = sound) */
     int f20[5];                 /* 0x20 */
     void *buf;                  /* 0x34: syCfg work buffer */
     int timer;                  /* 0x38: attract-mode countdown */
@@ -287,6 +285,10 @@ void draw_rect_4color(int *rect, float z, int c0, int c1, int c2, int c3);
 void field_04a05c(Task *task);
 void field_04a1a8(void);
 void title_04af84(Task *task);
+void title_04acc4(void);
+void title_04b0c8(Task *task);
+void title_04b32c(Task *task);
+void syCfgSetSoundMode(int mode);
 void menu_059338(IRect *rect, float z, int a, unsigned int color);
 void draw_ascii_string(char *s, int x, int y, int z, unsigned int color);
 void master_st_boot(Task *task);
@@ -1339,7 +1341,7 @@ void field_04a1a8(void)
     y = 312;
     z = -30;
     for (i = 0; i < 3; i++) {
-        if (i == B_8C2EDFAC->sel) {
+        if (i == B_8C2EDFAC->menu[0]) {
             color = ((int)(njCos((float)(B_8C555CE8 * 6) * 65536.0f / 360.0f) * 63.0f) + 192) << 24 | 0xFFFFFF;
             s = 1.0f;
         } else {
@@ -1410,7 +1412,7 @@ void title_update(Task *task)
         ((FieldObj *)t1->obj)->f44 = 0.4f;
         ((FieldObj *)t1->obj)->f48 = 0.4f;
         t1->pos.z = -60.0f;
-        B_8C2EDFAC->sel = 1;
+        B_8C2EDFAC->menu[0] = 1;
         B_8C2EDFAC->fade_color = 0;
         B_8C2EDFAC->fade = 0.0f;
         if (sys_0707a4() & 1) {
@@ -1495,18 +1497,18 @@ void title_update(Task *task)
         break;
     case 10:
         if (save_vmu_info(0) == 1 || save_vmu_info(1) == 1) {
-            B_8C2EDFAC->sel = 1;
+            B_8C2EDFAC->menu[0] = 1;
         } else {
-            B_8C2EDFAC->sel = 0;
+            B_8C2EDFAC->menu[0] = 0;
         }
         task->user_int = 11;
         break;
     case 11:
         n = 3;
-        menu_05890c(&B_8C2EDFAC->sel, 3, 0, n - 1);
+        menu_05890c(&B_8C2EDFAC->menu[0], 3, 0, n - 1);
         field_04a1a8();
         if ((B_8C2EF608.cur->pressed & 8) || (B_8C2EF608.cur->pressed & 4)) {
-            switch (B_8C2EDFAC->sel) {
+            switch (B_8C2EDFAC->menu[0]) {
             case 0:
                 se_play(44);
                 task->user_int = 14;
@@ -1520,7 +1522,7 @@ void title_update(Task *task)
                 break;
             case 2:
                 se_play(0x81);
-                B_8C2EDFAC->f1C = B_8C2EDF68.f10;
+                B_8C2EDFAC->menu[4] = B_8C2EDF68.f10;
                 task->update = title_04af84;
                 break;
             }
@@ -1612,7 +1614,7 @@ void title_04acc4(void)
 
     n = 2;
     dy = 20;
-    sel = B_8C2EDFAC->f10[0];
+    sel = B_8C2EDFAC->menu[1];
     w = 300;
     h = n * dy + 10;
     x = 320 - w / 2;
@@ -1630,7 +1632,7 @@ void title_04acc4(void)
     col[sel] = ((int)(njCos((float)(B_8C555CE8 * 6) * 65536.0f / 360.0f) * 63.0f) + 192) << 24 | 0xFFFFFF;
     sprite_create_child_a(26, 5, x, y, z + 1, col[0]);
     sprite_create_child_a(26, 8, x + 80, y + dy, z + 1, col[1]);
-    if (B_8C2EDFAC->f1C) {
+    if (B_8C2EDFAC->menu[4]) {
         c1 = 0xFF505050;
         c0 = 0xFFFFFFFF;
     } else {
@@ -1645,7 +1647,53 @@ void title_04acc4(void)
         }
     }
 }
-void title_04af84(Task *task) { } /* STUB 0x8C04AF84 324 bytes */
-void title_04b0c8(void) { } /* STUB 0x8C04B0C8 372 bytes */
+void title_04af84(Task *task)
+{
+    int n;
+    int mode;
+
+    n = 2;
+    if (menu_05890c(&B_8C2EDFAC->menu[1], 3, 0, n - 1) == 0) {
+        switch (B_8C2EDFAC->menu[1]) {
+        case 0:
+            menu_05890c(&B_8C2EDFAC->menu[4], 4, 0, 1);
+            break;
+        }
+        sound_06f920(B_8C2EDFAC->menu[4]);
+    }
+    field_04a1a8();
+    title_04acc4();
+    if (B_8C2EF608.cur->pressed & 4) {
+        switch (B_8C2EDFAC->menu[1]) {
+        case 3:
+            break;
+        case 4:
+            break;
+        case 0:
+            break;
+        case 2:
+            se_play(0x81);
+            task->update = title_04b32c;
+            break;
+        case 1:
+            se_play(0x81);
+            field_04a14c(0);
+            task->update = title_04b0c8;
+            break;
+        }
+    } else if (B_8C2EF608.cur->pressed & 2) {
+        syCfgGetSoundMode(&mode);
+        if (mode == 0) {
+            if (B_8C2EDF68.f10 == 0) {
+                syCfgSetSoundMode(1);
+            }
+        } else if (B_8C2EDF68.f10 == 1) {
+            syCfgSetSoundMode(0);
+        }
+        task->update = title_update;
+        se_play(0x82);
+    }
+}
+void title_04b0c8(Task *task) { } /* STUB 0x8C04B0C8 372 bytes */
 void title_04b23c(void) { } /* STUB 0x8C04B23C 240 bytes */
-void title_04b32c(void) { } /* STUB 0x8C04B32C 392 bytes */
+void title_04b32c(Task *task) { } /* STUB 0x8C04B32C 392 bytes */
