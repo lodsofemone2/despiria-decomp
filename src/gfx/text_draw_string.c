@@ -3144,8 +3144,69 @@ int model_slot_load_afs(int afs, int entry, int slot)
     file_load_set_slot(req, slot, 0);
     return ok;
 }
-void sprite_0187e2(void) { } /* STUB 0x8C0187E2 262 bytes */
-u32 model_slot_load_parts(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C0188E8 260 bytes */
+/* the model, texture and motion files of a slot by name (0 = none) */
+int sprite_0187e2(int afs, char * mdl, char * tex, char * mot, int slot)
+{
+    ModelSlot *m;
+    int unused0;
+    int unused1;
+    float f;
+    int req;
+    int ok;
+
+    f = 15.0f;
+    ok = 0;
+    if (slot < 0 || slot >= 15) {
+        return 0;
+    }
+    m = &model_d_8C0898FC[slot];
+    model_slot_free(slot);
+    if (mdl != 0) {
+        ok |= req = file_load_name(afs, mdl, 0, 0, 3);
+        file_load_set_slot(req, slot, 0);
+    }
+    if (tex != 0) {
+        ok |= req = file_load_name(afs, tex, _nj_texture_buffer_st, 0, 4);
+        file_load_set_slot(req, slot, 0);
+    }
+    if (mot != 0) {
+        ok |= req = file_load_name(afs, mot, 0, 0, 2);
+        file_load_set_slot(req, slot, 0);
+    }
+    return ok;
+}
+
+/* the same by AFS entry (< 0 = none) */
+int model_slot_load_parts(int afs, int mdl, int tex, int mot, int slot)
+{
+    ModelSlot *m;
+    int unused0;
+    int unused1;
+    float f;
+    int req;
+    int ok;
+
+    f = 15.0f;
+    ok = 0;
+    if (slot < 0 || slot >= 15) {
+        return 0;
+    }
+    m = &model_d_8C0898FC[slot];
+    model_slot_free(slot);
+    if (mdl >= 0) {
+        ok |= req = file_load_afs(afs, mdl, 0, 0, 3);
+        file_load_set_slot(req, slot, 0);
+    }
+    if (tex >= 0) {
+        ok |= req = file_load_afs(afs, tex, _nj_texture_buffer_st, 0, 4);
+        file_load_set_slot(req, slot, 0);
+    }
+    if (mot >= 0) {
+        ok |= req = file_load_afs(afs, mot, 0, 0, 2);
+        file_load_set_slot(req, slot, 0);
+    }
+    return ok;
+}
 void func_8c0189ec(void) { } /* STUB 0x8C0189EC 424 bytes */
 s32 model_slot_motion(s32 p0, s32 p1) { return 0; } /* STUB 0x8C018B94 102 bytes */
 void model_set_motion(s32 p0, s32 p1) { } /* STUB 0x8C018BFA 50 bytes */
