@@ -212,6 +212,7 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+void gd_item_add(s32 id, s32 n);
 void draw_rect_4color(Rect *r, float z, u32 c0, u32 c1, u32 c2, u32 c3);
 void draw_line(s32 x0, s32 y0, s32 x1, s32 y1, float z, u32 c0, u32 c1);
 s32 gamedata_04beb6(s32 id);
@@ -2317,11 +2318,71 @@ void synth_056f3c(Task *task)
     case 2:
         se_play(0x82);
         task->update = synth_056d0c;
-        break;
     }
 }
-void synth_05703a(Task *p0) { } /* STUB 0x8C05703A 550 bytes */
-void func_8c057260(void) { } /* STUB 0x8C057260 24 bytes */
+void synth_05703a(Task *task)
+{
+    s32 unused1;
+    s32 unused2;
+    s32 i;
+    s32 slot;
+    s32 step;
+    s32 n;
+    s32 unused3;
+    s16 *genes;
+    s32 any;
+
+    synth_0527a8();
+    slot = g_synth_work->slot;
+    synth_054b10(44);
+    synth_054e24(45);
+    synth_05398c(46);
+    synth_053be0(47);
+    if (slot >= 0) {
+        menu_05ae08(37, g_minds[slot].abilities);
+        menu_draw_mind_card(35, &g_minds[slot], 0);
+    } else {
+        menu_05ae08(37, 0);
+        menu_draw_mind_card(35, 0, 0);
+        return;
+    }
+    step = 1;
+    if (B_8C2EF608.cur->held & 4) {
+        step *= 4;
+    }
+    any = 0;
+    genes = g_minds[slot].genes;
+    for (i = 0; i < 12; i++) {
+        if (genes[i] > 0) {
+            if (genes[i] < step) {
+                n = genes[i];
+            } else {
+                n = step;
+            }
+            genes[i] -= n;
+            gd_item_add(i + 111, n);
+            any = 1;
+        }
+    }
+    if (!any && (B_8C2EF608.cur->pressed & 6)) {
+        se_play(0x81);
+        gamedata_04c1a8(g_minds[g_synth_work->slot].id);
+        if (gamedata_04c3cc()) {
+            if (g_synth_work->cursor[5] == 1) {
+                if (g_synth_work->bank[g_synth_work->cursor_target[7] + 1].slot == -1) {
+                    menu_05873c(&g_synth_work->cursor[7], &g_synth_work->cursor_target[7]);
+                }
+            }
+            task->update = synth_056d0c;
+        } else {
+            g_synth_work->slot = -1;
+            synth_051da8(task, synth_054782);
+        }
+    }
+}
+void func_8c057260(s32 unused)
+{
+}
 void synth_057278(Task *p0) { } /* STUB 0x8C057278 1032 bytes */
 void synth_057680(void) { } /* STUB 0x8C057680 732 bytes */
 void synth_05795c(void) { } /* STUB 0x8C05795C 248 bytes */
