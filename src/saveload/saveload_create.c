@@ -5,6 +5,7 @@
 /* link: saveload_05eb74 */
 #include "types.h"
 #include "task.h"
+#include "pad.h"
 #include <ninja.h>
 
 typedef struct SlRect {
@@ -80,6 +81,9 @@ extern char D_8C079CF4[];         /* "Lv %2d" */
 extern char D_8C079CFC[];         /* "SAVE" */
 extern char D_8C079D04[];         /* "LOAD" */
 extern int B_8C2EF538;
+extern PadState *g_pad;
+extern struct { short x, y; } D_8C08B8E8;   /* header position */
+extern float D_8C08B8F4;
 extern NJS_POINT3 D_8C079CE8;
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -107,6 +111,15 @@ void menu_059338(SlRect *rect, float z, int n, int color);
 int buStat(int drive);
 int buLoadFileEx(int drive, char *name, void *buf, int a, int b);
 void se_play(int id);
+void menu_05890c(int *p, int a, int b, int c);
+void master_048194(int drive);
+int master_0481a4(void);
+int sys_06710a(int drive);
+int sys_0670e8(int drive);
+void sound_06ff2a(int id);
+void saveload_05fb8c(Task *task);
+void saveload_06004c(Task *task);
+void saveload_0602a2(Task *task);
 void format_playtime(char *buf, int time);
 int sprintf(char *buf, const char *fmt, ...);
 unsigned long strlen(const char *s);
@@ -539,14 +552,100 @@ int save_load_file(void)
     }
     return 2;
 }
-void saveload_05f97c(Task * p0) { } /* STUB 0x8C05F97C 528 bytes */
-void saveload_05fb8c(void) { } /* STUB 0x8C05FB8C 152 bytes */
+void saveload_05f97c(Task *task)
+{
+    int x;
+    int y;
+    int w;
+    int h;
+    int unused1;
+    int z;
+    int sx;
+    int sy;
+    int unused2;
+    int unused3;
+    int i;
+    int unused4;
+    int flag;
+    int drive;
+
+    if (B_8C2EF534->mode == 1) {
+        flag = 0;
+    } else {
+        flag = 1;
+    }
+    menu_05890c(&B_8C2EF534->base, 3, 0, 1);
+    x = D_8C08B8E8.x;
+    y = D_8C08B8E8.y;
+    z = -20;
+    saveload_05ecde(7);
+    saveload_draw_header(x, y);
+    w = 120;
+    h = 48;
+    y += 72;
+    for (i = 0; i < 1; i++) {
+        sx = (i & 1) * (w + 32) + x;
+        sy = (i >> 1) * (h + 32) + y;
+        saveload_05ee1c(320 - w / 2, 240 - h / 2, w, h, i);
+    }
+    drive = saveload_05ed04();
+    master_048194(drive);
+    if (sys_06710a(drive) == 0 && (g_pad->pressed & 4)) {
+        if (sys_0670e8(drive) == 1) {
+            se_play(0x81);
+            save_write(drive);
+            B_8C2EF534->load_slot = 0;
+            B_8C2EF534->loaded = 0;
+            if (B_8C2EF534->mode == 1) {
+                saveload_05ea6c(task, saveload_05fb8c);
+            } else {
+                saveload_05ea6c(task, saveload_0602a2);
+            }
+        } else {
+            if (B_8C2EF534->mode == 1) {
+                sound_06ff2a(14);
+            } else {
+                sound_06ff2a(12);
+            }
+            se_play(0x83);
+        }
+        return;
+    }
+    if (g_pad->pressed & 2) {
+        se_play(0x82);
+        task->user_int = 1;
+        task_kill(task);
+        D_8C08B8F4 = 0.1f;
+    }
+}
+void saveload_05fb8c(Task *task)
+{
+    int x;
+    int y;
+
+    x = D_8C08B8E8.x;
+    y = D_8C08B8E8.y;
+    saveload_draw_header(x, y);
+    switch (save_load_file()) {
+    case 0:
+        break;
+    case 1:
+        saveload_05ea6c(task, saveload_05f97c);
+        dennou_058230(0.0f, 1.0f / 9.0f);
+        break;
+    case 2:
+        saveload_05ed1a(master_0481a4());
+        saveload_05ea6c(task, saveload_06004c);
+        dennou_058230(0.0f, 1.0f / 15.0f);
+        break;
+    }
+}
 void saveload_05fc24(void) { } /* STUB 0x8C05FC24 432 bytes */
 void saveload_05fdd4(void) { } /* STUB 0x8C05FDD4 132 bytes */
 void save_overwrite_prompt(void * p0) { } /* STUB 0x8C05FE58 500 bytes */
-void saveload_06004c(void) { } /* STUB 0x8C06004C 484 bytes */
+void saveload_06004c(Task * p0) { } /* STUB 0x8C06004C 484 bytes */
 void saveload_060230(void) { } /* STUB 0x8C060230 114 bytes */
-void saveload_0602a2(void) { } /* STUB 0x8C0602A2 198 bytes */
+void saveload_0602a2(Task * p0) { } /* STUB 0x8C0602A2 198 bytes */
 void saveload_060368(void) { } /* STUB 0x8C060368 340 bytes */
 void save_check_file(void * p0) { } /* STUB 0x8C0604BC 488 bytes */
 void saveload_0606a4(void) { } /* STUB 0x8C0606A4 172 bytes */
