@@ -3,6 +3,27 @@
  * Workflow: docs/WORKFLOW.md. */
 
 #include "types.h"
+#include "file.h"
+#include <string.h>
+
+typedef struct AfsPartition {
+    int ptid;
+    char *fname;
+    void *dir;
+    void *ptinfo;
+} AfsPartition;
+
+extern AfsPartition D_8C07A208[];
+extern int g_file_ring_head;
+extern int B_8C2EF624;
+extern FileRequest g_file_ring[32];
+
+void ADXF_LoadPartition(int ptid, char *fname, void *dir, void *ptinfo);
+void *gdFsGetWorkHn(void);
+int gdFsStopRd(void *gdfs);
+void gdFsClose(void *gdfs);
+void lib_8c0c6ab8(void *p);
+void file_065fb0(void);
 
 /* from src/pad/pad_065726.c */
 extern int B_8C555CFC;
@@ -31,9 +52,61 @@ typedef struct ScVm {
 
 void script_decode_operand(ScVm *vm, ScOperand *opnd);
 
-void pad_065208(void) { } /* STUB 0x8C065208 88 bytes */
-void pad_065260(void) { } /* STUB 0x8C065260 96 bytes */
-void pad_0652c0(void) { } /* STUB 0x8C0652C0 112 bytes */
+void pad_065208(void)
+{
+    AfsPartition *p;
+    int i;
+    int n;
+
+    n = 24;
+    p = D_8C07A208;
+    for (i = 0; i < n; i++) {
+        if (p->ptinfo) {
+            ADXF_LoadPartition(p->ptid, p->fname, p->dir, p->ptinfo);
+        }
+        p++;
+    }
+}
+
+void pad_065260(void)
+{
+    FileRequest *r;
+    unsigned int i;
+    int unused;
+
+    g_file_ring_head = 0;
+    B_8C2EF624 = 0;
+    r = g_file_ring;
+    for (i = 0; i < 32; i++) {
+        memset(r, 0, 112);
+        r->state = 0;
+        r++;
+    }
+    file_065fb0();
+}
+
+void pad_0652c0(void)
+{
+    void *h;
+    FileRequest *r;
+    unsigned int i;
+    int unused;
+
+    h = gdFsGetWorkHn();
+    if (h) {
+        gdFsStopRd(h);
+        gdFsClose(h);
+    }
+    r = g_file_ring;
+    for (i = 0; i < 32; i++) {
+        if (r->f_004) {
+            lib_8c0c6ab8((void *)r->f_004);
+            r->f_004 = 0;
+        }
+        r++;
+    }
+}
+
 void file_load_service(void) { } /* STUB 0x8C065330 1014 bytes */
 void pad_065726(int port, int code)
 {
