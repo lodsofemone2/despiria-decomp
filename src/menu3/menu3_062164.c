@@ -103,7 +103,15 @@ extern char D_8C07A044[];
 extern char D_8C07A04C[];
 extern char *D_8C08B98C[];       /* key names of the button config */
 extern char D_8C07A078[];
-extern u8 B_8C2EDF90[];          /* button config */
+extern u8 B_8C2EDF90;            /* button config: one byte per action, 9 bytes */
+extern u8 B_8C2EDF91;
+extern u8 B_8C2EDF92;
+extern u8 B_8C2EDF93;
+extern u8 B_8C2EDF94;
+extern u8 B_8C2EDF95;
+extern u8 B_8C2EDF96;
+extern u8 B_8C2EDF97;
+extern u8 B_8C2EDF98;
 
 typedef struct M3Rect {
     int x0, y0, x1, y1;
@@ -148,6 +156,8 @@ void menu_058c00(int x, int y, int w, int h);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
 int menu_05890c(int *p, int a, int b, int c);
 void menu_058490(void);
+int menu_0589ae(int *p, int a, int b, int c);
+void menu3_063698(int item);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
 void menu3_0638dc(Task *task);
@@ -767,7 +777,7 @@ void menu3_063698(int item)
     y += 12;
     menu_058c00(x, y + B_8C2EF548->f04 * 24, 168, 24);
     n = 9;
-    base = B_8C2EDF90;
+    base = &B_8C2EDF90;
     for (i = 0; i < n; i++) {
         draw_ascii_string(D_8C08B98C[i], x, i * 24 + y, -20, -1);
         sprintf(buf, D_8C07A078, base[offs[i]]);
@@ -813,7 +823,79 @@ void menu3_0637dc(Task *task)
         task_kill(task);
     }
 }
-void menu3_0638dc(Task *p0) { } /* STUB 0x8C0638DC 548 bytes */
+/* NEAR 22: only the write-back after the switch: the ROM rotates r0-r3 (value, address) as if
+ * each stored value register were freed after its store; ours alternates two pairs. Tried:
+ * (u8) casts on the stores, unsigned k, int k[9] (worse). */
+void menu3_0638dc(Task *task)
+{
+    int pad;
+    int n;
+    int k1;
+    int k2;
+    int k3;
+    int k4;
+    int k5;
+    int k6;
+    int k7;
+    int k8;
+    int k0;
+
+    n = 9;
+    menu_05890c(&B_8C2EF548->f04, 3, 0, n - 1);
+    k1 = B_8C2EDF93;
+    k2 = B_8C2EDF92;
+    k3 = B_8C2EDF91;
+    k4 = B_8C2EDF90;
+    k5 = B_8C2EDF97;
+    k6 = B_8C2EDF96;
+    k7 = B_8C2EDF95;
+    k8 = B_8C2EDF94;
+    k0 = B_8C2EDF98;
+    switch (B_8C2EF548->f04) {
+    case 0:
+        menu_05890c(&k0, 5, 0, 2);
+        break;
+    case 1:
+        menu_0589ae(&k1, 5, 0, 255);
+        break;
+    case 2:
+        menu_0589ae(&k2, 5, 0, 255);
+        break;
+    case 3:
+        menu_0589ae(&k3, 5, 0, 255);
+        break;
+    case 4:
+        menu_0589ae(&k4, 5, 0, 255);
+        break;
+    case 5:
+        menu_0589ae(&k5, 5, 0, 255);
+        break;
+    case 6:
+        menu_0589ae(&k6, 5, 0, 255);
+        break;
+    case 7:
+        menu_0589ae(&k7, 5, 0, 255);
+        break;
+    case 8:
+        menu_0589ae(&k8, 5, 0, 255);
+        break;
+    }
+    B_8C2EDF93 = k1;
+    B_8C2EDF92 = k2;
+    B_8C2EDF91 = k3;
+    B_8C2EDF90 = k4;
+    B_8C2EDF97 = k5;
+    B_8C2EDF96 = k6;
+    B_8C2EDF95 = k7;
+    B_8C2EDF94 = k8;
+    B_8C2EDF98 = k0;
+    menu_058490();
+    menu3_063698(24);
+    if (g_pad->pressed & 2) {
+        se_play(0x82);
+        task->update = menu3_0637dc;
+    }
+}
 void menu3_063b00(void) { } /* STUB 0x8C063B00 384 bytes */
 void menu3_063c80(Task *p0) { } /* STUB 0x8C063C80 140 bytes */
 s32 party_menu_create(s32 * p0) { return 0; } /* STUB 0x8C063D0C 168 bytes */
