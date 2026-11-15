@@ -2,8 +2,10 @@
 
 ## Globals / headers
 
-* `g_memory_size` (8C2EDFDE, u16) and `g_memory_roster` (8C2EDFE0, s16[6]) only match as members of one
-  struct global: `struct { u16 size; s16 roster[6]; }` at 8C2EDFDE. As a separate `s16[]` global,
+* `g_memory_size` (8C2EDFDE, u16), `g_memory_roster` (8C2EDFE0, s16[6]) and `g_field_minds` (8C2EDFEC)
+  are members of the player-status struct at 8C2EDFB0 (`menu_b_8C2EDFB0`: +0x2E size, +0x30 roster,
+  +0x3C field minds; func_8c059da0 walks them through a `&B_8C2EDFB0` pointer). They only match as struct
+  members. As a separate `s16[]` global,
   `g_memory_roster[i]` gets an extra `exts.w` after `mov.w @(r0,rN)` (menu_058dd4: NEAR 70 -> MATCH).
   This is very likely the open NEAR in menu3 `pad_064800` ("ours sign-extends the roster entry").
 * `MindRecord.rank` (0x3C) is signed `char`, not `u8`: menu_058dd4 loads it with `mov.b` and no `extu.b`

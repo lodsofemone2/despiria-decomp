@@ -124,11 +124,6 @@ typedef struct MindSort {
 } MindSort;
 
 extern Mind g_minds[66];
-typedef struct MemoryRoster {
-    unsigned short size;     /* 8C2EDFDE */
-    short roster[6];         /* 8C2EDFE0 */
-} MemoryRoster;
-extern MemoryRoster g_memory_size;
 /* player status at 8C2EDFB0 */
 typedef struct PlayerStatus {
     int flags;               /* 0x00: 0x200 = ... */
@@ -141,6 +136,10 @@ typedef struct PlayerStatus {
     int f_10;
     int f_14;                /* 0x14 */
     int f_18;                /* 0x18 */
+    char pad1C[0x2E - 0x1C];
+    unsigned short mem_size; /* 0x2E 8C2EDFDE g_memory_size */
+    short roster[6];         /* 0x30 8C2EDFE0 g_memory_roster */
+    short field_minds[2];    /* 0x3C 8C2EDFEC g_field_minds */
 } PlayerStatus;
 
 typedef struct StatPair {
@@ -795,8 +794,8 @@ int menu_058dd4(MindSort *list, int mode)
     memset(used, 0, 66);
     if (mode & 0x1000) {
         mode ^= 0x1000;
-        for (i = 0; i < g_memory_size.size; i++) {
-            if ((n = g_memory_size.roster[i]) >= 0) {
+        for (i = 0; i < menu_b_8C2EDFB0.mem_size; i++) {
+            if ((n = menu_b_8C2EDFB0.roster[i]) >= 0) {
                 used[n] = 1;
             }
         }
@@ -1172,9 +1171,46 @@ void menu_status_page(int item)
     desc.y += line;
 }
 
-void menu_059d4c(void) { } /* STUB 0x8C059D4C 84 bytes */
-void func_8c059da0(void) { } /* STUB 0x8C059DA0 160 bytes */
-void menu_059e02(void) { } /* STUB 0x8C059E02 62 bytes */
+int menu_059d4c(void)
+{
+    PlayerStatus *st;
+    int n;
+
+    st = &menu_b_8C2EDFB0;
+    if ((n = g_menu_work->cursor[6]) < 1) {
+        return menu_b_8C2EDFB0.field_minds[g_menu_work->cursor[7]];
+    } else {
+        return menu_b_8C2EDFB0.roster[n - 1];
+    }
+}
+
+int func_8c059da0(int id)
+{
+    PlayerStatus *st;
+    int i;
+
+    st = &menu_b_8C2EDFB0;
+    if (id < 0) {
+        return -1;
+    }
+    for (i = 0; i < st->mem_size; i++) {
+        if (st->roster[i] == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int menu_059e02(int a, int b)
+{
+    int unused[9];
+
+    if (g_menu_work->f_BC0 == a && b == g_menu_work->f_BC8) {
+        return 1;
+    }
+    return 0;
+}
+
 void menu_059e40(void) { } /* STUB 0x8C059E40 580 bytes */
 void menu_05a084(void) { } /* STUB 0x8C05A084 204 bytes */
 void menu_05a150(void) { } /* STUB 0x8C05A150 584 bytes */
