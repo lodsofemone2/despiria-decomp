@@ -20,8 +20,8 @@ typedef struct BattleTask {
     s32   f_0c;                  /* 0x0C */
     s32   f_10[2];               /* 0x10 */
     s32   f_18;                  /* 0x18 */
-    s32   f_1c;                  /* 0x1C */
-    s32   f_20[2];               /* 0x20 */
+    Task *task_1c;               /* 0x1C */
+    Task *task_20[2];            /* 0x20 */
     s32   f_28;                  /* 0x28 */
 } BattleTask;
 
@@ -41,6 +41,10 @@ void battle_045948(void);
 void battle_02e3b4(void);
 void battle_vars_reset(void);
 void battle_02d768(void);
+void battle_st_setup(Task *task);
+void overlay_show(int n);
+void bgm_stop(int a);
+void task_kill(Task *task);
 
 extern Task *battle_b_8C2EBCE4;
 /* two 4-byte records cleared by battle_start (B_8C2EBA38) */
@@ -63,6 +67,7 @@ extern s32 B_8C2EDB5C;
 extern s32 B_8C2EDB60;
 extern u32 g_options;
 extern s32 B_8C2EC778;
+extern s32 D_8C08C2A0;
 
 Task *battle_work_alloc(void)
 {
@@ -91,11 +96,11 @@ Task *battle_start(void)
     w->f_08 = 0;
     w->f_0c = 0;
     w->f_18 = 0;
-    w->f_1c = 0;
+    w->task_1c = 0;
     w->f_28 = 0;
     for (i = 0; i < 2; i++) {
         w->f_10[i] = 0;
-        w->f_20[i] = 0;
+        w->task_20[i] = 0;
     }
     movie_07257e(0, 1);
     for (i = 0; i < 2; i++) {
@@ -129,10 +134,39 @@ Task *battle_start(void)
     B_8C2EC778 = rand();
     return task;
 }
-void battle_st_init(Task *task) { } /* STUB 0x8C02C460 92 bytes */
-void battle_st_fadeout(void * p0) { } /* STUB 0x8C02C4BC 122 bytes */
+void battle_st_init(Task *task)
+{
+    BattleTask *w;
+    s32 unused[4];
+
+    w = task->work;
+    if (D_8C08C2A0 == 1) {
+        return;
+    }
+    overlay_show(8);
+    w->fade = 0.0f;
+    w->fade_step = 1.0f / 90.0f;
+    task->update = battle_st_setup;
+    return;
+}
+void battle_st_fadeout(Task *task)
+{
+    BattleTask *w;
+    s32 i;
+
+    w = task->work;
+    if (w->fade >= 1.0f) {
+        bgm_stop(0);
+        task_kill(task);
+    }
+    w->fade += w->fade_step;
+    task_kill(w->task_1c);
+    for (i = 0; i < 2; i++) {
+        task_kill(w->task_20[i]);
+    }
+}
 void battle_destroy(Task *task) { } /* STUB 0x8C02C536 450 bytes */
-void battle_st_setup(void * p0) { } /* STUB 0x8C02C6F8 224 bytes */
+void battle_st_setup(Task *task) { } /* STUB 0x8C02C6F8 224 bytes */
 void battle_st_load(void * p0) { } /* STUB 0x8C02C7D8 1404 bytes */
 void battle_st_intro(void * p0) { } /* STUB 0x8C02CD54 32 bytes */
 void battle_st_round_start(void * p0) { } /* STUB 0x8C02CD74 22 bytes */
