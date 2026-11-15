@@ -1998,13 +1998,8 @@ void menu_05b820(int item, int mind)
     se_play(170);
 }
 
-/* NEAR 24: only the constant fold of `240 + x - wob + 12` (ours: x - wob + 252; ROM keeps 240 and
- * +12 apart, same as menu_05c600); rest of the diff is the pool shift. Tried x + 240 ..., parens,
- * (int) casts on each part. fix2/sys also tried (all fold or load 240 first): long/Sint32 x, wob,
- * 240L/12L, (short)/(char)/(unsigned short) constants, `- (wob - 12)`, `+ (12 - wob)`,
- * `240 - (wob - x)`, (&x)[0], *&x, volatile x/wob, unsigned forms ((int)(240U + x), (unsigned)x:
- * NEAR 3 but 240 loaded before x; ROM loads x first and adds into 240's register, which our SHC
- * only does when x is the more complex operand). */
+/* `+240`: the unary plus keeps the constant from being re-associated with `+ 12` (plain
+ * `240 + x - wob + 12` folds to x - wob + 252) and keeps 240 as the left operand. */
 void menu_05ba20(int item, int active)
 {
     PlayerStatus *st;
@@ -2029,7 +2024,7 @@ void menu_05ba20(int item, int active)
     if (active == 1) {
         wob = nj_sin(B_8C555CE8 * 12 * 65536.0f / 360.0f) * 3.0f;
         sprite_create_c(6, wob + x + 36, y, -20.0f);
-        sprite_create_c(7, 240 + x - wob + 12, y, -20.0f);
+        sprite_create_c(7, +240 + x - wob + 12, y, -20.0f);
     }
     print_text_c(D_8C08B868[g_menu_work->cursor[2]], x + 60, y, flags, -1);
     x += 36;
@@ -2242,7 +2237,7 @@ void menu_05c504(int item, int id)
     }
 }
 
-/* NEAR: same constant fold as menu_05ba20 (`240 + x - wob + 12`). */
+/* `+240`: as menu_05ba20. */
 void menu_05c600(int item)
 {
     PlayerStatus *gd;
@@ -2266,7 +2261,7 @@ void menu_05c600(int item)
     flags = 0;
     wob = nj_sin(B_8C555CE8 * 12 * 65536.0f / 360.0f) * 3.0f;
     sprite_create_c(6, wob + x + 36, y, -20.0f);
-    sprite_create_c(7, 240 + x - wob + 12, y, -20.0f);
+    sprite_create_c(7, +240 + x - wob + 12, y, -20.0f);
     print_text_c(D_8C08B87C[g_menu_work->cursor[4]], x + 60, y, flags, -1);
     x += 36;
     y += 24;
