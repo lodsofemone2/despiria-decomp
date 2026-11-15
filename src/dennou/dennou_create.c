@@ -84,6 +84,7 @@ void sound_06f278(int ch, int b);
 void bgm_play(int no, int ch);
 void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
+void print_number(int code, int x, int y, int digits, int color);
 void util_073e6c(void *src, int size, void *dst, int work);
 void pos_parse(void);
 void tex_upload_from_file(char *buf, int type, int slot, int b);
@@ -376,8 +377,29 @@ void menu_05864c(int item, int *x, int *y)
     *y = menu_d_8C08B4E4[item].y;
 }
 
-void menu_058680(int x, int y, int w, int top, int count, int rows) { } /* STUB 0x8C058680 188 bytes */
-void menu_05873c(void) { } /* STUB 0x8C05873C 52 bytes */
+void menu_058680(int x, int y, int h, int top, int count, int rows)
+{
+    int wob;
+
+    wob = nj_sin(B_8C555CE8 * 12 * 65536.0f / 360.0f) * 3.0f;
+    if (top) {
+        print_number(0x9481, x, y + wob, 3, -1);
+    }
+    if (top + rows < count) {
+        print_number(0x9581, x, y + h - wob - 16, 3, -1);
+    }
+}
+
+void menu_05873c(int *a, int *b)
+{
+    if (*a > 0) {
+        (*a)--;
+    }
+    if (*b > 0) {
+        (*b)--;
+    }
+}
+
 void menu_058770(void) { } /* STUB 0x8C058770 412 bytes */
 void menu_05890c(void) { } /* STUB 0x8C05890C 54 bytes */
 void menu_058942(void) { } /* STUB 0x8C058942 52 bytes */
