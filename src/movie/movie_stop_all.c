@@ -3,6 +3,7 @@
  * Workflow: docs/WORKFLOW.md. */
 
 #include "types.h"
+#include "pad.h"
 
 /* from src/movie/movie_play_file.c */
 typedef struct MwPlyObj MwPlyObj;
@@ -18,7 +19,7 @@ typedef struct MwPlyVt {
     int (*get_stat)(MwPlyObj *ply);                 /* 0x20 */
     void (*f24)(MwPlyObj *ply);
     void (*set_loop)(MwPlyObj *ply, int on);        /* 0x28 */
-    void (*f2c)(MwPlyObj *ply);
+    void (*f2c)(MwPlyObj *ply, int v);              /* 0x2C */
     void (*f30)(MwPlyObj *ply);
     void (*f34)(MwPlyObj *ply);
     void (*f38)(MwPlyObj *ply);
@@ -419,7 +420,66 @@ void movie_0728e4(int idx)
         mv->f48 = 0;
     }
 }
-s32 movie_service(void) { return 0; } /* STUB 0x8C072924 400 bytes */
+extern PadState *g_pad;
+void mwExecMainServer(void);
+
+/* movie_service + movie_072a86: byte-identical; movie_072a86 (0x8C072A86, 46 bytes) is missing
+ * from symbols.txt, so match.py counts movie_service as NEAR. */
+int movie_service(void)
+{
+    int stat;
+    Movie *mv;
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        mv = &B_8C6F3628[i];
+        if ((g_pad->pressed & 8) && i == 0) {
+            movie_0725d2(i);
+        }
+        if (mv->ply != 0) {
+            stat = mv->ply->vt->get_stat(mv->ply);
+            switch (mv->f2c) {
+            case 1:
+                if (stat == 2) {
+                    mv->f2c = 2;
+                    mv->ply->vt->f2c(mv->ply, mv->f104);
+                }
+                break;
+            case 2:
+                if (mv->loop != 1) {
+                    mv->f28++;
+                }
+                mv->ply->vt->f2c(mv->ply, mv->f104);
+                if (stat == 3 || stat == 4) {
+                    if (mv->f38 & 1) {
+                        movie_0728e4(i);
+                        mv->ply->vt->stop(mv->ply);
+                        mv->ply->vt->destroy(mv->ply);
+                        mv->ply = 0;
+                    } else {
+                        movie_0728e4(i);
+                        mv->ply->vt->set_loop(mv->ply, 1);
+                        mv->loop = 1;
+                    }
+                    mv->f2c = 0;
+                }
+                break;
+            case 0:
+                break;
+            }
+        }
+    }
+    mwExecMainServer();
+    return 1;
+}
+void movie_072a86(void)
+{
+    int i;
+
+    for (i = 1; i < 4; i++) {
+        func_8c07245e(i);
+    }
+}
 void movie_072ab4(void) { } /* STUB 0x8C072AB4 328 bytes */
 void movie_072bfc(void) { } /* STUB 0x8C072BFC 64 bytes */
 void movie_072c3c(void) { } /* STUB 0x8C072C3C 64 bytes */
