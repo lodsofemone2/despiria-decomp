@@ -4,6 +4,10 @@
 
 #include "types.h"
 
+extern char sprite_d_8C0810A4[];
+void nj_set_texture(void *texlist);
+void nj_set_render_mode(int mode);
+
 /* from src/gfx/anim_frame_count.c */
 extern int B_8C17A618[][10];
 /* from src/gfx/text_draw_char.c */
@@ -41,12 +45,14 @@ typedef struct Glyph {
 typedef struct Font {
     char pad00[0x54];
     int tex;                 /* 0x54 */
-    char pad58[0x10];
+    char pad58[0x0C];
+    char *text;              /* 0x64 */
     int base_tex;            /* 0x68 */
-    char pad6c[0x08];
+    char pad6c[0x04];
+    int len;                 /* 0x70 */
     unsigned int color;      /* 0x74 */
     Argb shadow;             /* 0x78 */
-    char pad7c[0x0C];
+    Vec3 adv;                /* 0x7C */
     int shadow_ofs;          /* 0x88 */
     unsigned int flags;      /* 0x8C */
 } Font;
@@ -69,10 +75,44 @@ typedef struct DigitPos {
 
 void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
 
-s32 text_draw_string(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C011408 318 bytes */
+int text_draw_char(char *s, Font *font, Vec3 pos, Vec3 scale);
+
+int text_draw_string(Font *font, Vec3 pos, Vec3 scale)
+{
+    Vec3 cur;
+    int ok;
+    int r;
+    int i;
+    char *p;
+    unsigned short code;
+
+    ok = 1;
+    cur.x = pos.x;
+    cur.y = pos.y;
+    cur.z = pos.z;
+    nj_set_texture(&sprite_d_8C0810A4);
+    nj_set_render_mode(1);
+    for (i = 0; i < font->len; i += 2) {
+        p = font->text + i;
+        code = (font->text[i] << 8) | (unsigned char)font->text[i + 1];
+        if (code == 0xFF00) {
+            cur.x = pos.x;
+            cur.y += font->shadow_ofs;
+        } else {
+            r = text_draw_char(p, font, cur, scale);
+            cur.x += font->adv.x;
+            cur.y += font->adv.y;
+            cur.z += font->adv.z;
+        }
+        if (r == 0) {
+            ok = 0;
+        }
+    }
+    return ok;
+}
 int font_char_width(int tex) { return 0; } /* STUB 0x8C011546 72 bytes */
 Glyph *font_find_glyph(int code, Font *font) { return 0; } /* STUB 0x8C01158E 434 bytes */
-int text_draw_char(char *s, Font *font, Vec3 pos)
+int text_draw_char(char *s, Font *font, Vec3 pos, Vec3 scale)
 {
     int unused0;
     Poly poly;
