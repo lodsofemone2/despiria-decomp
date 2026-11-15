@@ -336,6 +336,10 @@ typedef struct BtlLetter {
 } BtlLetter;
 extern s32 g_soft_reset;
 extern s8 B_8C2EDF44;
+extern s8 B_8C2EDF45;
+extern s8 B_8C2EDF46[3];
+extern char B_8C2EDF49[12];
+extern s8 D_8C08B03C[][12];               /* reward slot tables */
 extern char *battle_d_8C08AFFC[];          /* command names */
 
 /* fade work of the battle task */
@@ -479,7 +483,7 @@ void battle_037742(s32 kind, char *out);
 void battle_03b29c(s32 a, s32 b);
 s32 party_get_member(BtlEntry *list, s32 kind);
 void util_073b74(s32 first, s32 n, BtlEntry *list);
-s16 battle_044a8c(s32 item);
+s16 battle_044a8c(s16 item);
 s32 util_0742c8(s32 ability);
 int battle_target_scope_text(int scope, char *buf);
 s32 print_text_small_wrapped(unsigned short *s, s32 x, s32 y, s32 a, s32 color, s32 lines);
@@ -503,7 +507,8 @@ void battle_st_end(Task *t);
 void battle_st_rewards(Task *t);
 void battle_st_rewards_show(Task *t);
 void battle_st_rewards_items(Task *t);
-void battle_044d0c(s32 kind);
+void battle_044d0c(s16 kind);
+void *memcpy(void *d, const void *s, unsigned long n);
 s16 battle_03b6f4(s32 x, s32 y, s32 w, s32 h, s32 z, char *s);
 void battle_03b7f8(s32 x, s32 y, s32 w, s32 h, s32 z, char *s, char *unit);
 void battle_03b93c(s32 x, s32 y, s32 w, s32 h, s32 z, char *s, char *unit);
@@ -3269,8 +3274,70 @@ void battle_044614(s16 x, s16 y, s16 w, s16 h, s16 sel)
     draw_rect_4color(&r, battle_d_8C08AD64[0].z, 0x80000000, 0x80000000, 0x20404040, 0x20404040);
     battle_03b29c(0, 0);
 }
-s16 battle_044a8c(s32 item) { return 0; } /* STUB 0x8C044A8C 640 bytes */
-void battle_044d0c(s32 kind) { } /* STUB 0x8C044D0C 232 bytes */
+/* NEAR 14: r1/r2 rotation in the unit-1/2 hp/mp tests and the 0x11E masks (same as battle_0402d6). */
+s16 battle_044a8c(s16 item)
+{
+    s16 n;
+    s16 a;
+    s16 kind;
+
+    n = 0;
+    a = g_abidata[g_itemdata[item].ability].f_3A;
+    kind = g_abidata[g_itemdata[item].ability].f_16;
+    switch (kind) {
+    case 10:
+        if (!(g_battle_units[0].status & 1) && g_battle_units[0].hp < g_battle_units[0].hp_max) n++;
+        if (g_battle_units[1].f_0BA == 1 && !(g_battle_units[1].status & 1)
+            && g_battle_units[1].hp < g_battle_units[1].hp_max) n++;
+        if (g_battle_units[2].f_0BA == 1 && !(g_battle_units[2].status & 1)
+            && g_battle_units[2].hp < g_battle_units[2].hp_max) n++;
+        break;
+    case 11:
+        if (g_battle_units[1].f_0BA == 1 && !(g_battle_units[1].status & 1)
+            && g_battle_units[1].mp < g_battle_units[1].mp_max) n++;
+        if (g_battle_units[2].f_0BA == 1 && !(g_battle_units[2].status & 1)
+            && g_battle_units[2].mp < g_battle_units[2].mp_max) n++;
+        break;
+    case 12:
+        if (g_battle_units[0].f_0BA == 1 && !(g_battle_units[0].status & 1)
+            && (g_battle_units[0].status & 0x11E)) n++;
+        if (g_battle_units[1].f_0BA == 1 && !(g_battle_units[1].status & 1)
+            && (g_battle_units[1].status & 0x11E)) n++;
+        if (g_battle_units[2].f_0BA == 1 && !(g_battle_units[2].status & 1)
+            && (g_battle_units[2].status & 0x11E)) n++;
+        break;
+    case 13:
+        n++;
+        break;
+    case 14:
+        if (g_battle_units[1].f_0BA == 1 && (g_battle_units[1].status & 1)) n++;
+        if (g_battle_units[2].f_0BA == 1 && (g_battle_units[2].status & 1)) n++;
+        break;
+    case 15:
+        if (!(g_battle_units[0].status & 1) && (g_battle_units[0].status & 0x78600)) n++;
+        break;
+    default:
+        n++;
+        break;
+    }
+    return n;
+}
+void battle_044d0c(s16 kind)
+{
+    s32 i;
+    char buf[12];
+
+    memset(buf, 0, 12);
+    buf[0] = D_8C08B03C[kind][0];
+    for (i = 1; i < 12; i++) {
+        buf[i] = D_8C08B03C[kind][i] + buf[i - 1];
+        if (buf[i] == buf[i - 1]) buf[i] = 0;
+    }
+    for (i = 0; i < 12; i++) buf[i]--;
+    memcpy(B_8C2EDF49, buf, 12);
+    memset(B_8C2EDF46, -1, 3);
+    B_8C2EDF45 = 0;
+}
 s16 battle_044df4(s32 party, s32 lv, s32 a, s8 *kind) { return 0; } /* STUB 0x8C044DF4 328 bytes */
 int battle_target_scope_text(int p0, char * p1) { return 0; } /* STUB 0x8C044F3C 192 bytes */
 s32 battle_faint_check(BattleUnit *p0) { return 0; } /* STUB 0x8C044FFC 482 bytes */
