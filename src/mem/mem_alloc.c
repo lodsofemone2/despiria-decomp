@@ -14,14 +14,18 @@ typedef struct MemBlock {
     int pad[4];              /* 0x10, user data at 0x20 */
 } MemBlock;
 
-extern MemBlock *D_8C08C29C;   /* list head (sentinel) */
+/* The heap header starts with the list's sentinel block. The loops end at its ADDRESS
+ * (`blk != &D_8C08C29C->top`): a plain `blk != head` pointer compare allocates the loop
+ * condition r3/r2/r1 where the ROM has r1/r2/r3 (docs/compiler.md open problem 1). */
+typedef struct MemHeap {
+    MemBlock top;
+} MemHeap;
+
+extern MemHeap *D_8C08C29C;
 
 void mem_0700e4(MemBlock *blk, int size);
 void mem_070144(MemBlock *blk);
 
-/* NEAR 8: loop condition and the test after the loop get r1/r2/r3 in another order (orig
- * pool->r1 first). Same pattern in func_8c070184 and mem_0701ea; tried for/while/goto,
- * operand order, global as void * / int. */
 void *mem_alloc(int size, int flags)
 {
     MemBlock *blk;
@@ -30,7 +34,7 @@ void *mem_alloc(int size, int flags)
         return 0;
     }
     size = (size + 15) & ~15;
-    for (blk = D_8C08C29C->next; blk != D_8C08C29C; blk = blk->next) {
+    for (blk = D_8C08C29C->top.next; blk != &D_8C08C29C->top; blk = blk->next) {
         if (blk->used == 1) {
             continue;
         }
@@ -41,7 +45,7 @@ void *mem_alloc(int size, int flags)
             break;
         }
     }
-    if (blk == D_8C08C29C) {
+    if (blk == &D_8C08C29C->top) {
         return 0;
     }
     blk->used = 1;
@@ -75,8 +79,8 @@ void mem_0700e4(MemBlock *blk, int size)
     blk->next->prev = nb;
     blk->next = nb;
     blk->size = size;
-    if (blk == D_8C08C29C->prev) {
-        D_8C08C29C->prev = nb;
+    if (blk == D_8C08C29C->top.prev) {
+        D_8C08C29C->top.prev = nb;
     }
 }
 void mem_070144(MemBlock *blk)
@@ -87,8 +91,6 @@ void mem_070144(MemBlock *blk)
         blk->next = blk->next->next;
     }
 }
-/* NEAR: own code differs only in the loop condition registers (as mem_alloc; docs/compiler.md
- * open problem 1). */
 int func_8c070184(void)
 {
     MemBlock *blk;
@@ -97,7 +99,7 @@ int func_8c070184(void)
 
     run = 0;
     i = 0;
-    for (blk = D_8C08C29C->next; blk != D_8C08C29C; blk = blk->next, i++) {
+    for (blk = D_8C08C29C->top.next; blk != &D_8C08C29C->top; blk = blk->next, i++) {
         if (blk->used == 0) {
             run++;
         } else {
@@ -117,18 +119,18 @@ int mem_0701ea(void)
     int nback;
 
     nfwd = 0;
-    blk = D_8C08C29C->next;
-    while (blk != D_8C08C29C) {
+    blk = D_8C08C29C->top.next;
+    while (blk != &D_8C08C29C->top) {
         blk = blk->next;
         nfwd++;
     }
     nback = 0;
-    blk = D_8C08C29C->prev;
-    while (blk != D_8C08C29C) {
+    blk = D_8C08C29C->top.prev;
+    while (blk != &D_8C08C29C->top) {
         blk = blk->prev;
         nback++;
     }
-    if (nback == nfwd) {
+    if (nfwd == nback) {
         return 1;
     }
     return 0;
