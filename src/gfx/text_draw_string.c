@@ -1393,7 +1393,37 @@ void angle_wrap(float *a)
         angle_wrap(a);
     }
 }
-s32 sprite_draw_centered(u32 p0, s32 p1, s16 * p2, s16 * p3, s16 p4, s16 p5) { return 0; } /* STUB 0x8C013FB4 420 bytes */
+float crt_075114(float y, float x);
+
+int sprite_draw_centered(SprObj *o, short *px, short *py, float scale, short x0, short y0)
+{
+    float len;
+    float ang;
+    float x;
+    float y;
+
+    x = x0 - o->f94 / 2;
+    y = y0 - 128;
+    ang = NJM_RAD_ANG(crt_075114(y, x));
+    len = njSqrt(x * x + y * y);
+    ang += scale * (256.0f - len * len / 256.0f);
+    angle_wrap(&ang);
+    *px = njCos(ang) * len + o->f94 / 2;
+    *py = njSin(ang) * len + 128.0f;
+    if (*px < o->f90) {
+        *px = o->f90;
+    }
+    if (*py < o->f98) {
+        *py = o->f98;
+    }
+    if (*px >= o->f94) {
+        *px = o->f94 - 1;
+    }
+    if (*py >= o->f9C) {
+        *py = o->f9C - 1;
+    }
+    return 1;
+}
 s32 sprite_draw(u32 p0, s32 p1, s32 p2, s32 p3, f32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C014158 872 bytes */
 s32 sprite_draw_simple(f32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C0144C0 616 bytes */
 s32 sprite_draw_3d(s32 p0, s32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, s32 p7) { return 0; } /* STUB 0x8C014728 4496 bytes */
