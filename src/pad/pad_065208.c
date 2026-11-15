@@ -105,6 +105,22 @@ void tex_desc_clear(NJS_TEXMEMLIST *tex);
 extern NJS_TEXLIST D_8C0810A4;
 extern Sint32 B_8C71F388;
 
+/* VMU drive state (8 drives, 0x5C each) */
+typedef struct VmuDrive {
+    int f_00;
+    int f_04;
+    int f_08;                   /* 0x08 */
+    int f_0C;                   /* 0x0C */
+    char pad10[0x40];
+    void *work;                 /* 0x50: buMountDisk work area */
+    int worksize;               /* 0x54 */
+    int f_58;
+} VmuDrive;
+
+extern VmuDrive B_8C386228[8];
+void sys_066718(void);
+void pad_065726(int port, int code);
+
 
 /* from src/pad/pad_065726.c */
 extern int B_8C555CFC;
@@ -712,17 +728,80 @@ void tex_upload_from_file(char *buf, int type, int slot, int b)
         }
     }
 }
-s32 afs_find_by_name(s32 p0) { return 0; } /* STUB 0x8C066384 246 bytes */
-void sys_06647a(void) { } /* STUB 0x8C06647A 26 bytes */
-void sys_066494(void) { } /* STUB 0x8C066494 32 bytes */
-void sys_0664b4(void) { } /* STUB 0x8C0664B4 34 bytes */
-void sys_0664d6(void) { } /* STUB 0x8C0664D6 42 bytes */
-void sys_066500(void) { } /* STUB 0x8C066500 28 bytes */
-void sys_06651c(void) { } /* STUB 0x8C06651C 48 bytes */
-void sys_06654c(void) { } /* STUB 0x8C06654C 104 bytes */
-void func_8c0665b4(void) { } /* STUB 0x8C0665B4 40 bytes */
-void sys_0665dc(void) { } /* STUB 0x8C0665DC 104 bytes */
-void sys_066644(void) { } /* STUB 0x8C066644 34 bytes */
+int afs_find_by_name(int id)
+{
+    if (id == 26 || id == 27) return 13;
+    if (id == 11 || id == 12) return 11;
+    if (id == 17 || id == 18) return 19;
+    if (id == 20 || id == 21) return 21;
+    if (id == 23 || id == 24) return 23;
+    if (id == 14 || id == 15) return 17;
+    if (id == 29 || id == 30) return 15;
+    if (id == 13) return 12;
+    if (id == 19) return 20;
+    if (id == 22) return 22;
+    if (id == 25) return 24;
+    if (id == 16) return 18;
+    if (id == 28) return 14;
+    return -1;
+}
+void sys_06647a(void)
+{
+    gdFsEntryErrFuncAll((GDFS_ERRFUNC)pad_065726, 0);
+}
+void sys_066494(int slot)
+{
+    tex_upload_from_file(B_8C360520, 1, slot, 0);
+}
+void sys_0664b4(void)
+{
+    memset(B_8C386228, 0, sizeof(B_8C386228));
+    buInit(122, 3, 0, sys_066718);
+}
+void sys_0664d6(void)
+{
+    do {
+    } while (buExit());
+}
+VmuDrive *sys_066500(int drive)
+{
+    return &B_8C386228[drive];
+}
+int sys_06651c(int drive, char *fname, void *buf)
+{
+    return buLoadFile(drive, fname, buf, 0);
+}
+int sys_06654c(int drive, char *fname, void *buf, int nblock)
+{
+    SYS_RTC_DATE date;
+    char unused[96];
+
+    syRtcGetDate(&date);
+    return buSaveFile(drive, fname, buf, nblock, (BUS_TIME *)&date, 0x80000000);
+}
+int func_8c0665b4(int drive, char *fname)
+{
+    return buDeleteFile(drive, fname);
+}
+void sys_0665dc(int drive)
+{
+    VmuDrive *d;
+
+    d = &B_8C386228[drive];
+    if (d->work) {
+        return;
+    }
+    d->work = sys_malloc(d->worksize);
+    buMountDisk(drive, d->work, d->worksize);
+}
+void sys_066644(int drive)
+{
+    VmuDrive *d;
+
+    d = &B_8C386228[drive];
+    d->f_08 = 0;
+    d->f_0C = 0;
+}
 void func_8c066666(void) { } /* STUB 0x8C066666 90 bytes */
 void sys_0666c0(void) { } /* STUB 0x8C0666C0 88 bytes */
 void sys_066718(void) { } /* STUB 0x8C066718 44 bytes */

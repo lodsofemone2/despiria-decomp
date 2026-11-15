@@ -1,0 +1,38 @@
+# Proposals from branch tu/pad-batch2
+
+## TU split: pad_065208 is (at least) three files
+bsr graph of the 88 functions (index in tu.csv order): 0..32 only call into 0..32, 33..57 only
+into 33..57, 58..87 only into 58..87; no edge crosses 32|33 or 57|58.
+
+- **Split before sys_0664b4 (0x8C0664B4)** -- experiment: `/tmp` copy of the TU file cut into
+  A = pad_065208..sys_066494 and B = sys_0664b4..sys_067168 (same headers), run with
+  `match.py <fn> --src A|B`:
+  - in the combined file sys_066494 is EQUIV (its pool is deferred into sys_0664b4) and
+    sys_0664b4, sys_0664d6, sys_066500, sys_06651c are EQUIV / NEAR 13 (pools one function late);
+  - A alone: sys_066494 MATCH (file end dumps its pool where the original has it);
+  - B alone: sys_0664b4, sys_0664d6, sys_066500, sys_06651c MATCH (sys_0664b4's pool lands after
+    sys_0664d6 as in the original).
+  So pad_065208 ends at sys_066494 (file loader: pad input reset, file ring, AFS partitions,
+  directory list, texture upload) and a new TU (VMU / backup: buInit, buLoadFile, buSaveFile,
+  buMountDisk ...) starts at sys_0664b4.
+- **Split before script_system_create (0x8C067180)** (proposed from the bsr graph only; not yet
+  tested by experiment): 58..87 are the script VM (script_system_create .. script_06806c).
+
+## Prototypes (from matched C)
+- `int file_load_name(int afs, char *name, void *dest, int size, int param)`, `int file_load_afs(int afs, int entry, void *dest, int size, int param)`, `int file_open(int afs, char *name, void *dest, int size)`: return the request bit `1 << ring index`.
+- `void *file_065ad8(char *name, int *psize)` (load a whole GD file into sys_malloc memory).
+- `void file_065b5c/file_065b90/file_065bc4/func_8c065bf8/file_065c90(int req, int v)`: set is_afs / packed / f_068 / entry / param of the request whose bit is `req` (`movie_072e0e(req, 0, 1)` = bit -> index).
+- `void *file_load_get_ptr(int req)`, `int file_065c5c(int req)` (size), `void file_load_set_slot(int req, int a, int b)` (fields 0x50/0x54).
+- `int file_load_done(unsigned int bits)`, `int file_065d5c(void)` (no request in flight).
+- `void file_065dac(char *path)` (gdFsChangeDir per '/' component), `char **func_8c065e32(char *dir)` (file name list into B_8C385020).
+- `int sys_0660c8(char *p)`-style PVR chunk skip: matched as `char *sys_0660c8(char *p)`.
+- `void tex_upload_from_file(char *buf, int type, int slot, int b)`; `void sys_0660fa(NJS_PVRHEADERDATA *, int gidx)`.
+- `int afs_find_by_name(int id)` is an id -> id map (13 pairs), not a name lookup: rename suggestion `afs_map_id`.
+- `VmuDrive *sys_066500(int drive)`; `int sys_06651c(drive, fname, buf)` = buLoadFile; `int sys_06654c(drive, fname, buf, nblock)` = buSaveFile with the RTC date; `int func_8c0665b4(drive, fname)` = buDeleteFile; `void sys_0665dc(int drive)` = mount.
+
+## Struct fields
+- include/file.h FileRequest: 0x04 is the ADXF handle (int, `f_004`), 0x00 the GDFS handle (file_open), 0x5C is an int frame counter (timeout 240, header has `void *f_05C`), 0x6C an int retry counter (`void *f_06C`), 0x50/0x54 ints (file_load_set_slot), 0x68 int flag (copy palette before upload).
+- Texture memory list is the SDK's 68-byte NJS_TEXMEMLIST (sys_0660fa indexes `_nj_texmemlist[i]` with stride 68).
+- B_8C386228: 8 VMU drive records of 0x5C bytes (work ptr 0x50, work size 0x54, flags 0x08/0x0C).
+- D_8C07A208: 24 ADX partition records {ptid, fname, dir, ptinfo} (pad_065208 loads them).
+- g_file_ring_head / B_8C2EF624 behave as `volatile` (reloaded after `++`); see the file's NEAR notes.
