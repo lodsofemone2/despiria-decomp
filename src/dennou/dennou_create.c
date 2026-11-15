@@ -231,6 +231,10 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int util_074148(int item);
+int gamedata_04c28e(int id);
+int gamedata_04c2de(int id);
+int gamedata_04c32e(int id);
 void draw_sprite_rect(MRect *rect, float z, int color);
 int gamedata_04c6f0(int id);
 float gamedata_04c410(int id);
@@ -1812,7 +1816,48 @@ void menu_05b580(int item)
         desc.y += 24.0f;
     }
 }
-void menu_05b6a4(void) { } /* STUB 0x8C05B6A4 380 bytes */
+int menu_05b6a4(int item)
+{
+    int i;
+    int n;
+    int id;
+
+    n = menu_b_8C2EDFB0.mem_size;
+    g_menu_work->f_BD8 = util_074148(item);
+    switch (g_menu_work->f_BD8) {
+    case 10:
+        if (gamedata_04d200() != menu_b_8C2EDFB0.exp) {
+            return 1;
+        }
+        for (i = 0; i < n; i++) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c28e(id) == 1) {
+                return 1;
+            }
+        }
+        break;
+    case 11:
+        for (i = 0; i < n; i++) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c2de(id) == 1) {
+                return 1;
+            }
+        }
+        break;
+    case 15:
+        if (menu_b_8C2EDFB0.flags != 0) {
+            return 1;
+        }
+        break;
+    case 14:
+        for (i = 0; i < n; i++) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c32e(id) == 1) {
+                return 1;
+            }
+        }
+        break;
+    }
+    return 0;
+}
+
 void menu_05b820(void) { } /* STUB 0x8C05B820 512 bytes */
 void menu_05ba20(void) { } /* STUB 0x8C05BA20 900 bytes */
 void menu_05bda4(void) { } /* STUB 0x8C05BDA4 272 bytes */
