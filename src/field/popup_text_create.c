@@ -1,4 +1,4 @@
-/* field_046334.c -- translation unit field_046334 (field), 0x8C046334-0x8C047CE0, 27 functions.
+/* popup_text_create.c -- translation unit popup_text_create (field), 0x8C045F20-0x8C047CE0, 28 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
@@ -7,6 +7,186 @@
 #include "types.h"
 #include "globals.h"
 #include "task.h"
+
+/* popup text: a row of letter tasks that fly in along up to 4 keys (battle_045d78) */
+typedef struct PopupDef {
+    short wait;                 /* 0x00: per-letter delay of the last phase */
+    short step;                 /* 0x02 */
+    short code[4];              /* 0x04: per key: pos mode | time << 4 | scale << 8 | rot << 12 */
+} PopupDef;                     /* 0x0C, D_8C08B124[] */
+
+typedef struct PopupText {
+    char *str;
+    short def;
+    short vertical;
+} PopupText;
+
+typedef struct PopupKey {
+    int time;                   /* 0x00 */
+    float f04;                  /* 0x04 */
+    short x, y;                 /* 0x08 */
+    float sx, sy;               /* 0x0C */
+    int rot;                    /* 0x14 */
+} PopupKey;                     /* 0x18 */
+
+typedef struct PopupWork {
+    int phase;                  /* 0x00 */
+    short t;                    /* 0x04 */
+    PopupKey key[4];            /* 0x08 */
+} PopupWork;                    /* 0x68 */
+
+typedef struct PopupColor {
+    float a, r, g, b;
+} PopupColor;
+
+typedef struct PopupPos {
+    short x, y;
+} PopupPos;
+
+typedef struct PopupObj {
+    u8 pad00[0x64];
+    char *str;                  /* 0x64 */
+    int f68;                    /* 0x68 */
+    int vertical;               /* 0x6C */
+    PopupColor col;             /* 0x70 */
+    short wait;                 /* 0x80 */
+} PopupObj;
+
+extern PopupDef D_8C08B124[];
+extern int D_8C08B09C[];
+extern int D_8C08B0BC[];
+extern float D_8C08B0DC[];
+extern float D_8C08B114[];
+Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
+void text_measure(char *s, int *len, int *width);
+void util_0737c0(int mode, PopupPos *pos);
+void battle_045d78(Task *task);
+int rand(void);
+
+void popup_text_create(PopupText *text, int x, int y)
+{
+    Task *task;
+    PopupObj *obj;
+    PopupWork *work;
+    PopupKey *key;
+    int i;
+    int j;
+    int len;
+    int width;
+    int mode;
+    char *str;
+    PopupDef *def;
+    int code;
+    int dx;
+    int dy;
+    int vertical;
+    PopupColor col;
+    PopupPos pos;
+
+    col.r = col.g = col.b = 1.0f;
+    col.a = 0.0f;
+    def = &D_8C08B124[text->def];
+    str = text->str;
+    text_measure(str, &len, &width);
+    if (text->vertical == 0) {
+        dx = 24;
+        dy = 0;
+        vertical = 0;
+    } else {
+        dx = 0;
+        dy = 24;
+        vertical = 1;
+    }
+    for (i = 0; i < len; i++) {
+        task = task_create(3, 104, battle_045d78, 0, 6, 0, 3, 0);
+        work = task->work;
+        obj = task->obj;
+        work->phase = 0;
+        work->t = 0;
+        for (j = 0; j < 4; j++) {
+            code = def->code[j];
+            key = &work->key[j];
+            key->x = i * dx + x;
+            key->y = i * dy + y;
+            mode = -1;
+            switch (code & 15) {
+            case 0:
+                break;
+            case 1:
+                key->x = x;
+                key->y = y;
+                break;
+            case 2:
+                key->x = key[-1].x;
+                key->y = key[-1].y;
+                break;
+            case 3:
+                key->y += 120;
+                break;
+            case 4:
+                mode = 0;
+                break;
+            case 5:
+                mode = 1;
+                break;
+            case 6:
+                mode = 2;
+                break;
+            case 7:
+                mode = 3;
+                break;
+            case 8:
+                mode = 4;
+                break;
+            case 9:
+                mode = 5;
+                break;
+            }
+            if (mode >= 0) {
+                pos.x = key->x;
+                pos.y = key->y;
+                util_0737c0(mode, &pos);
+                key->x = pos.x;
+                key->y = pos.y;
+            }
+            key->time = D_8C08B09C[(code >> 4) & 15];
+            if (j == 2) {
+                key->time += def->step * i;
+            }
+            key->sx = D_8C08B0DC[((code >> 8) & 15) * 2];
+            key->sy = D_8C08B0DC[((code >> 8) & 15) * 2 + 1];
+            if (D_8C08B0BC[(code >> 12) & 15] == -1) {
+                key->rot = rand() % 359;
+            } else {
+                key->rot = D_8C08B0BC[(code >> 12) & 15];
+            }
+            key->f04 = D_8C08B114[j];
+        }
+        task->pos.z = -15.0f - i * 0.01f;
+        if (str[0] == -1) {
+            switch (str[1]) {
+            case 22:
+                col.r = col.g = col.b = 1.0f;
+                str += 2;
+                break;
+            case 2:
+                col.r = str[2] * 1.0f / 15.0f;
+                col.g = str[3] * 1.0f / 15.0f;
+                col.b = str[4] * 1.0f / 15.0f;
+                str += 6;
+                break;
+            }
+        }
+        obj->str = str;
+        obj->col = col;
+        obj->f68 = 0;
+        obj->vertical = vertical;
+        obj->wait = def->wait * i;
+        str += 2;
+    }
+}
+
+/* ---- field effects (formerly field_046334.c) ---- */
 
 float njCos(int ang);
 float njSin(int ang);

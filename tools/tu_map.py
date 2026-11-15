@@ -39,8 +39,21 @@ Evidence (docs/compiler.md, SHC 5.1 at -optimize=0), per pair of adjacent functi
   either, high:
     match   config/tu_overrides.csv: settled by compiling (e.g. a function that only matches as
             the first function of its file starts a TU); the evidence column says how
+    match   two experimental forms, both rows of config/tu_overrides.csv with the experiment:
+            * head only matches as a file head (fresh register state) or after its real
+              predecessor's C -> boundary / same (e.g. encounter_pick, field_046334);
+            * pool placement: compiled together, F's final literal pool is deferred into G
+              (SHC dumps a pending pool at a later dump point of the same file), so a pool that
+              the ROM has right after F means F ends a file (e.g. sound_06f920 | main).
   same file, low:
     default no evidence either way: the function is assumed to continue its neighbour's file.
+  hint only (shown in the evidence column, no verdict):
+    endpool F's last literal pool sits right after F's code (or dead epilogue), is used only by
+            F, and G has an rts with more of G's code after it (a dump point SHC could defer F's
+            pool to). Compiled together SHC sometimes defers such a pool into G (the second
+            match form above), but on the ROM the pattern is as common inside files as at file
+            ends (2026-11-15: of the 356 joins it marks, 19 have high boundary evidence and 211 high
+            same-file evidence), so it only says where an experiment is worth running.
 
   python3 tools/tu_map.py [--quiet]
 """
@@ -144,6 +157,42 @@ def main():
                 if k is not None and k != i:
                     link(i, k, 'bsr', '%s>%s' % (n, funcs[k][0]))
 
+    # endpool hint: per function, the tail after its last instruction and who loads from it
+    loads = collections.defaultdict(set)
+    for i, (n, m, s, e) in enumerate(funcs):
+        for a in range(s, e, 2):
+            if c(a) == 'i':
+                op = u16(a)
+                if op >> 12 == 0xD or op >> 8 == 0xC7:
+                    t = (a & ~3) + 4 + (op & 0xFF) * 4
+                    loads[t].add(i); loads[t + 2].add(i)
+                elif op >> 12 == 0x9:
+                    loads[a + 4 + (op & 0xFF) * 2].add(i)
+
+    def end_pool(i):
+        n, m, s, e = funcs[i]
+        a = e - 2
+        while a >= s and c(a) != 'i':
+            a -= 2
+        tail = [x for x in range(a + 2, e, 2)]
+        pw = [x for x in tail if c(x) in 'lLw']
+        if not pw or any(loads[x] - {i} for x in pw):
+            return False
+        # nothing but pool words, 0x0000 padding and a dead epilogue in the tail
+        return all(c(x) in 'lLw' or c(x) == 'u' for x in tail)
+
+    def dump_point(i):
+        n, m, s, e = funcs[i]
+        for a in range(s, e - 4, 2):
+            if c(a) == 'i' and u16(a) == 0x000B and any(
+                    c(x) == 'i' or c(x) == 'u' and u16(x) == 0x000B for x in range(a + 4, e, 2)):
+                return True
+        return False
+    hint = [collections.Counter() for _ in range(nj)]
+    for j in range(nj):
+        if end_pool(j) and dump_point(j + 1):
+            hint[j]['endpool'] += 1
+
     for j in range(nj):
         n, m, s, e = funcs[j]
         n2, m2, s2, e2 = funcs[j + 1]
@@ -229,7 +278,7 @@ def main():
     tus.append(cur)
 
     def ev(j):
-        parts = ['%s:%d' % kv for kv in sorted((same[j] + diff[j]).items())]
+        parts = ['%s:%d' % kv for kv in sorted((same[j] + diff[j] + hint[j]).items())]
         exs = ' '.join('%s=%s' % kv for kv in sorted(example[j].items()))
         return ' '.join(parts) + ((' (' + exs + ')') if exs else '')
 
@@ -278,6 +327,12 @@ def main():
             sum(1 for x in nf if x == 1), sum(1 for x in nf if 2 <= x <= 3), sum(1 for x in nf if 4 <= x <= 7),
             sum(1 for x in nf if 8 <= x <= 15), sum(1 for x in nf if x >= 16), nf[-1]))
         print('conflicting joins: %d; jsr spans without a candidate join: %d' % (len(conflicts), unplaced))
+        hv = collections.Counter('%s/%s' % (verdict[j], conf[j]) for j in range(nj) if hint[j])
+        print('endpool hints (no verdict): %d joins, by verdict %s' % (sum(hv.values()), dict(hv)))
+        mk = collections.Counter(r['verdict'] for r in csv.DictReader(
+            l for l in open(os.path.join(ROOT, 'config', 'tu_overrides.csv')) if not l.startswith('#'))) \
+            if os.path.exists(os.path.join(ROOT, 'config', 'tu_overrides.csv')) else {}
+        print('experiments (tu_overrides.csv): %s' % dict(mk))
         for j in conflicts[:12]:
             print('  %s | %s: %s' % (funcs[j][0], funcs[j + 1][0], ev(j)))
 

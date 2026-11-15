@@ -369,7 +369,7 @@ address,name,module,kind,lines,callers,callees
 0x8c045c5a,battle_045c5a,battle,game,21,1,1
 0x8c045ce2,battle_045ce2,battle,game,21,1,1
 0x8c045d78,battle_045d78,battle,game,52,1,1
-0x8c045f20,popup_text_create,battle,game,297,1,6
+0x8c045f20,popup_text_create,field,game,297,1,6
 0x8c046334,field_046334,field,game,11,1,0
 0x8c046370,field_046370,field,game,98,1,3
 0x8c046534,field_046534,field,game,6,1,2
