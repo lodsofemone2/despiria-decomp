@@ -22,7 +22,25 @@ typedef struct M3Work {
     float time;                  /* 0x3C */
 } M3Work;
 
+typedef struct M3Arrow {
+    int x, y;                    /* 0x00 */
+    int id;                      /* 0x08: sprite */
+    u32 flags;                   /* 0x0C */
+} M3Arrow;                       /* D_8C08B914[4]: the map scroll arrows */
+
+typedef struct SpriteObj {
+    u8 pad00[0x4C];
+    float alpha;                 /* 0x4C */
+    u8 pad50[0x5C - 0x50];
+    int show;                    /* 0x5C */
+    u32 flags;                   /* 0x60 */
+} SpriteObj;
+
 extern M3Work *B_8C2EF540;
+extern M3Arrow D_8C08B914[];
+Task *sprite_create_c(int id, float x, float y, float z);
+typedef struct M3Pos { short x, y; } M3Pos;
+M3Pos *script_0674d0(void);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -74,7 +92,105 @@ void menu3_062270(Task *task)
     task_kill(B_8C2EF540->cursor);
     tex_slot_free(32);
 }
-void menu3_0622b4(void) { } /* STUB 0x8C0622B4 1164 bytes */
+void menu3_0622b4(void)
+{
+    int x;
+    int y;
+    M3Pos *pos;
+    SprQuad q;
+    float f;
+    int pad1c;
+    int pad20;
+    Task *cur;
+
+    B_8C2EF540->time += 0.083333336f;
+    x = 64;
+    y = 48;
+    f = B_8C2EF540->zoom;
+    q.x0 = x;
+    q.y0 = y;
+    q.x1 = x + 512;
+    q.y1 = y + 384;
+    q.u0 = (B_8C2EF540->uv_to[0] - B_8C2EF540->uv[0]) * B_8C2EF540->t + B_8C2EF540->uv[0];
+    q.v0 = (B_8C2EF540->uv_to[1] - B_8C2EF540->uv[1]) * B_8C2EF540->t + B_8C2EF540->uv[1];
+    q.u1 = (B_8C2EF540->uv_to[2] - B_8C2EF540->uv[2]) * B_8C2EF540->t + B_8C2EF540->uv[2];
+    q.v1 = (B_8C2EF540->uv_to[3] - B_8C2EF540->uv[3]) * B_8C2EF540->t + B_8C2EF540->uv[3];
+    draw_sprite_uv_c(&q, 32, -50.0f, -1);
+    if (f == 2.0f) {
+        M3Arrow *d;
+        float z;
+
+        z = -30.0f;
+        d = D_8C08B914;
+        if (B_8C2EF540->uv_to[0] < 0.5f) {
+            ((SpriteObj *)sprite_create_c(d->id, d->x, d->y, z)->obj)->flags |= d->flags;
+        }
+        d++;
+        if (B_8C2EF540->uv_to[1] > 0.0f) {
+            ((SpriteObj *)sprite_create_c(d->id, d->x, d->y, z)->obj)->flags |= d->flags;
+        }
+        d++;
+        if (B_8C2EF540->uv_to[0] > 0.0f) {
+            ((SpriteObj *)sprite_create_c(d->id, d->x, d->y, z)->obj)->flags |= d->flags;
+        }
+        d++;
+        if (B_8C2EF540->uv_to[1] < 0.375f) {
+            ((SpriteObj *)sprite_create_c(d->id, d->x, d->y, z)->obj)->flags |= d->flags;
+        }
+    }
+    {
+        float sx;
+        float sy;
+        float px;
+        float py;
+
+        pos = script_0674d0();
+        cur = B_8C2EF540->cursor;
+        if (1) {     /* a debug switch: the else branch (hide the cursor) is dead code in the ROM */
+            ((SpriteObj *)cur->obj)->show = 1;
+            x = 64;
+            y = 48;
+            px = pos->x / 256.0f;
+            py = pos->y / 256.0f;
+            sx = 512.0f / (q.u1 - q.u0) * (px - q.u0);
+            sy = 384.0f / (q.v1 - q.v0) * (py - q.v0);
+            cur->pos.x = x + sx;
+            cur->pos.y = y + sy;
+            cur->pos.z = -20.0f;
+            f = B_8C2EF540->t * 1.0f + 1.0f;
+            cur->scale.x = f;
+            cur->scale.y = f;
+            cur->scale.z = 0.0f;
+            if (f > 1.0f) {
+                int dx;
+                int dy;
+
+                dx = dy = 30;
+                if (q.x0 + 60.0f > cur->pos.x) {
+                    dx = cur->pos.x - q.x0;
+                } else if (q.x1 + -60.0f < cur->pos.x) {
+                    dx = q.x1 - cur->pos.x;
+                }
+                if (q.y0 + 60.0f > cur->pos.y) {
+                    dy = cur->pos.y - q.y0;
+                } else if (q.y1 + -60.0f < cur->pos.y) {
+                    dy = q.y1 - cur->pos.y;
+                }
+                if (dx > dy) {
+                    dx = dy;
+                }
+                if (dx > 30) {
+                    dx = 30;
+                }
+                ((SpriteObj *)cur->obj)->alpha = dx / 30.0f;
+            } else {
+                ((SpriteObj *)cur->obj)->alpha = 1.0f;
+            }
+        } else {
+            ((SpriteObj *)cur->obj)->show = 0;
+        }
+    }
+}
 void menu3_062740(void)
 {
     SprQuad q;
