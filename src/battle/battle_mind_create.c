@@ -179,6 +179,7 @@ typedef struct BtlAluaState {
     s16   f0;
     s16   f2;                    /* 0x02 */
     s8    f4;                    /* 0x04 */
+    s8    f5;                    /* 0x05: gauge_step direction flag (was padding) */
 } BtlAluaState;
 
 /* effect slots (battle_b_8C2EBA5C): three "playing" flags and a cursor */
@@ -328,7 +329,7 @@ void njTextureFilterMode(u32 mode);
 void njSetConstantAttr(u32 and_attr, u32 or_attr);
 s16 battle_msg_slot_alloc(void);
 void battle_damage_popup_update(Task *t);
-s16 battle_effect_tex_cache(s32 effect);
+s16 battle_effect_tex_cache(s16 effect);
 int tex_slot_ready(int slot);
 u8 battle_03c0fe(s32 a, s16 b);
 s16 battle_03c15a(s16 a, s16 b);
@@ -4158,6 +4159,8 @@ Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos,
     return t;
 }
 void battle_damage_popup_update(Task *p0) { } /* STUB 0x8C02557E 3946 bytes */
+/* NEAR in TU context only (entry registers + pool alignment after the 3946-byte stub before it):
+ * MATCHes in a hand-cut file after a 4-byte-multiple stand-in (proposals/tu/battle1b-batch4.md). */
 Task *battle_damage_popup(s32 value, u8 r, u8 g, u8 b, f32 scale, Vec3f pos, u8 a, s16 c, s16 d, s16 e, s16 f, s16 idx)
 {
     Task *t;
@@ -5608,21 +5611,705 @@ void battle_execute_action(BtlUnit *u, s16 kind)
     battle_b_8C2EBA50 = 1;
     u->pending_kind = 0;
 }
-void battle_unit_set_dead(BtlUnit *p0) { } /* STUB 0x8C02ABE6 86 bytes */
-void battle_pick_targets(void) { } /* STUB 0x8C02AC3C 512 bytes */
-s16 battle_unit_targets_mask(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02AE3C 160 bytes */
-s16 battle_get_unit_pos(s16 p0, Vec3f *p1, s16 p2) { return 0; } /* STUB 0x8C02AEDC 252 bytes */
-void battle_spawn_hit_fx(s16 p0) { } /* STUB 0x8C02AFD8 92 bytes */
-s32 battle_build_target_list(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02B034 988 bytes */
-s16 battle_effect_tex_cache(s32 p0) { return 0; } /* STUB 0x8C02B410 192 bytes */
-void battle_gauge_anim_update(Task * p0) { } /* STUB 0x8C02B4D0 216 bytes */
-s32 battle_gauge_anim(void *p0, s16 p1, s16 p2, s16 p3, s16 p4) { return 0; } /* STUB 0x8C02B5A8 184 bytes */
-s16 battle_msg_slot_alloc(void) { return 0; } /* STUB 0x8C02B660 76 bytes */
-s32 battle_msg_slot_any(void) { return 0; } /* STUB 0x8C02B6AC 72 bytes */
-void battle_gauge_step(BtlUnit *p0, BtlAluaState *p1) { } /* STUB 0x8C02B6F4 744 bytes */
-s32 battle_check_morale(BtlUnit *p0) { return 0; } /* STUB 0x8C02B9DC 498 bytes */
-s32 battle_status_message(BtlUnit *p0) { return 0; } /* STUB 0x8C02BBCE 502 bytes */
-void battle_model_set_pos(BtlModel *p0, BtlUnit *p1) { } /* STUB 0x8C02BDC4 52 bytes */
-void battle_model_follow_unit(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BDF8 82 bytes */
-void battle_unit_fx_init(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BE4A 152 bytes */
-void battle_unit_fx_update(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BEE2 754 bytes */
+/* part 3 declarations */
+extern s16 battle_b_8C2EBCDC;              /* morale message: centred x */
+extern s16 battle_b_8C2EBCDE;              /* morale message: current x */
+extern s16 B_8C2EBCE0;                     /* morale message: scroll-out x */
+void battle_033630(void);
+extern char battle_b_8C2EBC5A[];          /* 50-byte message line */
+extern char D_8C08A55D[];
+int abs(int);
+/* message slots (8C2EB9B0): in-use flags and the next slot */
+typedef struct BtlMsgSlots {
+    s16   used[5];
+    u16   cur;                   /* 0x0A */
+} BtlMsgSlots;
+extern BtlMsgSlots battle_b_8C2EB9B0;
+void model_set_pos(BtlModel *obj, f32 x, f32 y, f32 z);
+/* effect texture cache (8C2EBA88): slots, the effect each holds, round-robin cursor, count */
+typedef struct BtlTexCache {
+    s16   slot[8];
+    s16   effect[8];             /* 0x10 */
+    s16   cur;                   /* 0x20 */
+    s16   n;                     /* 0x22 */
+} BtlTexCache;
+extern BtlTexCache battle_b_8C2EBA88;
+void tex_slot_free(int slot);
+/* gauge animation task work (12 bytes); task->user_ptr = the f32 gauge value */
+typedef struct BtlGauge {
+    f32   remain;
+    f32   step;                  /* 0x04 */
+    s16   dir;                   /* 0x08: 0 = down, else up */
+    s16   max;                   /* 0x0A */
+} BtlGauge;
+f32 battle_03a340(s16 a, s16 b, s16 c);
+typedef struct BtlEntry {
+    s32   id, key;
+} BtlEntry;
+extern BtlEntry *g_battle_work;     /* BattleWork: starts with the 100 {id, key} entries */
+s32 party_get_member(BtlEntry *w, s32 n);
+Task *field_0466e8(void);   /* field file: defined void, its r0 (the task) is used here */
+Task *battle_get_unit_task(s32 slot);
+extern s16 battle_b_8C2EDB58;
+
+void battle_unit_set_dead(BtlUnit *u)
+{
+    u->phase = 3;
+    u->state = 4;
+    u->hp = 0;
+    u->status |= 1;
+    u->anim_speed = 0.0f;
+    u->sealed_ability = -1;
+    u->poison_dose = 0;
+    battle_b_8C2EC7AE = 0;
+}
+
+void battle_pick_targets(void)
+{
+    int i;
+    s32 l80;
+    int n;
+    s32 l72;
+    int r;
+    int r2;
+    s16 idx[8];
+    s16 rest[8];
+    BtlUnit *units;
+    BtlUnit *list[7];
+
+    units = g_battle_units;
+    battle_b_8C2EBA60 = battle_b_8C2EBA62 = -1;
+    for (i = 0, n = 0; i < battle_b_8C2EDB58; i++) {
+        if (units->f_0A4[i] != -1) {
+            if (!(g_battle_reserve_party[i].status & 1)) {
+                list[n] = &g_battle_reserve_party[i];
+                idx[n] = i;
+                n++;
+            }
+        }
+    }
+    list[n] = 0;
+    idx[n] = -1;
+    if (list[0]) {
+        if (list[1]) {
+            r = battle_rand_percent(0, n);
+            battle_b_8C2EBA60 = idx[r];
+            for (i = n = 0; idx[i] != -1; i++) {
+                if (idx[i] != battle_b_8C2EBA60) {
+                    rest[n++] = idx[i];
+                }
+            }
+            rest[n] = -1;
+            r2 = battle_rand_percent(0, n);
+            battle_b_8C2EBA62 = rest[r2];
+            g_battle_reserve_party[battle_b_8C2EBA60].state = 17;
+            g_battle_reserve_party[battle_b_8C2EBA62].state = 17;
+        } else {
+            battle_b_8C2EBA60 = idx[0];
+            g_battle_reserve_party[battle_b_8C2EBA60].state = 17;
+        }
+    }
+}
+s16 battle_unit_targets_mask(BtlUnit *u, s16 a, s16 b)
+{
+    s16 mask;
+    s16 res;
+
+    mask = 0;
+    res = 0;
+    if (a >= 0) {
+        if (u->f_0A0[a] != -1) {
+            mask |= 1;
+        }
+    }
+    if (b >= 0) {
+        if (u->f_0A4[b] != -1) {
+            mask |= 2;
+        }
+    }
+    switch (mask) {
+    case 0:
+        res = -1;
+        break;
+    case 1:
+        res = 1;
+        break;
+    case 2:
+        res = 2;
+        break;
+    case 3:
+        res = 0;
+        break;
+    }
+    return res;
+}
+s16 battle_get_unit_pos(s16 slot, Vec3f *pos, s16 side)
+{
+    s16 res;
+
+    if (side == 3) {
+        switch (slot -= 4) {
+        case 0:
+            pos->x = battle_b_8C2EC6FC[0].x;
+            pos->y = battle_b_8C2EC6FC[0].y;
+            pos->z = battle_b_8C2EC6FC[0].z;
+            res = 0;
+            break;
+        case 1:
+            pos->x = battle_b_8C2EC6FC[1].x;
+            pos->y = battle_b_8C2EC6FC[1].y;
+            pos->z = battle_b_8C2EC6FC[1].z;
+            res = 1;
+            break;
+        default:
+            res = -1;
+            break;
+        }
+    } else {
+        switch (slot) {
+        case 1:
+            pos->x = battle_b_8C2EC6FC[2].x;
+            pos->y = battle_b_8C2EC6FC[2].y;
+            pos->z = battle_b_8C2EC6FC[2].z;
+            res = 2;
+            break;
+        case 2:
+            pos->x = battle_b_8C2EC6FC[3].x;
+            pos->y = battle_b_8C2EC6FC[3].y;
+            pos->z = battle_b_8C2EC6FC[3].z;
+            res = 3;
+            break;
+        default:
+            res = -1;
+            break;
+        }
+    }
+    return res;
+}
+void battle_spawn_hit_fx(s16 index)
+{
+    Task *fx;
+    Task *t;
+
+    fx = field_0466e8();
+    t = battle_get_unit_task(index);
+    fx->pos.x = t->pos.x;
+    fx->pos.y = t->pos.y;
+    fx->pos.z = t->pos.z + 5.0f;
+}
+s32 battle_build_target_list(BtlUnit *u, s16 kind, s16 side)
+{
+    s32 i;
+    s32 n;
+    s32 end;
+    s32 r;
+    s32 r2;
+    s16 list[7];
+    s16 start;
+    s16 lim;
+
+    if (side != 0 && side != 3) {
+        return -1;
+    }
+    memset(list, -1, 14);
+    switch (kind) {
+    case 10:
+        r = battle_rand_percent(0, 3);
+        if (r > 0) {
+            start = 3;
+        } else {
+            start = 0;
+        }
+        n = 0;
+        for (i = start; i < start + 3; i++) {
+            if (g_battle_units[i].f_0BA == 1 && !(g_battle_units[i].status & 1)) {
+                list[n++] = i;
+            }
+        }
+        if (list[1] == -1) {
+            g_battle_targets[0] = list[0];
+        } else {
+            r = battle_rand_percent(0, n);
+            g_battle_targets[0] = list[r];
+        }
+        g_battle_targets[1] = -1;
+        break;
+    case 11:
+        r = battle_rand_percent(0, 6);
+        r2 = battle_rand_percent(3, 5);
+        u->action_param2 = r2;
+        u->action_param0 = r;
+        break;
+    case 8:
+        if (side == 0) {
+            lim = battle_b_8C2EDB58;
+            i = 0;
+            n = 0;
+            for (; i < lim; i++) {
+                if (u->f_0A4[i] != -1 && !(g_battle_reserve_party[i].status & 1)) {
+                    if (i != battle_b_8C2EBA60 && i != battle_b_8C2EBA62) {
+                        list[n++] = i;
+                    }
+                }
+            }
+        } else if (side == 3) {
+            lim = 6;
+            i = 0;
+            n = 0;
+            for (; i < lim; i++) {
+                if (u->f_0A4[i] != -1 && !(g_battle_reserve_enemy[i].status & 1)) {
+                    if (i != battle_b_8C2EBA60 && i != battle_b_8C2EBA62) {
+                        list[n++] = i;
+                    }
+                }
+            }
+        }
+        list[n] = -1;
+        if (list[0] != -1) {
+            if (list[1] == -1) {
+                u->action_param0 = list[0];
+                u->f_094 = list[0];
+            } else {
+                r = battle_rand_percent(0, n);
+                u->action_param0 = list[r];
+                u->f_094 = list[r];
+            }
+        }
+        break;
+    case 3:
+        i = party_get_member(g_battle_work, 20);
+        r = battle_rand_percent(0, i);
+        u->f_068 = g_battle_work[r].id;
+        break;
+    case 14:
+        break;
+    case 13:
+        break;
+    case 1:
+        n = battle_rand_percent(0, 2);
+        if (n > 0) {
+            i = 3;
+        } else {
+            i = 0;
+        }
+        end = i + 3;
+        n = 0;
+        i = 0;
+        for (; i < end; i++) {
+            if (g_battle_units[i].f_0BA == 1) {
+                list[n++] = i;
+            }
+        }
+        if (list[1] == -1) {
+            g_battle_targets[0] = list[0];
+        } else {
+            r = battle_rand_percent(0, n);
+            g_battle_targets[0] = list[r];
+        }
+        g_battle_targets[1] = -1;
+        break;
+    }
+    return 0;
+}
+s16 battle_effect_tex_cache(s16 effect)
+{
+    s32 i;
+    s16 slot;
+
+    for (i = 0; i < battle_b_8C2EBA88.n; i++) {
+        if (effect == battle_b_8C2EBA88.effect[i]) {
+            break;
+        }
+    }
+    if (i == battle_b_8C2EBA88.n) {
+        if (battle_b_8C2EBA88.cur >= battle_b_8C2EBA88.n) {
+            battle_b_8C2EBA88.cur = 0;
+        }
+        tex_slot_free(battle_b_8C2EBA88.slot[battle_b_8C2EBA88.cur]);
+        slot = battle_b_8C2EBA88.slot[battle_b_8C2EBA88.cur];
+        battle_b_8C2EBA88.effect[battle_b_8C2EBA88.cur] = effect;
+        battle_b_8C2EBA88.cur++;
+    } else {
+        slot = battle_b_8C2EBA88.slot[i];
+    }
+    return slot;
+}
+void battle_gauge_anim_update(Task *t)
+{
+    f32 *v;
+    BtlGauge *g;
+    s16 done;
+
+    v = t->user_ptr;
+    g = t->work;
+    done = 0;
+    if (!g->dir) {
+        if (g->remain > 0.0f) {
+            *v -= g->step;
+        } else {
+            done = 1;
+        }
+    } else {
+        if (g->remain > 0.0f) {
+            *v += g->step;
+        } else {
+            done = 1;
+        }
+    }
+    g->remain -= g->step;
+    if (*v < 0.0f) {
+        *v = 0.0f;
+    }
+    if (*v < 1.0f && *v > 0.0f) {
+        *v = 1.0f;
+    }
+    if (*v > g->max) {
+        *v = g->max;
+    }
+    if (done) {
+        task_kill(t);
+    }
+}
+s32 battle_gauge_anim(void *gauge, s16 delta, s16 max, s16 dir, s16 width)
+{
+    Task *t;
+    BtlGauge *g;
+
+    t = task_create(4, 12, battle_gauge_anim_update, 0, 9, 0, 3, 0);
+    if (t == 0) {
+        return 0;
+    }
+    t->user_ptr = gauge;
+    g = t->work;
+    g->remain = battle_03a340(delta, max, width);
+    g->step = g->remain / 30.0f;
+    g->dir = dir;
+    g->max = width;
+    return (s32)t;
+}
+s16 battle_msg_slot_alloc(void)
+{
+    s16 slot;
+
+    if (battle_b_8C2EB9B0.cur >= 5) {
+        battle_b_8C2EB9B0.cur = 0;
+    }
+    if (battle_b_8C2EB9B0.cur < 0) {
+        battle_b_8C2EB9B0.cur = 0;
+    }
+    battle_b_8C2EB9B0.used[battle_b_8C2EB9B0.cur] = 1;
+    slot = battle_b_8C2EB9B0.cur;
+    battle_b_8C2EB9B0.cur++;
+    return slot;
+}
+s32 battle_msg_slot_any(void)
+{
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        if (battle_b_8C2EB9B0.used[i]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+void battle_gauge_step(BtlUnit *u, BtlAluaState *st)
+{
+    s16 a;
+    s16 b;
+    s16 sum;
+
+    a = 0;
+    b = 0;
+    sum = 0;
+    if (!st->f5) {
+        st->f0 += st->f4;
+        if (st->f0 > st->f2) {
+            st->f0 = st->f2;
+            st->f5 ^= 1;
+        }
+    } else {
+        st->f0 -= st->f4;
+        if (st->f0 < 0) {
+            st->f0 = 0;
+            st->f5 ^= 1;
+        }
+    }
+    if (u->status & 1) {
+        return;
+    }
+    switch (u->index) {
+    case 0:
+        if (g_battle_units[1].f_0BA == 1 && !(g_battle_units[1].status & 1)) {
+            a = 43;
+            b = g_battle_units[1].def / 255.0f * 57.0f;
+            sum += (a + b) / 2 * 120 / 100;
+        }
+        if (g_battle_units[2].f_0BA == 1 && !(g_battle_units[2].status & 1)) {
+            a = 43;
+            b = g_battle_units[2].def / 255.0f * 57.0f;
+            sum += (a + b) / 2 * 120 / 100;
+        }
+        break;
+    case 3:
+        if (g_battle_units[4].f_0BA == 1 && !(g_battle_units[4].status & 1)) {
+            a = 43;
+            b = g_battle_units[4].def / 255.0f * 57.0f;
+            sum += (a + b) / 2 * 120 / 100;
+        }
+        if (g_battle_units[5].f_0BA == 1 && !(g_battle_units[5].status & 1)) {
+            a = 43;
+            b = g_battle_units[5].def / 255.0f * 57.0f;
+            sum += (a + b) / 2 * 120 / 100;
+        }
+        break;
+    }
+    if (u->no_guard) {
+        sum = 0;
+    }
+    if (sum > 120) {
+        sum = 120;
+    }
+    if (sum < 0) {
+        sum = 0;
+    }
+    a = abs((s16)u->f_0FC - sum);
+    b = u->f_10A;
+    if (b > sum) {
+        battle_gauge_anim(&u->f_0FC, a, 120, 0, 120);
+    } else if (b < sum) {
+        battle_gauge_anim(&u->f_0FC, a, 120, 1, 120);
+    }
+    u->f_10A = sum;
+}
+s32 battle_check_morale(BtlUnit *u)
+{
+    s32 i;
+    s32 n;
+    s32 start;
+    s32 chance;
+    s32 roll;
+    s16 rank[4];
+    s16 ids[4];
+
+    if (!u->morale_mark && !(u->status & 2)) {
+        if (u->index <= 2) {
+            start = 4;
+        } else {
+            start = 1;
+        }
+        memset(rank, 0, 8);
+        memset(ids, -1, 8);
+        for (i = start, n = 0; i < start + 2; i++) {
+            if (g_battle_units[i].element == 15 && !(g_battle_units[i].status & 1) && g_battle_units[i].f_0BA == 1) {
+                ids[n] = i;
+                rank[n++] = g_battle_units[i].rank;
+            }
+        }
+        if (rank[0] == 0 && rank[1] == 0) {
+            u->morale_mark = 1;
+            return 0;
+        }
+        memset(battle_b_8C2EBC5A, 0, 50);
+        if (rank[0] > rank[1]) {
+            chance = rank[0] * 100 / 195;
+            strcpy(battle_b_8C2EBC5A, g_battle_units[ids[0]].name);
+        } else {
+            chance = rank[1] * 100 / 195;
+            strcpy(battle_b_8C2EBC5A, g_battle_units[ids[1]].name);
+        }
+        strcat(battle_b_8C2EBC5A, D_8C08A55D);
+        roll = battle_rand_percent(0, 100);
+        if (roll < chance) {
+            u->morale_mark = 10000;
+            battle_03c3f4(2);
+            return 1;
+        } else {
+            memset(battle_b_8C2EBC5A, 0, 50);
+            u->morale_mark = 1;
+        }
+    }
+    return 0;
+}
+s32 battle_status_message(BtlUnit *u)
+{
+    s32 ret;
+
+    ret = 0;
+    switch (u->morale_mark) {
+    case 10000:
+        u->morale_mark = 20000;
+        battle_b_8C2EBCDC = text_center_x(battle_b_8C2EBC5A, 0, 640, 24);
+        battle_b_8C2EBCDE = 640;
+        B_8C2EBCE0 = battle_b_8C2EBCDC * 2 - battle_b_8C2EBCDC - 640;
+        ret = 1;
+        break;
+    case 20000:
+        if (battle_b_8C2EBCDC < battle_b_8C2EBCDE) {
+            battle_b_8C2EBCDE -= 48;
+        }
+        if (battle_b_8C2EBCDC >= battle_b_8C2EBCDE) {
+            u->morale_mark = 21000;
+            battle_b_8C2EBCDE = battle_b_8C2EBCDC;
+        }
+        print_text_ex(battle_b_8C2EBC5A, battle_b_8C2EBCDE, 312, -2, 1, -1);
+        u->phase = 2;
+        ret = 1;
+        break;
+    case 21000:
+        print_text_ex(battle_b_8C2EBC5A, battle_b_8C2EBCDC, 312, -2, 1, -1);
+        if (g_pad_work.cur->pressed & PAD_A) {
+            u->morale_mark = 22000;
+        }
+        ret = 1;
+        break;
+    case 22000:
+        if (B_8C2EBCE0 < battle_b_8C2EBCDE) {
+            battle_b_8C2EBCDE -= 96;
+        }
+        if (B_8C2EBCE0 >= battle_b_8C2EBCDE) {
+            u->morale_mark = 23000;
+            battle_b_8C2EBCDE = B_8C2EBCE0;
+        }
+        print_text_ex(battle_b_8C2EBC5A, battle_b_8C2EBCDE, 312, -2, 1, -1);
+        u->phase = 2;
+        ret = 1;
+        break;
+    case 23000:
+        u->morale_mark = 0;
+        u->state = 27;
+        u->phase = 3;
+        u->action_timer = 0.0f;
+        u->action_step = 0.0f;
+        ret = 1;
+        break;
+    default:
+        break;
+    }
+    if (ret == 1) {
+        battle_033630();
+    }
+    return ret;
+}
+void battle_model_set_pos(BtlModel *obj, BtlUnit *u)
+{
+    model_set_pos(obj, u->tint[0], u->tint[1], u->tint[2]);
+}
+void battle_model_follow_unit(Task *t, BtlUnit *u)
+{
+    if (u->state != 5 && u->state != 14) {
+        ((BtlModel *)t->obj)->scale.x = u->tint[0];
+        ((BtlModel *)t->obj)->scale.y = u->tint[1];
+        ((BtlModel *)t->obj)->scale.z = u->tint[2];
+    }
+}
+void battle_unit_fx_init(Task *t, BtlUnit *u)
+{
+    switch (u->element) {
+    case 12:
+        t->scale.x = 1.0f;
+        t->scale.y = 1.0f;
+        t->scale.z = 1.0f;
+        break;
+    case 13:
+        t->scale.x = 1.0f;
+        t->scale.y = 1.0f;
+        t->scale.z = 1.0f;
+        break;
+    case 14:
+        t->scale.x = 1.0f;
+        t->scale.y = 1.0f;
+        t->scale.z = 1.0f;
+        break;
+    case 15:
+        t->scale.x = 1.0f;
+        t->scale.y = 1.0f;
+        t->scale.z = 1.0f;
+        break;
+    }
+}
+void battle_unit_fx_update(Task *t, BtlUnit *u)
+{
+    switch (u->element) {
+    case 12:
+        if (t->scale.x < 1.0f) {
+            t->scale.x += 0.04f;
+        }
+        if (t->scale.x > 1.0f) {
+            t->scale.x -= 0.04f;
+        }
+        if (t->scale.y < 1.0f) {
+            t->scale.y += 0.04f;
+        }
+        if (t->scale.y > 1.0f) {
+            t->scale.y -= 0.04f;
+        }
+        if (t->scale.z < 1.0f) {
+            t->scale.z += 0.04f;
+        }
+        if (t->scale.z > 1.0f) {
+            t->scale.z -= 0.04f;
+        }
+        break;
+    case 13:
+        if (t->scale.x < 1.0f) {
+            t->scale.x += 0.04f;
+        }
+        if (t->scale.x > 1.0f) {
+            t->scale.x -= 0.04f;
+        }
+        if (t->scale.y < 1.0f) {
+            t->scale.y += 0.04f;
+        }
+        if (t->scale.y > 1.0f) {
+            t->scale.y -= 0.04f;
+        }
+        if (t->scale.z < 1.0f) {
+            t->scale.z += 0.04f;
+        }
+        if (t->scale.z > 1.0f) {
+            t->scale.z -= 0.04f;
+        }
+        break;
+    case 14:
+        if (t->scale.x < 1.0f) {
+            t->scale.x += 0.04f;
+        }
+        if (t->scale.x > 1.0f) {
+            t->scale.x -= 0.04f;
+        }
+        if (t->scale.y < 1.0f) {
+            t->scale.y += 0.04f;
+        }
+        if (t->scale.y > 1.0f) {
+            t->scale.y -= 0.04f;
+        }
+        if (t->scale.z < 1.0f) {
+            t->scale.z += 0.04f;
+        }
+        if (t->scale.z > 1.0f) {
+            t->scale.z -= 0.04f;
+        }
+        break;
+    case 15:
+        if (t->scale.x < 1.0f) {
+            t->scale.x += 0.04f;
+        }
+        if (t->scale.x > 1.0f) {
+            t->scale.x -= 0.04f;
+        }
+        if (t->scale.y < 1.0f) {
+            t->scale.y += 0.04f;
+        }
+        if (t->scale.y > 1.0f) {
+            t->scale.y -= 0.04f;
+        }
+        if (t->scale.z < 1.0f) {
+            t->scale.z += 0.04f;
+        }
+        if (t->scale.z > 1.0f) {
+            t->scale.z -= 0.04f;
+        }
+        break;
+    }
+}
