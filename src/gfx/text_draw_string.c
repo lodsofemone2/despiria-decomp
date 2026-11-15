@@ -2546,8 +2546,51 @@ void draw_sprite_rect(Rect *r, float z, Uint32 col)
     }
     njDrawLine2D(&pc, pc.num, z, attr);
 }
-void draw_sprite_uv(f32 p0, s32 * p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { } /* STUB 0x8C017380 404 bytes */
-void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr) { } /* STUB 0x8C017514 54 bytes */
+void draw_sprite_uv(SprQuad *q, int tex, float z, int filter, Uint32 c0, Uint32 c1, Uint32 c2, Uint32 c3)
+{
+    NJS_TEXTURE_VTX vtx[4];
+    int unused;
+
+    njSetTexture(&sprite_d_8C0810A4);
+    njSetTextureNum(tex);
+    if (z == 0.0f) {
+        z = 1.0f;
+    } else {
+        z = -(1.0f / z);
+    }
+    vtx[0].x = q->x0;
+    vtx[0].y = q->y0;
+    vtx[0].z = z;
+    vtx[0].u = q->u0;
+    vtx[0].v = q->v0;
+    vtx[0].col = c0;
+    vtx[1].x = q->x0;
+    vtx[1].y = q->y1;
+    vtx[1].z = z;
+    vtx[1].u = q->u0;
+    vtx[1].v = q->v1;
+    vtx[1].col = c1;
+    vtx[2].x = q->x1;
+    vtx[2].y = q->y0;
+    vtx[2].z = z;
+    vtx[2].u = q->u1;
+    vtx[2].v = q->v0;
+    vtx[2].col = c2;
+    vtx[3].x = q->x1;
+    vtx[3].y = q->y1;
+    vtx[3].z = z;
+    vtx[3].u = q->u1;
+    vtx[3].v = q->v1;
+    vtx[3].col = c3;
+    njTextureFilterMode(filter);
+    njDrawTexture(vtx, 4, tex, 1);
+    njTextureFilterMode(1);
+}
+
+void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr)
+{
+    draw_sprite_uv(q, tex, z, 0, attr, attr, attr, attr);
+}
 void func_8c01754a(void) { } /* STUB 0x8C01754A 366 bytes */
 void draw_line(u32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { } /* STUB 0x8C0176B8 200 bytes */
 void draw_window_frame(u32 p0, s32 * p1, s32 p2, s32 p3) { } /* STUB 0x8C017780 1044 bytes */
