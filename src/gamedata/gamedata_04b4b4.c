@@ -86,10 +86,10 @@ typedef struct GdBonus {
     short pad[3];
 } GdBonus;
 
-/* sort key list entry, gamedata_04bb46 */
+/* sort list entry: index + key (util_073b74 sorts by key) */
 typedef struct GdSortEnt {
     int idx;
-    int key;
+    float key;
 } GdSortEnt;
 
 extern GameData B_8C2EDFB0;
@@ -98,6 +98,7 @@ extern MindDef *util_b_8C6F4884;
 char util_074498(int id);
 void util_074b42(GdBonus *b, short *eq);
 void util_074bf6(GdBonus *b);
+void util_073b74(int first, int n, GdSortEnt *list);
 extern unsigned char g_story_flags[];
 extern unsigned short D_8C0793C8[];
 
@@ -671,11 +672,62 @@ void gamedata_04c526(int slot)
         dst->v[i] = -1;
     }
 }
-void gamedata_04c5b8(void) { } /* STUB 0x8C04C5B8 186 bytes */
-void gamedata_04c672(void) { } /* STUB 0x8C04C672 88 bytes */
-void gamedata_04c6ca(void) { } /* STUB 0x8C04C6CA 38 bytes */
-void gamedata_04c6f0(void) { } /* STUB 0x8C04C6F0 32 bytes */
-void gamedata_04c710(void) { } /* STUB 0x8C04C710 44 bytes */
+void gamedata_04c5b8(int slot)
+{
+    int i;
+    int k;
+    GdChar *c;
+    GdSortEnt ent[5];
+
+    c = &B_8C2EDFB0.chars[slot];
+    for (i = 0; i < 5; i++) {
+        if ((k = c->v[i]) < 0) {
+            k = 999;
+        }
+        ent[i].key = k;
+    }
+    util_073b74(0, 5, ent);
+    for (i = 0; i < 5; i++) {
+        if ((k = ent[i].key) == 999) {
+            k = -1;
+        }
+        c->v[i] = k;
+    }
+}
+int gamedata_04c672(int slot, int id)
+{
+    GdChar *c;
+    int i;
+
+    c = &B_8C2EDFB0.chars[slot];
+    for (i = 0; i < 5; i++) {
+        if (c->v[i] == id) {
+            return 1;
+        }
+    }
+    return 0;
+}
+void gamedata_04c6ca(int slot, int val)
+{
+    int unused;
+    GdChar *c;
+
+    c = &B_8C2EDFB0.chars[slot];
+    c->f3a = val;
+}
+int gamedata_04c6f0(int slot)
+{
+    return B_8C2EDFB0.chars[slot].f3a;
+}
+void gamedata_04c710(int slot, int hp, int mp)
+{
+    int unused;
+    GdChar *c;
+
+    c = &B_8C2EDFB0.chars[slot];
+    c->hp = hp;
+    c->mp = mp;
+}
 void gamedata_04c73c(int id) { } /* STUB 0x8C04C73C 68 bytes */
 void gamedata_04c780(void) { } /* STUB 0x8C04C780 72 bytes */
 void gamedata_04c7c8(void) { } /* STUB 0x8C04C7C8 400 bytes */
