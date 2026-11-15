@@ -480,10 +480,86 @@ void movie_072a86(void)
         func_8c07245e(i);
     }
 }
-void movie_072ab4(void) { } /* STUB 0x8C072AB4 328 bytes */
-void movie_072bfc(void) { } /* STUB 0x8C072BFC 64 bytes */
-void movie_072c3c(void) { } /* STUB 0x8C072C3C 64 bytes */
-void movie_072c7c(void) { } /* STUB 0x8C072C7C 36 bytes */
+typedef struct MvCam {
+    float px, py, pz;        /* 0x00 */
+    float rx;                /* 0x0C */
+    float ry;                /* 0x10 */
+    float dist;              /* 0x14 */
+} MvCam;
+
+extern MvCam D_8C08C514;
+void movie_072c7c(void);
+
+/* movie_072ab4 matches; movie_072ac0 (0x8C072AC0, 316 bytes, missing from symbols.txt) is NEAR:
+ * the original starts with r3 instead of r2, dumps a literal pool after the first `bra`
+ * (0x8C072B04) and reloads &g_pad for the first inner `if` of the 0x10000 block, where ours
+ * reuses r2 -> 312 bytes instead of 316, so everything after it compiles 4 bytes early. */
+void movie_072ab4(void)
+{
+    movie_072c7c();
+}
+void movie_072ac0(void)
+{
+    if (g_pad->held & 0x40) {
+        D_8C08C514.ry += 2.0f;
+    }
+    if (g_pad->held & 0x80) {
+        D_8C08C514.ry -= 2.0f;
+    }
+    if (D_8C08C514.ry >= 360.0f) {
+        D_8C08C514.ry -= 360.0f;
+    } else if (D_8C08C514.ry < 0.0f) {
+        D_8C08C514.ry += 360.0f;
+    }
+    if (g_pad->held & 0x10000) {
+        if (g_pad->held & 0x10) {
+            D_8C08C514.dist -= 0.5f;
+        }
+        if (g_pad->held & 0x20) {
+            D_8C08C514.dist += 0.5f;
+        }
+        if (D_8C08C514.dist > 60.0f) {
+            D_8C08C514.dist = 60.0f;
+        } else if (D_8C08C514.dist < 15.0f) {
+            D_8C08C514.dist = 15.0f;
+        }
+    } else {
+        if (g_pad->held & 0x10) {
+            D_8C08C514.rx -= 2.0f;
+        }
+        if (g_pad->held & 0x20) {
+            D_8C08C514.rx += 2.0f;
+        }
+        if (D_8C08C514.rx > 60.0f) {
+            D_8C08C514.rx = 60.0f;
+        } else if (D_8C08C514.rx < -60.0f) {
+            D_8C08C514.rx = -60.0f;
+        }
+    }
+}
+void movie_072bfc(float ry, float rx, float dist)
+{
+    MvCam *cam;
+
+    cam = &D_8C08C514;
+    cam->ry = ry;
+    cam->rx = rx;
+    cam->dist = dist;
+}
+void movie_072c3c(float x, float y, float z)
+{
+    MvCam *cam;
+
+    cam = &D_8C08C514;
+    cam->px = x;
+    cam->py = y;
+    cam->pz = z;
+}
+void movie_072c7c(void)
+{
+    movie_072bfc(0.0f, 0.0f, 30.0f);
+    movie_072c3c(0.0f, 0.0f, 0.0f);
+}
 void movie_072ca0(void) { } /* STUB 0x8C072CA0 280 bytes */
 void movie_072db8(void) { } /* STUB 0x8C072DB8 86 bytes */
 void movie_072e0e(void) { } /* STUB 0x8C072E0E 112 bytes */
