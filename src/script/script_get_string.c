@@ -628,7 +628,7 @@ void *script_get_string(Script *sc, int i)
  * and stores through `add r0,r1`; ours puts sc in r3 and the offset in r0. ~35 forms tried
  * (fix/pool-placement list + fix2/script: (&x[0])[0]--, (*sc).work[0]--, work[(int)0], (void)x--,
  * -= 1U, -= (char)1, x = (int)(x - 1U) and other casts (all NEAR 34), x = -1 + x, volatile work[],
- * braced case 2, empty else / inverted if). Same family as battle_02dbd0's `f_087 |= 1`. */
+ * braced case 2, empty else / inverted if). Same family as battle_02dbd0's `f_085[2] |= 1`. */
 void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
 {
     MsgWinDesc desc;

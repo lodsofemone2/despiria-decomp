@@ -410,10 +410,9 @@ extern s8 B_8C2EC768;
 
 /* MATCH (fix2/battle): `if (!battle_b_8C2EB9BC)` fixed the f4C += (task->obj at 0x4C) fold; the
  * `|= 1/2/4` on the byte at 0x87 is value-first (`mov.b @(r0,r3),r0; or #1,r0`, store address
- * recomputed) only as an element of an array MEMBER with a constant index, folded to 0x87. The
- * header has no array there yet, so this uses name[19] (0x74 + 19 = 0x87): it stands for an array
- * member covering 0x87 (proposal in proposals/fix2/battle.md). The scalar f_087, casts, bitfields
- * and `(&f_085)[2]` (pointer arithmetic, not a member array) do not give it. */
+ * recomputed) only as an element of an array MEMBER with a constant index, folded to 0x87:
+ * BattleUnit's flag bytes 0x85..0x87 are `s8 f_085[3]` (include/battle.h, map pass 5). A scalar
+ * member, casts, bitfields and `(&f_085)[2]` (pointer arithmetic, not a member array) do not give it. */
 void battle_02dbd0(Task *task)
 {
     TaskObj *obj;
@@ -458,7 +457,7 @@ void battle_02dbd0(Task *task)
                 ((TaskObj *)task->obj)->f40 = battle_d_8C08A81C[n].x;
             }
         } else {
-            g_battle_units[3].name[19] |= 1;
+            g_battle_units[3].f_085[2] |= 1;
         }
         if (((TaskObj *)task->obj)->f44 > battle_d_8C08A81C[n].y) {
             ((TaskObj *)task->obj)->f44 -= 1.0f / 50.0f;
@@ -471,7 +470,7 @@ void battle_02dbd0(Task *task)
                 ((TaskObj *)task->obj)->f44 = battle_d_8C08A81C[n].y;
             }
         } else {
-            g_battle_units[3].name[19] |= 2;
+            g_battle_units[3].f_085[2] |= 2;
         }
         if (((TaskObj *)task->obj)->f48 > battle_d_8C08A81C[n].z) {
             ((TaskObj *)task->obj)->f48 -= 1.0f / 50.0f;
@@ -484,11 +483,11 @@ void battle_02dbd0(Task *task)
                 ((TaskObj *)task->obj)->f48 = battle_d_8C08A81C[n].z;
             }
         } else {
-            g_battle_units[3].name[19] |= 4;
+            g_battle_units[3].f_085[2] |= 4;
         }
-        if (g_battle_units[3].f_087 == 7) {
+        if (g_battle_units[3].f_085[2] == 7) {
             g_battle_units[3].f_088 = n;
-            g_battle_units[3].f_087 = 0;
+            g_battle_units[3].f_085[2] = 0;
         }
     }
     if (D_8C08A818) {

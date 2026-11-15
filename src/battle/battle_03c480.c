@@ -10,137 +10,7 @@
 #include "pad.h"
 #include "gamedata.h"
 
-/* BattleUnit (0x194), include/battle.h with the Mind roster at 0xA4 as an array (proposal) */
-typedef struct BattleUnit {
-    /* 0x000 */ s32 f_000;                       /* (b) ld 1, st 18; also 2-byte */
-    /* 0x004 */ s16 hp;                          /* (a) asm 2 */
-    /* 0x006 */ s16 mp;                          /* (a) asm 2 */
-    /* 0x008 */ s16 hp_max;                      /* (a) asm 2 */
-    /* 0x00A */ s16 mp_max;                      /* (a) asm 2 */
-    /* 0x00C */ s16 f_00C;                       /* (b) ld 2, st 3 */
-    /* 0x00E */ s16 f_00E;                       /* (b) ld 2, st 4 */
-    /* 0x010 */ s16 f_010;                       /* (b) ld 2, st 4 */
-    /* 0x012 */ s16 f_012;                       /* (b) ld 3, st 2 */
-    /* 0x014 */ s16 f_014;                       /* (b) ld 3, st 2 */
-    /* 0x016 */ s16 f_016;                       /* (b) ld 3, st 2 */
-    /* 0x018 */ s16 f_018;                       /* (b) ld 5, st 4 */
-    /* 0x01A */ s16 f_01A;                       /* (b) ld 5, st 5 */
-    /* 0x01C */ s16 f_01C;                       /* (b) ld 7, st 6 */
-    /* 0x01E */ s16 atk;                         /* (a) effective; asm 2 */
-    /* 0x020 */ s16 def;                         /* (a) effective; asm 2 */
-    /* 0x022 */ s16 spd;                         /* (a) effective; asm 2 */
-    /* 0x024 */ f32 anim_speed;                  /* (a) asm 4 */
-    /* 0x028 */ s16 bleed_turns;                 /* (a) no asm access seen */
-    /* 0x02A */ s16 confuse_turns;               /* (a) no asm access seen */
-    /* 0x02C */ s16 stun_turns;                  /* (a) no asm access seen */
-    /* 0x02E */ s16 swap_seal_turns;             /* (a) no asm access seen */
-    /* 0x030 */ s16 f_030;                       /* (b) st 9; sign? */
-    /* 0x032 */ u8 unk_032[2];                   /* (-) */
-    /* 0x034 */ s16 f_034;                       /* (b) ld 4, st 4 */
-    /* 0x036 */ u8 unk_036[2];                   /* (-) */
-    /* 0x038 */ s32 phase;                       /* (a) asm 4 */
-    /* 0x03C */ s32 state;                       /* (a) asm 4 */
-    /* 0x040 */ s16 pending_hit;                 /* (a) asm 2 */
-    /* 0x042 */ s16 pending_kind;                /* (a) asm 2 */
-    /* 0x044 */ s16 heal_amount;                 /* (a) asm 2 */
-    /* 0x046 */ s16 f_046;                       /* (b) ld 5, st 5 */
-    /* 0x048 */ s16 hit_damage;                  /* (a) asm 2 */
-    /* 0x04A */ s16 stat_delta[3];               /* (a) asm 2 */
-    /* 0x050 */ s16 crit_rate;                   /* (a) no asm access seen */
-    /* 0x052 */ u8 unk_052[4];                   /* (-) */
-    /* 0x056 */ s16 action_id;                   /* (a) asm 2 */
-    /* 0x058 */ f32 hit_timer;                   /* (a) asm 4 */
-    /* 0x05C */ f32 hit_step;                    /* (a) asm 4 */
-    /* 0x060 */ f32 action_timer;                /* (a) asm 4 */
-    /* 0x064 */ f32 action_step;                 /* (a) asm 4 */
-    /* 0x068 */ s16 f_068;                       /* (b) ld 16, st 2 */
-    /* 0x06A */ u8 unk_06A[2];                   /* (-) */
-    /* 0x06C */ s32 f_06C;                       /* (b) ld 3, st 4 */
-    /* 0x070 */ s32 f_070;                       /* (b) ld 4, st 5 */
-    /* 0x074 */ u8 unk_074[17];                  /* (-) */
-    /* 0x085 */ s8 f_085;                        /* (b) st 9; sign? */
-    /* 0x086 */ s8 f_086;                        /* (b) st 6; sign? */
-    /* 0x087 */ s8 f_087;                        /* (b) ld 4, st 7 */
-    /* 0x088 */ s16 f_088;                       /* (b) ld 1, st 3 */
-    /* 0x08A */ u8 unk_08A[6];                   /* (-) */
-    /* 0x090 */ s16 guarding;                    /* (a) asm 2 */
-    /* 0x092 */ s16 rank;                        /* (a) asm 2 */
-    /* 0x094 */ s16 f_094;                       /* (b) ld 24, st 11 */
-    /* 0x096 */ u8 unk_096[2];                   /* (-) */
-    /* 0x098 */ u32 status;                      /* (a) asm 4 */
-    /* 0x09C */ s32 f_09C;                       /* (b) ld 6, st 22 */
-    /* 0x0A0 */ s16 active[2];                   /* party unit: the two Minds in the field */
-    /* 0x0A4 */ s16 roster[6];                   /* party unit: Mind roster (array member: no exts.w) */
-    /* 0x0B0 */ s16 abilities[5];                /* (a) asm 2 */
-    /* 0x0BA */ s16 f_0BA;                       /* (b) ld 118, st 35 */
-    /* 0x0BC */ s16 element;                     /* (a) asm 2 */
-    /* 0x0BE */ s16 f_0BE;                       /* (b) st 3; sign? */
-    /* 0x0C0 */ s16 f_0C0;                       /* (b) ld 3, st 11 */
-    /* 0x0C2 */ s16 index;                       /* (a) asm 2 */
-    /* 0x0C4 */ s16 pos_slot;                    /* (a) asm 2 */
-    /* 0x0C6 */ s16 poison_dose;                 /* (a) asm 2 */
-    /* 0x0C8 */ s16 f_0C8;                       /* (b) ld 1, st 9 */
-    /* 0x0CA */ s16 f_0CA;                       /* (b) ld 3, st 13 */
-    /* 0x0CC */ u8 unk_0CC[2];                   /* (-) */
-    /* 0x0CE */ s16 action_param[4];             /* (a) asm 2 */
-    /* 0x0D6 */ u8 unk_0D6[2];                   /* (-) */
-    /* 0x0D8 */ s32 exp;                         /* (a) asm 4 */
-    /* 0x0DC */ s32 money;                       /* (a) asm 4 */
-    /* 0x0E0 */ s32 f_0E0;                       /* (b) ld 3, st 4 */
-    /* 0x0E4 */ u8 unk_0E4[2];                   /* (-) */
-    /* 0x0E6 */ s16 mood;                        /* (a) asm 2 */
-    /* 0x0E8 */ s16 f_0E8;                       /* (b) st 30; sign? */
-    /* 0x0EA */ u8 unk_0EA[2];                   /* (-) */
-    /* 0x0EC */ f32 f_0EC;                       /* (b) st 4 */
-    /* 0x0F0 */ f32 f_0F0;                       /* (b) st 4 */
-    /* 0x0F4 */ f32 f_0F4;                       /* (b) st 4 */
-    /* 0x0F8 */ f32 f_0F8;                       /* (b) ld 2, st 5 */
-    /* 0x0FC */ f32 f_0FC;                       /* (b) ld 2, st 6 */
-    /* 0x100 */ s16 f_100;                       /* (b) ld 5, st 4 */
-    /* 0x102 */ s16 f_102;                       /* (b) ld 5, st 6 */
-    /* 0x104 */ s16 f_104;                       /* (b) ld 7, st 5 */
-    /* 0x106 */ s16 stat_resist;                 /* (a) asm 2 */
-    /* 0x108 */ s16 sealed_ability;              /* (a) asm 2 */
-    /* 0x10A */ s16 f_10A;                       /* (b) ld 19, st 3 */
-    /* 0x10C */ s16 hud_alpha;                   /* (a) asm 2 */
-    /* 0x10E */ s8 f_10E;                        /* (b) ld 1 */
-    /* 0x10F */ s8 f_10F;                        /* (b) ld 1 */
-    /* 0x110 */ f32 hud_t;                       /* (a) asm 4 */
-    /* 0x114 */ s16 icon_x;                      /* (a) asm 2 */
-    /* 0x116 */ s16 icon_y;                      /* (a) asm 2 */
-    /* 0x118 */ s16 f_118;                       /* (b) ld 1 */
-    /* 0x11A */ s16 hit_delay;                   /* (a) asm 2 */
-    /* 0x11C */ s16 f_11C;                       /* (b) ld 1, st 3 */
-    /* 0x11E */ s16 f_11E;                       /* (b) ld 2, st 6 */
-    /* 0x120 */ s16 cheer;                       /* (a) asm 2 */
-    /* 0x122 */ s8 f_122;                        /* (b) ld 5, st 4 */
-    /* 0x123 */ u8 unk_123[1];                   /* (-) */
-    /* 0x124 */ f32 tint[3];                     /* (a) no asm access seen */
-    /* 0x130 */ s32 tint_class;                  /* (a) asm 4 */
-    /* 0x134 */ u8 unk_134[36];                  /* (-) */
-    /* 0x158 */ s16 status_anim;                 /* (a) no asm access seen */
-    /* 0x15A */ u8 unk_15A[8];                   /* (-) */
-    /* 0x162 */ s16 f_162;                       /* (b) st 2; sign? */
-    /* 0x164 */ s16 no_guard;                    /* (a) asm 2 */
-    /* 0x166 */ s16 rage;                        /* (a) asm 2 */
-    /* 0x168 */ s16 power_down;                  /* (a) asm 2 */
-    /* 0x16A */ s16 morale_mark;                 /* (a) asm 2 */
-    /* 0x16C */ s16 redirect;                    /* (a) asm 2 */
-    /* 0x16E */ s16 f_16E;                       /* (b) ld 7, st 3 */
-    /* 0x170 */ s16 f_170;                       /* (b) ld 1 */
-    /* 0x172 */ s16 f_172;                       /* (b) ld 1 */
-    /* 0x174 */ s16 f_174;                       /* (b) ld 2, st 5 */
-    /* 0x176 */ u8 unk_176[2];                   /* (-) */
-    /* 0x178 */ f32 mp_drain;                    /* (a) asm 4 */
-    /* 0x17C */ f32 mp_drain_step;               /* (a) asm 4 */
-    /* 0x180 */ s16 hit_se;                      /* (a) asm 2 */
-    /* 0x182 */ s16 death_se[2];                 /* (a) asm 2 */
-    /* 0x186 */ u8 unk_186[2];                   /* (-) */
-    /* 0x188 */ f32 lunge;                       /* (a) asm 4 */
-    /* 0x18C */ s16 f_18C;                       /* (b) ld 2, st 1 */
-    /* 0x18E */ s16 f_18E;                       /* (b) ld 28, st 12; also 1-byte */
-    /* 0x190 */ s32 f_190;                       /* (b) ld 13, st 15 */
-} BattleUnit;
+#include "battle.h"
 
 /* 8C2EDFB0: the player status block (as include/gvars.h on main) */
 typedef struct BtlPlayerData {
@@ -1100,31 +970,31 @@ draw:
                     0x80000000, 0x80000000, 0x08000000, 0x08000000);
     for (i = 0; i < battle_b_8C2EDB58; i++) {
         if (battle_b_8C2EDBAC == i) {
-            if (g_battle_units->roster[i] == -1) {
+            if (g_battle_units->roster_model[i] == -1) {
                 print_text_small((unsigned short *)D_8C07913C, battle_d_8C08AD70[0].x + 12,
                                  battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88[2]);
             } else if (!(g_battle_reserve_party[i].status & 1)
                        && !(g_battle_reserve_party[i].status & 0x20)
                        && g_battle_reserve_party[i].state != 17) {
                 elem = g_battle_reserve_party[i].element - 12;
-                print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
+                print_text_small(util_b_8C6F4884[u->roster_model[i]].name, battle_d_8C08AD70[0].x + 12,
                                  battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88[2]);
             } else {
-                print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
+                print_text_small(util_b_8C6F4884[u->roster_model[i]].name, battle_d_8C08AD70[0].x + 12,
                                  battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88[1]);
             }
         } else {
-            if (g_battle_units->roster[i] == -1) {
+            if (g_battle_units->roster_model[i] == -1) {
                 print_text_small((unsigned short *)D_8C07913C, battle_d_8C08AD70[0].x + 12,
                                  battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88[0]);
             } else if (!(g_battle_reserve_party[i].status & 1)
                        && !(g_battle_reserve_party[i].status & 0x20)
                        && g_battle_reserve_party[i].state != 17) {
                 elem = g_battle_reserve_party[i].element - 12;
-                print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
+                print_text_small(util_b_8C6F4884[u->roster_model[i]].name, battle_d_8C08AD70[0].x + 12,
                                  battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE78[elem]);
             } else {
-                print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
+                print_text_small(util_b_8C6F4884[u->roster_model[i]].name, battle_d_8C08AD70[0].x + 12,
                                  battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88[3]);
             }
         }
@@ -1132,7 +1002,7 @@ draw:
     battle_draw_bar(battle_d_8C08AD7C[0].x, battle_d_8C08AD7C[0].y, battle_d_8C08AD7C[0].w,
                     battle_d_8C08AD7C[0].h, battle_d_8C08AD7C[0].z,
                     0x80000000, 0x80000000, 0x08000000, 0x08000000);
-    if (g_battle_units->roster[battle_b_8C2EDBAC] != -1) {
+    if (g_battle_units->roster_model[battle_b_8C2EDBAC] != -1) {
         memset(buf, 0, 32);
         sprintf(buf, D_8C07914C, D_8C08AFD0[0]);
         print_text(buf, battle_d_8C08AD7C[0].x - 12, battle_d_8C08AD7C[0].y + 132, 1);
@@ -1154,7 +1024,7 @@ draw:
         print_text(buf, battle_d_8C08AD7C[0].x - 12, battle_d_8C08AD7C[0].y + 180, 1);
         memset(buf, 0, 32);
         memset(kind, 0, 4);
-        battle_037742(util_b_8C6F4884[u->roster[battle_b_8C2EDBAC]].kind, kind);
+        battle_037742(util_b_8C6F4884[u->roster_model[battle_b_8C2EDBAC]].kind, kind);
         sprintf(buf, D_8C07914C, kind);
         print_text(buf, battle_d_8C08AD7C[0].x + 56, battle_d_8C08AD7C[0].y + 180, 1);
         for (i = 0; i < 5; i++) {
@@ -1250,35 +1120,35 @@ s32 battle_03dc10(s8 sel)
             battle_b_8C2EDBB2 = 16;
             return 0;
         }
-        if (g_battle_units[0].active[battle_b_8C2EDD50 - 1] == -1 && g_battle_units[0].roster[sel] == -1) {
+        if (g_battle_units[0].mind_model[battle_b_8C2EDD50 - 1] == -1 && g_battle_units[0].roster_model[sel] == -1) {
             se_play(0x83);
             return 0;
         }
         if (g_battle_units[0].status & 2) {
-            g_battle_units[0].f_085 = 0;
-            g_battle_units[0].f_086 = 0;
+            g_battle_units[0].f_085[0] = 0;
+            g_battle_units[0].f_085[1] = 0;
             a = battle_rand_percent(0, 2);
             b = battle_rand_percent(0, battle_b_8C2EDB58);
-            c = g_battle_units[0].active[a];
-            d = g_battle_units[0].roster[b];
+            c = g_battle_units[0].mind_model[a];
+            d = g_battle_units[0].roster_model[b];
             if (g_battle_units[a].status & 8) {
                 g_battle_units[0].state = 11;
                 g_battle_units[0].action_step = 0.03f;
-                g_battle_units[0].f_085 = 1;
+                g_battle_units[0].f_085[0] = 1;
                 return 1;
             } else if (c == -1 && d == -1) {
                 g_battle_units[0].state = 11;
                 g_battle_units[0].action_step = 0.03f;
-                g_battle_units[0].f_085 = 1;
-                g_battle_units[0].action_param[0] = -1;
-                g_battle_units[0].action_param[1] = -1;
+                g_battle_units[0].f_085[0] = 1;
+                g_battle_units[0].swap_slot = -1;
+                g_battle_units[0].f_0D0 = -1;
                 return 1;
             } else if (battle_b_8C2EBA60 == b || battle_b_8C2EBA62 == b) {
                 g_battle_units[0].state = 11;
                 g_battle_units[0].action_step = 0.03f;
-                g_battle_units[0].f_085 = 1;
-                g_battle_units[0].action_param[0] = -1;
-                g_battle_units[0].action_param[1] = -1;
+                g_battle_units[0].f_085[0] = 1;
+                g_battle_units[0].swap_slot = -1;
+                g_battle_units[0].f_0D0 = -1;
                 return 1;
             } else {
                 battle_b_8C2EDD50 = a + 1;
@@ -1288,8 +1158,8 @@ s32 battle_03dc10(s8 sel)
         if (g_battle_units[battle_b_8C2EDD50].status & 8) goto cancel;
         {
             g_battle_units[0].state = 11;
-            g_battle_units[0].action_param[0] = battle_b_8C2EDD50;
-            g_battle_units[0].action_param[1] = sel;
+            g_battle_units[0].swap_slot = battle_b_8C2EDD50;
+            g_battle_units[0].f_0D0 = sel;
             se_play(0x81);
             return 1;
         }
@@ -1657,14 +1527,14 @@ s32 battle_menu_select_mind(void)
                 if (!(g_battle_reserve_party[battle_b_8C2EDD60].status & 1)
                     && !(g_battle_reserve_party[battle_b_8C2EDD60].status & 0x20)
                     && g_battle_reserve_party[battle_b_8C2EDD60].state != 17
-                    && g_battle_units->roster[battle_b_8C2EDD60] != -1) {
+                    && g_battle_units->roster_model[battle_b_8C2EDD60] != -1) {
                     u->f_094 = battle_b_8C2EDD60;
                     battle_b_8C2EDD61 = 1;
                     battle_b_8C2EDD62 = 0;
                     battle_b_8C2EDBAF = 0;
                     se_play(0x81);
                 } else {
-                    if (g_battle_units->roster[battle_b_8C2EDD60] != -1) {
+                    if (g_battle_units->roster_model[battle_b_8C2EDD60] != -1) {
                         battle_b_8C2EDBAF = 1;
                         battle_b_8C2EDBB0 = 16;
                     }
@@ -1732,7 +1602,7 @@ s32 battle_menu_select_mind(void)
             if (r == 0) {
                 return r;
             } else if (r == 1) {
-                u->action_param[0] = battle_b_8C2EDD60;
+                u->swap_slot = battle_b_8C2EDD60;
                 u->state = 8;
                 battle_b_8C2EDD62 = -1;
                 battle_b_8C2EDD61 = 0;
@@ -1761,37 +1631,37 @@ draw:
                     0x80000000, 0x80000000, 0x08000000, 0x08000000);
     for (i = 0; i < battle_b_8C2EDB58; i++) {
         if (battle_b_8C2EDD60 == i) {
-            if (g_battle_units->roster[i] == -1) {
+            if (g_battle_units->roster_model[i] == -1) {
                 print_text_small((unsigned short *)D_8C07913C, battle_d_8C08AD88[0].x + 12,
                                  battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88[2]);
             } else if (!(g_battle_reserve_party[i].status & 1)
                        && !(g_battle_reserve_party[i].status & 0x20)
                        && g_battle_reserve_party[i].state != 17) {
                 elem = g_battle_reserve_party[i].element - 12;
-                print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD88[0].x + 12,
+                print_text_small(util_b_8C6F4884[u->roster_model[i]].name, battle_d_8C08AD88[0].x + 12,
                                  battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88[2]);
             } else {
-                print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD88[0].x + 12,
+                print_text_small(util_b_8C6F4884[u->roster_model[i]].name, battle_d_8C08AD88[0].x + 12,
                                  battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88[1]);
             }
         } else {
-            if (g_battle_units->roster[i] == -1) {
+            if (g_battle_units->roster_model[i] == -1) {
                 print_text_small((unsigned short *)D_8C07913C, battle_d_8C08AD88[0].x + 12,
                                  battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88[0]);
             } else if (!(g_battle_reserve_party[i].status & 1)
                        && !(g_battle_reserve_party[i].status & 0x20)
                        && g_battle_reserve_party[i].state != 17) {
                 elem = g_battle_reserve_party[i].element - 12;
-                print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD88[0].x + 12,
+                print_text_small(util_b_8C6F4884[u->roster_model[i]].name, battle_d_8C08AD88[0].x + 12,
                                  battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE78[elem]);
             } else {
-                print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD88[0].x + 12,
+                print_text_small(util_b_8C6F4884[u->roster_model[i]].name, battle_d_8C08AD88[0].x + 12,
                                  battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88[3]);
             }
         }
     }
     if (B_8C2EDB78) {
-        if (g_battle_units->roster[battle_b_8C2EDD60] != -1) {
+        if (g_battle_units->roster_model[battle_b_8C2EDD60] != -1) {
             abi = &g_abidata[g_battle_reserve_party[battle_b_8C2EDD60].f_10A];
             print_text_small_wrapped(util_0742a2(g_battle_reserve_party[battle_b_8C2EDD60].f_10A),
                                      battle_d_8C08ADC4[0].x + 12, battle_d_8C08ADC4[0].y + 12, 1, -1, 8);
@@ -2342,10 +2212,10 @@ s32 battle_menu_item_target(s32 idx, s8 cur, s8 sel, s8 confirm)
     if (cur == sel) return 3;
     if (cur == sel + 1) {
         for (j = 0; j < battle_b_8C2EDB58; j++) {
-            if (g_battle_units->roster[j] == -1) break;
+            if (g_battle_units->roster_model[j] == -1) break;
         }
-        u->action_param[0] = idx;
-        u->action_param[1] = j;
+        u->swap_slot = idx;
+        u->f_0D0 = j;
         u->f_094 = battle_0325b2(idx);
         return 4;
     }
@@ -2434,7 +2304,7 @@ void battle_0419b2(Task *t)
     }
     if (((BtlFx *)work->panel->obj)->alpha > 0.0f) return;
     for (i = 0; i < 2; i++) {
-        if (g_battle_units[3].active[i] == -1) continue;
+        if (g_battle_units[3].mind_model[i] == -1) continue;
         if (work->gauge[i] && ((BtlFx *)work->gauge[i]->obj)->alpha > 0.0f) return;
     }
     for (i = 3; i < 6; i++) task_kill((Task *)g_battle_units[i].f_190);
@@ -2481,7 +2351,7 @@ void battle_st_escape(Task *t)
     }
     if (((BtlFx *)work->panel->obj)->alpha > 0.0f) return;
     for (i = 0; i < 2; i++) {
-        if (g_battle_units[3].active[i] == -1) continue;
+        if (g_battle_units[3].mind_model[i] == -1) continue;
         if (work->gauge[i] && ((BtlFx *)work->gauge[i]->obj)->alpha > 0.0f) return;
     }
     for (i = 3; i < 6; i++) task_kill((Task *)g_battle_units[i].f_190);
@@ -2521,7 +2391,7 @@ void battle_st_victory(Task *t)
     }
     if (((BtlFx *)work->panel->obj)->alpha > 0.0f) return;
     for (i = 0; i < 2; i++) {
-        if (g_battle_units[3].active[i] == -1) continue;
+        if (g_battle_units[3].mind_model[i] == -1) continue;
         if (work->gauge[i] && work->gauge[i]->kill != 1
             && ((BtlFx *)work->gauge[i]->obj)->alpha > 0.0f) return;
     }
@@ -3099,7 +2969,7 @@ void battle_043e40(s16 side)
     s32 i;
 
     for (i = 0; i < battle_b_8C2EDB58; i++) {
-        if (g_battle_units[side].roster[i] != -1) battle_043e98(i, side);
+        if (g_battle_units[side].roster_model[i] != -1) battle_043e98(i, side);
     }
 }
 void battle_043e98(s16 slot, s16 side)
@@ -3258,20 +3128,20 @@ void battle_044404(BattleUnit *a, BattleUnit *b, s16 slot, s16 reserve)
     s16 idx;
 
     if (reserve == 0) {
-        if (a->active[slot] != -1) {
+        if (a->mind_model[slot] != -1) {
             b->status = battle_044560(b);
-            idx = battle_0440a8(a->active[slot], 0);
+            idx = battle_0440a8(a->mind_model[slot], 0);
             gamedata_04c710(menu_b_8C2EDFB0.roster[idx], b->hp, b->mp);
             gamedata_04c6ca(menu_b_8C2EDFB0.roster[idx], b->status);
-            idx = battle_0440a8(a->active[slot], 1);
+            idx = battle_0440a8(a->mind_model[slot], 1);
             menu_b_8C2EDFB0.field_minds[slot] = idx;
         } else {
             menu_b_8C2EDFB0.field_minds[slot] = -1;
         }
     } else {
-        if (a->roster[slot] != -1) {
+        if (a->roster_model[slot] != -1) {
             b->status = battle_044560(b);
-            idx = battle_0440a8(a->roster[slot], 0);
+            idx = battle_0440a8(a->roster_model[slot], 0);
             gamedata_04c710(menu_b_8C2EDFB0.roster[idx], b->hp, b->mp);
             gamedata_04c6ca(menu_b_8C2EDFB0.roster[idx], b->status);
         }
@@ -3639,7 +3509,7 @@ void battle_0453d8(BattleUnit *u)
         n = 0;
         memset(list, -1, 16);
         for (i = 0; i < battle_b_8C2EDB58; i++) {
-            if (!(g_battle_reserve_party[i].status & 1) && u->roster[i] != -1) {
+            if (!(g_battle_reserve_party[i].status & 1) && u->roster_model[i] != -1) {
                 if (i != battle_b_8C2EBA60 && i != battle_b_8C2EBA62) {
                 list[n] = i;
                 n++;
@@ -3648,7 +3518,7 @@ void battle_0453d8(BattleUnit *u)
         }
         if (list[0] != -1) {
             r = battle_rand_percent(0, n);
-            u->action_param[0] = list[r];
+            u->swap_slot = list[r];
             u->f_094 = list[r];
             n = 0;
             for (i = 3; i < 6; i++) {
@@ -3664,8 +3534,8 @@ void battle_0453d8(BattleUnit *u)
         }
         break;
     case 4:
-        u->action_param[0] = battle_rand_percent(1, 3);
-        u->action_param[1] = battle_rand_percent(0, battle_b_8C2EDB58);
+        u->swap_slot = battle_rand_percent(1, 3);
+        u->f_0D0 = battle_rand_percent(0, battle_b_8C2EDB58);
         u->state = 11;
         break;
     case 5:
@@ -3743,10 +3613,10 @@ void battle_04570c(BattleUnit *u, s16 idx)
     case 2:
         if (u->state != 23) {
             for (i = 0; i < battle_b_8C2EDB58; i++) {
-                if (g_battle_units->roster[i] == -1) break;
+                if (g_battle_units->roster_model[i] == -1) break;
             }
-            u->action_param[0] = idx;
-            u->action_param[1] = i;
+            u->swap_slot = idx;
+            u->f_0D0 = i;
             u->f_094 = battle_0325b2(idx);
             u->state = 23;
         }

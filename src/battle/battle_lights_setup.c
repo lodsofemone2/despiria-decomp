@@ -1858,8 +1858,8 @@ dead:
             u->action_step = 0.03f;
             battle_d_8C08A5F4 = 0;
             if ((battle_b_8C2EBCC8 = battle_unit_targets_mask(u, u->swap_slot - 1, u->f_0D0)) == -1) {
-                u->f_085 = 1;
-                u->f_086 = 1;
+                u->f_085[0] = 1;
+                u->f_085[1] = 1;
             }
         }
         if (u->action_timer >= 1.0f) {
@@ -2509,8 +2509,8 @@ dead:
             }
             battle_d_8C08A5F4 = 0;
             if ((battle_b_8C2EBCD8 = battle_unit_targets_mask(u, u->swap_mind - 4, u->swap_slot)) == -1) {
-                u->f_085 = 1;
-                u->f_086 = 1;
+                u->f_085[0] = 1;
+                u->f_085[1] = 1;
             }
         }
         if (u->action_timer >= 1.0f) {

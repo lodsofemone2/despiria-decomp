@@ -962,13 +962,13 @@ void battle_swap_failed_msg(BattleUnit *u)
     if (battle_b_8C2EC76C >= 1.0f) {
         return;
     }
-    if (!u->f_086) {
+    if (!u->f_085[1]) {
         battle_b_8C2EC76C += 0.02f;
     } else {
         battle_b_8C2EC76C += 0.005f;
     }
     if (u->status & 2) {
-        if (!u->f_086) {
+        if (!u->f_085[1]) {
             battle_confused_msg(u->name);
         } else if (u->state == 11) {
             battle_0336ac(D_8C078E08, 0, 312, 640, 24);

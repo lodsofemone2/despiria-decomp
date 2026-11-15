@@ -60,9 +60,7 @@ typedef struct BattleUnit {
     /* 0x06C */ s32 f_06C;                       /* (b) ld 3, st 4 */
     /* 0x070 */ s32 f_070;                       /* (b) ld 4, st 5 */
     /* 0x074 */ char name[17];                   /* (c) unit name (memcpy 18 bytes from MindDef, battle_030020); no asm access seen */
-    /* 0x085 */ s8 f_085;                        /* (b) st 9; sign? */
-    /* 0x086 */ s8 f_086;                        /* (b) st 6; sign? */
-    /* 0x087 */ s8 f_087;                        /* (b) ld 4, st 7 */
+    /* 0x085 */ s8 f_085[3];                     /* (c) flag bytes 0x85..0x87 (st 22, ld 4); one array member: battle_02dbd0's `f_085[2] |= 1` compiles value-first (or #imm,r0) only on an array member element */
     /* 0x088 */ s16 f_088;                       /* (b) ld 1, st 3 */
     /* 0x08A */ u8 unk_08A[6];                   /* (-) */
     /* 0x090 */ s16 guarding;                    /* (a) asm 2 */
