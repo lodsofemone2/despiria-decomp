@@ -766,9 +766,10 @@ char *sys_0660c8(char *p)
     p += *(int *)p + 4;
     return p;
 }
-/* NEAR 15 (2 in substance): the original starts the loop body with an empty pool-dump point
- * (`bra 0x8C066112; nop`), like open problem 2; tried `;`, `{}`, `if (1)`, do-while(0),
- * `continue` forms and `&&`. */
+/* NEAR 2: `goto top; top:` gives the original's `bra next` at the top of the loop body
+ * (same size, so the functions after it line up); left: `found` is loaded into r3, the
+ * original r2. Also tried for the register: while(0) {}, if (1) {} else {}, for (; 0;) {},
+ * `&&`, long found, !(found >= 0), a braced goto, `;`, `{}`, `if (1)`, do-while(0). */
 void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
 {
     NJS_TEXMEMLIST *t;
@@ -777,6 +778,8 @@ void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
 
     found = -1;
     for (i = 0; i < D_8C16B600; i++) {
+        goto top;
+    top:
         if (found < 0) {
             if (D_8C16B5FC[i].globalIndex == -1) {
                 found = i;
