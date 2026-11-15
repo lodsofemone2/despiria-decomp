@@ -12,6 +12,58 @@ Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, in
 
 extern BattleWork *g_battle_work;
 
+/* battle task work area (0x2C bytes), battle_start */
+typedef struct BattleTask {
+    f32   fade;                  /* 0x00 */
+    f32   fade_step;             /* 0x04 */
+    s32   f_08;                  /* 0x08 */
+    s32   f_0c;                  /* 0x0C */
+    s32   f_10[2];               /* 0x10 */
+    s32   f_18;                  /* 0x18 */
+    s32   f_1c;                  /* 0x1C */
+    s32   f_20[2];               /* 0x20 */
+    s32   f_28;                  /* 0x28 */
+} BattleTask;
+
+void *memcpy(void *, const void *, unsigned int);
+void *memset(void *, int, unsigned int);
+int rand(void);
+
+void battle_st_init(Task *task);
+void battle_destroy(Task *task);
+void movie_07257e(int a, int b);
+void tex_slot_free(int slot);
+void gfx_frame_setup(void);
+void tex_slot_upload(int slot, int w, int h);
+void sprite_anim_bind(void *a, void *b, int slot);
+void battle_03c452(void);
+void battle_045948(void);
+void battle_02e3b4(void);
+void battle_vars_reset(void);
+void battle_02d768(void);
+
+extern Task *battle_b_8C2EBCE4;
+/* two 4-byte records cleared by battle_start (B_8C2EBA38) */
+typedef struct BattleSlot4 {
+    s32   v;
+} BattleSlot4;
+extern BattleSlot4 B_8C2EBA38[2];
+extern s8 B_8C2EBA40[16];
+extern u8 D_8C078DE8[];
+extern u8 D_8C078DF0[];
+extern u8 D_8C08A780[];
+extern u8 battle_b_8C2EC6FC[48];
+extern Task *B_8C2EC744;
+extern u8 B_8C2EC72C[24];
+extern s16 B_8C2EC6F8;
+extern f32 battle_b_8C2EC76C;
+extern f32 B_8C2EC770;
+extern f32 B_8C2EC774;
+extern s32 B_8C2EDB5C;
+extern s32 B_8C2EDB60;
+extern u32 g_options;
+extern s32 B_8C2EC778;
+
 Task *battle_work_alloc(void)
 {
     Task *task;
@@ -23,10 +75,63 @@ Task *battle_work_alloc(void)
     g_battle_work = task->work;
     return task;
 }
-s32 battle_start(void) { return 0; } /* STUB 0x8C02C230 560 bytes */
-void battle_st_init(void * p0) { } /* STUB 0x8C02C460 92 bytes */
+Task *battle_start(void)
+{
+    Task *task;
+    BattleTask *w;
+    s32 i;
+
+    battle_b_8C2EBCE4 = task = task_create(3, 44, battle_st_init, battle_destroy, 9, 0, 3, 0);
+    if (task == 0) {
+        return 0;
+    }
+    w = task->work;
+    w->fade = 0.0f;
+    w->fade_step = 1.0f;
+    w->f_08 = 0;
+    w->f_0c = 0;
+    w->f_18 = 0;
+    w->f_1c = 0;
+    w->f_28 = 0;
+    for (i = 0; i < 2; i++) {
+        w->f_10[i] = 0;
+        w->f_20[i] = 0;
+    }
+    movie_07257e(0, 1);
+    for (i = 0; i < 2; i++) {
+        B_8C2EBA38[i].v = 0;
+    }
+    for (i = 0; i < 16; i++) {
+        B_8C2EBA40[i] = 0;
+    }
+    tex_slot_free(8);
+    gfx_frame_setup();
+    tex_slot_upload(8, 0x400, 0x200);
+    sprite_anim_bind(D_8C078DE8, D_8C078DF0, 8);
+    memcpy(battle_b_8C2EC6FC, D_8C08A780, 48);
+    battle_03c452();
+    battle_045948();
+    battle_02e3b4();
+    battle_vars_reset();
+    battle_02d768();
+    B_8C2EC744 = battle_work_alloc();
+    memset(B_8C2EC72C, 0, 24);
+    B_8C2EC6F8 = 0;
+    battle_b_8C2EC76C = 0.0f;
+    B_8C2EC770 = 0.02f;
+    B_8C2EC774 = 0.0f;
+    B_8C2EDB5C = 0;
+    if (g_options & 4) {
+        B_8C2EDB60 = 1;
+    } else {
+        B_8C2EDB60 = 0;
+    }
+    B_8C2EC778 = rand();
+    return task;
+}
+void battle_st_init(Task *task) { } /* STUB 0x8C02C460 92 bytes */
 void battle_st_fadeout(void * p0) { } /* STUB 0x8C02C4BC 122 bytes */
-void battle_destroy(void * p0) { } /* STUB 0x8C02C536 450 bytes */
+void battle_destroy(Task *task) { } /* STUB 0x8C02C536 450 bytes */
 void battle_st_setup(void * p0) { } /* STUB 0x8C02C6F8 224 bytes */
 void battle_st_load(void * p0) { } /* STUB 0x8C02C7D8 1404 bytes */
 void battle_st_intro(void * p0) { } /* STUB 0x8C02CD54 32 bytes */
