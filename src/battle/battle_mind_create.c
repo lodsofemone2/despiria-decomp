@@ -327,7 +327,7 @@ void njTextureFilterMode(u32 mode);
 void njSetConstantAttr(u32 and_attr, u32 or_attr);
 s16 battle_msg_slot_alloc(void);
 void battle_damage_popup_update(Task *t);
-s16 battle_effect_tex_cache(s32 effect);
+s16 battle_effect_tex_cache(s16 effect);
 int tex_slot_ready(int slot);
 u8 battle_03c0fe(s32 a, s16 b);
 s16 battle_03c15a(s16 a, s16 b);
@@ -4918,7 +4918,7 @@ s32 battle_build_target_list(BtlUnit *u, s16 kind, s16 side)
     }
     return 0;
 }
-s16 battle_effect_tex_cache(s32 p0) { return 0; } /* STUB 0x8C02B410 192 bytes */
+s16 battle_effect_tex_cache(s16 p0) { return 0; } /* STUB 0x8C02B410 192 bytes */
 void battle_gauge_anim_update(Task * p0) { } /* STUB 0x8C02B4D0 216 bytes */
 s32 battle_gauge_anim(void *p0, s16 p1, s16 p2, s16 p3, s16 p4) { return 0; } /* STUB 0x8C02B5A8 184 bytes */
 s16 battle_msg_slot_alloc(void) { return 0; } /* STUB 0x8C02B660 76 bytes */
