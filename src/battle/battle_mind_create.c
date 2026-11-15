@@ -317,7 +317,7 @@ void print_text_ex(char *s, s32 x, s32 y, s32 z, s32 a, s32 col);
 void battle_status_tick_a(BtlUnit *u);
 void battle_status_tick_b(BtlUnit *u);
 void model_set_motion(BtlModel *obj, s32 motion);
-void battle_execute_action(BtlUnit *u, s32 kind);
+void battle_execute_action(BtlUnit *u, s16 kind);
 s32 battle_msg_slot_any(void);
 void battle_status_panel_update(Task *t);
 void battle_draw_icon_row(BtlUnit *u, s32 tex, s32 i, s16 x, s16 y, s16 z);
@@ -4740,7 +4740,7 @@ void battle_status_update(BtlUnit *u, s16 phase)
         }
     }
 }
-void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
+void battle_execute_action(BtlUnit *p0, s16 p1) { } /* STUB 0x8C0281F2 10740 bytes */
 void battle_unit_set_dead(BtlUnit *p0) { } /* STUB 0x8C02ABE6 86 bytes */
 void battle_pick_targets(void) { } /* STUB 0x8C02AC3C 512 bytes */
 s16 battle_unit_targets_mask(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02AE3C 160 bytes */
