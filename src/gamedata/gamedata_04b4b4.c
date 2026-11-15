@@ -101,6 +101,7 @@ void util_074b42(GdBonus *b, short *eq);
 void util_074bf6(GdBonus *b);
 void util_073b74(int first, int n, GdSortEnt *list);
 int util_0741fc(int id);
+int util_0740d6(int id);
 /* story flags, game variables and item counts: g_story_flags (0x8C2EF084) */
 typedef struct GdFlags {
     unsigned char story[256];    /* 0x000 */
@@ -1028,9 +1029,89 @@ int gamedata_04cfc0(int id)
     }
     return 0;
 }
-void gamedata_04d010(void) { } /* STUB 0x8C04D010 250 bytes */
-void gamedata_04d10a(void) { } /* STUB 0x8C04D10A 54 bytes */
-void gamedata_04d140(void) { } /* STUB 0x8C04D140 126 bytes */
+int gamedata_04d010(int id)
+{
+    GameData *g;
+    int max;
+    int ret;
+
+    g = &B_8C2EDFB0;
+    ret = 1;
+    switch (util_0740d6(id)) {
+    case 10:
+        if (g->f1c == id) {
+            g->f1c = -1;
+            ret = 0;
+        } else {
+            g->f1c = id;
+        }
+        break;
+    case 11:
+        if (g->f1e == id) {
+            g->f1e = -1;
+            ret = 0;
+        } else {
+            g->f1e = id;
+        }
+        break;
+    case 12:
+        if (g->f20 == id) {
+            g->f20 = -1;
+            ret = 0;
+        } else {
+            g->f20 = id;
+        }
+        break;
+    case 13:
+        if (g->f22 == id) {
+            g->f22 = -1;
+            ret = 0;
+        } else {
+            g->f22 = id;
+        }
+        break;
+    }
+    max = gamedata_04d200();
+    if (g->f0e > max) {
+        g->f0e = max;
+    }
+    return ret;
+}
+void gamedata_04d10a(short *out)
+{
+    GameData *g;
+
+    g = &B_8C2EDFB0;
+    out[0] = g->f1c;
+    out[1] = g->f1e;
+    out[2] = g->f20;
+    out[3] = g->f22;
+}
+void gamedata_04d140(int id)
+{
+    GameData *g;
+    int max;
+
+    g = &B_8C2EDFB0;
+    switch (util_0740d6(id)) {
+    case 10:
+        g->f1c = id;
+        break;
+    case 11:
+        g->f1e = id;
+        break;
+    case 12:
+        g->f20 = id;
+        break;
+    case 13:
+        g->f22 = id;
+        break;
+    }
+    max = gamedata_04d200();
+    if (g->f0e > max) {
+        g->f0e = max;
+    }
+}
 void gamedata_04d1be(void) { } /* STUB 0x8C04D1BE 66 bytes */
 int gamedata_04d200(void) { return 0; } /* STUB 0x8C04D200 50 bytes */
 void gamedata_04d232(void) { } /* STUB 0x8C04D232 90 bytes */
