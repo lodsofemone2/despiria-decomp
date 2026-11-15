@@ -3750,7 +3750,42 @@ int battle_033e00(s16 a, s16 b)
     }
     return 0;
 }
-void battle_033ed0(void) { } /* STUB 0x8C033ED0 446 bytes */
+int battle_033ed0(s16 who, s16 side, s16 v)
+{
+    float f;
+    float t;
+
+    f = 0.0f;
+    if (side == 0) {
+        if (side != 1 && side != 2) {
+            if (!(g_battle_units[1].status & 1) && g_battle_units[1].f_0BA == 1) {
+                f += (float)(g_battle_units[1].def / 255) * 0.2f + 0.15f;
+            }
+            if (!(g_battle_units[2].status & 1) && g_battle_units[2].f_0BA == 1) {
+                f += (float)(g_battle_units[2].def / 255) * 0.2f + 0.15f;
+            }
+            if (g_battle_units[0].no_guard) {
+                f = 0.0f;
+            }
+        }
+    } else if (side == 3) {
+        if (side != 4 && side != 5) {
+            if (!(g_battle_units[4].status & 1) && g_battle_units[4].f_0BA == 1) {
+                f += (float)(g_battle_units[4].def / 255) * 0.2f + 0.15f;
+            }
+            if (!(g_battle_units[5].status & 1) && g_battle_units[5].f_0BA == 1) {
+                f += (float)(g_battle_units[5].def / 255) * 0.2f + 0.15f;
+            }
+            if (g_battle_units[3].no_guard) {
+                f = 0.0f;
+            }
+        }
+    } else {
+        f = 0.0f;
+    }
+    t = v * f;
+    return t;
+}
 float battle_03408e(s16 pct)
 {
     float f;
