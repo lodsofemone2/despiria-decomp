@@ -233,6 +233,7 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void draw_ascii_char1(int ch, int x, int y, int z, int color);
 int tex_slot_ready(int slot);
 char *util_0740ac(int id);
 void print_text_wrapped0(char *text, int x, int y, int flags, int color, int lines);
@@ -2199,8 +2200,64 @@ void menu_05c600(int item)
     }
     menu_059724(item);
 }
-void menu_05c970(void) { } /* STUB 0x8C05C970 168 bytes */
-void menu_05ca18(void) { } /* STUB 0x8C05CA18 340 bytes */
+void menu_05c970(int item)
+{
+    PlayerStatus *st;
+    int x;
+    int y;
+
+    st = &menu_b_8C2EDFB0;
+    menu_05861c(item, &x, &y);
+    x += 24;
+    y += 12;
+    print_text_c(D_8C08B480[14], x + 144, y, 0, -1);
+    y += 24;
+    print_text_wrapped0(util_0740ac(g_menu_work->items[g_menu_work->scroll[3]].id), x, y, 1, -1, 8);
+    menu_059724(item);
+}
+
+void menu_05ca18(int a, int x, int y, int oldv, int newv)
+{
+    char buf[16];
+    int color;
+    int w;
+    float z;
+    char ch;
+    int pct;
+
+    if (a >= 100) {
+        a -= 100;
+        pct = 1;
+    } else {
+        pct = 0;
+    }
+    color = -1;
+    w = 16;
+    z = -20.0f;
+    if (pct) {
+        sprintf(buf, "%3d%%", oldv);
+    } else {
+        sprintf(buf, "%3d", oldv);
+    }
+    draw_ascii_string(buf, x, y, z, color);
+    if (pct) {
+        sprintf(buf, "%3d%%", newv);
+    } else {
+        sprintf(buf, "%3d", newv);
+    }
+    if (oldv != newv) {
+        if (oldv < newv) {
+            ch = '{';
+            color = 0xFF6060FF;
+        } else {
+            ch = '}';
+            color = 0xFFFF6060;
+        }
+        draw_ascii_char1(ch, w * 4 + x, y, z, color);
+    }
+    draw_ascii_string(buf, w * 5 + x, y, z, color);
+}
+
 void menu_05cb6c(void) { } /* STUB 0x8C05CB6C 544 bytes */
 void menu_05cd8c(void) { } /* STUB 0x8C05CD8C 736 bytes */
 void menu_05d06c(void) { } /* STUB 0x8C05D06C 40 bytes */
