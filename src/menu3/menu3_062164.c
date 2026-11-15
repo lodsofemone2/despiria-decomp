@@ -3,10 +3,15 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
+/* link: menu3_062884 */
 
 #include "types.h"
 #include "globals.h"
 #include "task.h"
+
+typedef struct M3Uv {
+    float u0, v0, u1, v1;
+} M3Uv;
 
 /* M3Work: 0x40 bytes, task work of menu3_062164 (the map screen); pointer at 8C2EF540 */
 typedef struct M3Work {
@@ -14,10 +19,10 @@ typedef struct M3Work {
     int load;                    /* 0x04: tex_slot_load_afs handle */
     int f08;                     /* 0x08 */
     float zoom;                  /* 0x0C */
-    float uv[4];                 /* 0x10: shown u0, v0, u1, v1 */
-    float uv_to[4];              /* 0x20: target */
+    M3Uv uv;                     /* 0x10: shown */
+    M3Uv uv_to;                  /* 0x20: target */
     float t;                     /* 0x30 */
-    float f34;                   /* 0x34 */
+    float speed;                 /* 0x34: t per frame */
     Task *cursor;                /* 0x38 */
     float time;                  /* 0x3C */
 } M3Work;
@@ -41,6 +46,9 @@ extern M3Arrow D_8C08B914[];
 Task *sprite_create_c(int id, float x, float y, float z);
 typedef struct M3Pos { short x, y; } M3Pos;
 M3Pos *script_0674d0(void);
+void menu3_062884(Task *task);
+void draw_dialog_box(int a, int b);
+int se_play(short id);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -76,9 +84,9 @@ Task *menu3_062164(int *done)
     memset(B_8C2EF540, 0, sizeof(M3Work));
     B_8C2EF540->load = tex_slot_load_afs(7, D_8C07A010[script_067538()], 32);
     B_8C2EF540->cursor = task_create(4, 0, sprite_anim_loop_update, 0, 1, 19, 3, 0);
-    B_8C2EF540->uv[0] = B_8C2EF540->uv[1] = 0.0f;
-    B_8C2EF540->uv[2] = 1.0f;
-    B_8C2EF540->uv[3] = 0.75f;
+    B_8C2EF540->uv.u0 = B_8C2EF540->uv.v0 = 0.0f;
+    B_8C2EF540->uv.u1 = 1.0f;
+    B_8C2EF540->uv.v1 = 0.75f;
     return task;
 }
 
@@ -111,10 +119,10 @@ void menu3_0622b4(void)
     q.y0 = y;
     q.x1 = x + 512;
     q.y1 = y + 384;
-    q.u0 = (B_8C2EF540->uv_to[0] - B_8C2EF540->uv[0]) * B_8C2EF540->t + B_8C2EF540->uv[0];
-    q.v0 = (B_8C2EF540->uv_to[1] - B_8C2EF540->uv[1]) * B_8C2EF540->t + B_8C2EF540->uv[1];
-    q.u1 = (B_8C2EF540->uv_to[2] - B_8C2EF540->uv[2]) * B_8C2EF540->t + B_8C2EF540->uv[2];
-    q.v1 = (B_8C2EF540->uv_to[3] - B_8C2EF540->uv[3]) * B_8C2EF540->t + B_8C2EF540->uv[3];
+    q.u0 = (B_8C2EF540->uv_to.u0 - B_8C2EF540->uv.u0) * B_8C2EF540->t + B_8C2EF540->uv.u0;
+    q.v0 = (B_8C2EF540->uv_to.v0 - B_8C2EF540->uv.v0) * B_8C2EF540->t + B_8C2EF540->uv.v0;
+    q.u1 = (B_8C2EF540->uv_to.u1 - B_8C2EF540->uv.u1) * B_8C2EF540->t + B_8C2EF540->uv.u1;
+    q.v1 = (B_8C2EF540->uv_to.v1 - B_8C2EF540->uv.v1) * B_8C2EF540->t + B_8C2EF540->uv.v1;
     draw_sprite_uv_c(&q, 32, -50.0f, -1);
     if (f == 2.0f) {
         M3Arrow *d;
@@ -122,19 +130,19 @@ void menu3_0622b4(void)
 
         z = -30.0f;
         d = D_8C08B914;
-        if (B_8C2EF540->uv_to[0] < 0.5f) {
+        if (B_8C2EF540->uv_to.u0 < 0.5f) {
             ((SpriteObj *)sprite_create_c(d->id, d->x, d->y, z)->obj)->flags |= d->flags;
         }
         d++;
-        if (B_8C2EF540->uv_to[1] > 0.0f) {
+        if (B_8C2EF540->uv_to.v0 > 0.0f) {
             ((SpriteObj *)sprite_create_c(d->id, d->x, d->y, z)->obj)->flags |= d->flags;
         }
         d++;
-        if (B_8C2EF540->uv_to[0] > 0.0f) {
+        if (B_8C2EF540->uv_to.u0 > 0.0f) {
             ((SpriteObj *)sprite_create_c(d->id, d->x, d->y, z)->obj)->flags |= d->flags;
         }
         d++;
-        if (B_8C2EF540->uv_to[1] < 0.375f) {
+        if (B_8C2EF540->uv_to.v0 < 0.375f) {
             ((SpriteObj *)sprite_create_c(d->id, d->x, d->y, z)->obj)->flags |= d->flags;
         }
     }
@@ -238,7 +246,120 @@ void menu3_062884(Task *task)
     }
     menu3_062740();
 }
-void menu3_0628dc(Task *p0) { } /* STUB 0x8C0628DC 1052 bytes */
+/* NEAR 63: open problem 1 (game_frame variant): in the `else if (g_pad->pressed & 2)` branch the
+ * ROM reloads &g_pad from a new pool word and B_8C2EF540 into r0 after `task->update = ...`; ours
+ * keeps both tracked (r3/r2). Tried: else { if }. Everything before matches. */
+void menu3_0628dc(Task *task)
+{
+    int box;
+
+    if (file_load_done(B_8C2EF540->load) == 1) {
+        /* empty then-branch (code removed?): the ROM has bf return; bra body */
+    } else {
+        return;
+    }
+    menu3_0622b4();
+    if (B_8C2EF540->speed == 0.0f) {
+        if (B_8C2EF540->zoom == 2.0f) {
+            box = 17;
+        } else {
+            box = 16;
+        }
+        draw_dialog_box(box, 0);
+        if (B_8C2EF540->zoom == 2.0f) {
+            float step;
+            float lim;
+
+            step = 0.01f;
+            lim = 0.5f;
+            if (g_pad->held & 0x10000) {
+                step *= 2.0f;
+            }
+            if (g_pad->held & 0x40) {
+                B_8C2EF540->uv_to.u0 -= step;
+            }
+            if (g_pad->held & 0x80) {
+                B_8C2EF540->uv_to.u0 += step;
+            }
+            if (g_pad->held & 0x10) {
+                B_8C2EF540->uv_to.v0 -= step;
+            }
+            if (g_pad->held & 0x20) {
+                B_8C2EF540->uv_to.v0 += step;
+            }
+            if (B_8C2EF540->uv_to.u0 < 0.0f) {
+                B_8C2EF540->uv_to.u0 = 0.0f;
+            }
+            if (B_8C2EF540->uv_to.u0 > lim) {
+                B_8C2EF540->uv_to.u0 = lim;
+            }
+            if (B_8C2EF540->uv_to.v0 < 0.0f) {
+                B_8C2EF540->uv_to.v0 = 0.0f;
+            }
+            lim = 0.375f;
+            if (B_8C2EF540->uv_to.v0 > lim) {
+                B_8C2EF540->uv_to.v0 = lim;
+            }
+            B_8C2EF540->uv_to.u1 = B_8C2EF540->uv_to.u0 + 0.5f;
+            B_8C2EF540->uv_to.v1 = B_8C2EF540->uv_to.v0 + 0.375f;
+        }
+        if (g_pad->pressed & 4) {
+            se_play(0x81);
+            if (B_8C2EF540->zoom == 1.0f) {
+                M3Pos pos;
+                float lim;
+
+                B_8C2EF540->speed = 0.125f;
+                pos = *script_0674d0();
+                pos.x -= 64.0f;
+                pos.y -= 48.0f;
+                if (pos.x < 0) {
+                    pos.x = 0;
+                }
+                if (pos.y < 0) {
+                    pos.y = 0;
+                }
+                if (pos.x + 128.0f > 256.0f) {
+                    pos.x = 128;
+                }
+                if (pos.y + 96.0f > 192.0f) {
+                    pos.y = 96;
+                }
+                B_8C2EF540->zoom = 2.0f;
+                B_8C2EF540->uv_to.u0 = pos.x / 256.0f;
+                B_8C2EF540->uv_to.v0 = pos.y / 256.0f;
+                lim = 0.375f;
+                if (B_8C2EF540->uv_to.v0 > lim) {
+                    B_8C2EF540->uv_to.v0 = lim;
+                }
+                B_8C2EF540->uv_to.u1 = B_8C2EF540->uv_to.u0 + 0.5f;
+                B_8C2EF540->uv_to.v1 = B_8C2EF540->uv_to.v0 + 0.375f;
+            } else {
+                B_8C2EF540->speed = -0.125f;
+            }
+        } else if (g_pad->pressed & 2) {
+            if (B_8C2EF540->zoom == 1.0f) {
+                task->update = menu3_062884;
+                ((SpriteObj *)B_8C2EF540->cursor->obj)->show = 0;
+                se_play(0x82);
+            } else {
+                B_8C2EF540->speed = -0.125f;
+                B_8C2EF540->zoom = 1.0f;
+                se_play(0x81);
+            }
+        }
+    } else if (B_8C2EF540->speed) {
+        B_8C2EF540->t += B_8C2EF540->speed;
+        if (B_8C2EF540->t > 1.0f) {
+            B_8C2EF540->t = 1.0f;
+            B_8C2EF540->speed = 0.0f;
+        } else if (B_8C2EF540->t < 0.0f) {
+            B_8C2EF540->t = 0.0f;
+            B_8C2EF540->speed = 0.0f;
+        }
+    }
+    B_8C2EF540->zoom = B_8C2EF540->t * 1.0f + 1.0f;
+}
 s32 ** levelup_create(s32 * p0) { return 0; } /* STUB 0x8C062CF8 232 bytes */
 void menu3_062de0(void) { } /* STUB 0x8C062DE0 48 bytes */
 void menu3_062e10(void) { } /* STUB 0x8C062E10 200 bytes */
