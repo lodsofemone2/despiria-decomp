@@ -2248,8 +2248,424 @@ void battle_034acc(void) { } /* STUB 0x8C034ACC 1292 bytes */
 void battle_034fd8(void) { } /* STUB 0x8C034FD8 2488 bytes */
 void battle_035990(void) { } /* STUB 0x8C035990 152 bytes */
 void battle_035a28(void) { } /* STUB 0x8C035A28 1584 bytes */
-void battle_036058(void) { } /* STUB 0x8C036058 4956 bytes */
-void battle_0373b4(void) { } /* STUB 0x8C0373B4 910 bytes */
+/* part 3 declarations */
+/* ability definition record (abidata) */
+typedef struct AbilDef {
+    u8    unk_00[20];
+    s16   category;              /* 0x14: 0 damage, 1 heal, 2 status */
+    s16   kind;                  /* 0x16 */
+    u8    unk_18[36];
+    s16   f_3C;                  /* 0x3C: hit delay class */
+    s16   mp_cost;               /* 0x3E */
+    s16   hit;                   /* 0x40: hit % */
+    s16   f_42;
+    s16   d_atk;                 /* 0x44: stat change amounts */
+    s16   d_def;
+    s16   d_spd;
+    s16   d_4A;
+    s16   d_4C;
+} AbilDef;
+
+extern BattleUnit *battle_b_8C2EC790[];        /* targets of the action, NULL-terminated */
+s16 battle_033e00(s16 a, s16 b);
+s16 battle_034490(BattleUnit *caster, BattleUnit *t, AbilDef *ab);
+s16 battle_034696(BattleUnit *caster, AbilDef *ab);
+void battle_03c3f4(int a);
+s16 battle_03bf4e(s16 a);
+void battle_03bbd0(BattleUnit *t, s16 category, s16 kind);
+void battle_0373b4(BattleUnit *t, BattleUnit *caster, AbilDef *ab);
+s32 battle_rand_percent(s32 lo, s32 hi);
+void battle_gauge_anim(f32 *g, s16 v, s16 max, int a, int b);
+
+/* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
+void battle_036058(BattleUnit *caster, AbilDef *ab)
+{
+    s32 i;
+    s32 roll;
+    s32 chance;
+    s32 chance2;
+    s32 unused60;
+    s32 thr;
+    s32 rnd;
+    s32 powered;
+    s16 hit;
+    s16 hit2;
+    s32 unused40;
+    s16 *atk;
+    s32 unused24[3];
+    s32 j;
+    s32 n;
+    s32 k;
+    s16 models[3];
+    void *work;
+
+    powered = 0;
+    for (i = 0; battle_b_8C2EC790[i] != 0; i++) {
+        battle_b_8C2EC790[i]->hit_se = 37;
+        roll = battle_rand_percent(0, 100);
+        switch (ab->category) {
+        case 0:
+            hit = battle_033e00(caster->spd, battle_b_8C2EC790[i]->spd);
+            if (hit) {
+                battle_b_8C2EC790[i]->pending_hit = -1;
+                battle_b_8C2EC790[i]->hit_damage = battle_034490(caster, battle_b_8C2EC790[i], ab);
+            } else {
+                battle_b_8C2EC790[i]->pending_hit = -1;
+                battle_b_8C2EC790[i]->hit_damage = -1;
+            }
+            if (battle_b_8C2EC790[i]->hit_damage > 0 && caster->element == 14 && !powered
+                && battle_b_8C2EC790[i]->hp - battle_b_8C2EC790[i]->hit_damage > 0) {
+                if (battle_b_8C2EC790[i]->index == 0) {
+                    atk = &battle_b_8C2EC790[i]->f_012;
+                } else {
+                    atk = &battle_b_8C2EC790[i]->atk;
+                }
+                if (*atk > 0) {
+                    thr = caster->rank * 100 / 65;
+                    rnd = battle_rand_percent(0, 100);
+                    if (rnd < thr) {
+                        battle_b_8C2EC790[i]->power_down = 10000;
+                        battle_03c3f4(1);
+                        powered = 1;
+                    }
+                }
+            }
+            break;
+        case 1:
+            if (ab->kind == 10) {
+                battle_b_8C2EC790[i]->pending_kind = 1;
+                if (battle_b_8C2EC790[i]->hp > 0) {
+                    battle_b_8C2EC790[i]->heal_amount = battle_034696(caster, ab);
+                } else {
+                    battle_b_8C2EC790[i]->heal_amount = 0;
+                }
+                caster->f_0E4++;
+            } else if (ab->kind == 12) {
+                battle_b_8C2EC790[i]->pending_kind = 3;
+                if (battle_b_8C2EC790[i]->hp > 0) {
+                    battle_b_8C2EC790[i]->heal_amount = 1;
+                } else {
+                    battle_b_8C2EC790[i]->heal_amount = 0;
+                }
+            } else if (ab->kind == 15) {
+                battle_b_8C2EC790[i]->pending_kind = 16;
+                if (battle_b_8C2EC790[i]->hp > 0) {
+                    battle_b_8C2EC790[i]->heal_amount = 1;
+                } else {
+                    battle_b_8C2EC790[i]->heal_amount = 0;
+                }
+            } else if (ab->kind == 14) {
+                battle_b_8C2EC790[i]->pending_kind = 7;
+                if (battle_b_8C2EC790[i]->hp > 0) {
+                    battle_b_8C2EC790[i]->heal_amount = 0;
+                } else {
+                    battle_b_8C2EC790[i]->heal_amount = 1;
+                }
+            }
+            break;
+        case 2:
+            if (ab->kind == 13) {
+                battle_b_8C2EC790[i]->pending_kind = 10;
+                if (battle_b_8C2EC790[i]->hp > 0) {
+                    battle_b_8C2EC790[i]->heal_amount = 1;
+                } else {
+                    battle_b_8C2EC790[i]->heal_amount = 0;
+                }
+            } else {
+            chance = ab->d_4C - battle_b_8C2EC790[i]->stat_resist;
+            chance2 = ab->d_4A - battle_b_8C2EC790[i]->f_104;
+            if (chance <= 0) {
+                chance = 100;
+            }
+            if (ab->kind == 52) {
+                work = battle_b_8C2EBCE4->work;
+                if (battle_b_8C2EC790[i]->index != 0 && battle_b_8C2EC790[i]->index != 3) {
+                    roll = 100;
+                }
+                if (roll < ab->hit) {
+                    memset(models, -1, 6);
+                    n = 0;
+                    if (battle_b_8C2EC790[i]->index == 3) {
+                        if (!(g_battle_units[4].status & 1) && battle_b_8C2EC790[i]->mind_model[0] != -1) {
+                            models[n++] = battle_b_8C2EC790[i]->mind_model[0];
+                        }
+                        if (!(g_battle_units[5].status & 1) && battle_b_8C2EC790[i]->mind_model[1] != -1) {
+                            models[n++] = battle_b_8C2EC790[i]->mind_model[1];
+                        }
+                    } else {
+                        if (!(g_battle_units[1].status & 1) && battle_b_8C2EC790[i]->mind_model[0] != -1) {
+                            models[n++] = battle_b_8C2EC790[i]->mind_model[0];
+                        }
+                        if (!(g_battle_units[2].status & 1) && battle_b_8C2EC790[i]->mind_model[1] != -1) {
+                            models[n++] = battle_b_8C2EC790[i]->mind_model[1];
+                        }
+                    }
+                    if (models[0] != -1) {
+                        k = battle_rand_percent(0, n);
+                        for (j = 0; j < 2; j++) {
+                            if (battle_b_8C2EC790[i]->mind_model[j] == models[k]) {
+                                battle_b_8C2EC790[i]->swap_mind = j;
+                                break;
+                            }
+                        }
+                        if (battle_b_8C2EC790[i]->swap_mind != 0 && battle_b_8C2EC790[i]->swap_mind != 1) {
+                            break;
+                        }
+                        for (j = 0; j < 6; j++) {
+                            if (battle_b_8C2EC790[i]->roster_model[j] == -1) {
+                                battle_b_8C2EC790[i]->swap_slot = j;
+                                break;
+                            }
+                        }
+                        if (battle_b_8C2EC790[i]->index == 3) {
+                            battle_b_8C2EC790[i]->swap_mind += 4;
+                        } else {
+                            battle_b_8C2EC790[i]->swap_mind += 1;
+                        }
+                        battle_b_8C2EC790[i]->f_070 = battle_b_8C2EC790[i]->state;
+                        battle_b_8C2EC790[i]->f_06C = battle_b_8C2EC790[i]->phase;
+                        battle_b_8C2EC790[i]->state = 19;
+                        battle_b_8C2EC790[i]->heal_amount = 1;
+                    } else {
+                        battle_b_8C2EC790[i]->pending_hit = -1;
+                        battle_b_8C2EC790[i]->hit_damage = battle_034490(caster, battle_b_8C2EC790[i], ab);
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->heal_amount = 0;
+                    battle_b_8C2EC790[i]->pending_kind = 17;
+                    battle_b_8C2EC790[i]->f_070 = battle_b_8C2EC790[i]->state;
+                    battle_b_8C2EC790[i]->f_06C = battle_b_8C2EC790[i]->phase;
+                    battle_b_8C2EC790[i]->state = 19;
+                }
+            } else if (ab->kind == 35) {
+                battle_b_8C2EC790[i]->pending_kind = 12;
+                if (roll < ab->hit) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_atk = ab->d_atk;
+                        battle_b_8C2EC790[i]->delta_def = ab->d_def;
+                        battle_b_8C2EC790[i]->delta_spd = ab->d_spd;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_atk = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_atk = 0;
+                }
+            } else if (ab->kind == 30) {
+                battle_b_8C2EC790[i]->pending_kind = 4;
+                if (roll < ab->hit) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_atk = ab->d_atk;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_atk = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_atk = 0;
+                }
+            } else if (ab->kind == 31) {
+                battle_b_8C2EC790[i]->pending_kind = 5;
+                if (roll < ab->hit) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_def = ab->d_def;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_def = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_def = 0;
+                }
+            } else if (ab->kind == 32) {
+                battle_b_8C2EC790[i]->pending_kind = 6;
+                if (roll < ab->hit) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_spd = ab->d_spd;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_spd = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_spd = 0;
+                }
+            } else if (ab->kind == 33) {
+                battle_b_8C2EC790[i]->pending_kind = 8;
+                if (roll < ab->hit) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_052 = ab->d_4A;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_052 = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_052 = 0;
+                }
+            } else if (ab->kind == 34) {
+                battle_b_8C2EC790[i]->pending_kind = 9;
+                if (roll < ab->hit) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_054 = ab->d_4C;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_054 = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_054 = 0;
+                }
+            } else if (ab->kind == 45) {
+                battle_b_8C2EC790[i]->pending_kind = 12;
+                if (roll < chance) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_atk = ab->d_atk;
+                        battle_b_8C2EC790[i]->delta_def = ab->d_def;
+                        battle_b_8C2EC790[i]->delta_spd = ab->d_spd;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_atk = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_atk = 0;
+                }
+            } else if (ab->kind == 40) {
+                battle_b_8C2EC790[i]->pending_kind = 4;
+                if (roll < chance) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_atk = ab->d_atk;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_atk = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_atk = 0;
+                }
+            } else if (ab->kind == 41) {
+                battle_b_8C2EC790[i]->pending_kind = 5;
+                if (roll < chance) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_def = ab->d_def;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_def = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_def = 0;
+                }
+            } else if (ab->kind == 42) {
+                battle_b_8C2EC790[i]->pending_kind = 6;
+                if (roll < chance) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_spd = ab->d_spd;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_spd = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_spd = 0;
+                }
+            } else if (ab->kind == 43) {
+                battle_b_8C2EC790[i]->pending_kind = 8;
+                if (roll < chance) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_052 = ab->d_4A;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_052 = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_052 = 0;
+                }
+            } else if (ab->kind == 44) {
+                battle_b_8C2EC790[i]->pending_kind = 9;
+                if (roll < chance) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->delta_054 = ab->d_4C;
+                    } else {
+                        battle_b_8C2EC790[i]->delta_054 = 0;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->delta_054 = 0;
+                }
+            } else if (ab->kind == 24) {
+                if (roll < ab->hit) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->pending_hit = -1;
+                        if (battle_b_8C2EC790[i]->index != 0 && battle_b_8C2EC790[i]->index != 3) {
+                            battle_b_8C2EC790[i]->hit_damage = battle_b_8C2EC790[i]->hp - 1;
+                        } else {
+                            battle_b_8C2EC790[i]->hit_damage = 1;
+                        }
+                        battle_b_8C2EC790[i]->f_18C = 1;
+                    } else {
+                        battle_b_8C2EC790[i]->pending_hit = -1;
+                        battle_b_8C2EC790[i]->hit_damage = -1;
+                    }
+                } else if (battle_b_8C2EC790[i]->index != 0 && battle_b_8C2EC790[i]->index != 3) {
+                    battle_b_8C2EC790[i]->pending_hit = -1;
+                    battle_b_8C2EC790[i]->hit_damage = -1;
+                } else {
+                    battle_b_8C2EC790[i]->pending_hit = -1;
+                    battle_b_8C2EC790[i]->hit_damage = 1;
+                }
+            } else if (ab->kind == 50) {
+                if (caster->f_162) {
+                    roll = 100;
+                }
+                if (roll < ab->hit) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->pending_hit = -1;
+                        battle_b_8C2EC790[i]->hit_damage = battle_034490(caster, battle_b_8C2EC790[i], ab);
+                        caster->pending_kind = 1;
+                        if (battle_b_8C2EC790[i]->guarding) {
+                            if (battle_b_8C2EC790[i]->index != 0 && battle_b_8C2EC790[i]->index != 3) {
+                                caster->heal_amount = battle_b_8C2EC790[i]->hit_damage / 2;
+                            } else {
+                                caster->heal_amount = battle_b_8C2EC790[i]->hit_damage * 70 / 100;
+                            }
+                            if (caster->heal_amount > battle_b_8C2EC790[i]->hp) {
+                                caster->heal_amount = battle_b_8C2EC790[i]->hp;
+                            }
+                            if (caster->heal_amount < 1) {
+                                caster->heal_amount = 1;
+                            }
+                        } else {
+                            caster->heal_amount = battle_b_8C2EC790[i]->hit_damage;
+                            if (caster->heal_amount > battle_b_8C2EC790[i]->hp) {
+                                caster->heal_amount = battle_b_8C2EC790[i]->hp;
+                            }
+                        }
+                    } else {
+                        caster->pending_kind = 1;
+                        caster->heal_amount = 0;
+                    }
+                    caster->hit_delay = battle_03bf4e(ab->f_3C);
+                } else {
+                    battle_b_8C2EC790[i]->pending_hit = -1;
+                    battle_b_8C2EC790[i]->hit_damage = -1;
+                }
+            } else if (ab->kind == 51) {
+                if (caster->f_162) {
+                    roll = 100;
+                }
+                if (battle_b_8C2EC790[i]->index != 3 && battle_b_8C2EC790[i]->index != 0) {
+                    roll = 100;
+                }
+                if (roll < ab->hit) {
+                    if (battle_b_8C2EC790[i]->hp > 0) {
+                        battle_b_8C2EC790[i]->pending_hit = -1;
+                        battle_b_8C2EC790[i]->hit_damage = battle_034490(caster, battle_b_8C2EC790[i], ab);
+                        battle_b_8C2EC790[i]->f_09C |= 0x100;
+                    } else {
+                        battle_b_8C2EC790[i]->pending_hit = -1;
+                        battle_b_8C2EC790[i]->hit_damage = -1;
+                    }
+                } else {
+                    battle_b_8C2EC790[i]->pending_hit = -1;
+                    battle_b_8C2EC790[i]->hit_damage = -1;
+                }
+            } else {
+                battle_0373b4(battle_b_8C2EC790[i], caster, ab);
+            }
+            }
+            break;
+        }
+        battle_b_8C2EC790[i]->hit_delay = battle_03bf4e(ab->f_3C);
+        battle_03bbd0(battle_b_8C2EC790[i], ab->category, ab->kind);
+    }
+    caster->mp -= ab->mp_cost;
+    if (caster->mp < 0) {
+        caster->mp = 0;
+    }
+    battle_gauge_anim(&caster->f_0FC, ab->mp_cost, caster->mp_max, 0, 88);
+}
+void battle_0373b4(BattleUnit *t, BattleUnit *caster, AbilDef *ab) { } /* STUB 0x8C0373B4 910 bytes */
 void battle_037742(void) { } /* STUB 0x8C037742 394 bytes */
 void battle_status_effects_update(BattleUnit *u) { } /* STUB 0x8C0378CC 3804 bytes */
 void battle_0387a8(void) { } /* STUB 0x8C0387A8 140 bytes */
@@ -2280,11 +2696,11 @@ void battle_03b7f8(void) { } /* STUB 0x8C03B7F8 324 bytes */
 void battle_03b93c(void) { } /* STUB 0x8C03B93C 356 bytes */
 void battle_03baa0(void) { } /* STUB 0x8C03BAA0 116 bytes */
 void battle_03bb14(s16 x, s16 y, s16 who) { } /* STUB 0x8C03BB14 188 bytes */
-void battle_03bbd0(void) { } /* STUB 0x8C03BBD0 776 bytes */
+void battle_03bbd0(BattleUnit *t, s16 category, s16 kind) { } /* STUB 0x8C03BBD0 776 bytes */
 void battle_03bed8(void) { } /* STUB 0x8C03BED8 40 bytes */
 void battle_03bf00(void) { } /* STUB 0x8C03BF00 36 bytes */
 void battle_03bf24(void) { } /* STUB 0x8C03BF24 42 bytes */
-void battle_03bf4e(void) { } /* STUB 0x8C03BF4E 42 bytes */
+s16 battle_03bf4e(s16 a) { return 0; } /* STUB 0x8C03BF4E 42 bytes */
 void battle_03bf78(void) { } /* STUB 0x8C03BF78 148 bytes */
 void battle_03c00c(void) { } /* STUB 0x8C03C00C 242 bytes */
 void battle_03c0fe(void) { } /* STUB 0x8C03C0FE 92 bytes */
@@ -2297,5 +2713,5 @@ void battle_03c302(void) { } /* STUB 0x8C03C302 90 bytes */
 void battle_03c35c(void) { } /* STUB 0x8C03C35C 20 bytes */
 void battle_03c370(void) { } /* STUB 0x8C03C370 50 bytes */
 void battle_03c3a2(void) { } /* STUB 0x8C03C3A2 82 bytes */
-void battle_03c3f4(void) { } /* STUB 0x8C03C3F4 94 bytes */
+void battle_03c3f4(int a) { } /* STUB 0x8C03C3F4 94 bytes */
 void battle_03c452(void) { } /* STUB 0x8C03C452 46 bytes */
