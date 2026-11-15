@@ -3,8 +3,32 @@
  * Workflow: docs/WORKFLOW.md. */
 
 #include "types.h"
-#include "file.h"
 #include <string.h>
+
+/* file request ring entry (include/file.h FileRequest, with the field types this file needs) */
+typedef struct FileRequest {
+    void *gdfs;                 /* 0x00 */
+    int adxf;                   /* 0x04: ADXF handle */
+    int state;                  /* 0x08: 1 queued, 2 reading, 3 done, 4 post-process, 6 unpack */
+    int afs;                    /* 0x0C */
+    char name[32];              /* 0x10 */
+    int entry;                  /* 0x30 */
+    void *buffer;               /* 0x34 */
+    void *dest;                 /* 0x38 */
+    void *data;                 /* 0x3C */
+    int size;                   /* 0x40 */
+    int size_aligned;           /* 0x44 */
+    int sectors;                /* 0x48 */
+    int param;                  /* 0x4C: post-process kind */
+    int f_050;                  /* 0x50 */
+    int f_054;                  /* 0x54 */
+    int unk_058;                /* 0x58 */
+    int timer;                  /* 0x5C: frames spent reading */
+    int is_afs;                 /* 0x60 */
+    int packed;                 /* 0x64 */
+    int f_068;                  /* 0x68 */
+    int retries;                /* 0x6C */
+} FileRequest;
 
 typedef struct AfsPartition {
     int ptid;
@@ -15,15 +39,35 @@ typedef struct AfsPartition {
 
 extern AfsPartition D_8C07A208[];
 extern int g_file_ring_head;
-extern int B_8C2EF624;
+extern volatile int B_8C2EF624;
 extern FileRequest g_file_ring[32];
 
 void ADXF_LoadPartition(int ptid, char *fname, void *dir, void *ptinfo);
 void *gdFsGetWorkHn(void);
 int gdFsStopRd(void *gdfs);
 void gdFsClose(void *gdfs);
-void lib_8c0c6ab8(void *p);
+void lib_8c0c6ab8(int adxf);
 void file_065fb0(void);
+void file_065f88(int afs);
+int lib_8c0c692e(char *name, int mode);
+int lib_8c0c6a0c(int afs, int entry);
+void error_report(int code, char *name);
+int ADXF_GetFsizeByte(int adxf);
+int ADXF_GetFsizeSct(int adxf);
+int ADXF_GetStat(int adxf);
+int ADXF_ReadNw32(int adxf, int nsct, void *buf);
+void *sys_malloc(int size);
+void sys_free(void *p);
+void util_073e6c(void *src, int size, void *dst, int work);
+void njMemCopy32(void *dst, void *src, int n);
+void tex_upload_from_file(void *buf, int type, int a, int b);
+void model_bind_textures(FileRequest *r);
+void model_bind_textures2(FileRequest *r);
+int pos_parse(void);
+
+extern char B_8C2F0520[];
+extern char B_8C360520[];
+extern void *B_8C71F4B0;
 
 /* from src/pad/pad_065726.c */
 extern int B_8C555CFC;
@@ -99,15 +143,131 @@ void pad_0652c0(void)
     }
     r = g_file_ring;
     for (i = 0; i < 32; i++) {
-        if (r->f_004) {
-            lib_8c0c6ab8((void *)r->f_004);
-            r->f_004 = 0;
+        if (r->adxf) {
+            lib_8c0c6ab8(r->adxf);
+            r->adxf = 0;
         }
         r++;
     }
 }
 
-void file_load_service(void) { } /* STUB 0x8C065330 1014 bytes */
+/* NEAR 48: instructions identical; the literal pools differ. The original never dumps a pool
+ * after the error `return` of the AFS branch (0x8C065448) and instead dumps one mid-block after
+ * error_report(2, ...) (bra 0x8C0654D4) and at the case 2 label; ours dumps after that return,
+ * which shifts every pool load up to case 2. */
+void file_load_service(void)
+{
+    FileRequest *r;
+    unsigned int i;
+    int unused1;
+    int unused2;
+    int stat;
+
+    for (i = 0; i < 32; i++) {
+        r = &g_file_ring[B_8C2EF624];
+        switch (r->state) {
+        case 1:
+            if (r->is_afs == 0) {
+                file_065f88(r->afs);
+                if ((r->adxf = lib_8c0c692e(r->name, 0)) == 0) {
+                    error_report(1, r->name);
+                    return;
+                }
+                if (r->size == 0) {
+                    r->size = ADXF_GetFsizeByte(r->adxf);
+                }
+                r->sectors = ADXF_GetFsizeSct(r->adxf);
+                r->size_aligned = r->sectors << 11;
+            } else {
+                file_065f88(0);
+                if ((r->adxf = lib_8c0c6a0c(r->afs, r->entry)) == 0) {
+                    error_report(1, r->name);
+                    return;
+                }
+                if (r->size == 0) {
+                    r->size = ADXF_GetFsizeByte(r->adxf);
+                }
+                r->sectors = ADXF_GetFsizeSct(r->adxf);
+                r->size_aligned = r->sectors << 11;
+            }
+            if ((r->buffer = r->dest) == 0) {
+                if ((r->buffer = sys_malloc(r->size_aligned + 32)) == 0) {
+                    error_report(2, r->name);
+                    lib_8c0c6ab8(r->adxf);
+                    r->adxf = 0;
+                    r->state = 1;
+                    return;
+                }
+            }
+            r->data = r->buffer;
+            if (r->packed) {
+                r->buffer = B_8C2F0520;
+            }
+            ADXF_ReadNw32(r->adxf, r->sectors, r->buffer);
+            r->state = 2;
+            r->timer = 0;
+            return;
+        case 2:
+            stat = ADXF_GetStat(r->adxf);
+            r->timer++;
+            if (r->timer >= 240 || stat == 4) {
+                lib_8c0c6ab8(r->adxf);
+                r->adxf = 0;
+                if (r->dest == 0) {
+                    sys_free(r->data);
+                }
+                r->retries++;
+                r->state = 1;
+                return;
+            }
+            if (stat != 3) {
+                return;
+            }
+            lib_8c0c6ab8(r->adxf);
+            r->adxf = 0;
+            if (r->packed) {
+                util_073e6c(r->buffer, r->size, r->data, 0x16800);
+                r->buffer = r->data;
+                r->state = 6;
+                return;
+            }
+            *(char *)((int)r->buffer + r->size) = 0;
+        case 4:
+            switch (r->param) {
+            case 0:
+                r->state = 3;
+                break;
+            case 1:
+            case 4:
+            case 5:
+                if (r->f_068 == 1) {
+                    njMemCopy32(B_8C360520, B_8C71F4B0, 0x1020);
+                }
+                tex_upload_from_file(B_8C71F4B0, r->param, r->f_050, r->f_054);
+                r->state = 3;
+                break;
+            case 2:
+                model_bind_textures(r);
+                r->state = 3;
+                break;
+            case 3:
+                model_bind_textures2(r);
+                r->state = 3;
+                break;
+            }
+            break;
+        case 6:
+            if (pos_parse() == 1) {
+                r->state = 4;
+            }
+            return;
+        }
+        B_8C2EF624++;
+        if (B_8C2EF624 == 32) {
+            B_8C2EF624 = 0;
+        }
+    }
+}
 void pad_065726(int port, int code)
 {
     if (code == -23 || code == -33) {
@@ -136,7 +296,7 @@ s32 file_load_done(u32 p0) { return 0; } /* STUB 0x8C065D08 84 bytes */
 void file_065d5c(void) { } /* STUB 0x8C065D5C 80 bytes */
 void file_065dac(void) { } /* STUB 0x8C065DAC 134 bytes */
 void func_8c065e32(void) { } /* STUB 0x8C065E32 342 bytes */
-void file_065f88(void) { } /* STUB 0x8C065F88 40 bytes */
+void file_065f88(int afs) { } /* STUB 0x8C065F88 40 bytes */
 void file_065f9e(void) { } /* STUB 0x8C065F9E 18 bytes */
 void file_065fb0(void) { } /* STUB 0x8C065FB0 28 bytes */
 void func_8c065fcc(void) { } /* STUB 0x8C065FCC 52 bytes */
@@ -144,7 +304,7 @@ void sys_066000(void) { } /* STUB 0x8C066000 8 bytes */
 void sys_066008(void) { } /* STUB 0x8C066008 192 bytes */
 void sys_0660c8(void) { } /* STUB 0x8C0660C8 192 bytes */
 void sys_0660fa(void) { } /* STUB 0x8C0660FA 142 bytes */
-void tex_upload_from_file(s32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C066188 508 bytes */
+void tex_upload_from_file(void *buf, int type, int a, int b) { } /* STUB 0x8C066188 508 bytes */
 s32 afs_find_by_name(s32 p0) { return 0; } /* STUB 0x8C066384 246 bytes */
 void sys_06647a(void) { } /* STUB 0x8C06647A 26 bytes */
 void sys_066494(void) { } /* STUB 0x8C066494 32 bytes */
