@@ -18,8 +18,7 @@ typedef struct ShopItem {
 typedef struct ShopState {
     ShopItem list[280];      /* 0x000 */
     int f8c0[6];             /* 0x8C0 */
-    int count;               /* 0x8D8 */
-    int sel;                 /* 0x8DC */
+    int pos[2];              /* 0x8D8: [1] = selected list row */
     u8 pad8e0[0x14];
     int f8f4;                /* 0x8F4 */
     u8 pad8f8[0x10];
@@ -158,6 +157,12 @@ void gd_item_add(int id, int n);
 void gd_money_add(int n);
 int util_074040(int id);
 void gamedata_04d140(int id);
+void gamedata_04d28c(void);
+int party_get_member(ShopItem *list, int kind);
+void menu_05873c(int *a, int *b);
+void util_073b74(int from, int n, ShopItem *list);
+void shop_050d0c(Task *task);
+void shop_050334(Task *task);
 int crt_074caa(int id);
 extern char D_8C079460[];
 extern char D_8C079464[];
@@ -700,7 +705,7 @@ void shop_04f67c(int k)
     z = -20;
     color = -1;
     shop_04ece4(k);
-    id = B_8C2EF514->list[B_8C2EF514->sel].id;
+    id = B_8C2EF514->list[B_8C2EF514->pos[1]].id;
     if (id < 0) {
         price = 0;
     } else {
@@ -764,7 +769,7 @@ void shop_04f8a0(int k, int blink)
     z = -20;
     color = -1;
     shop_04ece4(k);
-    id = B_8C2EF514->list[B_8C2EF514->sel].id;
+    id = B_8C2EF514->list[B_8C2EF514->pos[1]].id;
     have = gd_item_get(id);
     if (blink == 0 || (menu_b_8C555CE8 & 31) < 25) {
         sprintf(buf, D_8C079460, B_8C2EF514->f8c0[3]);
@@ -825,7 +830,7 @@ void shop_04faa0(int shop)
     gamedata_04d1be(party);
     gamedata_04d10a(equip);
     gamedata_04d45a(equip, now);
-    gamedata_04d232(equip, B_8C2EF514->list[B_8C2EF514->sel].id);
+    gamedata_04d232(equip, B_8C2EF514->list[B_8C2EF514->pos[1]].id);
     gamedata_04d45a(equip, after);
     util_074bf6(now);
     util_074bf6(after);
@@ -896,7 +901,7 @@ void shop_04fd80(int k)
     x += 16;
     y += 40;
     shop_04ece4(k);
-    top = B_8C2EF514->sel - B_8C2EF514->f8c0[1];
+    top = B_8C2EF514->pos[1] - B_8C2EF514->f8c0[1];
     menu_058680(x + 216, y, 144, top, B_8C2EF514->f8f4, 6);
     menu_058c00(x, B_8C2EF514->f8c0[1] * 24 + y, 216, 24);
     desc.x = x + 24;
@@ -980,7 +985,7 @@ void shop_050154(Task *task)
     int type;
 
     menu_05890c(&B_8C2EF514->f8c0[1], 3, 0, B_8C2EF514->f8f4 - 1);
-    B_8C2EF514->sel = B_8C2EF514->f8c0[1];
+    B_8C2EF514->pos[1] = B_8C2EF514->f8c0[1];
     id = B_8C2EF514->list[B_8C2EF514->f8c0[1]].id;
     price = util_0741d8(id) * B_8C2EF514->f928 / 100;
     shop_04eb9c(4);
@@ -1085,8 +1090,109 @@ void shop_0504b8(Task *task)
         task->update = shop_050154;
     }
 }
-void shop_0505d0(Task *task) { } /* STUB 0x8C0505D0 464 bytes */
-void shop_0507a0(void) { } /* STUB 0x8C0507A0 616 bytes */
+/* NEAR 22: the else-if test of g_pad reloads the pool address (open problem 1, as shop_load). */
+void shop_0505d0(Task *task)
+{
+    int id;
+    int max;
+    int qty;
+    int room;
+    int price;
+    int type;
+    unsigned short buf[32];
+
+    id = B_8C2EF514->list[B_8C2EF514->pos[1]].id;
+    price = util_0741d8(id) * B_8C2EF514->f928 / 100;
+    max = g_money / price;
+    room = 99 - gd_item_get(id);
+    if (max > room) {
+        max = room;
+    }
+    menu_05890c(&B_8C2EF514->f8c0[3], 16, 1, max);
+    qty = B_8C2EF514->f8c0[3];
+    shop_04eb9c(5);
+    shop_04f97c(5, 1);
+    shop_04f778(4);
+    shop_04f284(7, id);
+    util_07322c(buf, price, 8);
+    objdraw_04e800(D_8C08B354[4], 0, 0, 0);
+    shop_04f50c(1);
+    shop_04f67c(10);
+    shop_04f614(2);
+    type = util_0740d6(id);
+    if (type >= 10 && type <= 13) {
+        shop_04faa0(9);
+    }
+    if (g_pad->pressed & 4) {
+        se_play(129);
+        B_8C2EF514->f8c0[5] = 0;
+        task->update = shop_050334;
+    } else if (g_pad->pressed & 2) {
+        se_play(130);
+        task->update = shop_050154;
+        return;
+    }
+}
+/* NEAR 21: list[pos[1] + 1]: the original adds 1 to the index (add #1, @r0) where SHC folds it
+ * into the displacement (@(8,r0)); tried (int)(i + 1) (unfolds but then reloads g_shop_work),
+ * 1 + i, + 1U. */
+void shop_0507a0(Task *task)
+{
+    int id;
+    int qty;
+    int price;
+    int t;
+    int r;
+    int n;
+
+    qty = B_8C2EF514->f8c0[3];
+    id = B_8C2EF514->list[B_8C2EF514->pos[1]].id;
+    price = util_0741d8(id) / 2;
+    menu_05890c(&B_8C2EF514->f8c0[5], 2, 0, 1);
+    shop_04fa8c(6);
+    shop_04fd80(3);
+    shop_04fc7c(5, 0);
+    shop_04f284(7, id);
+    if (B_8C2EF514->f924 == 1) {
+        objdraw_04e800(D_8C08B354[5], 0, 0, 0);
+    } else {
+        objdraw_04e800(D_8C08B354[6], 0, 0, 0);
+    }
+    shop_04f50c(1);
+    shop_04f614(2);
+    shop_04f67c(10);
+    t = util_0740d6(id);
+    if (t >= 10 && t <= 13) {
+        shop_04faa0(9);
+    }
+    switch (r = menu_059176(B_8C2EF514->f8c0[5])) {
+    case 1:
+        se_play(139);
+        gd_item_add(id, -qty);
+        gamedata_04d28c();
+        gd_money_add(price * qty);
+        if (gd_item_get(id) == 0 && B_8C2EF514->list[1 + B_8C2EF514->pos[1]].id == -1) {
+            menu_05873c(&B_8C2EF514->f8c0[1], &B_8C2EF514->pos[1]);
+        }
+        if (B_8C2EF514->f8c0[4] == 0) {
+            t = 16;
+        } else {
+            t = 15;
+        }
+        n = party_get_member(B_8C2EF514->list, t);
+        util_073b74(0, n, B_8C2EF514->list);
+        if ((B_8C2EF514->f8f4 = shop_04f214(B_8C2EF514->list)) != 0) {
+            task->update = shop_050d0c;
+        } else {
+            shop_04e99a(task, shop_050bb4);
+        }
+        break;
+    case 2:
+        se_play(130);
+        task->update = shop_050d0c;
+        return;
+    }
+}
 void shop_050a08(void) { } /* STUB 0x8C050A08 428 bytes */
 void shop_050bb4(Task *task) { } /* STUB 0x8C050BB4 344 bytes */
-void shop_050d0c(void) { } /* STUB 0x8C050D0C 440 bytes */
+void shop_050d0c(Task *task) { } /* STUB 0x8C050D0C 440 bytes */
