@@ -70,10 +70,8 @@ typedef struct BattleUnit {
     /* 0x096 */ u8 unk_096[2];                   /* (-) */
     /* 0x098 */ u32 status;                      /* (a) asm 4 */
     /* 0x09C */ s32 f_09C;                       /* (b) ld 6, st 22 */
-    /* 0x0A0 */ s16 f_0A0;                       /* (b) ld 19, st 5 */
-    /* 0x0A2 */ s16 f_0A2;                       /* (b) ld 2 */
-    /* 0x0A4 */ s16 f_0A4;                       /* (b) ld 27, st 8 */
-    /* 0x0A6 */ u8 unk_0A6[10];                  /* (-) */
+    /* 0x0A0 */ s16 mind_model[2];               /* field Minds' model ids (battle_load_party) */
+    /* 0x0A4 */ s16 roster_model[6];             /* Memory roster model ids (battle_load_party) */
     /* 0x0B0 */ s16 abilities[5];                /* (a) asm 2 */
     /* 0x0BA */ s16 f_0BA;                       /* (b) ld 118, st 35 */
     /* 0x0BC */ s16 element;                     /* (a) asm 2 */
@@ -607,19 +605,19 @@ void battle_st_load(Task *task)
         }
         battle_b_8C2EC77C++;
         if (g_battle_units[4].f_0BA == 1) {
-            B_8C2EC734 = model_slot_load0(g_battle_units[3].f_0A0, 0);
+            B_8C2EC734 = model_slot_load0(g_battle_units[3].mind_model[0], 0);
             battle_b_8C2EC77C++;
         }
         if (g_battle_units[5].f_0BA == 1) {
-            B_8C2EC738 = model_slot_load0(g_battle_units[3].f_0A2, 1);
+            B_8C2EC738 = model_slot_load0(g_battle_units[3].mind_model[1], 1);
             battle_b_8C2EC77C++;
         }
         if (g_battle_units[1].f_0BA == 1) {
-            B_8C2EC73C = model_slot_load0(g_battle_units[0].f_0A0, 2);
+            B_8C2EC73C = model_slot_load0(g_battle_units[0].mind_model[0], 2);
             battle_b_8C2EC77C++;
         }
         if (g_battle_units[2].f_0BA == 1) {
-            B_8C2EC740 = model_slot_load0(g_battle_units[0].f_0A2, 3);
+            B_8C2EC740 = model_slot_load0(g_battle_units[0].mind_model[1], 3);
             battle_b_8C2EC77C++;
         }
         B_8C2EC774 += B_8C2EC770;
