@@ -168,6 +168,16 @@ float crt_075164(float a);
 void battle_02dbd0(Task *task);
 void battle_02e028(Task *task);
 void battle_02e098(Task *task);
+s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode);
+s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode);
+BattleUnit *battle_02ff8e(int cur);
+s16 battle_032418(s16 cur);
+s16 text_center_x(char *s, s16 x, s16 w, s16 h);
+void print_text(char *s, int x, int y, int a);
+void battle_03bb14(s16 x, s16 y, s16 who);
+void battle_0451de(int anim, int frame, float x, float y, float z, float sx, float sy, float rot, float a);
+int anim_frame_count(int anim, int a);
+int se_play(short se);
 int tex_slot_load_afs(int dir, int file, int slot);
 int model_slot_load0(int model, int slot);
 int file_load_done(int handle);
@@ -188,6 +198,7 @@ extern u8 D_8C078DE8[];
 extern u8 D_8C078DF0[];
 extern u8 D_8C078DF8[];
 extern Vec3f g_battle_pos_rows[];
+extern Vec3f battle_b_8C2EC6B0[];             /* target cursor positions */
 extern s32 battle_b_8C2EC77C;
 extern s32 battle_b_8C2EC780;
 extern u8 D_8C08A780[];
@@ -216,11 +227,18 @@ extern s8 battle_b_8C2EDB5B;
 extern s8 B_8C2EDB5A;
 extern s16 battle_b_8C2EC7B0;
 extern s8 battle_b_8C2EC7FA;
-extern s32 battle_b_8C2EC7FC;
-extern s32 battle_b_8C2EC800;
+extern s32 battle_b_8C2EC7FC;                  /* cursor anim frame */
+extern s32 battle_b_8C2EC800;                  /* target cursor */
 extern s16 B_8C2EC7AC;
 extern s16 battle_b_8C2EC7AE;
 extern s32 battle_b_8C2EC804[6];
+extern f32 battle_b_8C2EC81C;                   /* target cursor scale */
+extern f32 battle_b_8C2EC820;                   /* target cursor rotation */
+extern s16 battle_b_8C2EC824;                   /* target chosen */
+extern BattleUnit *B_8C2EC828;
+extern s16 battle_b_8C2EC82C;                   /* target side */
+extern s16 g_battle_targets[];
+extern BattleBox battle_d_8C08AD58[];
 extern s16 battle_b_8C2EC664;
 extern s16 battle_b_8C2EBA50;
 extern s32 battle_b_8C2EB9E0;
@@ -1095,18 +1113,230 @@ void battle_02e3b4(void)
         battle_b_8C2EC804[i] = 0;
     }
 }
-void battle_02e41c(void) { } /* STUB 0x8C02E41C 1806 bytes */
+/* NEAR 2 (file from battle_02e3b4): the final `if (mode != 0)` loads mode into r1 in the ROM, r3 here
+ * (tried `if (mode)`, other forms of the preceding condition, print_text returning int). */
+s32 battle_02e41c(s32 mode, s32 who)
+{
+    BattleUnit *u;
+    s16 target;
+    s16 dir;
+    s16 x;
+    s16 alt;
+
+    u = &g_battle_units[who];
+    dir = 1;
+    alt = 0;
+    if (g_pad_work.cur->held & 0x10000) {
+        alt = 0;
+    }
+    if (battle_b_8C2EC7FA == 0) {
+        switch (mode) {
+        case 0:
+            break;
+        case 1:
+            battle_b_8C2EC800 = battle_party_slot_unit(0);
+            battle_b_8C2EC82C = 0;
+            break;
+        case 2:
+            battle_b_8C2EC800 = battle_party_slot_unit(3);
+            battle_b_8C2EC82C = 1;
+            break;
+        case 3:
+            battle_b_8C2EC800 = battle_party_slot_unit(0);
+            battle_b_8C2EC82C = 0;
+            break;
+        case 4:
+            battle_b_8C2EC800 = battle_party_slot_unit(1);
+            battle_b_8C2EC82C = 0;
+            break;
+        case 6:
+            battle_b_8C2EC800 = battle_party_slot_unit(3);
+            battle_b_8C2EC82C = 1;
+            break;
+        case 7:
+            battle_b_8C2EC800 = battle_party_slot_unit(4);
+            battle_b_8C2EC82C = 1;
+            break;
+        }
+        battle_b_8C2EC800 = battle_032ba8(0, battle_b_8C2EC800, battle_b_8C2EC82C, mode);
+        battle_b_8C2EC7FA = 1;
+        battle_b_8C2EC824 = 0;
+        battle_b_8C2EC81C = 1.2f;
+        battle_b_8C2EC820 = 0.0f;
+    }
+    if (++battle_b_8C2EC7FC > anim_frame_count(18, 0) - 1) {
+        battle_b_8C2EC7FC = 0;
+    }
+    battle_0451de(18, battle_b_8C2EC7FC, battle_b_8C2EC6B0[battle_b_8C2EC800].x + 48.0f,
+                  battle_b_8C2EC6B0[battle_b_8C2EC800].y, -1.0f, battle_b_8C2EC81C, battle_b_8C2EC81C,
+                  battle_b_8C2EC820, 1.0f);
+    if (battle_b_8C2EC824) {
+        battle_b_8C2EC81C -= 0.1f;
+        battle_b_8C2EC820 += 6553.0f;
+        if (battle_b_8C2EC81C < 0.5f) {
+            u->state = 10;
+            if (who == 0) {
+                u->f_046 = battle_b_8C2EC800;
+                g_battle_targets[0] = battle_032418(battle_b_8C2EC800);
+                g_battle_targets[1] = -1;
+            } else {
+                B_8C2EC828 = battle_02ff8e(battle_b_8C2EC800);
+                B_8C2EC828->f_046 = battle_b_8C2EC800;
+                g_battle_targets[0] = battle_032418(battle_b_8C2EC800);
+                g_battle_targets[1] = -1;
+            }
+            se_play(0x81);
+            battle_b_8C2EC7FA = 0;
+            battle_b_8C2EC7B0 = 0;
+            return 1;
+        }
+    } else {
+        if (mode == 0) {
+            if (alt) {
+                if (g_pad_work.cur->held & 0x20) {
+                    battle_b_8C2EC800 += 3;
+                    dir = 0;
+                    se_play(0x80);
+                }
+                if (g_pad_work.cur->held & 0x10) {
+                    battle_b_8C2EC800 -= 3;
+                    dir = 0;
+                    se_play(0x80);
+                }
+            } else {
+                if (g_pad_work.cur->pressed & 0x20) {
+                    battle_b_8C2EC800 += 3;
+                    dir = 0;
+                    se_play(0x80);
+                }
+                if (g_pad_work.cur->pressed & 0x10) {
+                    battle_b_8C2EC800 -= 3;
+                    dir = 0;
+                    se_play(0x80);
+                }
+            }
+        }
+        if (alt) {
+            if (g_pad_work.cur->held & 0x80) {
+                se_play(0x80);
+                battle_b_8C2EC800++;
+                dir = 0;
+            }
+            if (g_pad_work.cur->held & 0x40) {
+                se_play(0x80);
+                battle_b_8C2EC800--;
+                dir = 1;
+            }
+        } else {
+            if (g_pad_work.cur->pressed & 0x80) {
+                se_play(0x80);
+                battle_b_8C2EC800++;
+                dir = 0;
+            }
+            if (g_pad_work.cur->pressed & 0x40) {
+                se_play(0x80);
+                battle_b_8C2EC800--;
+                dir = 1;
+            }
+        }
+        switch (mode) {
+        case 1:
+            if (battle_b_8C2EC800 < 3) {
+                battle_b_8C2EC800 = 5;
+            }
+            if (battle_b_8C2EC800 >= 6) {
+                battle_b_8C2EC800 = 3;
+            }
+            break;
+        case 2:
+            if (battle_b_8C2EC800 < 0) {
+                battle_b_8C2EC800 = 2;
+            }
+            if (battle_b_8C2EC800 >= 3) {
+                battle_b_8C2EC800 = 0;
+            }
+            break;
+        case 0:
+            if (battle_b_8C2EC800 < 0) {
+                battle_b_8C2EC800 = 5;
+            }
+            if (battle_b_8C2EC800 >= 6) {
+                battle_b_8C2EC800 = 0;
+            }
+            break;
+        case 3:
+            if (battle_b_8C2EC800 != battle_party_slot_unit(0)) {
+                battle_b_8C2EC800 = battle_party_slot_unit(0);
+            }
+            break;
+        case 6:
+            if (battle_b_8C2EC800 != battle_party_slot_unit(3)) {
+                battle_b_8C2EC800 = battle_party_slot_unit(3);
+            }
+            break;
+        case 4:
+            if (battle_b_8C2EC800 == battle_party_slot_unit(0)) {
+                if (dir == 0) {
+                    battle_b_8C2EC800++;
+                } else {
+                    battle_b_8C2EC800--;
+                }
+            }
+            break;
+        case 7:
+            if (battle_b_8C2EC800 == battle_party_slot_unit(3)) {
+                if (dir == 0) {
+                    battle_b_8C2EC800++;
+                } else {
+                    battle_b_8C2EC800--;
+                }
+            }
+            break;
+        }
+        battle_b_8C2EC800 = battle_032ba8(dir, battle_b_8C2EC800, battle_b_8C2EC82C, mode);
+        battle_b_8C2EC800 = battle_032f14(dir, battle_b_8C2EC800, battle_b_8C2EC82C, mode);
+        if (g_pad_work.cur->pressed & 4) {
+            B_8C2EC828 = battle_02ff8e(battle_b_8C2EC800);
+            if (B_8C2EC828->hp > 0 && B_8C2EC828->f_0BA == 1) {
+                battle_b_8C2EC824 = 1;
+            } else {
+                se_play(0x83);
+            }
+        }
+        if (g_pad_work.cur->pressed & 2) {
+            se_play(0x82);
+            battle_b_8C2EC7FA = 0;
+            battle_b_8C2EC7B0 = 0;
+            return 2;
+        }
+        target = battle_032418(battle_b_8C2EC800);
+        if (!(g_battle_units[target].status & 1) && (g_battle_units[target].f_0BA & 1)) {
+            battle_draw_bar(battle_d_8C08AD58[0].x, battle_d_8C08AD58[0].y, battle_d_8C08AD58[0].w,
+                            battle_d_8C08AD58[0].h, battle_d_8C08AD58[0].e, 0x80000000, 0x80000000,
+                            0x08000000, 0x08000000);
+            battle_03b29c(5, 0);
+            x = text_center_x((char *)g_battle_units[target].unk_074, 0, battle_d_8C08AD58[0].w, 24);
+            print_text((char *)g_battle_units[target].unk_074, battle_d_8C08AD58[0].x + x,
+                       battle_d_8C08AD58[0].y + 12, 1);
+            if (mode != 0) {
+                battle_03bb14(battle_d_8C08AD58[0].x + 110, battle_d_8C08AD58[0].y + 36, target);
+            }
+        }
+    }
+    battle_b_8C2EC7B0 = 1;
+    return 0;
+}
 void battle_02eb2a(void) { } /* STUB 0x8C02EB2A 1528 bytes */
 void battle_02f122(void) { } /* STUB 0x8C02F122 1934 bytes */
 void battle_02f8b0(void) { } /* STUB 0x8C02F8B0 1758 bytes */
-void battle_02ff8e(void) { } /* STUB 0x8C02FF8E 104 bytes */
+BattleUnit *battle_02ff8e(int cur) { return 0; } /* STUB 0x8C02FF8E 104 bytes */
 void battle_02fff6(void) { } /* STUB 0x8C02FFF6 42 bytes */
 void battle_030020(void) { } /* STUB 0x8C030020 1904 bytes */
 void battle_load_party(void) { } /* STUB 0x8C030790 1820 bytes */
 void battle_030eac(void) { } /* STUB 0x8C030EAC 3120 bytes */
 void battle_load_enemies(void) { } /* STUB 0x8C031ADC 2260 bytes */
 s16 battle_party_slot_unit(s16 slot) { return 0; } /* STUB 0x8C0323B0 104 bytes */
-void battle_032418(void) { } /* STUB 0x8C032418 104 bytes */
+s16 battle_032418(s16 cur) { return 0; } /* STUB 0x8C032418 104 bytes */
 void battle_032480(void) { } /* STUB 0x8C032480 306 bytes */
 void battle_0325b2(void) { } /* STUB 0x8C0325B2 76 bytes */
 void battle_0325fe(void) { } /* STUB 0x8C0325FE 76 bytes */
@@ -1127,7 +1357,7 @@ int battle_03264a(short kind)
         return -1;
     }
 }
-void text_center_x(s32 p0) { } /* STUB 0x8C032696 106 bytes */
+s16 text_center_x(char *s, s16 x, s16 w, s16 h) { return 0; } /* STUB 0x8C032696 106 bytes */
 void battle_032700(void) { } /* STUB 0x8C032700 116 bytes */
 void battle_032774(void) { } /* STUB 0x8C032774 90 bytes */
 void battle_0327ce(void) { } /* STUB 0x8C0327CE 374 bytes */
@@ -1135,8 +1365,8 @@ void battle_032944(void) { } /* STUB 0x8C032944 102 bytes */
 void battle_0329aa(void) { } /* STUB 0x8C0329AA 152 bytes */
 void battle_032a42(void) { } /* STUB 0x8C032A42 158 bytes */
 void battle_032ae0(void) { } /* STUB 0x8C032AE0 200 bytes */
-void battle_032ba8(void) { } /* STUB 0x8C032BA8 876 bytes */
-void battle_032f14(void) { } /* STUB 0x8C032F14 876 bytes */
+s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode) { return 0; } /* STUB 0x8C032BA8 876 bytes */
+s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode) { return 0; } /* STUB 0x8C032F14 876 bytes */
 void battle_033280(void) { } /* STUB 0x8C033280 900 bytes */
 void battle_033604(void) { } /* STUB 0x8C033604 44 bytes */
 void battle_033630(void) { } /* STUB 0x8C033630 36 bytes */
@@ -1195,7 +1425,7 @@ void battle_03b6f4(void) { } /* STUB 0x8C03B6F4 260 bytes */
 void battle_03b7f8(void) { } /* STUB 0x8C03B7F8 324 bytes */
 void battle_03b93c(void) { } /* STUB 0x8C03B93C 356 bytes */
 void battle_03baa0(void) { } /* STUB 0x8C03BAA0 116 bytes */
-void battle_03bb14(void) { } /* STUB 0x8C03BB14 188 bytes */
+void battle_03bb14(s16 x, s16 y, s16 who) { } /* STUB 0x8C03BB14 188 bytes */
 void battle_03bbd0(void) { } /* STUB 0x8C03BBD0 776 bytes */
 void battle_03bed8(void) { } /* STUB 0x8C03BED8 40 bytes */
 void battle_03bf00(void) { } /* STUB 0x8C03BF00 36 bytes */
