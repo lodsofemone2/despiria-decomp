@@ -123,8 +123,9 @@ extern int B_8C555CF8;
 Task *sys_071bac(Task *t);
 u32 sys_071b30(Task *t);
 
-/* NEAR: every `t != g_task_list` loop condition gets r1/r2/r3 in another order (as mem_alloc),
- * which also moves two literal-pool dumps; the C structure is otherwise instruction-identical. */
+/* MATCH in TU context; EQUIV here only while sys_071984 is listed as a function (it is
+ * sys_071952's dead epilogue: with it removed every function after it lines up). Loop ends at the
+ * sentinel `(Task *)&g_task_list->next`, as in sys_070ed0. */
 int task_run_all(int layer)
 {
     Task *prev;
@@ -143,7 +144,7 @@ int task_run_all(int layer)
     n = 0;
     nkill = 0;
     t = g_task_list->next;
-    while (t != g_task_list) {
+    while (t != (Task *)&g_task_list->next) {
         next = t->next;
         if (t->kill > 0) {
             nkill++;
@@ -156,7 +157,7 @@ int task_run_all(int layer)
     }
     prev = g_task_list;
     t = g_task_list->next;
-    while (t != g_task_list) {
+    while (t != (Task *)&g_task_list->next) {
         next = t->next;
         if (t->kill > 0) {
             if (t->destroy) {
@@ -175,7 +176,7 @@ int task_run_all(int layer)
     njSetColorClamp(B_8C555CF4, B_8C555CF8);
     t = g_task_list->next;
     count = 0;
-    while (t != g_task_list) {
+    while (t != (Task *)&g_task_list->next) {
         next = t->next;
         if (t->layer >= layer && t->update) {
             t->update(t);
@@ -187,7 +188,7 @@ int task_run_all(int layer)
         return 0;
     }
     last_type = 9;
-    for (t = g_task_list->next, nobj = 0; t != g_task_list; t = next) {
+    for (t = g_task_list->next, nobj = 0; t != (Task *)&g_task_list->next; t = next) {
         next = t->next;
         if (t->obj == 0) {
             continue;
@@ -299,8 +300,7 @@ extern void objdraw_04e0b0(DrawObj *obj, int arg);
 extern void obj_color_init(DrawObj *obj, int arg);
 extern void obj_type8_init(DrawObj *obj, int arg);
 
-/* NEAR: only the `x == g_task_list` compares differ (orig loads the pool address into r1 and
- * reloads g_task_list after the test; ours keeps the value), plus their knock-on. */
+/* Every head compare (and the walk's start) uses the sentinel `(Task *)&g_task_list->next`. */
 Task *task_create(int priority, int work_size, TaskFunc update, TaskFunc destroy,
                   int obj_type, int obj_arg, int user0, int user1)
 {
@@ -313,12 +313,12 @@ Task *task_create(int priority, int work_size, TaskFunc update, TaskFunc destroy
     int usize;
     u8 *mem;
 
-    for (p = g_task_list;; p = p->next) {
+    for (p = (Task *)&g_task_list->next;; p = p->next) {
         next = p->next;
-        if (next == g_task_list) {
+        if (next == (Task *)&g_task_list->next) {
             break;
         }
-        if (p == g_task_list) {
+        if (p == (Task *)&g_task_list->next) {
             if (next->priority > priority) {
                 break;
             }
@@ -415,7 +415,7 @@ Task *task_create(int priority, int work_size, TaskFunc update, TaskFunc destroy
     } else {
         task->f_50 = 0;
     }
-    if (next == g_task_list) {
+    if (next == (Task *)&g_task_list->next) {
         g_task_list->tail = task;
     }
     task->next = next;
@@ -458,8 +458,6 @@ typedef struct TaskIter {
 
 extern TaskIter *D_8C08C40C;
 
-/* NEAR: loop condition registers (see mem_alloc) and the first literal pool is dumped after
- * `return t` here, after the `break` in the original. Tried for/while, else-if. */
 Task *func_8c0718e0(int priority)
 {
     int unused;
@@ -469,7 +467,7 @@ Task *func_8c0718e0(int priority)
 
     t = g_task_list->next;
     i = 0;
-    while (t != g_task_list) {
+    while (t != (Task *)&g_task_list->next) {
         next = t->next;
         if (t->priority == priority) {
             D_8C08C40C->cur = t;
@@ -484,7 +482,10 @@ Task *func_8c0718e0(int priority)
     }
     return 0;
 }
-/* 0x8C071952, 0x8C071984: hidden functions (the empty one is in config/hidden_functions.csv) */
+/* 0x8C071952, 0x8C071984: hidden functions (the empty one is in config/hidden_functions.csv).
+ * NEAR 2 by extent only: the trailing `rts; nop` after the pool (0x8C071984) is this function's
+ * dead epilogue (if/else both return), not a separate function; with sys_071984 removed the whole
+ * file MATCHes. */
 Task *sys_071952(void)
 {
     if (D_8C08C40C->cur->next->priority == D_8C08C40C->priority) {
@@ -496,7 +497,7 @@ Task *sys_071952(void)
 void sys_071984(void)
 {
 }
-/* NEAR: loop condition registers only (see task_create) */
+/* EQUIV only through sys_071984 (see task_run_all); MATCH with that map fix. */
 int sys_071988(int type, int kill)
 {
     int unused10;
@@ -506,7 +507,7 @@ int sys_071988(int type, int kill)
     int n;
 
     n = 0;
-    for (t = g_task_list->next; t != g_task_list; t = next) {
+    for (t = g_task_list->next; t != (Task *)&g_task_list->next; t = next) {
         next = t->next;
         if (t->obj == 0) {
             continue;
