@@ -398,6 +398,8 @@ void saveload_05ef9a(int x, int y, int slot)
         break;
     }
 }
+/* NEAR 11: register choice from rect.y1 = y + h on (orig r3/r2, ours r2/r0), rest of the colour
+ * expression shifted by one register. Tried: w + x / h + y, y1 before x1, int rect[4]. */
 void saveload_05f464(int px, int py)
 {
     SlRect rect;
