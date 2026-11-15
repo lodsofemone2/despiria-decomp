@@ -178,6 +178,7 @@ typedef struct BtlAluaState {
     s16   f0;
     s16   f2;                    /* 0x02 */
     s8    f4;                    /* 0x04 */
+    s8    f5;                    /* 0x05: gauge_step direction flag (was padding) */
 } BtlAluaState;
 
 /* effect slots (battle_b_8C2EBA5C): three "playing" flags and a cursor */
