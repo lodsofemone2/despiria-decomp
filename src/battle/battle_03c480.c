@@ -3782,13 +3782,14 @@ void battle_045948(void)
     battle_b_8C2EDBA0 = 0;
     battle_b_8C2EDD89 = 0;
 }
-/* NEAR 10: r0/r2 rotation in the first block of case 1; its pool is the next function's. */
+/* The dead `break;` after case 0's `return 1;` decides case 1's registers (all four pad switches). */
 s32 battle_045b1e(void)
 {
     switch (B_8C2EDB9E) {
     case 0:
         B_8C2EDB9E++;
         return 1;
+        break;
     case 1:
         if (g_pad_work.cur->pressed & 4) {
             B_8C2EDB9E = 0;
@@ -3810,6 +3811,7 @@ s32 battle_045bd6(void)
     case 0:
         B_8C2EDB9E++;
         return 1;
+        break;
     case 1:
         if (g_pad_work.cur->pressed & 4) {
             B_8C2EDB9E = 0;
@@ -3831,6 +3833,7 @@ s32 battle_045c5a(void)
     case 0:
         B_8C2EDB9F++;
         return 1;
+        break;
     case 1:
         if (g_pad_work.cur->pressed & 4) {
             B_8C2EDB9F = 0;
@@ -3852,6 +3855,7 @@ s32 battle_045ce2(void)
     case 0:
         B_8C2EDB9F++;
         return 1;
+        break;
     case 1:
         if (g_pad_work.cur->pressed & 4) {
             B_8C2EDB9F = 0;
