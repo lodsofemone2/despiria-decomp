@@ -25,7 +25,7 @@ typedef struct MindRecord {
     /* 0x036 */ s16 m46;                         /* (a) minddata +0x46; asm 2 */
     /* 0x038 */ s16 element;                     /* (a) asm 2 */
     /* 0x03A */ s16 dead;                        /* (a) asm 2 */
-    /* 0x03C */ u8 rank;                         /* (a) asm 1 */
+    /* 0x03C */ s8 rank;                         /* (a) signed: mov.b with no extu.b in menu_058dd4 (13 - rank); asm 1 */
     /* 0x03D */ u8 unk_03D[1];                   /* (-) */
 } MindRecord;
 

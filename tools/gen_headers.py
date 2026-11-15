@@ -154,7 +154,7 @@ STRUCTS = [
       names={0x00: ('id', 's16', T), 0x02: ('atk', 's16', T), 0x04: ('def', 's16', T), 0x06: ('spd', 's16', T), 0x08: ('hp_max', 's16', T),
              0x0A: ('hp', 's16', T), 0x0C: ('mp_max', 's16', T), 0x0E: ('mp', 's16', T), 0x10: ('resist', 's16[2]', T),
              0x14: ('abilities', 's16[5]', T), 0x1E: ('genes', 's16[12]', T), 0x36: ('m46', 's16', T, 'minddata +0x46'),
-             0x38: ('element', 's16', T), 0x3A: ('dead', 's16', T), 0x3C: ('rank', 'u8', T)}),
+             0x38: ('element', 's16', T), 0x3A: ('dead', 's16', T), 0x3C: ('rank', 's8', T, 'signed: mov.b with no extu.b in menu_058dd4 (13 - rank)')}),
  dict(name='MenuWork', size=0xBF0, header='menu.h', keys={'*(abs+0x8c2ef524)'} | workk(closure('menu_05d284')),
       evidence='menu_create: task_create(0, 0xBF0, menu_05d284, menu_059268); pointer 8C2EF524',
       names={0xBE4: ('cur_fn', 'TaskFunc', T, 'HANDOFF: current update fn'), 0xBE8: ('next_fn', 'TaskFunc', T)}),

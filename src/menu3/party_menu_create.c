@@ -9,6 +9,7 @@
 #include "types.h"
 #include "globals.h"
 #include "task.h"
+#include "gvars.h"
 
 typedef struct M3Uv {
     float u0, v0, u1, v1;
@@ -130,8 +131,6 @@ extern char *D_8C08B9BC[];
 extern char D_8C07A1A0[];
 extern char *D_8C08B9C0[];
 extern char D_8C07A1A8[];
-extern short B_8C2EDFBE;
-extern int B_8C2EDFB0;
 extern int D_8C08B9C8[];
 
 /* Shinobi PDS_PERIPHERAL */
@@ -607,9 +606,10 @@ void pad_0645f8(Task *task)
         se_play(0x82);
     }
 }
-/* NEAR 39: ours sign-extends the roster entry (exts.w after `mov.w @(r0,r1)`) before storing it
- * to id, the ROM does not (the rest is the shift plus open problem 1 in the else-if). Tried
- * (int)/(s16) casts, *(p + i), long/unsigned/short id, assignment in the condition. */
+/* NEAR 44 (in TU context, compiled 4 bytes early): the roster exts.w is gone with the roster as the
+ * struct member menu_b_8C2EDFB0.roster (include/gvars.h, map pass 3); the instructions through the
+ * first pool now match, what differs is pool placement after the 4-byte shift from pad_064224 /
+ * pad_064528 (both NEAR), plus open problem 1 in the else-if. */
 void pad_064800(Task *task)
 {
     MindRecord *mind;
@@ -622,8 +622,8 @@ void pad_064800(Task *task)
 
     mind = 0;
     n = 0;
-    for (i = 0; i < g_memory_size; i++) {
-        id = g_memory_roster[i];
+    for (i = 0; i < menu_b_8C2EDFB0.mem_size; i++) {
+        id = menu_b_8C2EDFB0.roster[i];
         if (id >= 0 && g_minds[id].dead == 1) {
             B_8C2EF54C->ent[n++].id = id;
         }
@@ -645,7 +645,10 @@ void pad_064800(Task *task)
     }
 }
 
-/* NEAR 48: the same roster exts.w as pad_064800, and the register choice that follows. */
+/* NEAR 49: the roster exts.w is gone (struct members, map pass 3). Left: `g_minds[id].hp =
+ * g_minds[id].hp_max` -- the ROM computes the destination index into r3 and reloads #62 for the
+ * source index (r2); ours keeps 62 in r3 and indexes through r1 (also in the `dead == 0` test).
+ * g_minds as menu_b_8C2EDFB0.minds gives the same. */
 void pad_064938(Task *task)
 {
     int cost;
@@ -662,10 +665,10 @@ void pad_064938(Task *task)
     r = menu_059176(B_8C2EF54C->sel[2]);
     switch (r) {
     case 1:
-        B_8C2EDFBE = gamedata_04d200();
-        B_8C2EDFB0 = 0;
-        for (i = 0; i < g_memory_size; i++) {
-            id = g_memory_roster[i];
+        menu_b_8C2EDFB0.exp = gamedata_04d200();
+        menu_b_8C2EDFB0.flags = 0;
+        for (i = 0; i < menu_b_8C2EDFB0.mem_size; i++) {
+            id = menu_b_8C2EDFB0.roster[i];
             if (id >= 0 && g_minds[id].dead == 0) {
                 g_minds[id].hp = g_minds[id].hp_max;
                 g_minds[id].mp = g_minds[id].mp_max;
