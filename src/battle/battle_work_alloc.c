@@ -16,14 +16,38 @@ extern BattleWork *g_battle_work;
 typedef struct BattleTask {
     f32   fade;                  /* 0x00 */
     f32   fade_step;             /* 0x04 */
-    s32   f_08;                  /* 0x08 */
-    s32   f_0c;                  /* 0x0C */
-    s32   f_10[2];               /* 0x10 */
-    s32   f_18;                  /* 0x18 */
+    Task *task_08;               /* 0x08 */
+    Task *task_0c;               /* 0x0C */
+    Task *task_10[2];            /* 0x10 */
+    Task *task_18;               /* 0x18 */
     Task *task_1c;               /* 0x1C */
     Task *task_20[2];            /* 0x20 */
     s32   f_28;                  /* 0x28 */
 } BattleTask;
+
+/* master globals (8C2EDF68, src/master/master_create.c) */
+typedef struct MasterGlobals {
+    int state;                  /* 0x00 g_master_state */
+    Task *field_task;           /* 0x04 g_field_task */
+    Task *battle_task;          /* 0x08 */
+    unsigned int movie_flags;   /* 0x0C g_movie_flags */
+    int f10;
+    int f14;
+    int f18;
+    int f1C;
+    int f20;
+    int load_mask;              /* 0x24 */
+} MasterGlobals;
+extern MasterGlobals B_8C2EDF68;
+
+/* task object (task->obj) */
+typedef struct TaskObj {
+    char pad00[0x5C];
+    int f5C;                    /* 0x5C */
+} TaskObj;
+
+extern BattleUnit g_battle_units[6];
+extern BattleUnit g_battle_reserve_enemy[6];
 
 void *memcpy(void *, const void *, unsigned int);
 void *memset(void *, int, unsigned int);
@@ -45,6 +69,10 @@ void battle_st_setup(Task *task);
 void overlay_show(int n);
 void bgm_stop(int a);
 void task_kill(Task *task);
+void model_slots_free_all(void);
+void tex_slots_free_dynamic(void);
+int movie_0724f0(int a);
+void movie_07271c(int a, int b);
 
 extern Task *battle_b_8C2EBCE4;
 /* two 4-byte records cleared by battle_start (B_8C2EBA38) */
@@ -68,6 +96,8 @@ extern s32 B_8C2EDB60;
 extern u32 g_options;
 extern s32 B_8C2EC778;
 extern s32 D_8C08C2A0;
+extern s16 battle_b_8C2EB9BC;
+extern s8 B_8C2EC768;
 
 Task *battle_work_alloc(void)
 {
@@ -93,13 +123,13 @@ Task *battle_start(void)
     w = task->work;
     w->fade = 0.0f;
     w->fade_step = 1.0f;
-    w->f_08 = 0;
-    w->f_0c = 0;
-    w->f_18 = 0;
+    w->task_08 = 0;
+    w->task_0c = 0;
+    w->task_18 = 0;
     w->task_1c = 0;
     w->f_28 = 0;
     for (i = 0; i < 2; i++) {
-        w->f_10[i] = 0;
+        w->task_10[i] = 0;
         w->task_20[i] = 0;
     }
     movie_07257e(0, 1);
@@ -165,7 +195,47 @@ void battle_st_fadeout(Task *task)
         task_kill(w->task_20[i]);
     }
 }
-void battle_destroy(Task *task) { } /* STUB 0x8C02C536 450 bytes */
+void battle_destroy(Task *task)
+{
+    BattleTask *w;
+    s32 i;
+    Task *t;
+
+    w = task->work;
+    task_kill(w->task_08);
+    task_kill(w->task_0c);
+    for (i = 0; i < 2; i++) {
+        task_kill(w->task_10[i]);
+    }
+    task_kill(w->task_18);
+    task_kill(w->task_1c);
+    for (i = 0; i < 2; i++) {
+        task_kill(w->task_20[i]);
+    }
+    for (i = 3; i < 6; i++) {
+        task_kill((Task *)g_battle_units[i].f_190);
+    }
+    for (i = 0; i < 6; i++) {
+        task_kill((Task *)g_battle_reserve_enemy[i].f_190);
+    }
+    task_kill(B_8C2EC744);
+    model_slots_free_all();
+    tex_slots_free_dynamic();
+    B_8C2EDF68.state = 3;
+    if (movie_0724f0(0) == 1) {
+        movie_07257e(0, 0);
+        movie_07271c(0, 1);
+    } else {
+        t = task_create(4, 0, 0, 0, 1, 8, 3, 0);
+        ((TaskObj *)t->obj)->f5C = 1;
+        B_8C2EDF68.battle_task = t;
+    }
+    if (B_8C2EDF68.field_task != 0) {
+        ((TaskObj *)B_8C2EDF68.field_task->obj)->f5C = 1;
+    }
+    battle_b_8C2EB9BC = 0;
+    B_8C2EC768 = 0;
+}
 void battle_st_setup(Task *task) { } /* STUB 0x8C02C6F8 224 bytes */
 void battle_st_load(void * p0) { } /* STUB 0x8C02C7D8 1404 bytes */
 void battle_st_intro(void * p0) { } /* STUB 0x8C02CD54 32 bytes */
