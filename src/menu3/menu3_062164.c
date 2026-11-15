@@ -83,13 +83,24 @@ extern MenuPos D_8C08B4E4[];
 
 /* PmWork: 0x10 bytes, task work of menu3_0632e0 (party menu); pointer at 8C2EF548 */
 typedef struct PmWork {
-    int f00;
+    int cursor;
     int f04;
     int f08;
     int f0c;
 } PmWork;
 
 extern PmWork *B_8C2EF548;
+
+typedef struct TextDesc {
+    float x, y, z;
+    int flags;                   /* 0x0C */
+    int color;                   /* 0x10 */
+} TextDesc;
+
+extern char *D_8C08B964[];       /* option menu title + item help lines */
+extern char *D_8C08B980[];       /* option menu items */
+extern char D_8C07A044[];
+extern char D_8C07A04C[];
 extern char D_8C07A020[];
 
 extern M3Work *B_8C2EF540;
@@ -121,6 +132,10 @@ void menu3_063384(Task *task);
 void menu3_0637dc(Task *task);
 void menu3_06313c(Task *task);
 void menu_0595a8(int item, MenuPos *pos, int a);
+void menu3_0633b4(int item);
+void print_text_desc(char *text, TextDesc *desc);
+unsigned long strlen(const char *s);
+void menu_058c26(int x, int y, int z, int w, int h);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -634,7 +649,64 @@ void menu3_0633b4(int item)
 {
     menu_0595a8(item, D_8C08B4E4, 1);
 }
-void menu3_0633d8(void) { } /* STUB 0x8C0633D8 496 bytes */
+void menu3_0633d8(int item)
+{
+    int i;
+    int on;
+    int x;
+    int y;
+    int n;
+    int pad;
+    TextDesc desc;
+
+    x = D_8C08B4E4[item].x;
+    y = D_8C08B4E4[item].y;
+    x += 12;
+    y += 12;
+    desc.x = x;
+    desc.y = y;
+    desc.z = -30.0f;
+    desc.flags = 0;
+    desc.color = -1;
+    print_text_desc(D_8C08B964[0], &desc);
+    y += 24;
+    desc.x = x;
+    desc.y = y;
+    desc.z = -30.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    n = 3;
+    for (i = 0; i < n; i++) {
+        desc.x = (9 - (int)strlen(D_8C08B980[i]) / 2) * 24 / 2 + x;
+        desc.y = i * 24 + y;
+        print_text_desc(D_8C08B980[i], &desc);
+        on = -1;
+        if (i == 0) {
+            desc.x = x + 144;
+            if (g_options & 1) {
+                on = 0;
+            } else {
+                on = 1;
+            }
+        } else if (i == 1) {
+            desc.x = x + 144;
+            if (g_options & 4) {
+                on = 1;
+            } else {
+                on = 0;
+            }
+        }
+        if (on >= 0) {
+            if (on) {
+                print_text_desc(D_8C07A044, &desc);
+            } else {
+                print_text_desc(D_8C07A04C, &desc);
+            }
+        }
+    }
+    menu3_0633b4(item);
+    menu_058c26(x, B_8C2EF548->cursor * 24 + y, -40, 216, 24);
+}
 void menu3_0635c8(void) { } /* STUB 0x8C0635C8 208 bytes */
 void menu3_063698(void) { } /* STUB 0x8C063698 324 bytes */
 void menu3_0637dc(Task *p0) { } /* STUB 0x8C0637DC 256 bytes */
