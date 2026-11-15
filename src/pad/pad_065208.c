@@ -173,7 +173,7 @@ typedef struct ScOperand {
     unsigned short op;      /* 0x0 */
     unsigned short idx;     /* 0x2 */
     int value;              /* 0x4 */
-    short len;              /* 0x8 */
+    unsigned short len;     /* 0x8 */
 } ScOperand;
 
 typedef struct ScVm {
