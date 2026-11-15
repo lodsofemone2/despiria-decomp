@@ -216,7 +216,7 @@ void field_st_turning(Task *task);
 void *memset(void *p, int c, unsigned int n);
 char *strcpy(char *d, const char *s);
 int strcmp(const char *a, const char *b);
-int afs_find_by_name(char *name);
+int afs_find_by_name();       /* called with a name string and with a file number */
 int tex_slot_load_file(char *archive, char *name, int slot);
 void file_065c90(int mask, int a);
 void util_073504(char *s, int a);
@@ -298,6 +298,9 @@ void title_04acc4(void);
 void title_04b0c8(Task *task);
 void title_04b32c(Task *task);
 void syCfgSetSoundMode(int mode);
+void title_04b23c(void);
+void menu_0589e4(int *sel, int *top, int a, int b, int c, int d, int e, int max);
+void movie_play_file(int a, int name, char *s);
 void menu_058c00(int x, int y, int w, int h);
 void print_text_wrapped_desc(char *s, TextDesc *d, int w);
 void draw_sprite_uv_c(float *q, int slot, float z, unsigned int color);
@@ -1775,4 +1778,44 @@ void title_04b23c(void)
         draw_ascii_string(B_8C2F0428[k][i + off], x, i * 24 + y, z, 0xFFFFFFFF);
     }
 }
-void title_04b32c(Task *task) { } /* STUB 0x8C04B32C 392 bytes */
+void title_04b32c(Task *task)
+{
+    int n;
+    int v;
+    int name;
+    int afs;
+    char *str;
+
+    field_04a14c(0);
+    n = 6;
+    v = B_8C2EDFAC->menu[2];
+    if (menu_05890c(&B_8C2EDFAC->menu[2], 4, 0, n - 1) == 0) {
+        n = B_8C2F049C[B_8C2EDFAC->menu[2] * 2 + 2];
+        menu_0589e4(&B_8C2EDFAC->menu[3], &B_8C2EDFAC->f20[3], 32, 16, 0, 13, 0, n - 1);
+    }
+    if (movie_is_playing(0) == 0) {
+        title_04b23c();
+    }
+    if (v != B_8C2EDFAC->menu[2]) {
+        B_8C2EDFAC->menu[3] = 0;
+        B_8C2EDFAC->f20[3] = 0;
+    }
+    if (movie_is_playing(0) == 0) {
+        if (B_8C2EF608.cur->pressed & 4) {
+            name = B_8C2EDFAC->menu[2] * 3 + 13;
+            v = B_8C2EDFAC->menu[2] * 2 + 2;
+            str = B_8C2F0428[v][B_8C2EDFAC->f20[3]];
+            afs = afs_find_by_name(name);
+            if (afs < 0) {
+                movie_play_file(0, name, str);
+            } else {
+                movie_play_afs(0, afs, B_8C2EDFAC->f20[3], str);
+            }
+            movie_07257e(0, 0);
+            movie_07271c(0, 1);
+        } else if (B_8C2EF608.cur->pressed & 2) {
+            task->update = title_04af84;
+            field_04a14c(1);
+        }
+    }
+}
