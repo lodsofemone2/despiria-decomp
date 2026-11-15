@@ -514,7 +514,70 @@ void battle_st_first_turn(Task *task)
     battle_b_8C2EBA50 = 1;
     B_8C2EC6F8++;
 }
-void battle_st_next_turn(Task *task) { } /* STUB 0x8C02D118 712 bytes */
+void battle_st_next_turn(Task *task)
+{
+    s32 i;
+    s32 j;
+    s32 n;
+    TurnEntry tmp;
+
+    n = 0;
+    for (i = 0; i < 6; i++) {
+        g_battle_units[i].f_0C0 = 0;
+        g_battle_units[i].f_0CA = 0;
+        g_battle_units[i].action_step = 0.0f;
+        g_battle_units[i].action_timer = 0.0f;
+        g_battle_units[i].f_0C8 = 0;
+        g_battle_units[i].f_034 = 2;
+    }
+    battle_b_8C2EC74C[n].spd = g_battle_units[0].spd;
+    battle_b_8C2EC74C[n].who = 0;
+    n++;
+    battle_b_8C2EC74C[n].spd = g_battle_units[3].spd;
+    battle_b_8C2EC74C[n].who = 3;
+    n++;
+    if (g_battle_units[1].f_0BA == 1 && !(g_battle_units[1].status & 1)) {
+        battle_b_8C2EC74C[n].spd = g_battle_units[1].spd;
+        battle_b_8C2EC74C[n].who = 1;
+        n++;
+    }
+    if (g_battle_units[2].f_0BA == 1 && !(g_battle_units[2].status & 1)) {
+        battle_b_8C2EC74C[n].spd = g_battle_units[2].spd;
+        battle_b_8C2EC74C[n].who = 2;
+        n++;
+    }
+    if (g_battle_units[4].f_0BA == 1 && !(g_battle_units[4].status & 1)) {
+        battle_b_8C2EC74C[n].spd = g_battle_units[4].spd;
+        battle_b_8C2EC74C[n].who = 4;
+        n++;
+    }
+    if (g_battle_units[5].f_0BA == 1 && !(g_battle_units[5].status & 1)) {
+        battle_b_8C2EC74C[n].spd = g_battle_units[5].spd;
+        battle_b_8C2EC74C[n].who = 5;
+        n++;
+    }
+    for (i = 0; i < n; i++) {
+        for (j = n - 1; j > i; j--) {
+            if (battle_b_8C2EC74C[j - 1].spd < battle_b_8C2EC74C[j].spd) {
+                tmp.spd = battle_b_8C2EC74C[j].spd;
+                tmp.who = battle_b_8C2EC74C[j].who;
+                battle_b_8C2EC74C[j].spd = battle_b_8C2EC74C[j - 1].spd;
+                battle_b_8C2EC74C[j].who = battle_b_8C2EC74C[j - 1].who;
+                battle_b_8C2EC74C[j - 1].spd = tmp.spd;
+                battle_b_8C2EC74C[j - 1].who = tmp.who;
+            }
+        }
+    }
+    battle_b_8C2EC74C[n].spd = 0;
+    battle_b_8C2EC74C[n].who = 6;
+    battle_b_8C2EC664 = 0;
+    battle_b_8C2EBA50 = 1;
+    task->update = battle_st_main;
+    g_battle_units[0].f_000 = 0;
+    g_battle_units[1].f_000 = 0;
+    g_battle_units[2].f_000 = 0;
+    B_8C2EC6F8++;
+}
 void battle_st_main(Task *task) { } /* STUB 0x8C02D3E0 904 bytes */
 void battle_02d768(void) { } /* STUB 0x8C02D768 184 bytes */
 void battle_swap_failed_msg(s32 p0) { } /* STUB 0x8C02D820 178 bytes */
