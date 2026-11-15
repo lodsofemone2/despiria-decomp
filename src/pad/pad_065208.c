@@ -337,10 +337,11 @@ void pad_0652c0(void)
     }
 }
 
-/* NEAR 48: instructions identical; the literal pools differ. The original never dumps a pool
- * after the error `return` of the AFS branch (0x8C065448) and instead dumps one mid-block after
- * error_report(2, ...) (bra 0x8C0654D4) and at the case 2 label; ours dumps after that return,
- * which shifts every pool load up to case 2. */
+/* The literal pools: the original dumps one behind a `bra` to the next instruction after
+ * error_report(2, ...) and another behind one at the case 2 label, and so skips the free dump
+ * point after the AFS error `return`. Each `bra` is a source construct: `goto fail; fail:` and an
+ * empty `while (0) { }` (an `if (1) { } else { }` gives the same bytes); nothing more natural
+ * was found. Without them the pool goes after the AFS `return` (NEAR 48). */
 void file_load_service(void)
 {
     FileRequest *r;
@@ -379,6 +380,8 @@ void file_load_service(void)
             if ((r->buffer = r->dest) == 0) {
                 if ((r->buffer = sys_malloc(r->size_aligned + 32)) == 0) {
                     error_report(2, r->name);
+                    goto fail;
+                fail:
                     lib_8c0c6ab8(r->adxf);
                     r->adxf = 0;
                     r->state = 1;
@@ -394,6 +397,8 @@ void file_load_service(void)
             r->timer = 0;
             return;
         case 2:
+            while (0) {
+            }
             stat = ADXF_GetStat(r->adxf);
             r->timer++;
             if (r->timer >= 240 || stat == 4) {

@@ -3,7 +3,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: master_047fac */
+/* link: all */
 
 
 
@@ -395,10 +395,12 @@ int master_047fac(void)
     return B_8C2EDF68.state;
 }
 
-/* NEAR 1: the closing switch. The original's default goes straight to the epilogue, and a dead
- * `bra` over the pool follows case 1 (0x8C04813E); here the dead bra only appears with an explicit
- * `default: break;`, whose dispatch then targets that bra. Tried: no default, `default: ;`,
- * `case 1: default:`, `default: case 1:`, trailing `;` / `return;`. */
+/* The closing switch: the ROM has a second, unreached `bra end` after case 1's (0x8C04813E) with
+ * the pool after it and the default going straight to the epilogue. That needs a bound label
+ * between two `break`s inside case 1; `if (1) { break; }` (a constant-folded debug test in the
+ * original, probably) is the least odd form found. Not reproduced by: no default, `default: ;`,
+ * `default: break;` (dispatch then targets the second bra), double `break;`, trailing `;`/`return;`,
+ * bare blocks, `if (0) {}`. */
 void master_st_field(Task *task)
 {
     MasterWork *work;
@@ -451,8 +453,9 @@ void master_st_field(Task *task)
         task->update = master_st_field_init;
         break;
     case 1:
-        break;
-    default:
+        if (1) {
+            break;
+        }
         break;
     }
 }

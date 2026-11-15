@@ -1,7 +1,7 @@
 /* text_draw_string.c -- translation unit text_draw_string (gfx), 0x8C011408-0x8C0182D0, 105 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: msgwin_is_done */
+/* link: all */
 
 #include "types.h"
 #include <ninja.h>
@@ -900,11 +900,11 @@ int dict_get_state(int id);
 void dict_set_state(int id, unsigned char state);
 int script_0674f8(void);
 
-/* NEAR 5: the switch's default. The original's out-of-range jump and cases 8-11 go straight to
- * the switch end and a dead `bra` over the pool follows case 20/21; here the dead bra only
- * appears with an explicit `default: break;`, whose dispatch then targets that bra (same open
- * problem as master_create). Tried: no default, `default: ;`, `case 8..11: default:`, a for loop
- * with `default: continue;`, a double `break;`. */
+/* The switch end: the ROM's out-of-range jump and cases 8-11 go straight to the switch end, and
+ * an unreached `bra end` with the pool after it follows case 20/21's `break`. That second bra
+ * needs a bound label between two `break`s (cf. master_st_field); `if (1) { break; }` is the
+ * least odd form found. `default: break;` makes the dispatch target the second bra; no default,
+ * `default: ;`, a double `break;` emit no second bra. */
 void msgwin_update(Task *t)
 {
     int unused;
@@ -1030,12 +1030,9 @@ void msgwin_update(Task *t)
                         w->color.g = w->color.a = 255;
                     }
                     w->pos += 2;
-                    break;
-                case 8:
-                case 9:
-                case 10:
-                case 11:
-                default:
+                    if (1) {
+                        break;
+                    }
                     break;
                 }
                 w->pos += 2;
@@ -1891,9 +1888,8 @@ void movie_07271c(int a, int b);
 void tex_slot_upload(int slot, int w, int h);
 
 /* the captured screen texture (slot overlay_b_8C17AF40), shrunk to 320x240 and drawn once.
- * NEAR 1: the switch's default: the original's compare jumps straight to the end and a dead
- * `bra` follows case 1, here only `default: break;` gives the dead bra and the jump targets it
- * (open problem, see msgwin_update). */
+ * The switch end: as in msgwin_update, the unreached second `bra` after case 1 comes from
+ * `if (1) { break; } break;` (no default). */
 int overlay_draw(void)
 {
     int unused;
@@ -1947,8 +1943,9 @@ int overlay_draw(void)
         obj.anim = 0;
         obj.amp = 0.0f;
         sprite_draw_3d(&obj, 0.0f, pos, scale);
-        break;
-    default:
+        if (1) {
+            break;
+        }
         break;
     }
     return 1;
