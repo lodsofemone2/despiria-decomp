@@ -283,6 +283,23 @@ extern char B_8C2EDEB7[8];
 extern s32 battle_b_8C2EDB50;            /* exp reward */
 extern s32 B_8C2EDB80;                   /* level-up done flag */
 
+/* game-over screen state (8C2EDEE4..) */
+typedef struct BtlRect {
+    s32 x0, y0, x1, y1;
+} BtlRect;
+extern s32 B_8C2EDEE4;
+extern s16 battle_b_8C2EDEE8;
+extern s16 B_8C2EDEEA;
+extern char B_8C2EDEEC[30];
+extern char B_8C2EDF0A[30];
+extern BtlRect B_8C2EDF28;
+extern u32 B_8C2EDF38;                   /* fade colour */
+extern f32 battle_b_8C2EDF3C;
+extern s32 battle_b_8C2EDF40;            /* bgm volume */
+extern s32 B_8C2EC730;
+extern s32 B_8C2EC734;
+extern char D_8C08AFB0[];                /* SJIS "GAME OVER" */
+
 /* fade work of the battle task */
 typedef struct BtlFade {
     f32   level;                 /* 0x00 */
@@ -455,6 +472,16 @@ void battle_03b93c(s32 x, s32 y, s32 w, s32 h, s32 z, char *s, char *unit);
 void battle_st_exp(Task *t);
 void battle_st_exp_wait(Task *t);
 void battle_st_fadeout(Task *t);
+void battle_gameover_draw(Task *t);
+void battle_0438b0(s32 x, s32 y, s32 spr, s32 delay);
+void bgm_volume_fade(int a, int b, int c);
+void bgm_stop(int a);
+void sound_06f1fc(int a, int b);
+void tex_slot_free(int slot);
+int tex_slot_load_afs(int a, int b, int c);
+void sprite_anims_bind_b(int n);
+void draw_rect_4color(BtlRect *rect, float z, u32 c0, u32 c1, u32 c2, u32 c3);
+int file_load_done(int handle);
 void battle_02e388(Task *t);
 void gd_exp_add(int n);
 Task *levelup_create(s32 *done);
@@ -2679,12 +2706,63 @@ void battle_st_end(Task *t)
     work->step = 0.016666668f;
     work->task->update = battle_02e388;
 }
-void battle_st_gameover(Task * p0) { } /* STUB 0x8C043184 908 bytes */
+void battle_st_gameover(Task *t)
+{
+    BtlEscWork *work;
+    s32 i;
+
+    work = t->work;
+    battle_b_8C2EDF40 -= 4;
+    if (battle_b_8C2EDF40 < 0) battle_b_8C2EDF40 = 0;
+    bgm_volume_fade(2, battle_b_8C2EDF40, 0);
+    if (file_065d5c() == 0) return;
+    if (B_8C2EDB74 >= 1.0f) {
+        for (i = 3; i < 6; i++) task_kill((Task *)g_battle_units[i].f_190);
+        for (i = 0; i < 6; i++) task_kill((Task *)g_battle_reserve_enemy[i].f_190);
+        tex_slot_free(32);
+        B_8C2EC730 = tex_slot_load_afs(8, 14, 32);
+        B_8C2EC734 = tex_slot_load_afs(8, 15, 47);
+        sprite_anims_bind_b(47);
+        g_battle_units[0].state = 20;
+        g_battle_units[1].state = 20;
+        g_battle_units[2].state = 20;
+    }
+    B_8C2EDF28.x0 = 0, B_8C2EDF28.y0 = 0, B_8C2EDF28.x1 = 640, B_8C2EDF28.y1 = 480;
+    if (B_8C2EDF38 < 0xFF000000) B_8C2EDF38 += 0x08000000;
+    draw_rect_4color(&B_8C2EDF28, 0.0f, B_8C2EDF38, B_8C2EDF38, B_8C2EDF38, B_8C2EDF38);
+    if ((B_8C2EDB74 -= 0.02f) > 0.0f) return;
+    if (file_load_done(B_8C2EC730) == 0) return;
+    if (file_load_done(B_8C2EC734) == 0) return;
+    task_kill(work->panel);
+    for (i = 0; i < 2; i++) task_kill(work->gauge[i]);
+    task_kill(work->f_1C);
+    for (i = 0; i < 2; i++) task_kill(work->f_20[i]);
+    if (battle_b_8C2EBA54.fx) task_kill(battle_b_8C2EBA54.fx);
+    strcpy(B_8C2EDEEC, D_8C08AFB0);
+    battle_b_8C2EDEE8 = text_center_x(B_8C2EDEEC, 0, 640, 48);
+    B_8C2EDEEA = 0;
+    B_8C2EDEE4 = 0;
+    battle_b_8C2EDF3C = 0.0f;
+    memset(B_8C2EDF0A, 0, 30);
+    t->update = battle_gameover_draw;
+    battle_b_8C2EDEE8 = 180;
+    battle_b_8C2EDEE8 += 8;
+    battle_0438b0(battle_b_8C2EDEE8, 204, 48, 20);
+    battle_0438b0(battle_b_8C2EDEE8 + 40, 204, 49, 30);
+    battle_0438b0(battle_b_8C2EDEE8 + 80, 204, 50, 40);
+    battle_0438b0(battle_b_8C2EDEE8 + 160, 204, 51, 50);
+    battle_0438b0(battle_b_8C2EDEE8 + 200, 204, 52, 60);
+    battle_0438b0(battle_b_8C2EDEE8 + 240, 204, 53, 70);
+    bgm_stop(2);
+    battle_b_8C2EDF40 = 0;
+    sound_06f1fc(11, 2);
+    bgm_volume_fade(2, battle_b_8C2EDF40, 0);
+}
 void battle_gameover_fadeout(Task * p0) { } /* STUB 0x8C043510 140 bytes */
-void battle_gameover_draw(Task * p0) { } /* STUB 0x8C04359C 332 bytes */
+void battle_gameover_draw(Task *t) { } /* STUB 0x8C04359C 332 bytes */
 void battle_0436e8(void) { } /* STUB 0x8C0436E8 216 bytes */
 void battle_0437c0(void) { } /* STUB 0x8C0437C0 240 bytes */
-void battle_0438b0(void) { } /* STUB 0x8C0438B0 176 bytes */
+void battle_0438b0(s32 x, s32 y, s32 spr, s32 delay) { } /* STUB 0x8C0438B0 176 bytes */
 void battle_043960(void) { } /* STUB 0x8C043960 1248 bytes */
 void battle_043e40(s32 n) { } /* STUB 0x8C043E40 88 bytes */
 void battle_043e98(void) { } /* STUB 0x8C043E98 448 bytes */
