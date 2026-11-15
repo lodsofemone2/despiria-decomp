@@ -625,16 +625,15 @@ void file_load_set_slot(int req, int a, int b)
     r->f_050 = a;
     r->f_054 = b;
 }
-/* NEAR 9: the original keeps i in r3 from `1 << i` for the ring index (mov #112,r0; mul.l r0,r3);
- * ours reloads i. Nested ifs, && forms, operand orders tried. */
+/* int i against an unsigned bound (cmp/hs; an unsigned i reloads i for the ring index) */
 int file_load_done(unsigned int bits)
 {
     int ok;
-    unsigned int i;
+    int i;
     int unused;
 
     ok = 1;
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < sizeof(g_file_ring) / sizeof(g_file_ring[0]); i++) {
         if (((1 << i) & bits) && g_file_ring[i].state != 3) {
             return 0;
         }
