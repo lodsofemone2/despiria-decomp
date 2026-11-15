@@ -225,6 +225,9 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+void menu_05d094(s32 rect, s32 id);
+void menu_05cd8c(s32 rect, MindRecord *m);
+void menu_05d1a4(s32 rect, s32 id);
 s32 util_0744f8(s32 id);
 void menu_05aa7c(s32 rect, MindDef *def);
 void gd_item_add(s32 id, s32 n);
@@ -2589,5 +2592,73 @@ void synth_05795c(Task *task)
         sound_06f278(1, 0);
     }
 }
-void mind_special_show(Task *p0) { } /* STUB 0x8C057A54 446 bytes */
-void synth_057c12(Task *p0) { } /* STUB 0x8C057C12 430 bytes */
+void mind_special_show(Task *task)
+{
+    s32 x;
+    s32 y;
+    s32 id;
+    s32 slot;
+    u32 col;
+
+    x = 200;
+    y = 48;
+    id = g_synth_work->result_id;
+    if (menu_b_8C555CE8.flash_alpha != 0.0f) {
+        menu_b_8C555CE8.flash_alpha -= 1.0f / 20.0f;
+        if (menu_b_8C555CE8.flash_alpha < 0.0f) {
+            menu_b_8C555CE8.flash_alpha = 0.0f;
+        }
+    }
+    if (!synth_052012()) {
+        return;
+    }
+    if (g_synth_work->special && dennou_05824e() == 1.0f) {
+        col = (s32)(njCos((float)(menu_b_8C555CE8.count * 8) * 65536.0f / 360.0f) * 96.0f) + 150 << 24 | 0x00CD784E;
+        draw_ascii_string("SPECIAL MIND", 64, 0xC4, -10, col);
+    }
+    slot = gamedata_04be04(id);
+    menu_05d210(20, slot);
+    menu_05ae08(37, g_minds[slot].abilities);
+    menu_draw_mind_card(35, &g_minds[slot], 0);
+    if (menu_b_8C555CE8.flash_alpha != 0.0f) {
+        return;
+    }
+    if (B_8C2EF608.cur->pressed & 6) {
+        se_play(0x81);
+        ((ModelObj *)g_synth_work->mind_model_task->obj)->visible = 0;
+        task_kill(g_synth_work->mind_model_task);
+        model_slot_free(0);
+        synth_051da8(task, synth_054782);
+    }
+}
+void synth_057c12(Task *task)
+{
+    s32 i;
+    MindRecord tmp;
+    s32 id;
+
+    draw_dialog_box(18, 0);
+    if (g_synth_work->slot == 1000) {
+        id = g_synth_work->result_id;
+        for (i = 0; i < 5; i++) {
+            tmp.abilities[i] = util_b_8C6F4884[id].abilities[i];
+        }
+        menu_05d094(21, id);
+        menu_05cd8c(18, &tmp);
+        menu_05d1a4(20, id);
+    } else {
+        menu_05d094(21, g_minds[g_synth_work->slot].id);
+        menu_05d06c(18, g_synth_work->slot);
+        menu_05d210(20, g_synth_work->slot);
+    }
+    if (!synth_052012()) {
+        return;
+    }
+    if (B_8C2EF608.cur->pressed & 0x202) {
+        se_play(0x82);
+        ((ModelObj *)g_synth_work->mind_model_task->obj)->visible = 0;
+        task_kill(g_synth_work->mind_model_task);
+        model_slot_free(0);
+        synth_051da8(task, g_synth_work->return_state);
+    }
+}
