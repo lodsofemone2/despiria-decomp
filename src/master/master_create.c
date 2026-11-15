@@ -86,6 +86,40 @@ typedef struct PadGlobals {
 } PadGlobals;
 extern PadGlobals B_8C2EF608;
 
+/* sprite draw request (sprite_draw), 0xAC bytes */
+typedef struct SpriteDraw {
+    float m[16];                /* 0x00 */
+    float sx, sy, sz;           /* 0x40 */
+    float alpha;                /* 0x4C */
+    int f50;                    /* 0x50 */
+    int slot;                   /* 0x54: texture slot */
+    int f58;                    /* 0x58 */
+    int f5C;                    /* 0x5C */
+    char pad60[0x24];
+    float f84;                  /* 0x84 */
+    int frame;                  /* 0x88 */
+    char pad8C[0x14];
+    float fA0;                  /* 0xA0 */
+    char padA4[0x08];
+} SpriteDraw;
+
+typedef struct TexRect {
+    short w, h, x, y;
+} TexRect;
+
+/* g_tex_slots (TexSlot in slots.h) with the frame rectangle table at 0x0C */
+typedef struct TexSlotR {
+    int f00;
+    int f04;
+    int f08;
+    TexRect *rect[6];           /* 0x0C */
+    short f24;
+    short f26;
+} TexSlotR;
+
+extern TexRect D_8C08B200;
+extern TexSlotR B_8C17A600[];
+extern unsigned int B_8C555CE8;
 extern int B_8C2EDFA8;
 extern int D_8C08B1FC;          /* fade-in frame count */
 extern char D_8C079324[];
@@ -163,13 +197,17 @@ void sprite_create_c(int a, float x, float y, float z);
 int movie_state(int a);
 void field_find_hotspot(Task *task);
 void field_turn_to(Task *task, float angle, int frames);
-extern unsigned int B_8C555CE8;
+
 void field_st_idle(Task *task);
 void task_kill(Task *task);
 void overlay_hide(void);
 void objdraw_04e0f4(unsigned int c);
 void field_hotspot_test(PosFile *pos, float *q, int n);
-void field_draw(int alpha, Vec3f pos, Vec3f size);
+void field_draw(unsigned char alpha, Vec3f pos, Vec3f size);
+void draw_rect_color(Vec3f *rect, char r, char g, char b, char a);
+void njUnitMatrix(float *m);
+void sprite_draw(SpriteDraw *sd, float f, Vec3f pos, Vec3f size);
+Task *sprite_create_b(int a, float x, float y, float z, float k, float sx, float sy);
 int strlen(const char *s);
 int script_0674ba(void);
 unsigned short *script_get_string(int set, int id);
@@ -946,7 +984,119 @@ void field_st_main(Task *task)
         ((FieldObj *)task->obj)->f5C = 1;
     }
 }
-void field_draw(int alpha, Vec3f pos, Vec3f size) { } /* STUB 0x8C049824 1356 bytes */
+void field_draw(unsigned char alpha, Vec3f pos, Vec3f size)
+{
+    Vec3f rect[2];
+    SpriteDraw sd;
+    float fa;
+    int x;
+    int y;
+    int z;
+    int w;
+    int h;
+    FieldState *work;
+    PosHotspot *spot;
+    unsigned int mask;
+    int n;
+    int i;
+    int unused;
+    int sx;
+    int sy;
+    float k;
+    Task *t;
+    float pulse;
+
+    memset(&sd, 0, sizeof(SpriteDraw));
+    w = size.x;
+    h = size.y;
+    pos.x = x = (int)pos.x - w / 2;
+    pos.y = y = (int)pos.y - h / 2;
+    z = -8;
+    rect[0].x = 0.0f;
+    rect[0].y = 0.0f;
+    rect[0].z = z;
+    rect[1].x = x;
+    rect[1].y = 480.0f;
+    rect[1].z = z;
+    draw_rect_color(rect, 0, 0, 0, alpha);
+    rect[0].x = x + w;
+    rect[0].y = 0.0f;
+    rect[0].z = z;
+    rect[1].x = 640.0f;
+    rect[1].y = 480.0f;
+    rect[1].z = z;
+    draw_rect_color(rect, 0, 0, 0, alpha);
+    rect[0].x = x;
+    rect[0].y = 0.0f;
+    rect[0].z = z;
+    rect[1].x = x + w;
+    rect[1].y = y;
+    rect[1].z = z;
+    draw_rect_color(rect, 0, 0, 0, alpha);
+    rect[0].x = x;
+    rect[0].y = y + h;
+    rect[0].z = z;
+    rect[1].x = x + w;
+    rect[1].y = 480.0f;
+    rect[1].z = z;
+    draw_rect_color(rect, 0, 0, 0, alpha);
+    njUnitMatrix(sd.m);
+    sd.f50 = 1;
+    sd.slot = 21;
+    sd.f5C = 1;
+    sd.sx = 1.0f;
+    sd.sy = 1.0f;
+    sd.sz = 1.0f;
+    fa = alpha;
+    sd.alpha = fa / 256.0f;
+    sd.f84 = 0.0f;
+    sd.frame = 0;
+    sd.fA0 = 0.0f;
+    D_8C08B200.w = w;
+    D_8C08B200.h = h;
+    D_8C08B200.x = 0;
+    D_8C08B200.y = 0;
+    size.x = size.y = 1.0f;
+    B_8C17A600[sd.slot].rect[sd.frame] = &D_8C08B200;
+    pos.z = -10.0f;
+    sprite_draw(&sd, 0.0f, pos, size);
+    work = B_8C2EDF68.field_task->work;
+    pulse = njCos((int)((float)(B_8C555CE8 << 2) * 65536.0f / 360.0f)) * 0.1f + 1.0f;
+    mask = work->f10;
+    n = 0;
+    if (mask != 0) {
+        for (i = 0; i < 16; i++) {
+            if ((1 << i) & mask) {
+                spot = &work->pos_data->spot[i];
+                sx = ((float)(spot->w / 2 + spot->x) - work->f0C) * 2.0f;
+                if (sx > 2688) {
+                    sx -= 2688;
+                }
+                if (sx < 0) {
+                    sx += 2688;
+                }
+                sy = (spot->h / 2 + spot->y) * 2;
+                if (i == work->f16) {
+                    if (work->f16 != work->f1C) {
+                        if (work->zoom >= 0.5f) {
+                            k = (work->zoom - 0.5f) * 2.0f;
+                        } else {
+                            k = 0.0f;
+                        }
+                    } else {
+                        k = 0.0f;
+                    }
+                } else if (i == work->f1C) {
+                    k = 1.0f - work->zoom;
+                } else {
+                    k = 1.0f;
+                }
+                t = sprite_create_b(23, sx, sy, -3.0f, k, pulse, pulse);
+                t->rot.z = (int)((float)(B_8C555CE8 % 360) * 65536.0f / 360.0f);
+            }
+        }
+    }
+}
 void field_hotspot_test(PosFile *p0, float *p1, int p2) { } /* STUB 0x8C049D70 294 bytes */
 void field_049e96(void) { } /* STUB 0x8C049E96 48 bytes */
 void field_049ec6(void) { } /* STUB 0x8C049EC6 70 bytes */
