@@ -18,9 +18,14 @@ typedef struct EncPlayer {
 } EncPlayer;
 
 extern EncEntry *B_8C2EF518;    /* encounter table of the current map */
-extern int sc_b_8C2EBA28;       /* encounters enabled */
-extern int B_8C2EBA24;          /* encounter area */
-extern int B_8C2EBA2C;          /* step count at the last encounter */
+/* the encounter globals at 8C2EBA24 as one struct: encounter_check reloads the pool word of
+ * last_steps between the `!= 0` test and `+ 30`, which SHC does only for struct members */
+typedef struct EncState {
+    int area;                   /* 8C2EBA24 */
+    int enabled;                /* 8C2EBA28 sc_b_8C2EBA28 */
+    int last_steps;             /* 8C2EBA2C: step count at the last encounter */
+} EncState;
+extern EncState B_8C2EBA24;
 extern EncPlayer *B_8C6F3838;
 
 int rand(void);
@@ -67,25 +72,24 @@ int encounter_050fd4(int area)
     return steps * 100 * scale;
 }
 
-/* NEAR 2: the original reloads the address of B_8C2EBA2C before "B_8C2EBA2C + 30" (r2) where
- * SHC reuses r3 from the "!= 0" test; no source form found yet (&&, nested if, goto, volatile). */
+/* The encounter globals are struct members (map pass 3; as three ints NEAR 2, open problem 3). */
 int encounter_check(void)
 {
     int steps;
     int unused;
 
-    if (sc_b_8C2EBA28 != 0) {
-        if (rand() % encounter_050fd4(B_8C2EBA24) < 99) {
+    if (B_8C2EBA24.enabled != 0) {
+        if (rand() % encounter_050fd4(B_8C2EBA24.area) < 99) {
             steps = B_8C6F3838->steps;
-            if (steps > 25 && steps <= encounter_050fac(B_8C2EBA24) - 15) {
-                if (B_8C2EBA2C != 0 && steps <= B_8C2EBA2C + 30) {
+            if (steps > 25 && steps <= encounter_050fac(B_8C2EBA24.area) - 15) {
+                if (B_8C2EBA24.last_steps != 0 && steps <= B_8C2EBA24.last_steps + 30) {
                     return 0;
                 }
-                B_8C2EBA2C = steps;
+                B_8C2EBA24.last_steps = steps;
                 return 1;
             }
         }
     }
     return 0;
 }
-/* link: encounter_050fd4 */
+/* link: all */
