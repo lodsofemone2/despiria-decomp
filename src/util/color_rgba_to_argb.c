@@ -94,7 +94,8 @@ void util_07322c(unsigned short *dst, int value, int ndigits)
 }
 /* NEAR 26: layout identical; from the body after `continue` on, every scratch register is
  * rotated by one (original starts the block with r3, ours with r2). continue / goto / empty-then
- * / nested-if forms all give the same. */
+ * / nested-if forms all give the same; map pass 3: `!started && !d`, `started = 1, dst[j] = ...`,
+ * `started++`, an if-block instead of continue, swapped `|` operands (all NEAR 23..41). */
 void util_07330c(unsigned short *dst, int value, int ndigits)
 {
     int i;

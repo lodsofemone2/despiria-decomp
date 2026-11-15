@@ -463,10 +463,10 @@ void sys_066974(void)
         D_8C08BAF0 = 0;
     }
 }
-/* NEAR 97 (one root cause): in both `else if (g_pad->repeat & ...)` tests the original reloads
- * &g_pad from a new pool word (0x8C066A4C, 0x8C066A74); ours reuses r3 from the `if` test, and the
- * register choice of everything after shifts. Tried `!= 0`, g_pad[0]/(*g_pad), else { if },
- * `x = x + 1`, `PadState * volatile g_pad`. */
+/* NEAR 7: the pad reloads match (g_pad_work.cur). Left: `NJM_LOCATION(ox + D_8C08BAF4, ...)` --
+ * the ROM loads the global before the local (D_8C08BAF4 -> r3, ox -> r4; D_8C08BAF8 via r0/r2), ours
+ * loads ox first. Same code for either operand order, unsigned / Sint32 ox, oy, the macro written
+ * out; the cursor globals as struct members give NEAR 66 (map pass 3). */
 void func_8c0669c8(void)
 {
     int j;

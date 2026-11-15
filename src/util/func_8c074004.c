@@ -334,10 +334,11 @@ short util_074708(int i, int j)
 {
     return battle_b_8C6F4880[i].f4a[j];
 }
-/* NEAR 3: original keeps p in r0 and loads j into r3 for mov.b @(r0,r3); ours reloads p
- * and has an exts.b after the load (tried *(p + j), int return, assignment inside the index,
- * unsigned char *p). Its register state also shifts func_8c074768 (EQUIV on its own). */
-char util_074738(int i, int j)
+/* NEAR 4: returns int (the ROM's exts.b after the load; with `char` it is missing). Left: the
+ * original keeps p in r0 and loads j into r3 for mov.b @(r0,r3); ours reloads p into r3 and j into
+ * r0. Tried *(p + j), *(j + p), (int)p[j], signed char *p, assignment inside the index, a char
+ * local in place of `unused` (map pass 3). Its register state also shifts func_8c074768. */
+int util_074738(int i, int j)
 {
     int unused;
     char *p;

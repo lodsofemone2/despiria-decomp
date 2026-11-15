@@ -3,12 +3,13 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: menu3_0637dc */
+/* link: all */
 
 
 #include "types.h"
 #include "globals.h"
 #include "task.h"
+#include "gvars.h"
 
 typedef struct M3Uv {
     float u0, v0, u1, v1;
@@ -149,15 +150,7 @@ typedef struct PadInfo {
     s32 f2c;                     /* 0x2C */
     s32 f30;                     /* 0x30 */
 } PadInfo;         /* PDD_PORT_A0, PDD_PORT_B0 */
-extern u8 B_8C2EDF90;            /* button config: one byte per action, 9 bytes */
-extern u8 B_8C2EDF91;
-extern u8 B_8C2EDF92;
-extern u8 B_8C2EDF93;
-extern u8 B_8C2EDF94;
-extern u8 B_8C2EDF95;
-extern u8 B_8C2EDF96;
-extern u8 B_8C2EDF97;
-extern u8 B_8C2EDF98;
+extern u8 B_8C2EDF90;            /* = menu_b_8C2EDF90 (gvars.h LineColors), read as bytes */
 
 typedef struct M3Rect {
     int x0, y0, x1, y1;
@@ -459,9 +452,8 @@ void menu3_0637dc(Task *task)
         task_kill(task);
     }
 }
-/* NEAR 22: only the write-back after the switch: the ROM rotates r0-r3 (value, address) as if
- * each stored value register were freed after its store; ours alternates two pairs. Tried:
- * (u8) casts on the stores, unsigned k, int k[9] (worse). */
+/* The debug colour editor: the menu line colours at 8C2EDF90 byte by byte, as struct members
+ * (include/gvars.h LineColors; as nine u8 globals the write-back registers rotate, map pass 3). */
 void menu3_0638dc(Task *task)
 {
     int pad;
@@ -478,15 +470,15 @@ void menu3_0638dc(Task *task)
 
     n = 9;
     menu_05890c(&B_8C2EF548->f04, 3, 0, n - 1);
-    k1 = B_8C2EDF93;
-    k2 = B_8C2EDF92;
-    k3 = B_8C2EDF91;
-    k4 = B_8C2EDF90;
-    k5 = B_8C2EDF97;
-    k6 = B_8C2EDF96;
-    k7 = B_8C2EDF95;
-    k8 = B_8C2EDF94;
-    k0 = B_8C2EDF98;
+    k1 = menu_b_8C2EDF90.light.argb.a;
+    k2 = menu_b_8C2EDF90.light.argb.r;
+    k3 = menu_b_8C2EDF90.light.argb.g;
+    k4 = menu_b_8C2EDF90.light.argb.b;
+    k5 = menu_b_8C2EDF90.dark.argb.a;
+    k6 = menu_b_8C2EDF90.dark.argb.r;
+    k7 = menu_b_8C2EDF90.dark.argb.g;
+    k8 = menu_b_8C2EDF90.dark.argb.b;
+    k0 = menu_b_8C2EDF90.mode;
     switch (B_8C2EF548->f04) {
     case 0:
         menu_05890c(&k0, 5, 0, 2);
@@ -516,15 +508,15 @@ void menu3_0638dc(Task *task)
         menu_0589ae(&k8, 5, 0, 255);
         break;
     }
-    B_8C2EDF93 = k1;
-    B_8C2EDF92 = k2;
-    B_8C2EDF91 = k3;
-    B_8C2EDF90 = k4;
-    B_8C2EDF97 = k5;
-    B_8C2EDF96 = k6;
-    B_8C2EDF95 = k7;
-    B_8C2EDF94 = k8;
-    B_8C2EDF98 = k0;
+    menu_b_8C2EDF90.light.argb.a = k1;
+    menu_b_8C2EDF90.light.argb.r = k2;
+    menu_b_8C2EDF90.light.argb.g = k3;
+    menu_b_8C2EDF90.light.argb.b = k4;
+    menu_b_8C2EDF90.dark.argb.a = k5;
+    menu_b_8C2EDF90.dark.argb.r = k6;
+    menu_b_8C2EDF90.dark.argb.g = k7;
+    menu_b_8C2EDF90.dark.argb.b = k8;
+    menu_b_8C2EDF90.mode = k0;
     menu_058490();
     menu3_063698(24);
     if (g_pad_work.cur->pressed & 2) {

@@ -28,11 +28,21 @@ typedef struct MasterVars {
 } MasterVars;
 extern MasterVars B_8C2EDF68;
 
+/* an ARGB colour word that is also edited byte by byte (NJS_COLOR's layout) */
+typedef union ArgbWord {
+    u32 color;
+    struct {
+        u8 b, g, r, a;
+    } argb;
+} ArgbWord;
+
 /* 8C2EDF90: the menu line colours (dennou menu_0595a8: NEAR 35 -> MATCH as members; as two
- * scalars a pool address is reused across stores) */
+ * scalars a pool address is reused across stores). The debug colour editor menu3_0638dc edits
+ * them byte by byte (`.light.argb.a` = 8C2EDF93 ...) and only matches through these members. */
 typedef struct LineColors {
-    /* 0x00 */ u32 light;                /* 8C2EDF90 */
-    /* 0x04 */ u32 dark;                 /* 8C2EDF94 */
+    /* 0x00 */ ArgbWord light;           /* 8C2EDF90 */
+    /* 0x04 */ ArgbWord dark;            /* 8C2EDF94 */
+    /* 0x08 */ u8 mode;                  /* 8C2EDF98: 0..2 (menu3_0638dc) */
 } LineColors;
 extern LineColors menu_b_8C2EDF90;
 
