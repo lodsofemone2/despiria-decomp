@@ -1,6 +1,8 @@
 /* gamedata_04b4b4.c -- translation unit gamedata_04b4b4 (gamedata), 0x8C04B4B4-0x8C04E0B0, 85 functions.
- * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
+ * Game data: the party/Mind table (menu_b_8C2EDFB0), story flags, items and the save image.
+ * All 85 functions match; one source file (pools and bsr run through the whole range).
  * Workflow: docs/WORKFLOW.md. */
+/* link: all */
 
 #include "types.h"
 
@@ -1251,8 +1253,6 @@ void gamedata_04d232(short *equip, int id)
         break;
     }
 }
-/* NEAR 10: layout only -- the original dumps the literal pool (&B_8C2EDFB0) with a bra before the
- * last store; ours keeps it to the end. Instructions are identical. */
 void gamedata_04d28c(void)
 {
     GameData *g;
@@ -1260,20 +1260,28 @@ void gamedata_04d28c(void)
 
     g = &B_8C2EDFB0;
     k = g->f1c;
-    if (k != -1 && !gd_item_get(k)) {
-        g->f1c = -1;
+    if (k != -1) {
+        if (!gd_item_get(k)) {
+            g->f1c = -1;
+        }
     }
     k = g->f1e;
-    if (k != -1 && !gd_item_get(k)) {
-        g->f1e = -1;
+    if (k != -1) {
+        if (!gd_item_get(k)) {
+            g->f1e = -1;
+        }
     }
     k = g->f20;
-    if (k != -1 && !gd_item_get(k)) {
-        g->f20 = -1;
+    if (k != -1) {
+        if (!gd_item_get(k)) {
+            g->f20 = -1;
+        }
     }
     k = g->f22;
-    if (k != -1 && !gd_item_get(k)) {
-        g->f22 = -1;
+    if (k != -1) {
+        if (!gd_item_get(k)) {
+            g->f22 = -1;
+        }
     }
 }
 void gamedata_04d31a(short *equip, GdStats *base, GdStats *out)
