@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
-"""Per-function object list + placement for the game code (run by the Makefile).
+"""Object list + placement for the game code (run by the Makefile).
 
 Inputs : asm/game_functions.tsv   (tools/split.py: name, module, start, end, symoff)
-         config/c_functions.txt   functions built through the C path (one name per line)
-Modes  : mk  -> build/objects.mk     make variables GAME_OBJS / GAME_ASM_OBJS / GAME_SRC_OBJS
-         ld  -> build/game_text.ld   one output section per function, INCLUDEd by
-                                     linkers/1ST_READ.ld
+         src/<module>/<tu>.c      TU files; those with a /* link: ... */ directive are linked
+                                  from C (tools/tu.py, docs/WORKFLOW.md)
+         config/c_functions.txt   hand-asm slot: functions assembled from src/<module>/<fn>.s
+                                  instead of asm/ (tools/cpath_roundtrip.sh)
+Modes  : mk  -> build/objects.mk     GAME_OBJS / GAME_ASM_OBJS / GAME_SRC_OBJS / GAME_TU_OBJS
+         ld  -> build/game_text.ld   one output section per asm function, one per linked TU
+                                     (+ its string/const data at their original addresses),
+                                     ASSERTs, and the symbol aliases between C and asm names
 
-A function listed in config/c_functions.txt is linked from build/src/<module>/<name>.o instead
-of build/asm/<module>/<name>.o. That object must define <name> in a code section and contain
-no other non-empty allocated section; its section is placed so that <name> lands on the
-original address (the symbol's offset inside the section is read with objdump, so an object
-that starts with padding, like the asm objects of functions at 2 mod 4, works too).
+A linked TU's object (build/src/<module>/<tu>.o, compiled by `tools/tu.py cc`) replaces the asm
+objects of the functions it covers. Its .text is placed at the TU's start; every covered
+function must land on its original address and the section must end exactly where the next
+function starts (ASSERTs). SHC names a C function `_name`: the asm side keeps calling `name`, so
+the script defines `name = _name;` for each C function and `_X = X;` for every symbol the C
+object imports (X from symbols.txt, aliases resolved to the primary name).
 """
 import argparse, os, re, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tu as T  # noqa: E402
 
 
 def read_tsv(path):
@@ -41,15 +49,28 @@ def read_cfuncs(path, funcs):
 
 
 def src_of(n, m):
-    """The C-path source of a function: src/<module>/<name>.c, else .s (hand asm / round trip)."""
-    for ext in ('.c', '.s'):
-        p = os.path.join('src', m, n + ext)
-        if os.path.exists(p):
-            return p
-    return None
+    """The hand-asm slot source of a function: src/<module>/<name>.s."""
+    p = os.path.join('src', m, n + '.s')
+    return p if os.path.exists(p) else None
 
 
-def obj_of(n, m, cset):
+def linked(funcs):
+    """{function: (tu row, object path)} for every function covered by a link directive."""
+    try:
+        lt = T.linked_tus(T.TUs())
+    except ValueError as e:
+        sys.exit(str(e))
+    out = {}
+    for tu, path, part, _ in lt:
+        obj = 'build/src/%s/%s.o' % (tu['module'], tu['tu'])
+        for f in part:
+            out[f] = (tu, obj, part)
+    return out
+
+
+def obj_of(n, m, cset, lmap):
+    if n in lmap:
+        return lmap[n][1]
     return ('build/src/%s/%s.o' if n in cset else 'build/asm/%s/%s.o') % (m, n)
 
 
@@ -58,7 +79,6 @@ def symoff_from_object(objdump, obj, name):
     t = subprocess.run([objdump, '-t', obj], capture_output=True, text=True, check=True).stdout
     sec = off = None
     for line in t.splitlines():
-        # 00000002 g     F .text.print_number	00000066 print_number
         m = re.match(r'^([0-9a-f]+) (.{7}) (\S+)\s+[0-9a-f]+ (\S+)$', line)
         if m and m.group(4) == name and 'g' in m.group(2):
             sec, off = m.group(3), int(m.group(1), 16)
@@ -74,6 +94,41 @@ def symoff_from_object(objdump, obj, name):
     return sec, off
 
 
+def tu_lines(tu, obj, part, syms, cdefined):
+    """Linker script lines for one linked TU object."""
+    elf = T.Elf(obj)
+    got = [n for o, n in elf.functions()]
+    if got != part:
+        sys.exit('%s: defines %s, expected %s' % (obj, got, part))
+    start = tu['start']
+    end = syms.extent(part[-1])[1] if part[-1] != tu['functions'][-1] else tu['end']
+    sec = '.text.tu_' + tu['tu']
+    L = ['    %s 0x%08X : { %s(.text) }' % (sec, start, obj),
+         '    ASSERT(ADDR(%s) + SIZEOF(%s) == 0x%08X, "TU %s: C code does not end at 0x%08X")'
+         % (sec, sec, end, tu['tu'], end)]
+    for f in part:
+        L.append('    ASSERT(_%s == 0x%08X, "%s is not at its original address")' % (f, syms.addr[f], f))
+        L.append('    %s = _%s;' % (f, f))
+    for i, s in elf.data_sections():
+        if s['type'] == 8:
+            sys.exit('%s: %s has %d bytes of %s: define globals in asm (use extern), not in the TU file'
+                     % (obj, tu['tu'], s['size'], s['name']))
+        a = T.place_data(elf, i, s)
+        if a is None:
+            sys.exit('%s: the bytes of its %s section (%d) are not found exactly once in the game data'
+                     % (obj, s['name'], s['size']))
+        dsec = '%s.tu_%s' % (s['name'], tu['tu'])
+        L.append('    %s 0x%08X : { %s(%s) }' % (dsec, a, obj, s['name']))
+    for u in elf.undefined():
+        if not u.startswith('_') or u[1:] in cdefined:
+            continue
+        x = u[1:]
+        if x not in syms.addr:
+            sys.exit('%s: undefined symbol %s (no %s in symbols.txt)' % (obj, u, x))
+        L.append('    %s = %s;' % (u, syms.primary[x]))
+    return L
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('mode', choices=('mk', 'ld'))
@@ -84,24 +139,56 @@ def main():
     a = ap.parse_args()
     funcs = read_tsv(a.tsv)
     cset = read_cfuncs(a.cfuncs, funcs)
+    lmap = linked(funcs)
     L = []
     if a.mode == 'mk':
         L.append('# generated by tools/objects.py -- do not edit')
-        L.append('GAME_OBJS := \\')
-        L += ['\t%s \\' % obj_of(n, m, cset) for n, m, s, e, o in funcs]
-        L.append('')
-        L.append('GAME_ASM_OBJS := $(filter build/asm/%,$(GAME_OBJS))')
-        L.append('GAME_SRC_OBJS := $(filter build/src/%,$(GAME_OBJS))')
+        objs = []
         for n, m, s, e, o in funcs:
-            if n in cset:
+            ob = obj_of(n, m, cset, lmap)
+            if ob not in objs:
+                objs.append(ob)
+        L.append('GAME_OBJS := \\')
+        L += ['\t%s \\' % ob for ob in objs]
+        L.append('')
+        tuobjs = sorted({v[1] for v in lmap.values()})
+        L.append('GAME_TU_OBJS := %s' % ' '.join(tuobjs))
+        L.append('GAME_ASM_OBJS := $(filter build/asm/%,$(GAME_OBJS))')
+        L.append('GAME_SRC_OBJS := $(filter-out $(GAME_TU_OBJS),$(filter build/src/%,$(GAME_OBJS)))')
+        for ob in tuobjs:
+            L.append('%s: %s $(wildcard include/*.h) tools/tu.py' % (ob, ob.replace('build/', '', 1)[:-2] + '.c'))
+        # objdiff (make objdiff): per TU, target = the asm objects of its functions (ld -r),
+        # base = the whole TU file compiled with its stubs (when the file exists)
+        tus = T.TUs()
+        L.append('OBJDIFF_OBJS :=')
+        for tu in tus.rows:
+            mod = {f[0]: f[1] for f in funcs}
+            tgt = 'build/objdiff/tu/%s.target.o' % tu['tu']
+            L.append('OBJDIFF_OBJS += %s' % tgt)
+            L.append('%s: %s' % (tgt, ' '.join('build/asm/%s/%s.o' % (mod[f], f) for f in tu['functions'])))
+            src = 'src/%s/%s.c' % (tu['module'], tu['tu'])
+            if os.path.exists(src):
+                L.append('OBJDIFF_OBJS += build/objdiff/tu/%s.base.o' % tu['tu'])
+                L.append('build/objdiff/tu/%s.base.o: %s $(wildcard include/*.h)' % (tu['tu'], src))
+        for n, m, s, e, o in funcs:
+            if n in cset and n not in lmap:
                 src = src_of(n, m)
                 if src is None:
-                    sys.exit('%s is in %s but neither src/%s/%s.c nor .s exists' % (n, a.cfuncs, m, n))
+                    sys.exit('%s is in %s but src/%s/%s.s does not exist' % (n, a.cfuncs, m, n))
                 L.append('build/src/%s/%s.o: %s' % (m, n, src))
     else:
-        L.append('/* generated by tools/objects.py -- one output section per game function */')
-        for i, (n, m, s, e, o) in enumerate(funcs):
-            obj = obj_of(n, m, cset)
+        syms = T.Symbols()
+        cdefined = set(lmap)
+        L.append('/* generated by tools/objects.py -- game code placement: asm functions + linked TUs */')
+        done = set()
+        for n, m, s, e, o in funcs:
+            if n in lmap:
+                tu, obj, part = lmap[n]
+                if obj not in done:
+                    done.add(obj)
+                    L += tu_lines(tu, obj, part, syms, cdefined)
+                continue
+            obj = obj_of(n, m, cset, lmap)
             if n in cset:
                 sec, o = symoff_from_object(a.objdump, obj, n)
             else:

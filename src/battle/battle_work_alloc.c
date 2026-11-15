@@ -1,0 +1,150 @@
+/* battle_work_alloc.c -- translation unit battle_work_alloc (battle), 0x8C02C1D4-0x8C03C480, 125 functions.
+ * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
+ * Workflow: docs/WORKFLOW.md. */
+
+#include "types.h"
+
+/* from src/battle/battle_03264a.c */
+
+
+s32 battle_work_alloc(void) { return 0; } /* STUB 0x8C02C1D4 92 bytes */
+s32 battle_start(void) { return 0; } /* STUB 0x8C02C230 560 bytes */
+void battle_st_init(void * p0) { } /* STUB 0x8C02C460 92 bytes */
+void battle_st_fadeout(void * p0) { } /* STUB 0x8C02C4BC 122 bytes */
+void battle_destroy(void * p0) { } /* STUB 0x8C02C536 450 bytes */
+void battle_st_setup(void * p0) { } /* STUB 0x8C02C6F8 224 bytes */
+void battle_st_load(void * p0) { } /* STUB 0x8C02C7D8 1404 bytes */
+void battle_st_intro(void * p0) { } /* STUB 0x8C02CD54 32 bytes */
+void battle_st_round_start(void * p0) { } /* STUB 0x8C02CD74 22 bytes */
+void battle_st_turn_start(void * p0) { } /* STUB 0x8C02CD8A 170 bytes */
+void battle_st_first_turn(void * p0) { } /* STUB 0x8C02CE34 740 bytes */
+void battle_st_next_turn(void * p0) { } /* STUB 0x8C02D118 712 bytes */
+void battle_st_main(void * p0) { } /* STUB 0x8C02D3E0 904 bytes */
+void battle_02d768(void) { } /* STUB 0x8C02D768 184 bytes */
+void battle_swap_failed_msg(s32 p0) { } /* STUB 0x8C02D820 178 bytes */
+void battle_02d8d2(void) { } /* STUB 0x8C02D8D2 766 bytes */
+void battle_02dbd0(void) { } /* STUB 0x8C02DBD0 1112 bytes */
+void battle_02e028(void) { } /* STUB 0x8C02E028 112 bytes */
+void battle_02e098(void) { } /* STUB 0x8C02E098 534 bytes */
+void battle_02e2ae(void) { } /* STUB 0x8C02E2AE 218 bytes */
+void battle_02e388(void) { } /* STUB 0x8C02E388 44 bytes */
+void battle_02e3b4(void) { } /* STUB 0x8C02E3B4 104 bytes */
+void battle_02e41c(void) { } /* STUB 0x8C02E41C 1806 bytes */
+void battle_02eb2a(void) { } /* STUB 0x8C02EB2A 1528 bytes */
+void battle_02f122(void) { } /* STUB 0x8C02F122 1934 bytes */
+void battle_02f8b0(void) { } /* STUB 0x8C02F8B0 1758 bytes */
+void battle_02ff8e(void) { } /* STUB 0x8C02FF8E 104 bytes */
+void battle_02fff6(void) { } /* STUB 0x8C02FFF6 42 bytes */
+void battle_030020(void) { } /* STUB 0x8C030020 1904 bytes */
+void battle_load_party(void) { } /* STUB 0x8C030790 1820 bytes */
+void battle_030eac(void) { } /* STUB 0x8C030EAC 3120 bytes */
+void battle_load_enemies(void) { } /* STUB 0x8C031ADC 2260 bytes */
+s32 battle_party_slot_unit(s16 p0) { return 0; } /* STUB 0x8C0323B0 104 bytes */
+void battle_032418(void) { } /* STUB 0x8C032418 104 bytes */
+void battle_032480(void) { } /* STUB 0x8C032480 306 bytes */
+void battle_0325b2(void) { } /* STUB 0x8C0325B2 76 bytes */
+void battle_0325fe(void) { } /* STUB 0x8C0325FE 76 bytes */
+/* battle: fragment at 0x8C03264A (sample-20). */
+
+int battle_03264a(short kind)
+{
+    switch (kind) {
+    case 1:
+        return 2;
+    case 2:
+        return 3;
+    case 4:
+        return 0;
+    case 5:
+        return 1;
+    default:
+        return -1;
+    }
+}
+void text_center_x(s32 p0) { } /* STUB 0x8C032696 106 bytes */
+void battle_032700(void) { } /* STUB 0x8C032700 116 bytes */
+void battle_032774(void) { } /* STUB 0x8C032774 90 bytes */
+void battle_0327ce(void) { } /* STUB 0x8C0327CE 374 bytes */
+void battle_032944(void) { } /* STUB 0x8C032944 102 bytes */
+void battle_0329aa(void) { } /* STUB 0x8C0329AA 152 bytes */
+void battle_032a42(void) { } /* STUB 0x8C032A42 158 bytes */
+void battle_032ae0(void) { } /* STUB 0x8C032AE0 200 bytes */
+void battle_032ba8(void) { } /* STUB 0x8C032BA8 876 bytes */
+void battle_032f14(void) { } /* STUB 0x8C032F14 876 bytes */
+void battle_033280(void) { } /* STUB 0x8C033280 900 bytes */
+void battle_033604(void) { } /* STUB 0x8C033604 44 bytes */
+void battle_033630(void) { } /* STUB 0x8C033630 36 bytes */
+void battle_confused_msg(s32 p0) { } /* STUB 0x8C033654 88 bytes */
+void battle_0336ac(void) { } /* STUB 0x8C0336AC 128 bytes */
+void battle_03372c(void) { } /* STUB 0x8C03372C 1438 bytes */
+void battle_033cca(void) { } /* STUB 0x8C033CCA 108 bytes */
+void battle_033d36(void) { } /* STUB 0x8C033D36 158 bytes */
+void battle_033dd4(void) { } /* STUB 0x8C033DD4 44 bytes */
+void battle_033e00(void) { } /* STUB 0x8C033E00 208 bytes */
+void battle_033ed0(void) { } /* STUB 0x8C033ED0 446 bytes */
+void battle_03408e(void) { } /* STUB 0x8C03408E 82 bytes */
+void battle_0340e0(void) { } /* STUB 0x8C0340E0 524 bytes */
+void battle_0342ec(void) { } /* STUB 0x8C0342EC 420 bytes */
+void battle_034490(void) { } /* STUB 0x8C034490 518 bytes */
+void battle_034696(void) { } /* STUB 0x8C034696 114 bytes */
+void battle_034708(void) { } /* STUB 0x8C034708 312 bytes */
+void battle_034840(void) { } /* STUB 0x8C034840 96 bytes */
+void battle_0348a0(void) { } /* STUB 0x8C0348A0 80 bytes */
+void battle_0348f0(void) { } /* STUB 0x8C0348F0 112 bytes */
+void battle_034960(void) { } /* STUB 0x8C034960 108 bytes */
+void battle_0349cc(void) { } /* STUB 0x8C0349CC 116 bytes */
+void battle_034a40(void) { } /* STUB 0x8C034A40 140 bytes */
+void battle_034acc(void) { } /* STUB 0x8C034ACC 1292 bytes */
+void battle_034fd8(void) { } /* STUB 0x8C034FD8 2488 bytes */
+void battle_035990(void) { } /* STUB 0x8C035990 152 bytes */
+void battle_035a28(void) { } /* STUB 0x8C035A28 1584 bytes */
+void battle_036058(void) { } /* STUB 0x8C036058 4956 bytes */
+void battle_0373b4(void) { } /* STUB 0x8C0373B4 910 bytes */
+void battle_037742(void) { } /* STUB 0x8C037742 394 bytes */
+void battle_status_effects_update(void * p0) { } /* STUB 0x8C0378CC 3804 bytes */
+void battle_0387a8(void) { } /* STUB 0x8C0387A8 140 bytes */
+void battle_038834(void) { } /* STUB 0x8C038834 280 bytes */
+void battle_03894c(void) { } /* STUB 0x8C03894C 88 bytes */
+void battle_0389a4(void) { } /* STUB 0x8C0389A4 568 bytes */
+void battle_038bdc(void) { } /* STUB 0x8C038BDC 428 bytes */
+void battle_038d88(void) { } /* STUB 0x8C038D88 480 bytes */
+void battle_038f68(void) { } /* STUB 0x8C038F68 1026 bytes */
+void battle_03936a(void) { } /* STUB 0x8C03936A 1366 bytes */
+void battle_0398c0(void) { } /* STUB 0x8C0398C0 264 bytes */
+void battle_0399c8(void) { } /* STUB 0x8C0399C8 176 bytes */
+void battle_039a78(void) { } /* STUB 0x8C039A78 622 bytes */
+void battle_039ce6(void) { } /* STUB 0x8C039CE6 554 bytes */
+void battle_039f10(void) { } /* STUB 0x8C039F10 776 bytes */
+void battle_03a218(void) { } /* STUB 0x8C03A218 166 bytes */
+void battle_03a2be(void) { } /* STUB 0x8C03A2BE 30 bytes */
+void battle_draw_bar(s32 p0, s16 p1, s16 p2, s16 p3, s16 p4, s16 p5, s32 p6, s32 p7, s32 p8, s32 p9) { } /* STUB 0x8C03A2DC 100 bytes */
+void battle_03a340(void) { } /* STUB 0x8C03A340 92 bytes */
+void battle_03a39c(void) { } /* STUB 0x8C03A39C 840 bytes */
+void battle_03a6e4(void) { } /* STUB 0x8C03A6E4 2014 bytes */
+void battle_03aec2(void) { } /* STUB 0x8C03AEC2 122 bytes */
+void battle_03af3c(void) { } /* STUB 0x8C03AF3C 864 bytes */
+void battle_03b29c(void) { } /* STUB 0x8C03B29C 1112 bytes */
+void battle_03b6f4(void) { } /* STUB 0x8C03B6F4 260 bytes */
+void battle_03b7f8(void) { } /* STUB 0x8C03B7F8 324 bytes */
+void battle_03b93c(void) { } /* STUB 0x8C03B93C 356 bytes */
+void battle_03baa0(void) { } /* STUB 0x8C03BAA0 116 bytes */
+void battle_03bb14(void) { } /* STUB 0x8C03BB14 188 bytes */
+void battle_03bbd0(void) { } /* STUB 0x8C03BBD0 776 bytes */
+void battle_03bed8(void) { } /* STUB 0x8C03BED8 40 bytes */
+void battle_03bf00(void) { } /* STUB 0x8C03BF00 36 bytes */
+void battle_03bf24(void) { } /* STUB 0x8C03BF24 42 bytes */
+void battle_03bf4e(void) { } /* STUB 0x8C03BF4E 42 bytes */
+void battle_03bf78(void) { } /* STUB 0x8C03BF78 148 bytes */
+void battle_03c00c(void) { } /* STUB 0x8C03C00C 242 bytes */
+void battle_03c0fe(void) { } /* STUB 0x8C03C0FE 92 bytes */
+void battle_03c15a(void) { } /* STUB 0x8C03C15A 50 bytes */
+s32 battle_rand_percent(s32 p0, s32 p1) { return 0; } /* STUB 0x8C03C18C 48 bytes */
+void battle_03c1bc(void) { } /* STUB 0x8C03C1BC 214 bytes */
+void battle_03c292(void) { } /* STUB 0x8C03C292 90 bytes */
+void battle_03c2ec(void) { } /* STUB 0x8C03C2EC 22 bytes */
+void battle_03c302(void) { } /* STUB 0x8C03C302 90 bytes */
+void battle_03c35c(void) { } /* STUB 0x8C03C35C 20 bytes */
+void battle_03c370(void) { } /* STUB 0x8C03C370 50 bytes */
+void battle_03c3a2(void) { } /* STUB 0x8C03C3A2 82 bytes */
+void battle_03c3f4(void) { } /* STUB 0x8C03C3F4 94 bytes */
+void battle_03c452(void) { } /* STUB 0x8C03C452 46 bytes */

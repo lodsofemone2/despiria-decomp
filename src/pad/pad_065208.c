@@ -1,0 +1,163 @@
+/* pad_065208.c -- translation unit pad_065208 (pad), 0x8C065208-0x8C06810C, 84 functions.
+ * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
+ * Workflow: docs/WORKFLOW.md. */
+
+#include "types.h"
+
+/* from src/pad/pad_065726.c */
+extern int B_8C555CFC;
+extern int B_8C555CE0;
+
+int sys_070752(void);
+void sound_06fc00(void);
+void lib_8c0d0594(void);
+/* from src/script/script_op_compare.c */
+typedef struct ScOperand {
+    unsigned short op;      /* 0x0 */
+    unsigned short idx;     /* 0x2 */
+    int value;              /* 0x4 */
+    short len;              /* 0x8 */
+} ScOperand;
+
+typedef struct ScVm {
+    char pad00[0x0C];
+    unsigned char *code;    /* 0x0C */
+    int pad10;
+    short *labels;          /* 0x14 */
+    char pad18[0x08];
+    int vars[82];           /* 0x20 */
+    unsigned short pc;      /* 0x168 */
+} ScVm;
+
+void script_decode_operand(ScVm *vm, ScOperand *opnd);
+
+void pad_065208(void) { } /* STUB 0x8C065208 88 bytes */
+void pad_065260(void) { } /* STUB 0x8C065260 96 bytes */
+void pad_0652c0(void) { } /* STUB 0x8C0652C0 112 bytes */
+void file_load_service(void) { } /* STUB 0x8C065330 1014 bytes */
+void pad_065726(int port, int code)
+{
+    if (code == -23 || code == -33) {
+        B_8C555CFC |= 8;
+        B_8C555CE0 = 1;
+        if ((sys_070752() & 4) == 0) {
+            sound_06fc00();
+            lib_8c0d0594();
+        }
+    }
+    return;
+}
+s32 file_load_name(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C065788 256 bytes */
+s32 file_load_afs(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C065888 224 bytes */
+s32 file_open(s32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C065968 368 bytes */
+void file_065ad8(void) { } /* STUB 0x8C065AD8 184 bytes */
+void file_065b90(void) { } /* STUB 0x8C065B90 52 bytes */
+void file_065bc4(void) { } /* STUB 0x8C065BC4 52 bytes */
+void func_8c065bf8(void) { } /* STUB 0x8C065BF8 42 bytes */
+s32 file_load_get_ptr(s32 p0) { return 0; } /* STUB 0x8C065C22 58 bytes */
+void file_065c5c(void) { } /* STUB 0x8C065C5C 52 bytes */
+void file_065c90(void) { } /* STUB 0x8C065C90 52 bytes */
+void file_load_set_slot(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C065CC4 68 bytes */
+s32 file_load_done(u32 p0) { return 0; } /* STUB 0x8C065D08 84 bytes */
+void file_065d5c(void) { } /* STUB 0x8C065D5C 80 bytes */
+void file_065dac(void) { } /* STUB 0x8C065DAC 134 bytes */
+void func_8c065e32(void) { } /* STUB 0x8C065E32 342 bytes */
+void file_065f88(void) { } /* STUB 0x8C065F88 40 bytes */
+void file_065fb0(void) { } /* STUB 0x8C065FB0 28 bytes */
+void func_8c065fcc(void) { } /* STUB 0x8C065FCC 52 bytes */
+void sys_066000(void) { } /* STUB 0x8C066000 8 bytes */
+void sys_066008(void) { } /* STUB 0x8C066008 192 bytes */
+void sys_0660c8(void) { } /* STUB 0x8C0660C8 192 bytes */
+void tex_upload_from_file(s32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C066188 508 bytes */
+s32 afs_find_by_name(s32 p0) { return 0; } /* STUB 0x8C066384 246 bytes */
+void sys_06647a(void) { } /* STUB 0x8C06647A 26 bytes */
+void sys_066494(void) { } /* STUB 0x8C066494 32 bytes */
+void sys_0664b4(void) { } /* STUB 0x8C0664B4 34 bytes */
+void sys_0664d6(void) { } /* STUB 0x8C0664D6 42 bytes */
+void sys_066500(void) { } /* STUB 0x8C066500 28 bytes */
+void sys_06651c(void) { } /* STUB 0x8C06651C 48 bytes */
+void sys_06654c(void) { } /* STUB 0x8C06654C 104 bytes */
+void func_8c0665b4(void) { } /* STUB 0x8C0665B4 40 bytes */
+void sys_0665dc(void) { } /* STUB 0x8C0665DC 104 bytes */
+void sys_066644(void) { } /* STUB 0x8C066644 34 bytes */
+void func_8c066666(void) { } /* STUB 0x8C066666 90 bytes */
+void sys_0666c0(void) { } /* STUB 0x8C0666C0 88 bytes */
+void sys_066718(void) { } /* STUB 0x8C066718 44 bytes */
+void sys_066744(void) { } /* STUB 0x8C066744 220 bytes */
+void sys_066820(void) { } /* STUB 0x8C066820 60 bytes */
+void func_8c06685c(void) { } /* STUB 0x8C06685C 244 bytes */
+void sys_066950(void) { } /* STUB 0x8C066950 36 bytes */
+void sys_066974(void) { } /* STUB 0x8C066974 84 bytes */
+void func_8c0669c8(void) { } /* STUB 0x8C0669C8 560 bytes */
+void sys_066bf8(void) { } /* STUB 0x8C066BF8 128 bytes */
+void sys_066c78(void) { } /* STUB 0x8C066C78 484 bytes */
+s32 save_vmu_info(s32 p0) { return 0; } /* STUB 0x8C066E5C 652 bytes */
+void sys_0670e8(void) { } /* STUB 0x8C0670E8 34 bytes */
+void sys_06710a(void) { } /* STUB 0x8C06710A 62 bytes */
+void sys_067148(void) { } /* STUB 0x8C067148 32 bytes */
+void sys_067168(void) { } /* STUB 0x8C067168 24 bytes */
+void script_system_create(void) { } /* STUB 0x8C067180 244 bytes */
+void func_8c067274(void) { } /* STUB 0x8C067274 18 bytes */
+void func_8c067286(void) { } /* STUB 0x8C067286 194 bytes */
+void func_8c067348(void) { } /* STUB 0x8C067348 44 bytes */
+void script_task_update(void * p0) { } /* STUB 0x8C067374 232 bytes */
+void func_8c06745c(void) { } /* STUB 0x8C06745C 60 bytes */
+void script_067498(void) { } /* STUB 0x8C067498 24 bytes */
+void script_0674b0(void) { } /* STUB 0x8C0674B0 10 bytes */
+void script_0674ba(void) { } /* STUB 0x8C0674BA 22 bytes */
+void script_0674d0(void) { } /* STUB 0x8C0674D0 40 bytes */
+void script_0674f8(void) { } /* STUB 0x8C0674F8 64 bytes */
+void script_067538(void) { } /* STUB 0x8C067538 22 bytes */
+void script_06754e(void) { } /* STUB 0x8C06754E 40 bytes */
+void script_battle_hook(s32 p0) { } /* STUB 0x8C067576 112 bytes */
+void script_ctx_init(s32 p0, s16 p1) { } /* STUB 0x8C0675E6 250 bytes */
+void script_0676e0(void) { } /* STUB 0x8C0676E0 80 bytes */
+void script_load_event(s16 * p0) { } /* STUB 0x8C067730 80 bytes */
+void script_on_loaded(s32 p0) { } /* STUB 0x8C067780 192 bytes */
+void script_free(s32 p0) { } /* STUB 0x8C067840 32 bytes */
+void script_run(s32 p0) { } /* STUB 0x8C067860 444 bytes */
+void script_decode_operand(ScVm *vm, ScOperand *opnd) { } /* STUB 0x8C067A1C 98 bytes */
+void script_op_arith(s32 p0) { } /* STUB 0x8C067A7E 428 bytes */
+void script_op_compare(ScVm *vm)
+{
+    ScOperand opnd;
+    int result;
+    int v;
+
+    result = 1;
+    script_decode_operand(vm, &opnd);
+    vm->pc += opnd.len + 2;
+    v = vm->vars[opnd.idx];
+    switch (opnd.op) {
+    case 0x20:
+        if (v == opnd.value) result = 0;
+        break;
+    case 0x21:
+        if (v >= opnd.value) result = 0;
+        break;
+    case 0x22:
+        if (v <= opnd.value) result = 0;
+        break;
+    case 0x23:
+        if (v > opnd.value) result = 0;
+        break;
+    case 0x24:
+        if (v < opnd.value) result = 0;
+        break;
+    case 0x25:
+        if (v != opnd.value) result = 0;
+        break;
+    }
+    if (result) {
+        vm->pc = vm->labels[*(unsigned short *)(vm->code + vm->pc)];
+    } else {
+        vm->pc += 2;
+    }
+}
+void script_op_command(s32 p0) { } /* STUB 0x8C067D18 266 bytes */
+void script_decode_args(s32 p0) { } /* STUB 0x8C067E22 230 bytes */
+void script_operand_value(s32 p0, s32 * p1, u16 p2, s32 p3) { } /* STUB 0x8C067F08 146 bytes */
+void script_067f9a(void) { } /* STUB 0x8C067F9A 98 bytes */
+void script_067ffc(void) { } /* STUB 0x8C067FFC 68 bytes */
+void script_068040(void) { } /* STUB 0x8C068040 44 bytes */
+void script_06806c(void) { } /* STUB 0x8C06806C 160 bytes */

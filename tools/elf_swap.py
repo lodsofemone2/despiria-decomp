@@ -7,7 +7,7 @@ and relocation tables are re-encoded; code sections are byte-swapped per halfwor
 instruction reads right; a 32-bit literal shows its halfwords swapped, the same way on both
 sides of a diff). Other sections are copied unchanged. GNU objcopy refuses this conversion
 ("unable to change endianness") for objects with relocations.
-Usage: elf_swap.py in.o out.o
+Usage: elf_swap.py in.o out.o [--c-names]
 """
 import struct, sys
 
@@ -23,7 +23,9 @@ def conv(fmt, data, off, out):
     return v
 
 
-def main(src, dst):
+def main(src, dst, c_names=False):
+    """c_names: drop SHC's leading '_' from symbol names (`_foo` -> `foo`), so that objdiff pairs
+    the functions of an SHC object with the asm objects' symbols."""
     d = open(src, 'rb').read()
     if d[:4] != b'\x7fELF' or d[4] != 1:
         sys.exit('%s: not ELF32' % src)
@@ -37,8 +39,12 @@ def main(src, dst):
         sh = conv(SHDR, d, shoff + i * shentsize, out)
         _, typ, flags, _, off, size, _, _, _, entsize = sh
         if typ in (SHT_SYMTAB, SHT_DYNSYM):
+            stroff = struct.unpack_from('<I', d, shoff + sh[6] * shentsize + 16)[0]
             for o in range(off, off + size, 16):
-                conv('IIIBBH', d, o, out)
+                v = conv('IIIBBH', d, o, out)
+                if c_names and v[0] and d[stroff + v[0]:stroff + v[0] + 2] in (b'__', ) + tuple(
+                        bytes([95, c]) for c in range(65, 123)):
+                    struct.pack_into('>I', out, o, v[0] + 1)
         elif typ == SHT_RELA:
             for o in range(off, off + size, 12):
                 conv('IIi', d, o, out)
@@ -52,4 +58,4 @@ def main(src, dst):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3])
+    main(sys.argv[1], sys.argv[2], '--c-names' in sys.argv)

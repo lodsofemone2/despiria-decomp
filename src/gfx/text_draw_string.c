@@ -1,0 +1,343 @@
+/* text_draw_string.c -- translation unit text_draw_string (gfx), 0x8C011408-0x8C0194DC, 120 functions.
+ * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
+ * Workflow: docs/WORKFLOW.md. */
+
+#include "types.h"
+
+/* from src/gfx/anim_frame_count.c */
+extern int B_8C17A618[][10];
+/* from src/gfx/text_draw_char.c */
+typedef struct Vec3 {
+    float x, y, z;
+} Vec3;
+
+typedef struct Vtx2 {
+    float x, y;
+} Vtx2;
+
+typedef struct Uv {
+    short u, v;
+} Uv;
+
+typedef union Argb {
+    unsigned int argb;
+    struct {
+        unsigned char b, g, r, a;
+    } c;
+} Argb;
+
+typedef struct Poly {
+    Vtx2 *verts;
+    Argb *colors;
+    Uv *uvs;
+} Poly;
+
+typedef struct Glyph {
+    unsigned char a, b;
+    unsigned char u, v;
+} Glyph;
+
+
+typedef struct Font {
+    char pad00[0x54];
+    int tex;                 /* 0x54 */
+    char pad58[0x10];
+    int base_tex;            /* 0x68 */
+    char pad6c[0x08];
+    unsigned int color;      /* 0x74 */
+    Argb shadow;             /* 0x78 */
+    char pad7c[0x0C];
+    int shadow_ofs;          /* 0x88 */
+    unsigned int flags;      /* 0x8C */
+} Font;
+
+Glyph *font_find_glyph(int code, Font *font);
+int font_char_width(int tex);
+void nj_set_texture_num(int tex);
+void nj_draw_polygon(Poly *poly, int n, float z, unsigned int attr);
+/* from src/sprite/draw_digit.c */
+typedef struct SprQuad {
+    float x0, y0, x1, y1;
+    float u0, v0, u1, v1;
+} SprQuad;
+
+typedef struct DigitPos {
+    float x, y, z;
+    int tex;            /* 0x0C */
+    int attr;           /* 0x10 */
+} DigitPos;
+
+void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
+
+s32 text_draw_string(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C011408 318 bytes */
+int font_char_width(int tex) { return 0; } /* STUB 0x8C011546 72 bytes */
+Glyph *font_find_glyph(int code, Font *font) { return 0; } /* STUB 0x8C01158E 434 bytes */
+int text_draw_char(char *s, Font *font, Vec3 pos)
+{
+    int unused0;
+    Poly poly;
+    Vtx2 verts[6];
+    Argb colors[6];
+    Uv uvs[6];
+    char unused1[52];
+    Glyph *glyph;
+    Glyph gcopy;
+    int ofs;
+    unsigned int color;
+    unsigned int shcol;
+    int unused2;
+    int i;
+    int unused3;
+    int unused4;
+    float z;
+    int width;
+    short code;
+    short unused5;
+    int dx;
+    int dy;
+    int sh;
+
+    code = (unsigned char)s[1] | (s[0] << 8);
+    poly.verts = verts;
+    poly.colors = colors;
+    poly.uvs = uvs;
+    font->tex = font->base_tex;
+    if (font->tex < 0 || font->tex >= 21) {
+        return 0;
+    }
+    glyph = font_find_glyph(code, font);
+    if (glyph == 0) {
+        return 0;
+    }
+    width = font_char_width(font->tex);
+    if (font->tex == 1 && glyph->v >= 21) {
+        gcopy = *glyph;
+        glyph = &gcopy;
+        gcopy.v -= 21;
+        font->tex = 4;
+    }
+    color = font->color;
+    shcol = font->shadow.argb;
+    nj_set_texture_num(font->tex);
+    ofs = font->shadow_ofs;
+    z = pos.z;
+    if (z > -1.0f) {
+        z = -1.0f;
+    }
+    if (font->shadow.c.a != 0 && (font->flags & 16) == 0) {
+        dx = 0;
+        dy = 0;
+        sh = ofs * 1.15f;
+        shcol = (shcol & 0x00FFFFFF) | (color & 0xFF000000);
+        i = 0;
+        poly.verts[i].x = pos.x + dx;
+        poly.verts[i].y = pos.y + dy;
+        poly.colors[i].argb = shcol;
+        poly.uvs[i].u = glyph->u * width;
+        poly.uvs[i].v = glyph->v * width;
+        i++;
+        poly.verts[i].x = pos.x + sh + dx;
+        poly.verts[i].y = pos.y + dy;
+        poly.colors[i].argb = shcol;
+        poly.uvs[i].u = poly.uvs[0].u + width;
+        poly.uvs[i].v = poly.uvs[0].v;
+        i++;
+        poly.verts[i].x = pos.x + sh + dx;
+        poly.verts[i].y = pos.y + sh + dy;
+        poly.colors[i].argb = shcol;
+        poly.uvs[i].u = poly.uvs[0].u + width;
+        poly.uvs[i].v = width + poly.uvs[0].v;
+        i++;
+        poly.verts[i].x = pos.x + dx;
+        poly.verts[i].y = pos.y + sh + dy;
+        poly.colors[i].argb = shcol;
+        poly.uvs[i].u = poly.uvs[0].u;
+        poly.uvs[i].v = width + poly.uvs[0].v;
+        i++;
+        nj_draw_polygon(&poly, i, z - 1.0f, 0x80000060);
+    }
+    i = 0;
+    poly.verts[i].x = pos.x;
+    poly.verts[i].y = pos.y;
+    poly.colors[i].argb = color;
+    poly.uvs[i].u = glyph->u * width;
+    poly.uvs[i].v = glyph->v * width;
+    i++;
+    poly.verts[i].x = pos.x + ofs;
+    poly.verts[i].y = pos.y;
+    poly.colors[i].argb = color;
+    poly.uvs[i].u = poly.uvs[0].u + width;
+    poly.uvs[i].v = poly.uvs[0].v;
+    i++;
+    poly.verts[i].x = pos.x + ofs;
+    poly.verts[i].y = pos.y + ofs;
+    poly.colors[i].argb = color;
+    poly.uvs[i].u = poly.uvs[0].u + width;
+    poly.uvs[i].v = width + poly.uvs[0].v;
+    i++;
+    poly.verts[i].x = pos.x;
+    poly.verts[i].y = pos.y + ofs;
+    poly.colors[i].argb = color;
+    poly.uvs[i].u = poly.uvs[0].u;
+    poly.uvs[i].v = width + poly.uvs[0].v;
+    i++;
+    nj_draw_polygon(&poly, i, z, 0x80000060);
+    if (font->flags & 15) {
+        nj_set_texture_num(6);
+        dy = font->flags - 1;
+        dx = 256 - (3 - dy) * 16;
+        poly.uvs[0].u = dx;
+        poly.uvs[0].v = 240;
+        poly.uvs[1].u = dx + 16;
+        poly.uvs[1].v = 240;
+        poly.uvs[2].u = dx + 16;
+        poly.uvs[2].v = 256;
+        poly.uvs[3].u = dx;
+        poly.uvs[3].v = 256;
+        poly.colors[0].argb = poly.colors[1].argb = poly.colors[2].argb = poly.colors[3].argb = shcol;
+        nj_draw_polygon(&poly, i, z - 1.0f, 0x80000060);
+    }
+    return 1;
+}
+s32 text_draw_char_scaled(f32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { return 0; } /* STUB 0x8C011E24 184 bytes */
+s32 text_draw_char_ex(s32 p0, s8 * p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9) { return 0; } /* STUB 0x8C011EDC 516 bytes */
+void print_text(s32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C0120E0 52 bytes */
+void print_text_desc(s32 p0, s32 p1) { } /* STUB 0x8C012114 34 bytes */
+void print_text_c(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C012136 52 bytes */
+void print_text_ex(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C01216A 52 bytes */
+void print_number(s16 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C01219E 102 bytes */
+s32 print_text_wrapped(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C012204 224 bytes */
+s32 print_text_wrapped_center(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C0122E4 276 bytes */
+s32 print_text_wrapped_desc(u32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C0123F8 256 bytes */
+void print_text_wrapped0(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C0124F8 46 bytes */
+void text_render(f32 p0, s32 p1, s32 * p2, s32 p3) { } /* STUB 0x8C012526 478 bytes */
+void text_render_desc(u32 p0, s32 p1, s32 p2) { } /* STUB 0x8C012704 30 bytes */
+void text_render_at(u32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { } /* STUB 0x8C012722 74 bytes */
+void print_text_small(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C01276C 64 bytes */
+s32 print_text_small_wrapped(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { return 0; } /* STUB 0x8C0127AC 216 bytes */
+void text_render_glyphs(s32 p0, u32 * p1, s32 p2) { } /* STUB 0x8C012884 392 bytes */
+void msg_glyph_update(void * p0) { } /* STUB 0x8C012A0C 592 bytes */
+s32 msg_glyph_spawn(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10) { return 0; } /* STUB 0x8C012C5C 694 bytes */
+void func_8c012f12(void) { } /* STUB 0x8C012F12 188 bytes */
+void msgwin_destroy(void * p0) { } /* STUB 0x8C012FCE 86 bytes */
+s32 msgwin_is_done(s32 p0) { return 0; } /* STUB 0x8C013024 44 bytes */
+void msgwin_update(void * p0) { } /* STUB 0x8C013050 2196 bytes */
+s32 msgwin_create(s32 p0) { return 0; } /* STUB 0x8C0138E4 324 bytes */
+void text_measure(u16 * p0, s32 * p1, s32 * p2) { } /* STUB 0x8C013A28 236 bytes */
+s32 font_glyph_uv(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C013B14 396 bytes */
+void gfx_init(void) { } /* STUB 0x8C013CA0 116 bytes */
+void gfx_clear_flag(void) { } /* STUB 0x8C013D14 24 bytes */
+void debug_show_memory(void) { } /* STUB 0x8C013D2C 140 bytes */
+void tex_slots_init(void) { } /* STUB 0x8C013DB8 216 bytes */
+void gfx_reset(void) { } /* STUB 0x8C013E90 60 bytes */
+void nop_13ecc(void) { } /* STUB 0x8C013ECC 40 bytes */
+void obj_sprite_init(s32 p0, s32 p1) { } /* STUB 0x8C013EF4 76 bytes */
+void obj_type8_init(s32 p0) { } /* STUB 0x8C013F40 42 bytes */
+void angle_wrap(f32 * p0) { } /* STUB 0x8C013F6A 74 bytes */
+s32 sprite_draw_centered(u32 p0, s32 p1, s16 * p2, s16 * p3, s16 p4, s16 p5) { return 0; } /* STUB 0x8C013FB4 420 bytes */
+s32 sprite_draw(u32 p0, s32 p1, s32 p2, s32 p3, f32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C014158 872 bytes */
+s32 sprite_draw_simple(f32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C0144C0 616 bytes */
+s32 sprite_draw_3d(s32 p0, s32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, s32 p7) { return 0; } /* STUB 0x8C014728 4496 bytes */
+void tex_slot_free(s32 p0) { } /* STUB 0x8C0158B8 106 bytes */
+void tex_slots_free_dynamic(void) { } /* STUB 0x8C015922 58 bytes */
+void func_8c01595c(void) { } /* STUB 0x8C01595C 312 bytes */
+void tex_slot_set_size(s32 p0, s32 p1) { } /* STUB 0x8C015A94 92 bytes */
+void tex_slot_set_flag(s32 p0, s16 p1) { } /* STUB 0x8C015AF0 30 bytes */
+s32 tex_slot_width(s32 p0) { return 0; } /* STUB 0x8C015B0E 40 bytes */
+s32 tex_slot_load_file(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C015B36 122 bytes */
+s32 tex_slot_load_afs(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C015BB0 124 bytes */
+s32 overlay_draw(void) { return 0; } /* STUB 0x8C015C2C 612 bytes */
+s32 overlay_hide(void) { return 0; } /* STUB 0x8C015E90 30 bytes */
+s32 overlay_show(s32 p0) { return 0; } /* STUB 0x8C015EAE 40 bytes */
+s32 sprite_anim_bind(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C015ED6 666 bytes */
+s32 sprite_anims_bind_a(s32 p0) { return 0; } /* STUB 0x8C016170 236 bytes */
+s32 sprite_anims_bind_b(s32 p0) { return 0; } /* STUB 0x8C01625C 236 bytes */
+int anim_frame_count(int anim, int frame)
+{
+    return B_8C17A618[anim][frame];
+}
+s32 tex_slot_ready(s32 p0) { return 0; } /* STUB 0x8C016378 84 bytes */
+s32 sprite_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C0163CC 188 bytes */
+void func_8c016488(void) { } /* STUB 0x8C016488 244 bytes */
+s32 sprite_create_scaled(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C01657C 228 bytes */
+void sprite_anim_loop_update(void * p0) { } /* STUB 0x8C016660 94 bytes */
+s32 sprite_create_ex(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { return 0; } /* STUB 0x8C0166BE 234 bytes */
+s32 sprite_create_child(u32 p0, s32 p1, u32 p2, s32 p3, s32 p4, s32 p5) { return 0; } /* STUB 0x8C0167A8 104 bytes */
+void sprite_create_a(u32 p0, s32 p1, s32 p2) { } /* STUB 0x8C016810 62 bytes */
+void sprite_create_child_a(u32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C01684E 70 bytes */
+void sprite_create_b(u32 p0, u32 p1, u32 p2, s32 p3) { } /* STUB 0x8C016894 90 bytes */
+void sprite_create_c(u32 p0, s32 p1) { } /* STUB 0x8C0168EE 714 bytes */
+void draw_color_quad_f(f32 p0, f32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, s32 p7) { } /* STUB 0x8C016BB8 272 bytes */
+void draw_digit(int ch, DigitPos *p)
+{
+    SprQuad q;
+    int size;
+    float zero;
+    float ubase;
+    float v;
+    float du;
+
+    size = 12;
+    ch -= '0';
+    du = size / 256.0f;
+    zero = 0.0f;
+    v = 0.9375f;
+    q.x0 = p->x;
+    q.y0 = p->y;
+    q.x1 = p->x + size;
+    q.y1 = p->y + size;
+    q.u0 = ch * du + ubase;
+    q.v0 = v;
+    q.u1 = (ch + 1) * du + ubase;
+    q.v1 = v + du;
+    draw_sprite_uv_c(&q, p->tex, p->z, p->attr);
+}
+void draw_string_small(s8 * p0, s32 * p1) { } /* STUB 0x8C016D90 108 bytes */
+void tex_desc_init(s32 p0) { } /* STUB 0x8C016DFC 32 bytes */
+void tex_desc_clear(s32 * p0) { } /* STUB 0x8C016E1C 102 bytes */
+void tex_release(s32 * p0, s32 p1) { } /* STUB 0x8C016E82 74 bytes */
+void tex_release_ref(s32 * p0, s32 p1) { } /* STUB 0x8C016ECC 104 bytes */
+void texlist_release(s32 p0) { } /* STUB 0x8C016F34 46 bytes */
+void func_8c016f62(void) { } /* STUB 0x8C016F62 86 bytes */
+void gfx_frame_setup(void) { } /* STUB 0x8C016FB8 72 bytes */
+void tex_slot_upload(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C017000 236 bytes */
+s32 tex_cache_find(s32 p0, s32 * p1) { return 0; } /* STUB 0x8C0170EC 220 bytes */
+void draw_sprite_rect(u32 p0, s32 * p1, u32 p2) { } /* STUB 0x8C0171C8 440 bytes */
+void draw_sprite_uv(f32 p0, s32 * p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { } /* STUB 0x8C017380 404 bytes */
+void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr) { } /* STUB 0x8C017514 54 bytes */
+void func_8c01754a(void) { } /* STUB 0x8C01754A 366 bytes */
+void draw_line(u32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { } /* STUB 0x8C0176B8 200 bytes */
+void draw_window_frame(u32 p0, s32 * p1, s32 p2, s32 p3) { } /* STUB 0x8C017780 1044 bytes */
+void draw_window_frame_inset(u32 p0, s32 * p1, s32 p2, s32 p3) { } /* STUB 0x8C017B94 70 bytes */
+void sprite_anim_update2(s32 p0) { } /* STUB 0x8C017BDA 106 bytes */
+void draw_ascii_char(u32 p0, s8 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C017C44 266 bytes */
+void draw_ascii_char1(s8 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C017D4E 46 bytes */
+void draw_ascii_string(s8 * p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C017D7C 70 bytes */
+void draw_ascii_string_desc(s32 p0, f32 * p1) { } /* STUB 0x8C017DC2 58 bytes */
+void draw_ascii_string_scaled(u32 p0, s8 * p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C017DFC 98 bytes */
+void draw_gauge(s32 p0, s32 * p1) { } /* STUB 0x8C017E5E 502 bytes */
+void func_8c018054(void) { } /* STUB 0x8C018054 528 bytes */
+void sprite_set_frame(s32 p0, s32 p1) { } /* STUB 0x8C018264 34 bytes */
+void load_pos_file(s32 p0, s32 p1) { } /* STUB 0x8C018286 74 bytes */
+s32 obj_model_init(s32 p0, s32 p1) { return 0; } /* STUB 0x8C0182D0 128 bytes */
+s32 model_draw(s32 p0, s32 p1) { return 0; } /* STUB 0x8C018350 556 bytes */
+void model_slot_free(s32 p0) { } /* STUB 0x8C01857C 280 bytes */
+void model_slots_free_all(void) { } /* STUB 0x8C018694 40 bytes */
+void model_slot_load0(s32 p0, s32 p1) { } /* STUB 0x8C0186BC 36 bytes */
+u32 model_slot_load_afs(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C0186E0 520 bytes */
+u32 model_slot_load_parts(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C0188E8 260 bytes */
+void func_8c0189ec(void) { } /* STUB 0x8C0189EC 424 bytes */
+s32 model_slot_motion(s32 p0, s32 p1) { return 0; } /* STUB 0x8C018B94 102 bytes */
+void model_set_motion(s32 p0, s32 p1) { } /* STUB 0x8C018BFA 50 bytes */
+void model_set_pos(s32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C018C2C 56 bytes */
+void model_bind_textures(s32 p0) { } /* STUB 0x8C018C64 128 bytes */
+void model_bind_textures2(s32 p0) { } /* STUB 0x8C018CE4 158 bytes */
+s32 model_slot_data(s32 p0) { return 0; } /* STUB 0x8C018D82 42 bytes */
+void model_slots_init(void) { } /* STUB 0x8C018DAC 52 bytes */
+void model_task_update(void * p0) { } /* STUB 0x8C018DE0 512 bytes */
+s32 model_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C018FE0 256 bytes */
+void model_set_transform(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, f32 p5, f32 p6, f32 p7, s32 p8, s32 p9, s32 p10) { } /* STUB 0x8C0190E0 204 bytes */
+void func_8c0191ac(void) { } /* STUB 0x8C0191AC 20 bytes */
+void model_apply_transform(void * p0) { } /* STUB 0x8C0191C0 80 bytes */
+void battle_lights_setup(s32 p0, s32 * p1) { } /* STUB 0x8C019210 420 bytes */
+void battle_vars_reset(void) { } /* STUB 0x8C0193B4 296 bytes */

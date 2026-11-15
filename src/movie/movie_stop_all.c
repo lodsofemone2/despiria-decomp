@@ -1,5 +1,10 @@
-/* movie: fragment at 0x8C072210 (sample-20). */
+/* movie_stop_all.c -- translation unit movie_stop_all (movie), 0x8C071D6C-0x8C072FF8, 32 functions.
+ * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
+ * Workflow: docs/WORKFLOW.md. */
 
+#include "types.h"
+
+/* from src/movie/movie_play_file.c */
 typedef struct MwPlyObj MwPlyObj;
 typedef struct MwPlyVt {
     void (*f00)(MwPlyObj *ply);
@@ -56,6 +61,11 @@ int lib_8c0c7e8c(MwPlyObj *ply);
 int ADXF_GetFsizeSct(int adxf);
 void ADXF_ReadSj32(int adxf, int nsct, int sj);
 
+void movie_stop_all(void) { } /* STUB 0x8C071D6C 112 bytes */
+void movie_071ddc(int idx, int on) { } /* STUB 0x8C071DDC 40 bytes */
+void movie_071e04(int idx, int layer, float *quad) { } /* STUB 0x8C071E04 68 bytes */
+void movie_071e48(int idx, int w, int h) { } /* STUB 0x8C071E48 440 bytes */
+s32 movie_play_afs(s32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C072000 528 bytes */
 int movie_play_file(int idx, int kind, char *name)
 {
     Movie *mv;
@@ -128,19 +138,29 @@ int movie_play_file(int idx, int kind, char *name)
     mv->f104 = -50;
     return 1;
 }
-
-void movie_071ddc(int idx, int on)   /* placeholder: earlier in the same translation unit */
-{
-}
-
-void movie_071e04(int idx, int layer, float *quad)   /* placeholder: earlier in the same translation unit */
-{
-}
-
-void movie_071e48(int idx, int w, int h)   /* placeholder: earlier in the same translation unit */
-{
-}
-
-void movie_07271c(int idx, int on)   /* placeholder: later in the same translation unit */
-{
-}
+void func_8c07245e(void) { } /* STUB 0x8C07245E 86 bytes */
+void movie_0724b4(void) { } /* STUB 0x8C0724B4 60 bytes */
+void movie_0724f0(void) { } /* STUB 0x8C0724F0 60 bytes */
+s32 movie_is_playing(s32 p0) { return 0; } /* STUB 0x8C07252C 36 bytes */
+void movie_072550(void) { } /* STUB 0x8C072550 46 bytes */
+void movie_07257e(void) { } /* STUB 0x8C07257E 84 bytes */
+void movie_0725d2(void) { } /* STUB 0x8C0725D2 170 bytes */
+void movie_07267c(void) { } /* STUB 0x8C07267C 56 bytes */
+void movie_0726b4(void) { } /* STUB 0x8C0726B4 52 bytes */
+void movie_0726e8(void) { } /* STUB 0x8C0726E8 52 bytes */
+void movie_07271c(int idx, int on) { } /* STUB 0x8C07271C 64 bytes */
+void func_8c07275c(void) { } /* STUB 0x8C07275C 144 bytes */
+void func_8c0727ec(void) { } /* STUB 0x8C0727EC 168 bytes */
+s32 movie_state(s32 p0) { return 0; } /* STUB 0x8C072894 80 bytes */
+void movie_0728e4(void) { } /* STUB 0x8C0728E4 64 bytes */
+s32 movie_service(void) { return 0; } /* STUB 0x8C072924 400 bytes */
+void movie_072ab4(void) { } /* STUB 0x8C072AB4 328 bytes */
+void movie_072bfc(void) { } /* STUB 0x8C072BFC 64 bytes */
+void movie_072c3c(void) { } /* STUB 0x8C072C3C 64 bytes */
+void movie_072c7c(void) { } /* STUB 0x8C072C7C 36 bytes */
+void movie_072ca0(void) { } /* STUB 0x8C072CA0 280 bytes */
+void movie_072db8(void) { } /* STUB 0x8C072DB8 86 bytes */
+void movie_072e0e(void) { } /* STUB 0x8C072E0E 112 bytes */
+void movie_072e7e(void) { } /* STUB 0x8C072E7E 54 bytes */
+void movie_072eb4(void) { } /* STUB 0x8C072EB4 236 bytes */
+void movie_072fa0(void) { } /* STUB 0x8C072FA0 88 bytes */

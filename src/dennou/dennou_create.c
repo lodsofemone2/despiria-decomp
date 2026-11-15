@@ -1,0 +1,242 @@
+/* dennou_create.c -- translation unit dennou_create (dennou), 0x8C057DC0-0x8C05E880, 86 functions.
+ * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
+ * Workflow: docs/WORKFLOW.md. */
+
+#include "types.h"
+
+/* from src/menu/menu_05b580.c */
+typedef struct TextDesc {
+    float x, y, z;
+    int flags;               /* 0x0C */
+    int color;               /* 0x10 */
+} TextDesc;
+
+typedef struct MenuState {
+    char pad000[0xAE0];
+    int cursor;              /* 0xAE0 */
+} MenuState;
+
+extern char *D_8C08B480[];
+extern MenuState *B_8C2EF524;
+
+void menu_059724(int item);
+void menu_05861c(int item, int *x, int *y);
+void print_text_desc(char *text, TextDesc *desc);
+void menu_058c00(int x, int y, int w, int h);
+int gamedata_04dffe(void);
+/* from src/menu/menu_05c600.c */
+
+typedef struct ItemSlot {
+    int id;
+    int num;
+} ItemSlot;
+
+typedef struct ItemMenu {
+    ItemSlot items[349];     /* 0x000 */
+    int fAE8;
+    int cursor;              /* 0xAEC */
+    int kind;                /* 0xAF0 */
+    int fAF4[16];
+    int scroll;              /* 0xB34 */
+    int fB38[17];
+    int count;               /* 0xB7C */
+} ItemMenu;
+
+extern int B_8C2EDFB0;
+extern unsigned int B_8C555CE8;   /* frame counter */
+extern ItemMenu *g_menu_work;   /* = B_8C2EF524, which menu_05b580 still declares as MenuState * */
+extern char *D_8C08B87C[];
+extern char *D_8C08B480[];        /* menu strings */
+extern char D_8C0799AC[];         /* "%d"-style count format */
+
+void menu_05861c(int item, int *x, int *y);
+float nj_sin(int angle);
+void sprite_create_c(int id, float x, float y, float z);
+void print_text_c(char *text, int x, int y, int flags, int color);
+void menu_058c00(int x, int y, int w, int h);
+void menu_058680(int x, int y, int w, int top, int count, int rows);
+int menu_0591bc(int id);
+int gamedata_04cfc0(int id);
+char *util_074088(int id);
+void print_text_desc(char *text, TextDesc *desc);
+int gd_item_get(int id);
+int sprintf(char *buf, const char *fmt, ...);
+void draw_ascii_string(char *s, int x, int y, int z, int color);
+void menu_059724(int item);
+
+void dennou_create(void) { } /* STUB 0x8C057DC0 244 bytes */
+void dennou_057eb4(void) { } /* STUB 0x8C057EB4 44 bytes */
+void dennou_update(void * p0) { } /* STUB 0x8C057EE0 848 bytes */
+void dennou_058230(void) { } /* STUB 0x8C058230 30 bytes */
+void dennou_05824e(void) { } /* STUB 0x8C05824E 22 bytes */
+void dennou_058264(void) { } /* STUB 0x8C058264 12 bytes */
+void dennou_058270(void) { } /* STUB 0x8C058270 62 bytes */
+s32 menu_create(s32 p0) { return 0; } /* STUB 0x8C0582AE 482 bytes */
+void menu_058490(void) { } /* STUB 0x8C058490 72 bytes */
+void menu_0584d8(void) { } /* STUB 0x8C0584D8 116 bytes */
+void menu_05854c(void) { } /* STUB 0x8C05854C 106 bytes */
+void menu_0585b6(void) { } /* STUB 0x8C0585B6 102 bytes */
+void menu_05861c(int item, int *x, int *y) { } /* STUB 0x8C05861C 48 bytes */
+void menu_05864c(void) { } /* STUB 0x8C05864C 52 bytes */
+void menu_058680(int x, int y, int w, int top, int count, int rows) { } /* STUB 0x8C058680 188 bytes */
+void menu_05873c(void) { } /* STUB 0x8C05873C 52 bytes */
+void menu_058770(void) { } /* STUB 0x8C058770 412 bytes */
+void menu_05890c(void) { } /* STUB 0x8C05890C 54 bytes */
+void menu_058942(void) { } /* STUB 0x8C058942 52 bytes */
+void menu_058976(void) { } /* STUB 0x8C058976 56 bytes */
+void menu_0589ae(void) { } /* STUB 0x8C0589AE 54 bytes */
+void menu_0589e4(void) { } /* STUB 0x8C0589E4 268 bytes */
+void menu_058af0(void) { } /* STUB 0x8C058AF0 72 bytes */
+void menu_058b38(void) { } /* STUB 0x8C058B38 200 bytes */
+void menu_058c00(int x, int y, int w, int h) { } /* STUB 0x8C058C00 38 bytes */
+void menu_058c26(void) { } /* STUB 0x8C058C26 38 bytes */
+void menu_058c4c(void) { } /* STUB 0x8C058C4C 108 bytes */
+void menu_058cb8(void) { } /* STUB 0x8C058CB8 148 bytes */
+void menu_058d4c(void) { } /* STUB 0x8C058D4C 68 bytes */
+void menu_058d90(void) { } /* STUB 0x8C058D90 68 bytes */
+void menu_058dd4(void) { } /* STUB 0x8C058DD4 930 bytes */
+void menu_059176(void) { } /* STUB 0x8C059176 70 bytes */
+int menu_0591bc(int id) { return 0; } /* STUB 0x8C0591BC 172 bytes */
+void menu_059268(void) { } /* STUB 0x8C059268 132 bytes */
+void menu_0592ec(void) { } /* STUB 0x8C0592EC 76 bytes */
+void menu_059338(void) { } /* STUB 0x8C059338 76 bytes */
+void menu_059384(void) { } /* STUB 0x8C059384 80 bytes */
+void menu_0593d4(void) { } /* STUB 0x8C0593D4 64 bytes */
+void menu_059414(void) { } /* STUB 0x8C059414 260 bytes */
+void menu_059518(void) { } /* STUB 0x8C059518 40 bytes */
+void menu_059540(void) { } /* STUB 0x8C059540 104 bytes */
+void menu_0595a8(void) { } /* STUB 0x8C0595A8 380 bytes */
+void menu_059724(int item) { } /* STUB 0x8C059724 36 bytes */
+void menu_059748(void) { } /* STUB 0x8C059748 100 bytes */
+void menu_status_page(s32 p0, s32 p1) { } /* STUB 0x8C0597AC 1440 bytes */
+void menu_059d4c(void) { } /* STUB 0x8C059D4C 84 bytes */
+void func_8c059da0(void) { } /* STUB 0x8C059DA0 160 bytes */
+void menu_059e40(void) { } /* STUB 0x8C059E40 580 bytes */
+void menu_05a084(void) { } /* STUB 0x8C05A084 204 bytes */
+void menu_05a150(void) { } /* STUB 0x8C05A150 584 bytes */
+void menu_draw_mind_card(s32 p0, f32 p1, s32 p2, s16 * p3, u32 p4) { } /* STUB 0x8C05A398 1764 bytes */
+void menu_05aa7c(void) { } /* STUB 0x8C05AA7C 908 bytes */
+void menu_05ae08(void) { } /* STUB 0x8C05AE08 560 bytes */
+void menu_05b038(void) { } /* STUB 0x8C05B038 360 bytes */
+void menu_05b1a0(void) { } /* STUB 0x8C05B1A0 992 bytes */
+void menu_05b580(int item)
+{
+    int i;
+    int n;
+    int unused0;
+    int unused1;
+    int x;
+    int y;
+    int unused2;
+    TextDesc desc;
+
+    n = 5;
+    menu_059724(item);
+    menu_05861c(item, &x, &y);
+    x += 12;
+    y += 12;
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 0;
+    desc.color = -1;
+    print_text_desc(D_8C08B480[12], &desc);
+    desc.y += 24.0f;
+    desc.flags = 1;
+    menu_058c00(x, desc.y + B_8C2EF524->cursor * 24, 96, 24);
+    for (i = 0; i < n; i++) {
+        desc.color = -1;
+        if (i == 3 && gamedata_04dffe() == 0) {
+            desc.color = 0xFF808080;
+        }
+        print_text_desc(D_8C08B480[i], &desc);
+        desc.y += 24.0f;
+    }
+}
+void menu_05b6a4(void) { } /* STUB 0x8C05B6A4 380 bytes */
+void menu_05b820(void) { } /* STUB 0x8C05B820 512 bytes */
+void menu_05ba20(void) { } /* STUB 0x8C05BA20 900 bytes */
+void menu_05bda4(void) { } /* STUB 0x8C05BDA4 272 bytes */
+void menu_05beb4(void) { } /* STUB 0x8C05BEB4 1616 bytes */
+void menu_05c504(void) { } /* STUB 0x8C05C504 252 bytes */
+void menu_05c600(int item)
+{
+    int *gd;
+    int x;
+    int y;
+    int unused0;
+    int i;
+    int top;
+    int unused1;
+    int color;
+    int id;
+    char buf[12];
+    int flags;
+    int unused2;
+    TextDesc desc;
+    int wob;
+
+    gd = &B_8C2EDFB0;
+    menu_05861c(item, &x, &y);
+    y += 12;
+    flags = 0;
+    wob = nj_sin(B_8C555CE8 * 12 * 65536.0f / 360.0f) * 3.0f;
+    sprite_create_c(6, wob + x + 36, y, -20.0f);
+    sprite_create_c(7, 240 + x - wob + 12, y, -20.0f);
+    print_text_c(D_8C08B87C[g_menu_work->kind], x + 60, y, flags, -1);
+    x += 36;
+    y += 24;
+    menu_058c00(x - 24, g_menu_work->cursor * 24 + y, 272, 24);
+    top = g_menu_work->scroll - g_menu_work->cursor;
+    color = -1;
+    menu_058680(x + 264, y, 240, top, g_menu_work->count, 10);
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    if (g_menu_work->items[0].id != -1) {
+        for (i = 0; i < 10; i++) {
+            if (i + top >= g_menu_work->count) {
+                break;
+            }
+            id = g_menu_work->items[i + top].id;
+            sprite_create_c(menu_0591bc(id), x - 24, desc.y, -20.0f);
+            if (gamedata_04cfc0(id) == 1) {
+                sprite_create_c(19, x - 24, desc.y, -19.5f);
+            }
+            print_text_desc(util_074088(id), &desc);
+            sprintf(buf, D_8C0799AC, gd_item_get(id));
+            draw_ascii_string(buf, x + 216, desc.y, -20, color);
+            desc.y += 24.0f;
+        }
+    } else {
+        desc.x = x + 24;
+        desc.y = y + 144;
+        print_text_desc(D_8C08B480[22], &desc);
+    }
+    menu_059724(item);
+}
+void menu_05c970(void) { } /* STUB 0x8C05C970 168 bytes */
+void menu_05ca18(void) { } /* STUB 0x8C05CA18 340 bytes */
+void menu_05cb6c(void) { } /* STUB 0x8C05CB6C 544 bytes */
+void menu_05cd8c(void) { } /* STUB 0x8C05CD8C 736 bytes */
+void menu_05d06c(void) { } /* STUB 0x8C05D06C 40 bytes */
+void menu_05d094(void) { } /* STUB 0x8C05D094 272 bytes */
+void menu_05d1a4(void) { } /* STUB 0x8C05D1A4 108 bytes */
+void menu_05d210(void) { } /* STUB 0x8C05D210 40 bytes */
+void menu_05d238(void) { } /* STUB 0x8C05D238 76 bytes */
+void menu_05d284(void) { } /* STUB 0x8C05D284 174 bytes */
+void menu_05d332(void) { } /* STUB 0x8C05D332 42 bytes */
+void menu_05d35c(void) { } /* STUB 0x8C05D35C 596 bytes */
+void menu_05d5b0(void) { } /* STUB 0x8C05D5B0 652 bytes */
+void menu_05d83c(void) { } /* STUB 0x8C05D83C 468 bytes */
+void menu_05da10(void) { } /* STUB 0x8C05DA10 1020 bytes */
+void menu_05de0c(void) { } /* STUB 0x8C05DE0C 484 bytes */
+void menu_05dff0(void) { } /* STUB 0x8C05DFF0 664 bytes */
+void func_8c05e288(void) { } /* STUB 0x8C05E288 242 bytes */
+void func_8c05e37a(void) { } /* STUB 0x8C05E37A 30 bytes */
+void menu_05e398(void) { } /* STUB 0x8C05E398 108 bytes */
+void menu_05e404(void) { } /* STUB 0x8C05E404 72 bytes */
+void menu_05e44c(void) { } /* STUB 0x8C05E44C 388 bytes */
+s32 party_get_member(s32 * p0, s32 p1) { return 0; } /* STUB 0x8C05E5D0 688 bytes */

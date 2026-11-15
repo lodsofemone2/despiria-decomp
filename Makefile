@@ -30,17 +30,20 @@ OUT        := $(BUILD)/1ST_READ.BIN
 
 all: check
 
-# Game code: one object per function (GAME_OBJS from build/objects.mk). Functions named in
-# config/c_functions.txt come from build/src/<module>/<fn>.o (C path), the rest from asm/.
+# Game code: one object per asm function (GAME_OBJS from build/objects.mk), except the functions
+# of translation units linked from C: a TU file src/<module>/<tu>.c with a /* link: ... */
+# directive is compiled to build/src/<module>/<tu>.o and replaces their asm objects
+# (docs/WORKFLOW.md, tools/tu.py). config/c_functions.txt: hand-asm slot (src/<module>/<fn>.s).
 NO_OBJS_GOALS := split clean distclean baserom-check
 ifeq ($(filter $(NO_OBJS_GOALS),$(MAKECMDGOALS)),)
 -include $(BUILD)/objects.mk
 endif
 
-$(BUILD)/objects.mk: $(FUNC_TSV) $(wildcard $(C_FUNCS)) tools/objects.py
+$(BUILD)/objects.mk: $(FUNC_TSV) $(wildcard $(C_FUNCS)) $(wildcard src/*/*.c) tools/objects.py tools/tu.py \
+		config/tu.csv config/tu_joins.csv
 	$(PY) tools/objects.py mk $@ --tsv $(FUNC_TSV) --cfuncs $(C_FUNCS)
 
-$(BUILD)/game_text.ld: $(GAME_OBJS) $(BUILD)/objects.mk tools/objects.py
+$(BUILD)/game_text.ld: $(GAME_OBJS) $(BUILD)/objects.mk tools/objects.py symbols.txt
 	$(PY) tools/objects.py ld $@ --tsv $(FUNC_TSV) --cfuncs $(C_FUNCS) --objdump $(OBJDUMP)
 
 $(BUILD)/asm/%.o: asm/%.s
@@ -53,22 +56,15 @@ $(BUILD)/src/%.o: src/%.s
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) --MD $(@:.o=.d) $< -o $@
 
-# >>> SHC HOOK (phase 5) ------------------------------------------------------------------
-# src/<module>/<fn>.c -> build/src/<module>/<fn>.o. Put the Hitachi SHC command (phase 2
-# finds version + flags) in SHC_CC and the SHC-object -> ELF conversion in SHC_TO_ELF.
-# Contract (checked by tools/objects.py at link time): the ELF .o defines the global symbol
-# <fn> in a code section and has no other non-empty allocated section.
-SHC_CC     ?=
-SHC_TO_ELF ?=
+# src/<module>/<tu>.c (TU file with a link directive) -> build/src/<module>/<tu>.o: Hitachi SHC 5.1
+# (Wine, tools/shc/hitachi) with the flags of docs/compiler.md, then elfcnv to ELF; the file is
+# cut after the last linked function first. Prerequisites (headers) come from build/objects.mk.
 $(BUILD)/src/%.o: src/%.c
-	@test -n "$(SHC_CC)" || { echo "$<: SHC hook not configured (Makefile, SHC HOOK)"; exit 1; }
 	@mkdir -p $(dir $@)
-	$(SHC_CC) $< -o $(@:.o=.shc)
-	$(SHC_TO_ELF) $(@:.o=.shc) $@
-# <<< SHC HOOK ----------------------------------------------------------------------------
+	@$(PY) tools/tu.py cc $< $@
 
 $(ELF): $(GAME_OBJS) $(UNIT_OBJS) $(LDSCRIPT) $(BUILD)/game_text.ld
-	@echo "LD $@ ($(words $(GAME_OBJS)) game objects + $(words $(UNIT_OBJS)) units)"
+	@echo "LD $@ ($(words $(GAME_OBJS)) game objects incl. $(words $(GAME_TU_OBJS)) C TUs + $(words $(UNIT_OBJS)) units)"
 	@$(LD) -EL --no-warn-rwx-segments --no-check-sections -T $(LDSCRIPT) -Map $(BUILD)/1ST_READ.map -o $@ \
 		$(GAME_OBJS) $(UNIT_OBJS)
 
@@ -79,12 +75,19 @@ check: $(OUT)
 	@test $$(stat -c %s $(OUT)) -eq $(TARGET_SIZE) || { echo "size mismatch: $$(stat -c %s $(OUT))"; exit 1; }
 	@echo "$(TARGET_SHA)  $(OUT)" | sha1sum -c -
 
-# objdiff: big-endian copies of the game objects (objdiff 3.8 decodes SuperH big-endian only)
-$(BUILD)/objdiff/%.o: $(BUILD)/%.o tools/elf_swap.py
+# objdiff: one unit per TU (tools/objdiff_config.py). Target = the TU's asm objects merged with
+# ld -r, base = the whole TU file compiled with SHC (stubs included, `_` prefix dropped), both
+# converted to big-endian (objdiff 3.8 decodes SuperH big-endian only).
+$(BUILD)/objdiff/tu/%.target.o:
 	@mkdir -p $(dir $@)
-	@$(PY) tools/elf_swap.py $< $@
+	@$(LD) -EL -r -o $@.tmp $^ && $(PY) tools/elf_swap.py $@.tmp $@ && rm -f $@.tmp
 
-objdiff: $(GAME_ASM_OBJS:$(BUILD)/%=$(BUILD)/objdiff/%) $(GAME_SRC_OBJS:$(BUILD)/%=$(BUILD)/objdiff/%)
+$(BUILD)/objdiff/tu/%.base.o:
+	@mkdir -p $(dir $@)
+	@$(PY) tools/tu.py cc $< $@.tmp --whole >/dev/null && $(OBJCOPY) -R .comment $@.tmp && \
+		$(PY) tools/elf_swap.py $@.tmp $@ --c-names && rm -f $@.tmp
+
+objdiff: $(OBJDIFF_OBJS)
 	$(PY) tools/objdiff_config.py
 
 progress:

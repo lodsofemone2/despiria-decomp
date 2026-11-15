@@ -8,6 +8,9 @@
 #   KATANA_SDK   SDK root (the dir holding Utl/, Include/, Lib/); mapped as drive K:
 #   WINE         wine binary            (default: Proton Experimental's)
 #   WINEPREFIX   prefix used for the tools (default: /mnt/tforce/despiria/wineprefix-shc)
+# Concurrency: parallel calls share the prefix and its wineserver; each call has its own temp
+# dir (SHC_TMP) and path links, so several workers can compile at once (tested with 5 x 10 runs). A call that starts while the
+# wineserver is shutting down can fail with 'wine client error'; tools/tu.py retries those.
 set -euo pipefail
 
 KATANA_SDK="${KATANA_SDK:-/mnt/tforce/despiria/downloads/katana-sdk-r10.1/repo/SDK/EXES/INSTALL KATANA SDK/INPUT/R10.1_000518}"
@@ -26,7 +29,10 @@ if [ ! -d "$WINEPREFIX/dosdevices" ]; then
     mkdir -p "$WINEPREFIX"
     "$WINE" wineboot -i >/dev/null 2>&1 || true
 fi
-ln -sfn "$KATANA_SDK" "$WINEPREFIX/dosdevices/k:"
+# (only when it differs: `ln -sfn` briefly removes the link, which would break a concurrent call)
+if [ "$(readlink -- "$WINEPREFIX/dosdevices/k:" 2>/dev/null)" != "$KATANA_SDK" ]; then
+    ln -sfn "$KATANA_SDK" "$WINEPREFIX/dosdevices/k:.tmp$$" && mv -Tf "$WINEPREFIX/dosdevices/k:.tmp$$" "$WINEPREFIX/dosdevices/k:"
+fi
 
 # SHC rejects a '-' anywhere in a path argument ("Invalid command parameter"), so every
 # directory an argument lives in is reached through a hyphen-free symlink in a per-call dir.

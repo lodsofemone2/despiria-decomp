@@ -1,0 +1,237 @@
+/* script_get_string.c -- translation unit script_get_string (script), 0x8C06810C-0x8C06E638, 156 functions.
+ * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
+ * Workflow: docs/WORKFLOW.md. */
+
+#include "types.h"
+
+/* from src/script/sc_choice_begin.c */
+typedef struct Task {
+    char pad00[0x40];
+    void *work;                  /* 0x40 */
+} Task;
+
+typedef struct ChoiceWork {
+    short sel;                   /* 0x00 */
+    short count;                 /* 0x02 */
+    int pad04;
+    int items[10];               /* 0x08 */
+    short a, b, c;               /* 0x30 */
+} ChoiceWork;
+
+typedef struct Script {
+    char pad000[0x60];
+    int args[64];     /* 0x060 */
+    int argc;         /* 0x160 */
+    int flags;        /* 0x164 */
+    char pad168[0x3F0 - 0x168];
+    Task *choice;     /* 0x3F0 */
+} Script;
+
+void task_kill(Task *task);
+Task *task_create(int prio, int size, int a, int b, int c, int d, int e, int f);
+/* from src/script/sc_set_gvars.c */
+
+void gd_var_set(int var, int value);
+/* from src/script/sc_wait_button.c */
+
+typedef struct PadState {
+    int pad00[3];
+    int buttons;      /* 0x0C */
+} PadState;
+
+extern PadState *B_8C2EF608;
+
+s32 script_get_string(s32 p0, s32 p1) { return 0; } /* STUB 0x8C06810C 38 bytes */
+void script_msg_show(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C068132 710 bytes */
+void sc_msg(void * p0) { } /* STUB 0x8C0683F8 88 bytes */
+void sc_msg_at(void * p0) { } /* STUB 0x8C068450 84 bytes */
+void sc_nop41(void * p0) { } /* STUB 0x8C0684A4 10 bytes */
+void script_label_show(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C0684AE 394 bytes */
+void sc_label(void * p0) { } /* STUB 0x8C068638 46 bytes */
+void sc_label_at(void * p0) { } /* STUB 0x8C068666 58 bytes */
+void sc_label_box(void * p0) { } /* STUB 0x8C0686A0 112 bytes */
+void sc_nop42(void * p0) { } /* STUB 0x8C068710 10 bytes */
+void func_8c06871a(void) { } /* STUB 0x8C06871A 218 bytes */
+void script_item_message(s32 p0, s32 p1) { } /* STUB 0x8C0687F4 780 bytes */
+void sc_item_get_msg(void * p0) { } /* STUB 0x8C068B00 22 bytes */
+void sc_item_used_msg(void * p0) { } /* STUB 0x8C068B16 22 bytes */
+void sc_msg_close(void * p0) { } /* STUB 0x8C068B2C 338 bytes */
+void sc_nop44(void * p0) { } /* STUB 0x8C068C7E 18 bytes */
+void sc_nop45(void * p0) { } /* STUB 0x8C068C90 10 bytes */
+void sc_nop48(void * p0) { } /* STUB 0x8C068C9A 20 bytes */
+void sc_msg_typed(void * p0) { } /* STUB 0x8C068CAE 358 bytes */
+void sc_text_draw(void * p0) { } /* STUB 0x8C068E14 290 bytes */
+void sc_nop5a(void * p0) { } /* STUB 0x8C068F36 12 bytes */
+void sc_goto_event(void * p0) { } /* STUB 0x8C068F42 40 bytes */
+void sc_wait_button(Script *sc)
+{
+    if (B_8C2EF608->buttons & 6) {
+        sc->flags ^= 1;
+    } else {
+        sc->flags |= 1;
+    }
+    sc->flags |= 2;
+}
+void sc_check_button(void * p0) { } /* STUB 0x8C068FAE 118 bytes */
+s32 ** sc_save_menu(void * p0) { return 0; } /* STUB 0x8C069024 126 bytes */
+s32 ** sc_load_menu(void * p0) { return 0; } /* STUB 0x8C0690A2 178 bytes */
+void sc_nop5e(Script *sc)
+{
+}
+void sc_choice_begin(Script *sc)
+{
+    Task *task;
+    ChoiceWork *w;
+    int i;
+
+    task = sc->choice;
+    if (task != 0) {
+        task_kill(task);
+    }
+    task = task_create(1, 64, 0, 0, 9, 0, 3, 0);
+    sc->choice = task;
+    w = task->work;
+    w->sel = 0;
+    w->count = 0;
+    for (i = 0; i < 10; i++) {
+        w->items[i] = 0;
+    }
+    w->a = 0;
+    w->b = 0;
+    w->c = 0;
+}
+void sc_choice_add(void * p0) { } /* STUB 0x8C069206 154 bytes */
+void sc_choice_run(void * p0) { } /* STUB 0x8C0692A0 1112 bytes */
+void sc_set_area(void * p0) { } /* STUB 0x8C0696F8 70 bytes */
+void sc_random(void * p0) { } /* STUB 0x8C06973E 114 bytes */
+void sc_push_field_pos(void * p0) { } /* STUB 0x8C0697B0 80 bytes */
+void sc_pop_field_pos(void * p0) { } /* STUB 0x8C069800 108 bytes */
+void sc_nav_mask_dirs(void * p0) { } /* STUB 0x8C06986C 98 bytes */
+void sc_nav_set_links(void * p0) { } /* STUB 0x8C0698CE 120 bytes */
+void sc_set_slot_pos(void * p0) { } /* STUB 0x8C069946 144 bytes */
+void sc_set_ctx_param(void * p0) { } /* STUB 0x8C0699D6 24 bytes */
+void sc_wait_field_ready(void * p0) { } /* STUB 0x8C0699EE 58 bytes */
+void sc_apply_pos(void * p0) { } /* STUB 0x8C069A28 112 bytes */
+void sc_wait_load(void * p0) { } /* STUB 0x8C069A98 72 bytes */
+void sc_load_pos(void * p0) { } /* STUB 0x8C069AE0 248 bytes */
+void script_069bd8(void) { } /* STUB 0x8C069BD8 136 bytes */
+s32 ** script_portrait_load(s32 p0, s16 * p1) { return 0; } /* STUB 0x8C069C60 1412 bytes */
+void sc_portrait_preset(void * p0) { } /* STUB 0x8C06A1E4 44 bytes */
+void sc_portrait_at(void * p0) { } /* STUB 0x8C06A210 192 bytes */
+void sc_portrait_show(void * p0) { } /* STUB 0x8C06A2D0 592 bytes */
+void sc_portrait_anim(void * p0) { } /* STUB 0x8C06A520 1036 bytes */
+void sc_play_movie_wait(void * p0) { } /* STUB 0x8C06A92C 516 bytes */
+void sc_play_movie(void * p0) { } /* STUB 0x8C06AB30 260 bytes */
+void sc_wait_movie(void * p0) { } /* STUB 0x8C06AC34 252 bytes */
+void sc_nop7b(void * p0) { } /* STUB 0x8C06AD30 10 bytes */
+void sc_field_cmd(void * p0) { } /* STUB 0x8C06AD3A 150 bytes */
+void sc_screen_rect(void * p0) { } /* STUB 0x8C06ADD0 92 bytes */
+void sc_screen_tint(void * p0) { } /* STUB 0x8C06AE2C 242 bytes */
+void sc_bg_load_show(void * p0) { } /* STUB 0x8C06AF1E 442 bytes */
+void sc_bg_fade(void * p0) { } /* STUB 0x8C06B0D8 356 bytes */
+void sc_portrait_fx(void * p0) { } /* STUB 0x8C06B23C 860 bytes */
+void sc_set_option(void * p0) { } /* STUB 0x8C06B598 92 bytes */
+void sc_set_bg_color(void * p0) { } /* STUB 0x8C06B5F4 48 bytes */
+void sc_window_fx(void * p0) { } /* STUB 0x8C06B624 134 bytes */
+void sc_portrait_alpha(void * p0) { } /* STUB 0x8C06B6AA 378 bytes */
+void sc_se_play(void * p0) { } /* STUB 0x8C06B824 212 bytes */
+void sc_bgm_play(void * p0) { } /* STUB 0x8C06B8F8 104 bytes */
+void sc_se_stop(void * p0) { } /* STUB 0x8C06B960 46 bytes */
+void sc_bgm_stop(void * p0) { } /* STUB 0x8C06B98E 80 bytes */
+void sc_bgm_fade(void * p0) { } /* STUB 0x8C06B9DE 70 bytes */
+void sc_se_param(void * p0) { } /* STUB 0x8C06BA24 124 bytes */
+void sc_se_pan_vol(void * p0) { } /* STUB 0x8C06BAA0 108 bytes */
+void sc_check_items(void * p0) { } /* STUB 0x8C06BB0C 130 bytes */
+void sc_set_items(void * p0) { } /* STUB 0x8C06BB8E 78 bytes */
+void script_06bbdc(void) { } /* STUB 0x8C06BBDC 124 bytes */
+void sc_add_items(void * p0) { } /* STUB 0x8C06BC58 20 bytes */
+void sc_add_item1(void * p0) { } /* STUB 0x8C06BC6C 36 bytes */
+void script_06bc90(void) { } /* STUB 0x8C06BC90 142 bytes */
+void sc_check_flags_set(void * p0) { } /* STUB 0x8C06BD1E 22 bytes */
+void sc_check_flags_clear(void * p0) { } /* STUB 0x8C06BD34 22 bytes */
+void sc_set_flags(void * p0) { } /* STUB 0x8C06BD4A 80 bytes */
+void sc_clear_flags(void * p0) { } /* STUB 0x8C06BD9A 86 bytes */
+void sc_nopa8(void * p0) { } /* STUB 0x8C06BDF0 16 bytes */
+void sc_set_gvars(Script *sc)
+{
+    int i;
+
+    for (i = 0; i < sc->argc; i += 2) {
+        gd_var_set(sc->args[i], sc->args[i + 1]);
+    }
+}
+void sc_get_gvars(void * p0) { } /* STUB 0x8C06BE54 96 bytes */
+void sc_start_battle(void * p0) { } /* STUB 0x8C06BEB4 92 bytes */
+void sc_shop(void * p0) { } /* STUB 0x8C06BF10 160 bytes */
+void sc_synthesis_menu(void * p0) { } /* STUB 0x8C06BFB0 120 bytes */
+void sc_yield(void * p0) { } /* STUB 0x8C06C028 28 bytes */
+void sc_set_mode_bits(void * p0) { } /* STUB 0x8C06C044 26 bytes */
+void sc_clear_mode_bits(void * p0) { } /* STUB 0x8C06C05E 34 bytes */
+void sc_add_money(void * p0) { } /* STUB 0x8C06C080 26 bytes */
+void sc_get_money(void * p0) { } /* STUB 0x8C06C09A 30 bytes */
+void sc_cmd_b7(void * p0) { } /* STUB 0x8C06C0B8 32 bytes */
+void sc_bitflag16(void * p0) { } /* STUB 0x8C06C0D8 126 bytes */
+void sc_gain_exp(void * p0) { } /* STUB 0x8C06C156 174 bytes */
+void sc_change_stat(void * p0) { } /* STUB 0x8C06C204 284 bytes */
+s32 ** sc_party_menu(void * p0) { return 0; } /* STUB 0x8C06C320 296 bytes */
+s32 ** sc_counter_op(void * p0) { return 0; } /* STUB 0x8C06C448 204 bytes */
+void sc_nopc8(void * p0) { } /* STUB 0x8C06C514 10 bytes */
+void sc_nopc9(void * p0) { } /* STUB 0x8C06C51E 10 bytes */
+void sc_nopca(void * p0) { } /* STUB 0x8C06C528 10 bytes */
+void sc_nopcb(void * p0) { } /* STUB 0x8C06C532 10 bytes */
+void script_06c53c(void) { } /* STUB 0x8C06C53C 156 bytes */
+void script_portrait_update(void * p0) { } /* STUB 0x8C06C5D8 280 bytes */
+void script_06c6f0(void) { } /* STUB 0x8C06C6F0 276 bytes */
+void script_bg_update(void * p0) { } /* STUB 0x8C06C804 644 bytes */
+void script_06ca88(void) { } /* STUB 0x8C06CA88 142 bytes */
+void script_06cb16(void) { } /* STUB 0x8C06CB16 68 bytes */
+void script_06cb5a(void) { } /* STUB 0x8C06CB5A 114 bytes */
+void script_06cbcc(void) { } /* STUB 0x8C06CBCC 68 bytes */
+void script_06cc10(void) { } /* STUB 0x8C06CC10 44 bytes */
+void script_06cc3c(void) { } /* STUB 0x8C06CC3C 84 bytes */
+void script_06cc90(void) { } /* STUB 0x8C06CC90 58 bytes */
+void script_06ccca(void) { } /* STUB 0x8C06CCCA 54 bytes */
+void script_06cd00(void) { } /* STUB 0x8C06CD00 30 bytes */
+void script_06cd1e(void) { } /* STUB 0x8C06CD1E 22 bytes */
+void script_06cd34(void) { } /* STUB 0x8C06CD34 20 bytes */
+void script_06cd48(void) { } /* STUB 0x8C06CD48 28 bytes */
+void script_06cd64(void) { } /* STUB 0x8C06CD64 38 bytes */
+void battle_ai_update(void * p0) { } /* STUB 0x8C06CD8A 160 bytes */
+void battle_ai_destroy(void * p0) { } /* STUB 0x8C06CE2A 34 bytes */
+s32 battle_ai_create(s32 p0, s16 p1) { return 0; } /* STUB 0x8C06CE4C 134 bytes */
+void battle_ai_06ced2(void) { } /* STUB 0x8C06CED2 698 bytes */
+void battle_ai_06d18c(void) { } /* STUB 0x8C06D18C 112 bytes */
+s32 battle_ai_load(s16 * p0) { return 0; } /* STUB 0x8C06D1FC 100 bytes */
+void battle_ai_pre_cmd(s32 p0, s32 p1) { } /* STUB 0x8C06D260 212 bytes */
+void battle_ai_post_cmd(s32 p0) { } /* STUB 0x8C06D334 160 bytes */
+void battle_ai_06d3d4(void) { } /* STUB 0x8C06D3D4 118 bytes */
+void battle_ai_06d44a(void) { } /* STUB 0x8C06D44A 126 bytes */
+void sc_ai_random_candidate(void * p0) { } /* STUB 0x8C06D4C8 96 bytes */
+void sc_ai_candidates(void * p0) { } /* STUB 0x8C06D528 188 bytes */
+void sc_ai_do_action(void * p0) { } /* STUB 0x8C06D5E4 348 bytes */
+void sc_ai_get_unit_a(void * p0) { } /* STUB 0x8C06D740 80 bytes */
+void sc_ai_get_unit_b(void * p0) { } /* STUB 0x8C06D790 80 bytes */
+void sc_ai_get_unit_c(void * p0) { } /* STUB 0x8C06D7E0 80 bytes */
+void sc_ai_get_unit_d(void * p0) { } /* STUB 0x8C06D830 80 bytes */
+void sc_ai_get_unit_e(void * p0) { } /* STUB 0x8C06D880 80 bytes */
+void sc_ai_pick_target(void * p0) { } /* STUB 0x8C06D8D0 228 bytes */
+void sc_ai_query_value(void * p0) { } /* STUB 0x8C06D9B4 158 bytes */
+void sc_ai_enemy_stat(void * p0) { } /* STUB 0x8C06DA52 186 bytes */
+void sc_ai_skill_info(void * p0) { } /* STUB 0x8C06DB0C 166 bytes */
+void sc_ai_enemy_type(void * p0) { } /* STUB 0x8C06DBB2 76 bytes */
+void sc_ai_select_target(void * p0) { } /* STUB 0x8C06DBFE 198 bytes */
+void sc_ai_unit_stat(void * p0) { } /* STUB 0x8C06DCC4 350 bytes */
+void sc_ai_find_unit(void * p0) { } /* STUB 0x8C06DE22 150 bytes */
+void sc_ai_count_state(void * p0) { } /* STUB 0x8C06DEB8 112 bytes */
+void sc_ai_get_turn(void * p0) { } /* STUB 0x8C06DF28 24 bytes */
+void sc_ai_set_message(void * p0) { } /* STUB 0x8C06DF40 32 bytes */
+void sc_ai_flag_set(void * p0) { } /* STUB 0x8C06DF60 132 bytes */
+void sc_ai_flag_clear(void * p0) { } /* STUB 0x8C06DFE4 122 bytes */
+void sc_ai_flag_test(void * p0) { } /* STUB 0x8C06E05E 146 bytes */
+void sc_ai_var_set(void * p0) { } /* STUB 0x8C06E0F0 80 bytes */
+void sc_ai_var_get(void * p0) { } /* STUB 0x8C06E140 84 bytes */
+void sc_ai_iter_begin(void * p0) { } /* STUB 0x8C06E194 312 bytes */
+void sc_ai_iter_reset(void * p0) { } /* STUB 0x8C06E2CC 20 bytes */
+void sc_ai_iter_next(void * p0) { } /* STUB 0x8C06E2E0 84 bytes */
+void battle_ai_06e334(void) { } /* STUB 0x8C06E334 526 bytes */
+void sound_06e542(void) { } /* STUB 0x8C06E542 246 bytes */

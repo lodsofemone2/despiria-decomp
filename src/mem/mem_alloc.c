@@ -1,5 +1,10 @@
-/* mem: block allocator (0x8C06FFF8-). */
+/* mem_alloc.c -- translation unit mem_alloc (mem), 0x8C06FFF8-0x8C0702F0, 6 functions.
+ * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
+ * Workflow: docs/WORKFLOW.md. */
 
+#include "types.h"
+
+/* from src/mem/mem.c */
 typedef struct MemBlock {
     struct MemBlock *prev;   /* 0x00 */
     struct MemBlock *next;   /* 0x04 */
@@ -38,7 +43,6 @@ void *mem_alloc(int size, int flags)
     blk->used = 1;
     return (char *)blk + 32;
 }
-
 void mem_free(void *p)
 {
     MemBlock *blk;
@@ -55,11 +59,7 @@ void mem_free(void *p)
     mem_070144(blk);
     mem_070144(blk->prev);
 }
-
-void mem_0700e4(MemBlock *blk, int size)   /* placeholder: rest of the translation unit, not yet decompiled */
-{
-}
-
-void mem_070144(MemBlock *blk)   /* placeholder: rest of the translation unit, not yet decompiled */
-{
-}
+void mem_0700e4(MemBlock *blk, int size) { } /* STUB 0x8C0700E4 96 bytes */
+void mem_070144(MemBlock *blk) { } /* STUB 0x8C070144 64 bytes */
+void func_8c070184(void) { } /* STUB 0x8C070184 292 bytes */
+void mem_0702a8(void) { } /* STUB 0x8C0702A8 72 bytes */
