@@ -133,6 +133,10 @@ void print_text_c(char *s, int x, int y, int flags, int color);
 void menu_058c00(int x, int y, int w, int h);
 void sprite_create_c(int spr, float x, float y, float z);
 char *util_074088(int i);
+int gd_item_get(int id);
+extern char D_8C079460[];
+extern char D_8C079464[];
+extern char D_8C07946C[];
 unsigned int strlen(const char *s);
 extern char D_8C07945C[];
 extern u32 menu_b_8C555CE8;
@@ -716,9 +720,65 @@ void shop_04f778(int k)
         print_text_desc(util_074088(id), &desc);
     }
 }
-void shop_04f8a0(void) { } /* STUB 0x8C04F8A0 220 bytes */
-void shop_04f97c(void) { } /* STUB 0x8C04F97C 24 bytes */
-void shop_04f994(int arg) { } /* STUB 0x8C04F994 248 bytes */
+void shop_04f8a0(int k, int blink)
+{
+    int x;
+    int y;
+    int z;
+    char buf[24];
+    int color;
+    int have;
+    int unused1;
+    int unused2;
+    int id;
+    int unused3;
+
+    shop_04eafc(k, &x, &y);
+    x += 16;
+    y += 16;
+    z = -20;
+    color = -1;
+    shop_04ece4(k);
+    id = B_8C2EF514->list[B_8C2EF514->sel].id;
+    have = gd_item_get(id);
+    if (blink == 0 || (menu_b_8C555CE8 & 31) < 25) {
+        sprintf(buf, D_8C079460, B_8C2EF514->f8c0[3]);
+        shop_04f190(buf, x + 24, y);
+    }
+    sprintf(buf, D_8C079460, have);
+    shop_04f190(buf, x + 104, y);
+}
+void shop_04f97c(int k, int blink)
+{
+    shop_04f8a0(k, blink);
+}
+void shop_04f994(int k)
+{
+    int x;
+    int y;
+    TextDesc desc;
+    int sel;
+
+    x = shop_d_8C08B2A4[k].x;
+    y = shop_d_8C08B2A4[k].y;
+    x += 8;
+    y += 8;
+    shop_04ece4(k);
+    if (dennou_05824e() != 1.0f) {
+        return;
+    }
+    sel = B_8C2EF514->f8c0[5];
+    menu_058c00(x, sel * 24 + y, 72, 24);
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    print_text_desc(D_8C079464, &desc);
+    desc.x += 12.0f;
+    desc.y += 24.0f;
+    print_text_desc(D_8C07946C, &desc);
+}
 void shop_04fa8c(int arg)
 {
     shop_04f994(arg);
