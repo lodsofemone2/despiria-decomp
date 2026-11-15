@@ -5,8 +5,151 @@
 
 #include "types.h"
 #include "task.h"
-#include "battle.h"
 #include "pad.h"
+#include "gamedata.h"
+
+/* include/battle.h with the fields this file names (proposals: 0x074 name, 0x0E4 s16) */
+#define BATTLE_UNIT_COUNT 6
+
+/* BattleUnit: 0x194 bytes. NOTES.md (6 x 0x194 at 8C2EBCEC); Rust battle.rs / docs/battle_scene.md (reserve arrays 8C2EC850, 8C2ED1C8) */
+typedef struct BattleUnit {
+    /* 0x000 */ s32 f_000;                       /* (b) ld 1, st 18; also 2-byte */
+    /* 0x004 */ s16 hp;                          /* (a) asm 2 */
+    /* 0x006 */ s16 mp;                          /* (a) asm 2 */
+    /* 0x008 */ s16 hp_max;                      /* (a) asm 2 */
+    /* 0x00A */ s16 mp_max;                      /* (a) asm 2 */
+    /* 0x00C */ s16 f_00C;                       /* (b) ld 2, st 3 */
+    /* 0x00E */ s16 f_00E;                       /* (b) ld 2, st 4 */
+    /* 0x010 */ s16 f_010;                       /* (b) ld 2, st 4 */
+    /* 0x012 */ s16 f_012;                       /* (b) ld 3, st 2 */
+    /* 0x014 */ s16 f_014;                       /* (b) ld 3, st 2 */
+    /* 0x016 */ s16 f_016;                       /* (b) ld 3, st 2 */
+    /* 0x018 */ s16 f_018;                       /* (b) ld 5, st 4 */
+    /* 0x01A */ s16 f_01A;                       /* (b) ld 5, st 5 */
+    /* 0x01C */ s16 f_01C;                       /* (b) ld 7, st 6 */
+    /* 0x01E */ s16 atk;                         /* (a) effective; asm 2 */
+    /* 0x020 */ s16 def;                         /* (a) effective; asm 2 */
+    /* 0x022 */ s16 spd;                         /* (a) effective; asm 2 */
+    /* 0x024 */ f32 anim_speed;                  /* (a) asm 4 */
+    /* 0x028 */ s16 bleed_turns;                 /* (a) no asm access seen */
+    /* 0x02A */ s16 confuse_turns;               /* (a) no asm access seen */
+    /* 0x02C */ s16 stun_turns;                  /* (a) no asm access seen */
+    /* 0x02E */ s16 swap_seal_turns;             /* (a) no asm access seen */
+    /* 0x030 */ s16 f_030;                       /* (b) st 9; sign? */
+    /* 0x032 */ u8 unk_032[2];                   /* (-) */
+    /* 0x034 */ s16 f_034;                       /* (b) ld 4, st 4 */
+    /* 0x036 */ u8 unk_036[2];                   /* (-) */
+    /* 0x038 */ s32 phase;                       /* (a) asm 4 */
+    /* 0x03C */ s32 state;                       /* (a) asm 4 */
+    /* 0x040 */ s16 pending_hit;                 /* (a) asm 2 */
+    /* 0x042 */ s16 pending_kind;                /* (a) asm 2 */
+    /* 0x044 */ s16 heal_amount;                 /* (a) asm 2 */
+    /* 0x046 */ s16 f_046;                       /* (b) ld 5, st 5 */
+    /* 0x048 */ s16 hit_damage;                  /* (a) asm 2 */
+    /* 0x04A */ s16 stat_delta[3];               /* (a) asm 2 */
+    /* 0x050 */ s16 crit_rate;                   /* (a) no asm access seen */
+    /* 0x052 */ u8 unk_052[4];                   /* (-) */
+    /* 0x056 */ s16 action_id;                   /* (a) asm 2 */
+    /* 0x058 */ f32 hit_timer;                   /* (a) asm 4 */
+    /* 0x05C */ f32 hit_step;                    /* (a) asm 4 */
+    /* 0x060 */ f32 action_timer;                /* (a) asm 4 */
+    /* 0x064 */ f32 action_step;                 /* (a) asm 4 */
+    /* 0x068 */ s16 f_068;                       /* (b) ld 16, st 2 */
+    /* 0x06A */ u8 unk_06A[2];                   /* (-) */
+    /* 0x06C */ s32 f_06C;                       /* (b) ld 3, st 4 */
+    /* 0x070 */ s32 f_070;                       /* (b) ld 4, st 5 */
+    /* 0x074 */ char name[17];                   /* unit name (memcpy 18 bytes from MindDef) */
+    /* 0x085 */ s8 f_085;                        /* (b) st 9; sign? */
+    /* 0x086 */ s8 f_086;                        /* (b) st 6; sign? */
+    /* 0x087 */ s8 f_087;                        /* (b) ld 4, st 7 */
+    /* 0x088 */ s16 f_088;                       /* (b) ld 1, st 3 */
+    /* 0x08A */ u8 unk_08A[6];                   /* (-) */
+    /* 0x090 */ s16 guarding;                    /* (a) asm 2 */
+    /* 0x092 */ s16 rank;                        /* (a) asm 2 */
+    /* 0x094 */ s16 f_094;                       /* (b) ld 24, st 11 */
+    /* 0x096 */ u8 unk_096[2];                   /* (-) */
+    /* 0x098 */ u32 status;                      /* (a) asm 4 */
+    /* 0x09C */ s32 f_09C;                       /* (b) ld 6, st 22 */
+    /* 0x0A0 */ s16 f_0A0;                       /* (b) ld 19, st 5 */
+    /* 0x0A2 */ s16 f_0A2;                       /* (b) ld 2 */
+    /* 0x0A4 */ s16 f_0A4;                       /* (b) ld 27, st 8 */
+    /* 0x0A6 */ u8 unk_0A6[10];                  /* (-) */
+    /* 0x0B0 */ s16 abilities[5];                /* (a) asm 2 */
+    /* 0x0BA */ s16 f_0BA;                       /* (b) ld 118, st 35 */
+    /* 0x0BC */ s16 element;                     /* (a) asm 2 */
+    /* 0x0BE */ s16 f_0BE;                       /* (b) st 3; sign? */
+    /* 0x0C0 */ s16 f_0C0;                       /* (b) ld 3, st 11 */
+    /* 0x0C2 */ s16 index;                       /* (a) asm 2 */
+    /* 0x0C4 */ s16 pos_slot;                    /* (a) asm 2 */
+    /* 0x0C6 */ s16 poison_dose;                 /* (a) asm 2 */
+    /* 0x0C8 */ s16 f_0C8;                       /* (b) ld 1, st 9 */
+    /* 0x0CA */ s16 f_0CA;                       /* (b) ld 3, st 13 */
+    /* 0x0CC */ u8 unk_0CC[2];                   /* (-) */
+    /* 0x0CE */ s16 action_param[4];             /* (a) asm 2 */
+    /* 0x0D6 */ u8 unk_0D6[2];                   /* (-) */
+    /* 0x0D8 */ s32 exp;                         /* (a) asm 4 */
+    /* 0x0DC */ s32 money;                       /* (a) asm 4 */
+    /* 0x0E0 */ s32 f_0E0;                       /* (b) ld 3, st 4 */
+    /* 0x0E4 */ s16 f_0E4;                       /* st 2 (battle_030020) */
+    /* 0x0E6 */ s16 mood;                        /* (a) asm 2 */
+    /* 0x0E8 */ s16 f_0E8;                       /* (b) st 30; sign? */
+    /* 0x0EA */ u8 unk_0EA[2];                   /* (-) */
+    /* 0x0EC */ f32 f_0EC;                       /* (b) st 4 */
+    /* 0x0F0 */ f32 f_0F0;                       /* (b) st 4 */
+    /* 0x0F4 */ f32 f_0F4;                       /* (b) st 4 */
+    /* 0x0F8 */ f32 f_0F8;                       /* (b) ld 2, st 5 */
+    /* 0x0FC */ f32 f_0FC;                       /* (b) ld 2, st 6 */
+    /* 0x100 */ s16 f_100;                       /* (b) ld 5, st 4 */
+    /* 0x102 */ s16 f_102;                       /* (b) ld 5, st 6 */
+    /* 0x104 */ s16 f_104;                       /* (b) ld 7, st 5 */
+    /* 0x106 */ s16 stat_resist;                 /* (a) asm 2 */
+    /* 0x108 */ s16 sealed_ability;              /* (a) asm 2 */
+    /* 0x10A */ s16 f_10A;                       /* (b) ld 19, st 3 */
+    /* 0x10C */ s16 hud_alpha;                   /* (a) asm 2 */
+    /* 0x10E */ s8 f_10E;                        /* (b) ld 1 */
+    /* 0x10F */ s8 f_10F;                        /* (b) ld 1 */
+    /* 0x110 */ f32 hud_t;                       /* (a) asm 4 */
+    /* 0x114 */ s16 icon_x;                      /* (a) asm 2 */
+    /* 0x116 */ s16 icon_y;                      /* (a) asm 2 */
+    /* 0x118 */ s16 f_118;                       /* (b) ld 1 */
+    /* 0x11A */ s16 hit_delay;                   /* (a) asm 2 */
+    /* 0x11C */ s16 f_11C;                       /* (b) ld 1, st 3 */
+    /* 0x11E */ s16 f_11E;                       /* (b) ld 2, st 6 */
+    /* 0x120 */ s16 cheer;                       /* (a) asm 2 */
+    /* 0x122 */ s8 f_122;                        /* (b) ld 5, st 4 */
+    /* 0x123 */ u8 unk_123[1];                   /* (-) */
+    /* 0x124 */ f32 tint[3];                     /* (a) no asm access seen */
+    /* 0x130 */ s32 tint_class;                  /* (a) asm 4 */
+    /* 0x134 */ u8 unk_134[36];                  /* (-) */
+    /* 0x158 */ s16 status_anim;                 /* (a) no asm access seen */
+    /* 0x15A */ u8 unk_15A[8];                   /* (-) */
+    /* 0x162 */ s16 f_162;                       /* (b) st 2; sign? */
+    /* 0x164 */ s16 no_guard;                    /* (a) asm 2 */
+    /* 0x166 */ s16 rage;                        /* (a) asm 2 */
+    /* 0x168 */ s16 power_down;                  /* (a) asm 2 */
+    /* 0x16A */ s16 morale_mark;                 /* (a) asm 2 */
+    /* 0x16C */ s16 redirect;                    /* (a) asm 2 */
+    /* 0x16E */ s16 f_16E;                       /* (b) ld 7, st 3 */
+    /* 0x170 */ s16 f_170;                       /* (b) ld 1 */
+    /* 0x172 */ s16 f_172;                       /* (b) ld 1 */
+    /* 0x174 */ s16 f_174;                       /* (b) ld 2, st 5 */
+    /* 0x176 */ u8 unk_176[2];                   /* (-) */
+    /* 0x178 */ f32 mp_drain;                    /* (a) asm 4 */
+    /* 0x17C */ f32 mp_drain_step;               /* (a) asm 4 */
+    /* 0x180 */ s16 hit_se;                      /* (a) asm 2 */
+    /* 0x182 */ s16 death_se[2];                 /* (a) asm 2 */
+    /* 0x186 */ u8 unk_186[2];                   /* (-) */
+    /* 0x188 */ f32 lunge;                       /* (a) asm 4 */
+    /* 0x18C */ s16 f_18C;                       /* (b) ld 2, st 1 */
+    /* 0x18E */ s16 f_18E;                       /* (b) ld 28, st 12; also 1-byte */
+    /* 0x190 */ s32 f_190;                       /* (b) ld 13, st 15 */
+} BattleUnit;
+
+/* BattleWork: 0x320 bytes. battle_work_alloc: task_create(4, 0x320, 0, 0); work pointer stored at 8C2EBCE8 */
+typedef struct BattleWork {
+    /* 0x000 */ s32 entries[200];                /* (c) 100 x 8-byte {s32 id, key} list: idx*8 + base (battle.c), party_get_member / util_073b74 sort buffer; asm 4 */
+} BattleWork;
+
 
 /* from src/battle/battle_03264a.c */
 
@@ -108,6 +251,39 @@ typedef struct BattleCamWork {
     f32  *blend;                 /* 0x04 */
 } BattleCamWork;
 
+/* game data block (menu_b_8C2EDFB0), only what this file touches */
+typedef struct BtlGameData {
+    u8    unk_00[0xD6];
+    MindRecord minds[66];        /* 0xD6: g_minds */
+} BtlGameData;
+extern BtlGameData menu_b_8C2EDFB0;
+
+/* Mind / enemy definition record (80 bytes), util_b_8C6F4884[] */
+typedef struct MindDef {
+    s16   id;                    /* 0x00 */
+    char  name[18];              /* 0x02 */
+    s16   atk;                   /* 0x14 */
+    s16   def;                   /* 0x16 */
+    s16   spd;                   /* 0x18 */
+    s16   hp;                    /* 0x1A */
+    s16   mp;                    /* 0x1C */
+    s16   resist[2];             /* 0x1E */
+    s16   f22;                   /* 0x22 */
+    s16   abilities[5];          /* 0x24 */
+    s16   eq[12];                /* 0x2E */
+    s16   f46;                   /* 0x46 */
+    s16   f48;                   /* 0x48 */
+    s16   exp;                   /* 0x4A */
+    u16   money;                 /* 0x4C */
+    s16   pad4e;
+} MindDef;
+extern MindDef *util_b_8C6F4884;
+
+/* stat block (util_074b42 / util_074bf6) */
+typedef struct GdStats {
+    s16   atk, def, spd, hp, mp, f0a, f0c;
+} GdStats;
+
 void *memcpy(void *, const void *, unsigned int);
 void *memset(void *, int, unsigned int);
 int rand(void);
@@ -172,6 +348,10 @@ s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode);
 s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode);
 BattleUnit *battle_02ff8e(int cur);
 s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode);
+int util_074498(int id);
+void util_074b42(GdStats *b, s16 *eq);
+void util_074bf6(GdStats *b);
+float battle_03a340(s16 a, s16 b, s16 c);
 s16 battle_032418(s16 cur);
 s16 text_center_x(char *s, s16 x, s16 w, s16 h);
 void print_text(char *s, int x, int y, int a);
@@ -726,7 +906,7 @@ void battle_st_main(Task *task)
             battle_draw_bar(battle_d_8C08AD4C[0].x, battle_d_8C08AD4C[0].y, battle_d_8C08AD4C[0].w, battle_d_8C08AD4C[0].h,
                             battle_d_8C08AD4C[0].e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
             battle_03b29c(4, 0);
-            battle_0336ac((char *)battle_b_8C2EC748->unk_074, battle_d_8C08AD4C[0].x, battle_d_8C08AD4C[0].y + 12,
+            battle_0336ac(battle_b_8C2EC748->name, battle_d_8C08AD4C[0].x, battle_d_8C08AD4C[0].y + 12,
                           battle_d_8C08AD4C[0].w, 24);
             battle_0336ac(B_8C2EC7B2, battle_d_8C08AD4C[0].x, battle_d_8C08AD4C[0].y + 36, battle_d_8C08AD4C[0].w, 24);
         } else {
@@ -812,11 +992,11 @@ void battle_swap_failed_msg(BattleUnit *u)
     }
     if (u->status & 2) {
         if (!u->f_086) {
-            battle_confused_msg((char *)u->unk_074);
+            battle_confused_msg(u->name);
         } else if (u->state == 11) {
             battle_0336ac(D_8C078E08, 0, 312, 640, 24);
         } else {
-            battle_confused_msg((char *)u->unk_074);
+            battle_confused_msg(u->name);
         }
     }
 }
@@ -1320,8 +1500,8 @@ s32 battle_02e41c(s32 mode, s32 who)
                             battle_d_8C08AD58[0].h, battle_d_8C08AD58[0].e, 0x80000000, 0x80000000,
                             0x08000000, 0x08000000);
             battle_03b29c(5, 0);
-            x = text_center_x((char *)g_battle_units[target].unk_074, 0, battle_d_8C08AD58[0].w, 24);
-            print_text((char *)g_battle_units[target].unk_074, battle_d_8C08AD58[0].x + x,
+            x = text_center_x(g_battle_units[target].name, 0, battle_d_8C08AD58[0].w, 24);
+            print_text(g_battle_units[target].name, battle_d_8C08AD58[0].x + x,
                        battle_d_8C08AD58[0].y + 12, 1);
             if (mode != 0) {
                 battle_03bb14(battle_d_8C08AD58[0].x + 110, battle_d_8C08AD58[0].y + 36, target);
@@ -1499,8 +1679,8 @@ s32 battle_02eb2a(s32 mode, s32 who)
                         0x08000000, 0x08000000);
         battle_03b29c(5, 0);
         if (g_battle_units[target].f_0BA == 1) {
-            x = text_center_x((char *)g_battle_units[target].unk_074, 0, battle_d_8C08AD58[0].w, 24);
-            print_text((char *)g_battle_units[target].unk_074, battle_d_8C08AD58[0].x + x,
+            x = text_center_x(g_battle_units[target].name, 0, battle_d_8C08AD58[0].w, 24);
+            print_text(g_battle_units[target].name, battle_d_8C08AD58[0].x + x,
                        battle_d_8C08AD58[0].y + 12, 1);
             if (mode != 0) {
                 battle_03bb14(battle_d_8C08AD58[0].x + 110, battle_d_8C08AD58[0].y + 36, target);
@@ -1848,8 +2028,8 @@ s32 battle_02f8b0(s32 mode, s32 who)
                             battle_d_8C08AD58[0].h, battle_d_8C08AD58[0].e, 0x80000000, 0x80000000,
                             0x08000000, 0x08000000);
             battle_03b29c(5, 0);
-            x = text_center_x((char *)g_battle_units[target].unk_074, 0, battle_d_8C08AD58[0].w, 24);
-            print_text((char *)g_battle_units[target].unk_074, battle_d_8C08AD58[0].x + x,
+            x = text_center_x(g_battle_units[target].name, 0, battle_d_8C08AD58[0].w, 24);
+            print_text(g_battle_units[target].name, battle_d_8C08AD58[0].x + x,
                        battle_d_8C08AD58[0].y + 12, 1);
             if (mode != 0) {
                 battle_03bb14(battle_d_8C08AD58[0].x + 110, battle_d_8C08AD58[0].y + 36, target);
@@ -1885,7 +2065,123 @@ void battle_02fff6(s16 *a, s16 *b)
     *a = *b;
     *b = t;
 }
-void battle_030020(void) { } /* STUB 0x8C030020 1904 bytes */
+void battle_030020(BattleUnit *u, s16 id, s16 slot, s16 kind)
+{
+    GdStats st;
+    s32 i;
+    s16 idx;
+    s16 unused;
+
+    if (!kind) {
+        for (i = 0; i < 66; i++) {
+            if (menu_b_8C2EDFB0.minds[i].id == id) {
+                idx = i;
+                break;
+            }
+        }
+        memset(u->abilities, -1, 10);
+        memcpy(u->name, util_b_8C6F4884[id].name, 18);
+        memcpy(u->abilities, menu_b_8C2EDFB0.minds[idx].abilities, 10);
+        u->rank = util_074498(menu_b_8C2EDFB0.minds[idx].id) + 1;
+        u->status = menu_b_8C2EDFB0.minds[idx].dead;
+        u->hp_max = menu_b_8C2EDFB0.minds[idx].hp_max;
+        u->mp_max = menu_b_8C2EDFB0.minds[idx].mp_max;
+        u->hp = menu_b_8C2EDFB0.minds[idx].hp;
+        u->mp = menu_b_8C2EDFB0.minds[idx].mp;
+        u->f_018 = menu_b_8C2EDFB0.minds[idx].atk;
+        u->f_01A = menu_b_8C2EDFB0.minds[idx].def;
+        u->f_01C = menu_b_8C2EDFB0.minds[idx].spd;
+        u->pending_kind = 0;
+        u->f_000 = 0;
+        u->f_09C = 0;
+        u->f_0BA = 1;
+        u->f_0C0 = 0;
+        u->pos_slot = battle_party_slot_unit(slot);
+        u->index = slot;
+        u->poison_dose = 0;
+        u->f_094 = 0;
+        u->f_085 = 0;
+        u->f_086 = 0;
+        u->f_087 = 0;
+        u->sealed_ability = -1;
+        u->element = util_b_8C6F4884[menu_b_8C2EDFB0.minds[idx].id].f48;
+        u->f_0BE = util_b_8C6F4884[menu_b_8C2EDFB0.minds[idx].id].f46;
+        u->f_10A = util_b_8C6F4884[menu_b_8C2EDFB0.minds[idx].id].f22;
+        u->f_100 = menu_b_8C2EDFB0.minds[idx].resist[0];
+        u->f_102 = menu_b_8C2EDFB0.minds[idx].resist[1];
+        u->f_00C = u->f_018;
+        u->f_00E = u->f_01A;
+        u->f_010 = u->f_01C;
+        u->atk = u->f_018;
+        u->def = u->f_01A;
+        u->spd = u->f_01C;
+        u->f_0E4 = 0;
+        u->f_0E8 = 1;
+        u->f_0F8 = 88.0f - battle_03a340(u->hp_max - u->hp, u->hp_max, 88);
+        u->f_0FC = 88.0f - battle_03a340(u->mp_max - u->mp, u->mp_max, 88);
+    } else {
+        memset(u->abilities, -1, 10);
+        memcpy(u->name, util_b_8C6F4884[id].name, 18);
+        memcpy(u->abilities, util_b_8C6F4884[id].abilities, 10);
+        u->hp_max = util_b_8C6F4884[id].hp;
+        u->mp_max = util_b_8C6F4884[id].mp;
+        u->f_018 = util_b_8C6F4884[id].atk;
+        u->f_01A = util_b_8C6F4884[id].def;
+        u->f_01C = util_b_8C6F4884[id].spd;
+        u->pending_kind = 0;
+        u->f_000 = 0;
+        u->status = 0;
+        u->f_09C = 0;
+        u->f_0BA = 1;
+        u->f_0C0 = 0;
+        u->pos_slot = battle_party_slot_unit(slot);
+        u->index = slot;
+        u->poison_dose = 0;
+        u->exp = util_b_8C6F4884[id].exp;
+        u->money = util_b_8C6F4884[id].money;
+        u->f_094 = 0;
+        u->f_085 = 0;
+        u->f_086 = 0;
+        u->f_087 = 0;
+        u->sealed_ability = -1;
+        u->element = util_b_8C6F4884[id].f48;
+        u->f_0BE = util_b_8C6F4884[id].f46;
+        u->f_10A = util_b_8C6F4884[id].f22;
+        u->rank = util_074498(id) + 1;
+        util_074b42(&st, util_b_8C6F4884[id].eq);
+        u->f_018 += st.atk;
+        u->f_01A += st.def;
+        u->f_01C += st.spd;
+        u->hp_max += st.hp;
+        u->mp_max += st.mp;
+        if (u->hp_max > 999) {
+            u->hp_max = 999;
+        }
+        if (u->mp_max > 999) {
+            u->mp_max = 999;
+        }
+        u->f_100 = util_b_8C6F4884[id].resist[0];
+        u->f_102 = util_b_8C6F4884[id].resist[1];
+        u->f_104 = u->f_100;
+        u->stat_resist = u->f_102;
+        u->f_00C = u->f_018;
+        u->f_00E = u->f_01A;
+        u->f_010 = u->f_01C;
+        util_074bf6(&st);
+        u->atk = u->f_00C;
+        u->def = u->f_00E;
+        u->spd = u->f_010;
+        u->hp = u->hp_max;
+        u->mp = u->mp_max;
+        u->f_0E4 = 0;
+        u->f_0E8 = 1;
+        u->f_0F8 = 88.0f - battle_03a340(u->hp_max - u->hp, u->hp_max, 88);
+        u->f_0FC = 88.0f - battle_03a340(u->mp_max - u->mp, u->mp_max, 88);
+    }
+    u->f_11C = 0;
+    u->f_11E = 0;
+    u->cheer = 0;
+}
 void battle_load_party(void) { } /* STUB 0x8C030790 1820 bytes */
 void battle_030eac(void) { } /* STUB 0x8C030EAC 3120 bytes */
 void battle_load_enemies(void) { } /* STUB 0x8C031ADC 2260 bytes */
@@ -1969,7 +2265,7 @@ void battle_03a08c(void) { } /* STUB 0x8C03A08C 396 bytes */
 void battle_03a218(void) { } /* STUB 0x8C03A218 166 bytes */
 void battle_03a2be(void) { } /* STUB 0x8C03A2BE 30 bytes */
 void battle_draw_bar(s16 x, s16 y, s16 w, s16 h, s16 e, u32 c0, u32 c1, u32 c2, u32 c3) { } /* STUB 0x8C03A2DC 100 bytes */
-void battle_03a340(void) { } /* STUB 0x8C03A340 92 bytes */
+float battle_03a340(s16 a, s16 b, s16 c) { return 0.0f; } /* STUB 0x8C03A340 92 bytes */
 void battle_03a39c(void) { } /* STUB 0x8C03A39C 840 bytes */
 void battle_03a6e4(void) { } /* STUB 0x8C03A6E4 2014 bytes */
 void battle_03aec2(void) { } /* STUB 0x8C03AEC2 122 bytes */

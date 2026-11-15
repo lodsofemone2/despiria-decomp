@@ -43,3 +43,9 @@
   pool address only in that form (battle_start).
 * `battle_d_8C08AD4C` (message box rect, s16 x,y,w,h,e) is accessed as `[0].field`
   (`mov.w @(disp,rN)` off one pool word).
+3. **File end after battle_030020.** Its final literal pool (0x00FC, 0x011C, 0x011E, 0x0120,
+   battle_03a340, 88.0f) sits right after its `rts` at 0x8C03077E, before battle_load_party.
+   battle_030020 MATCHes only when the file ends after it (`match.py battle_030020 --src` with the
+   file 02e3b4..030020); with battle_load_party following, SHC defers the pool past it. So
+   battle_02e3b4..battle_030020 is one file (the target-cursor file: 02e3b4, 02e41c, 02eb2a,
+   02f122, 02f8b0, 02ff8e, 02fff6, 030020) and battle_load_party starts the next one.
