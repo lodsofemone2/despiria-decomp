@@ -495,10 +495,57 @@ int gamedata_04c05a(void)
     }
     return -1;
 }
-void gamedata_04c0a2(void) { } /* STUB 0x8C04C0A2 76 bytes */
-void gamedata_04c0ee(void) { } /* STUB 0x8C04C0EE 70 bytes */
-void func_8c04c134(void) { } /* STUB 0x8C04C134 116 bytes */
-void gamedata_04c1a8(void) { } /* STUB 0x8C04C1A8 178 bytes */
+int gamedata_04c0a2(int slot)
+{
+    int i;
+    int sum;
+
+    sum = 0;
+    for (i = 0; i < 12; i++) {
+        sum += B_8C2EDFB0.chars[slot].eq[i];
+    }
+    return sum;
+}
+void gamedata_04c0ee(int slot, int *src)
+{
+    int i;
+
+    for (i = 0; i < 12; i++) {
+        B_8C2EDFB0.chars[slot].eq[i] = *src++;
+    }
+}
+void func_8c04c134(int a, int b)
+{
+    GdChar tmp;
+
+    tmp = B_8C2EDFB0.chars[a];
+    B_8C2EDFB0.chars[a] = B_8C2EDFB0.chars[b];
+    B_8C2EDFB0.chars[b] = tmp;
+}
+void gamedata_04c1a8(int id)
+{
+    GdChar *p;
+    int i;
+    int j;
+    int unused;
+
+    p = B_8C2EDFB0.chars;
+    for (i = 0; i < 66; i++) {
+        if (B_8C2EDFB0.chars[i].id == id) {
+            B_8C2EDFB0.chars[i].id = -1;
+            for (j = 0; j < B_8C2EDFB0.count; j++) {
+                if (B_8C2EDFB0.party[j] == i) {
+                    B_8C2EDFB0.party[j] = -1;
+                }
+            }
+            for (j = 0; j < 2; j++) {
+                if (B_8C2EDFB0.reserve[j] == i) {
+                    B_8C2EDFB0.reserve[j] = -1;
+                }
+            }
+        }
+    }
+}
 void gamedata_04c25a(void) { } /* STUB 0x8C04C25A 52 bytes */
 void gamedata_04c28e(void) { } /* STUB 0x8C04C28E 80 bytes */
 void gamedata_04c2de(void) { } /* STUB 0x8C04C2DE 80 bytes */
