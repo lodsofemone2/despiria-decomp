@@ -341,7 +341,7 @@ typedef struct EnemyDef {
 extern EnemyDef *battle_b_8C6F4880;
 extern s16 battle_b_8C2EDB4E;                  /* enemy id (s16 copy) */
 s32 battle_ai_create(int kind, int id);
-int battle_rand_percent(int lo, int hi);
+s32 battle_rand_percent(s32 lo, s32 hi);
 void battle_030eac(BattleUnit *src);
 unsigned int strlen(const char *);
 int battle_032ae0(int n, char *buf);
@@ -4645,18 +4645,18 @@ void battle_03bbd0(void) { } /* STUB 0x8C03BBD0 776 bytes */
 void battle_03bed8(void) { } /* STUB 0x8C03BED8 40 bytes */
 void battle_03bf00(void) { } /* STUB 0x8C03BF00 36 bytes */
 void battle_03bf24(void) { } /* STUB 0x8C03BF24 42 bytes */
-void battle_03bf4e(void) { } /* STUB 0x8C03BF4E 42 bytes */
+int battle_03bf4e(void) { return 0; } /* STUB 0x8C03BF4E 42 bytes */
 void battle_03bf78(void) { } /* STUB 0x8C03BF78 148 bytes */
 void battle_03c00c(void) { } /* STUB 0x8C03C00C 242 bytes */
-void battle_03c0fe(void) { } /* STUB 0x8C03C0FE 92 bytes */
+int battle_03c0fe(void) { return 0; } /* STUB 0x8C03C0FE 92 bytes */
 void battle_03c15a(void) { } /* STUB 0x8C03C15A 50 bytes */
 s32 battle_rand_percent(s32 p0, s32 p1) { return 0; } /* STUB 0x8C03C18C 48 bytes */
-void battle_03c1bc(void) { } /* STUB 0x8C03C1BC 214 bytes */
+int battle_03c1bc(void) { return 0; } /* STUB 0x8C03C1BC 214 bytes */
 void battle_03c292(void) { } /* STUB 0x8C03C292 90 bytes */
 void battle_03c2ec(void) { } /* STUB 0x8C03C2EC 22 bytes */
 void battle_03c302(void) { } /* STUB 0x8C03C302 90 bytes */
 void battle_03c35c(void) { } /* STUB 0x8C03C35C 20 bytes */
-void battle_03c370(void) { } /* STUB 0x8C03C370 50 bytes */
+int battle_03c370(void) { return 0; } /* STUB 0x8C03C370 50 bytes */
 void battle_03c3a2(void) { } /* STUB 0x8C03C3A2 82 bytes */
 void battle_03c3f4(void) { } /* STUB 0x8C03C3F4 94 bytes */
 void battle_03c452(void) { } /* STUB 0x8C03C452 46 bytes */
