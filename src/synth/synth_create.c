@@ -51,6 +51,12 @@ typedef struct SynWork {
     s32   sort_label_frames;     /* 0xA74 */
 } SynWork;
 
+/* model object (task->obj) */
+typedef struct ModelObj {
+    u8    unk_00[0x5C];
+    s32   visible;               /* 0x5C */
+} ModelObj;
+
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 
 void *memset(void *dst, int c, unsigned long n);
@@ -63,6 +69,15 @@ void file_065b90(s32 h, s32 b);
 s32 model_slot_load_parts(s32 afs, s32 a, s32 b, s32 c, s32 slot);
 
 void synth_update(Task *task);
+void synth_051da8(Task *task, TaskFunc next);
+void synth_054782(Task *task);
+void objdraw_04e0f4(u32 color);
+int file_load_done(int h);
+s32 sprite_anim_bind(const char *a, const char *b, s32 slot);
+void model_apply_transform(Task *t);
+s32 crt_074cf8(s32 i);
+void movie_072eb4(s32 m, float *x, float *y, float *z, float *w);
+void model_set_pos(void *obj, float x, float y, float z);
 
 Task *synth_create(s32 *done)
 {
@@ -93,9 +108,71 @@ Task *synth_create(s32 *done)
         return task;
     }
 }
-void synth_update(Task *p0) { } /* STUB 0x8C0519EA 766 bytes */
+void synth_update(Task *task)
+{
+    s32 i;
+    float x;
+    float y;
+    float z;
+    s32 unused;
+    Task *obj;
+    float px;
+    float py;
+    float pz;
+    float pw;
+    float off;
+
+    x = -5.4f;
+    y = 24.0f;
+    z = -5.0f;
+    if (g_synth_work->ring_anim < 1.0f) {
+        g_synth_work->ring_anim += 1.0f / 12.0f;
+        if (g_synth_work->ring_anim > 1.0f) {
+            g_synth_work->ring_anim = 1.0f;
+        }
+        i = 255.0f - g_synth_work->ring_anim * 170.0f;
+        objdraw_04e0f4(i << 16 | i << 8 | i | 0xFF000000);
+    }
+    if (g_synth_work->tex_handle) {
+        if (file_load_done(g_synth_work->tex_handle) == 1) {
+            sprite_anim_bind("sprite", "synthe", 26);
+            g_synth_work->tex_handle = 0;
+        }
+    }
+    if (g_synth_work->model_handle) {
+        if (file_load_done(g_synth_work->model_handle) == 1) {
+        g_synth_work->model_handle = 0;
+        obj = task_create(4, 0, model_apply_transform, 0, 3, 10, 3, 0);
+        obj->pos.x = x;
+        obj->pos.y = y;
+        obj->pos.z = z;
+        ((ModelObj *)obj->obj)->visible = 1;
+        g_synth_work->obj_tasks[0] = obj;
+        obj = task_create(4, 0, model_apply_transform, 0, 3, 12, 3, 0);
+        obj->pos.x = x;
+        obj->pos.y = -10.0f;
+        obj->pos.z = z;
+        ((ModelObj *)obj->obj)->visible = 1;
+        g_synth_work->obj_tasks[13] = obj;
+        for (i = 0; i < 12; i++) {
+            off = 0.3f;
+            obj = task_create(4, 0, model_apply_transform, 0, 3, 11, 3, 0);
+            obj->pos.x = x;
+            obj->pos.y = y;
+            obj->pos.z = z;
+            obj->rot.y = i * 30;
+            ((ModelObj *)obj->obj)->visible = 1;
+            movie_072eb4(crt_074cf8(i), &px, &py, &pz, &pw);
+            model_set_pos(((ModelObj *)obj->obj), px + off, py + off, pz + off);
+            g_synth_work->obj_tasks[i + 1] = obj;
+        }
+        synth_051da8(task, synth_054782);
+        dennou_058230(0.0f, 1.0f / 12.0f);
+        }
+    }
+}
 void synth_051ce8(void) { } /* STUB 0x8C051CE8 192 bytes */
-void synth_051da8(void) { } /* STUB 0x8C051DA8 76 bytes */
+void synth_051da8(Task *p0, TaskFunc p1) { } /* STUB 0x8C051DA8 76 bytes */
 void synth_051df4(void) { } /* STUB 0x8C051DF4 188 bytes */
 void synth_051eb0(void) { } /* STUB 0x8C051EB0 72 bytes */
 void synth_051ef8(void) { } /* STUB 0x8C051EF8 44 bytes */
@@ -120,7 +197,7 @@ void func_8c053dd8(void) { } /* STUB 0x8C053DD8 280 bytes */
 void synth_053ef0(void) { } /* STUB 0x8C053EF0 960 bytes */
 void synth_0542b0(void) { } /* STUB 0x8C0542B0 544 bytes */
 void synth_0544d0(void) { } /* STUB 0x8C0544D0 690 bytes */
-void synth_054782(void) { } /* STUB 0x8C054782 910 bytes */
+void synth_054782(Task *p0) { } /* STUB 0x8C054782 910 bytes */
 void synth_054b10(void) { } /* STUB 0x8C054B10 788 bytes */
 void synth_054e24(void) { } /* STUB 0x8C054E24 1104 bytes */
 void synth_055274(void) { } /* STUB 0x8C055274 1368 bytes */
