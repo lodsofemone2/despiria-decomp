@@ -241,6 +241,9 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void pad_064f0c(void);
+float dennou_058264(void);
+float dennou_058270(void);
 char *util_074404(int id);
 void menu_05cd8c(int item, Mind *mind);
 char *util_0742a2(int id);
@@ -2415,11 +2418,63 @@ void menu_05d094(int item, int id)
     menu_059724(item);
 }
 
-void menu_05d1a4(void) { } /* STUB 0x8C05D1A4 108 bytes */
-void menu_05d210(void) { } /* STUB 0x8C05D210 40 bytes */
-void menu_05d238(void) { } /* STUB 0x8C05D238 76 bytes */
-void menu_05d284(Task *task) { } /* STUB 0x8C05D284 174 bytes */
-void menu_05d332(void) { } /* STUB 0x8C05D332 42 bytes */
+void menu_05d1a4(int item, int mindid)
+{
+    PlayerStatus *st;
+    int x;
+    int y;
+    int unused;
+
+    st = &menu_b_8C2EDFB0;
+    menu_05861c(item, &x, &y);
+    x += 24;
+    y += 12;
+    print_text_c(util_0743ca(mindid), x, y, 0, -1);
+    menu_059724(item);
+}
+
+void menu_05d210(int item, int idx)
+{
+    menu_05d1a4(item, g_minds[idx].id);
+}
+
+void menu_05d238(Task *task, TaskFunc next)
+{
+    g_menu_work->cur_fn = task->update;
+    g_menu_work->next_fn = next;
+    task->update = menu_05d284;
+    dennou_058230(1.0f, -1.0f / 6.0f);
+}
+
+void menu_05d284(Task *task)
+{
+    float slide;
+
+    pad_064f0c();
+    if (dennou_058264() < 0.0f) {
+        slide = dennou_058270();
+        if (g_menu_work->cur_fn) {
+            g_menu_work->cur_fn(task);
+        }
+        if (slide <= 0.0f) {
+            dennou_058230(0.0f, 1.0f / 9.0f);
+        }
+    } else {
+        if (g_menu_work->next_fn) {
+            g_menu_work->next_fn(task);
+        }
+        if (dennou_058270() >= 1.0f) {
+            dennou_058230(1.0f, 0.0f);
+            task->update = g_menu_work->next_fn;
+        }
+    }
+}
+
+void menu_05d332(Task *task)
+{
+    task_kill(task);
+}
+
 void menu_05d35c(Task *task) { } /* STUB 0x8C05D35C 596 bytes */
 void menu_05d5b0(void) { } /* STUB 0x8C05D5B0 652 bytes */
 void menu_05d83c(void) { } /* STUB 0x8C05D83C 468 bytes */
