@@ -3565,7 +3565,6 @@ s32 battle_0452dc(s32 spr, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 r
     task_kill(t);
     return 1;
 }
-/* NEAR 15: register rotation in the case-3 filter after the roster test. */
 void battle_0453d8(BattleUnit *u)
 {
     s32 i;
@@ -3615,10 +3614,11 @@ void battle_0453d8(BattleUnit *u)
         n = 0;
         memset(list, -1, 16);
         for (i = 0; i < battle_b_8C2EDB58; i++) {
-            if (!(g_battle_reserve_party[i].status & 1) && u->roster[i] != -1
-                && i != battle_b_8C2EBA60 && i != battle_b_8C2EBA62) {
+            if (!(g_battle_reserve_party[i].status & 1) && u->roster[i] != -1) {
+                if (i != battle_b_8C2EBA60 && i != battle_b_8C2EBA62) {
                 list[n] = i;
                 n++;
+            }
             }
         }
         if (list[0] != -1) {
