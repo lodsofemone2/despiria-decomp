@@ -2321,6 +2321,7 @@ extern char D_8C078F9C[];
 s16 battle_0349cc(s16 a, s16 b);
 int battle_03c370(int elem);
 void battle_03c2ec(int cls, BattleUnit *u);
+extern AbilDef *g_abidata;
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -3078,7 +3079,56 @@ s16 battle_03894c(BattleUnit *a, AbilDef *ab)
     }
     return v;
 }
-void battle_0389a4(void) { } /* STUB 0x8C0389A4 568 bytes */
+void battle_0389a4(BattleUnit *self, BattleUnit *a)
+{
+    AbilDef *ab;
+    s32 i;
+    s32 n;
+    s32 start;
+    BattleUnit *list[5];
+
+    ab = &g_abidata[self->f_10A];
+    for (i = 0; i < 6; i++) {
+        if (g_battle_targets[i] == -1) {
+            break;
+        }
+        if (g_battle_targets[i] < 0) {
+            i++;
+            continue;
+        }
+        if (g_battle_targets[i] > 5) {
+            i++;
+            continue;
+        }
+        battle_b_8C2EC790[i] = &g_battle_units[g_battle_targets[i]];
+    }
+    battle_b_8C2EC790[i] = 0;
+    if (a->index == 0) {
+        start = 0;
+    } else {
+        start = 3;
+    }
+    for (i = start, n = 0; i < start + 3; i++) {
+        if (g_battle_units[i].f_0BA == 1 && !(g_battle_units[i].status & 1)) {
+            list[n] = &g_battle_units[i];
+            n++;
+        }
+    }
+    list[n] = 0;
+    for (i = 0; battle_b_8C2EC790[i] != 0; i++) {
+        battle_b_8C2EC790[i]->hit_se = 37;
+        battle_b_8C2EC790[i]->pending_hit = -1;
+        battle_b_8C2EC790[i]->hit_damage = battle_038834(a, battle_b_8C2EC790[i], ab);
+        battle_b_8C2EC790[i]->hit_delay = battle_03bf4e(ab->f_3C);
+    }
+    if (self->element == 13) {
+        for (n = 0; list[n] != 0; n++) {
+            list[n]->pending_kind = 1;
+            list[n]->heal_amount = battle_03894c(a, ab);
+            list[n]->hit_delay = battle_03bf4e(ab->f_3C);
+        }
+    }
+}
 void battle_038bdc(void) { } /* STUB 0x8C038BDC 428 bytes */
 void battle_038d88(void) { } /* STUB 0x8C038D88 480 bytes */
 void battle_038f68(void) { } /* STUB 0x8C038F68 1026 bytes */
