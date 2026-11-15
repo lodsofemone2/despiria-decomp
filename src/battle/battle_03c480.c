@@ -211,6 +211,10 @@ extern BattleUnit g_battle_reserve_enemy[6];
 typedef struct BtlFx {
     u8  unk_00[0x4C];
     f32 alpha;                   /* 0x4C */
+    u8  unk_50[0x0C];
+    s32 visible;                 /* 0x5C */
+    u8  unk_60[0x24];
+    f32 frame;                   /* 0x84 */
 } BtlFx;
 
 /* battle HUD task work (escape/victory teardown) */
@@ -335,6 +339,9 @@ typedef struct BtlLetter {
     f32  sx, sy;                 /* 0x24 */
 } BtlLetter;
 extern s32 g_soft_reset;
+extern s16 B_8C2EC84C;
+extern char D_8C0791A8[];
+extern char D_8C0791B8[];
 extern s8 B_8C2EDF44;
 extern s8 B_8C2EDF45;
 extern s8 B_8C2EDF46[3];
@@ -521,7 +528,7 @@ void battle_st_exp_wait(Task *t);
 void battle_st_fadeout(Task *t);
 void battle_gameover_draw(Task *t);
 void battle_gameover_fadeout(Task *t);
-void battle_0451de(s32 id, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 rot, f32 alpha);
+s32 battle_0451de(s32 spr, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 rot, f32 alpha);
 Task *battle_0438b0(s32 x, s32 y, s32 spr, s32 delay);
 void battle_0436e8(Task *t);
 void battle_0437c0(Task *t);
@@ -3405,9 +3412,95 @@ s32 battle_target_scope_text(s16 scope, char *buf)
     }
     return col;
 }
-s32 battle_faint_check(BattleUnit *p0) { return 0; } /* STUB 0x8C044FFC 482 bytes */
-void battle_0451de(s32 id, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 rot, f32 alpha) { } /* STUB 0x8C0451DE 254 bytes */
-void battle_0452dc(void) { } /* STUB 0x8C0452DC 252 bytes */
+s32 battle_faint_check(BattleUnit *u)
+{
+    s16 x;
+    char buf[32];
+
+    if (B_8C2EC84C) {
+        if (g_pad_work.cur->pressed & 4) {
+            battle_b_8C2EC7AE = 0;
+            battle_b_8C2EDB8B = 0;
+            battle_033630();
+            u->status &= ~0x10000;
+            B_8C2EC84C = 0;
+            battle_b_8C2EC7AE = 0;
+            battle_b_8C2EDB8B = 0;
+            battle_033630();
+            return 0;
+        } else {
+            memset(buf, 0, 32);
+            strcpy(buf, D_8C0791A8);
+            x = text_center_x(buf, 0, 640, 24);
+            print_text(buf, x, 312, 1);
+            return 0;
+        }
+    } else if (u->status & 0x10000) {
+        if (g_pad_work.cur->pressed & 4) {
+            if (!(B_8C2EC1A8[0].status & 1)) battle_status_update(u, 1);
+            battle_b_8C2EC7AE = 0;
+            u->f_000 = 0;
+            u->f_0C0 = 0;
+            u->f_0CA = 0;
+            battle_b_8C2EDB8B = 0;
+            battle_033630();
+            battle_043e40(0);
+            battle_b_8C2EC664++;
+            u->f_030 = 0;
+            return 0;
+        } else {
+            memset(buf, 0, 32);
+            strcpy(buf, D_8C0791B8);
+            x = text_center_x(buf, 0, 640, 24);
+            print_text(buf, x, 312, 1);
+            u->f_030 = 0;
+            return 0;
+        }
+    }
+    return 1;
+}
+s32 battle_0451de(s32 spr, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 rot, f32 alpha)
+{
+    Task *t;
+    BtlFx *obj;
+
+    t = task_create(4, 0, 0, 0, 1, spr, 3, 0);
+    if (t == 0) return 0;
+    ((BtlFx *)t->obj)->visible = 1;
+    obj = t->obj;
+    obj->frame = frame;
+    ((BtlFx *)t->obj)->alpha = alpha;
+    t->pos.x = x;
+    t->pos.y = y;
+    t->pos.z = z;
+    t->scale.x = sx;
+    t->scale.y = sy;
+    t->scale.z = 1.0f;
+    t->rot.z = rot;
+    task_kill(t);
+    return 1;
+}
+s32 battle_0452dc(s32 spr, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 rot, f32 alpha)
+{
+    Task *t;
+    BtlFx *obj;
+
+    t = task_create(4, 0, 0, 0, 2, spr, 3, 0);
+    if (t == 0) return 0;
+    ((BtlFx *)t->obj)->visible = 1;
+    obj = t->obj;
+    obj->frame = frame;
+    ((BtlFx *)t->obj)->alpha = alpha;
+    t->pos.x = x;
+    t->pos.y = y;
+    t->pos.z = z;
+    t->scale.x = sx;
+    t->scale.y = sy;
+    t->scale.z = 1.0f;
+    t->rot.z = rot;
+    task_kill(t);
+    return 1;
+}
 void battle_0453d8(BattleUnit *p0) { } /* STUB 0x8C0453D8 820 bytes */
 void battle_04570c(BattleUnit *u, s32 idx) { } /* STUB 0x8C04570C 540 bytes */
 void battle_045928(BattleUnit *p0) { } /* STUB 0x8C045928 32 bytes */
