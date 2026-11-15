@@ -156,6 +156,7 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+void menu_05864c(int item, int *x, int *y);
 s32 gamedata_04b7c2(void);
 Task *sprite_create_child_a(s32 slot, s32 id, float x, float y, float z, u32 color);
 char *util_0749a2(s32 gene);
@@ -904,7 +905,59 @@ void synth_053230(s32 rect)
     }
     synth_052864();
 }
-void synth_05398c(void) { } /* STUB 0x8C05398C 596 bytes */
+void synth_05398c(s32 rect)
+{
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    s32 i;
+    s32 slot;
+    s16 *genes;
+    SynSprite desc;
+    char buf[16];
+    Rect r;
+    float t;
+
+    w = 0x138;
+    h = 84;
+    t = dennou_05824e();
+    menu_05864c(rect, &x, &y);
+    r.x = x;
+    r.y = y;
+    r.w = w;
+    r.h = h;
+    menu_059414(&r, -30.0f, 1, 0xC0020202, t);
+    if (t != 1.0f) {
+        return;
+    }
+    slot = g_synth_work->slot;
+    desc.x = (w - 120) / 2 + x;
+    desc.y = (h - 24) / 2 + y;
+    desc.z = -10.0f;
+    desc.a = 1;
+    desc.b = -1;
+    if (slot < 0) {
+        desc.a = 1;
+        print_text_desc("\x82\x64\x82\x6c\x82\x6f\x82\x73\x82\x78", &desc);
+        return;
+    }
+    x += 12;
+    y += 6;
+    genes = g_minds[slot].genes;
+    desc.x = x;
+    desc.y = y;
+    desc.z = -10.0f;
+    desc.a = 0;
+    desc.b = -1;
+    for (i = 0; i < 12; i++) {
+        desc.x = i / 3 * 72 + x;
+        desc.y = i % 3 * 24 + y;
+        sprintf(buf, "%2d", *genes++);
+        draw_ascii_string(buf, desc.x + 32.0f, desc.y, -20, -1);
+        print_text_desc(util_0749a2(i), &desc);
+    }
+}
 void synth_053be0(void) { } /* STUB 0x8C053BE0 504 bytes */
 void func_8c053dd8(void) { } /* STUB 0x8C053DD8 280 bytes */
 void synth_053ef0(void) { } /* STUB 0x8C053EF0 960 bytes */
