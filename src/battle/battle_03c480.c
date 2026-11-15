@@ -2512,7 +2512,7 @@ void battle_st_victory(Task *t)
     if (B_8C2EDB74 >= 1.0f) {
         for (i = 3; i < 6; i++) task_kill((Task *)g_battle_units[i].f_190);
     }
-    if ((B_8C2EDB74 -= 0.01f) > 0.0f) return;
+    if ((B_8C2EDB74 -= 0.04f) > 0.0f) return;
     task_kill(work->panel);
     for (i = 0; i < 2; i++) task_kill(work->gauge[i]);
     if (battle_b_8C2EBA54.fx) task_kill(battle_b_8C2EBA54.fx);
