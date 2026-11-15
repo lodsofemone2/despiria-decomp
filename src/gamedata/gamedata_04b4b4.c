@@ -101,7 +101,9 @@ void util_074b42(GdBonus *b, short *eq);
 void util_074bf6(GdBonus *b);
 void util_073b74(int first, int n, GdSortEnt *list);
 extern unsigned char g_story_flags[];
+extern unsigned short g_bitflags16[];
 
+int gd_item_get(int id);
 void gd_item_add(int id, int n);
 void gamedata_04bd34(int slot, int id);
 void gamedata_04c73c(int id);
@@ -787,13 +789,87 @@ void gamedata_04c832(GdChar *c, char *out)
     *out++ = tbl[d];
     *out = 0;
 }
-void gamedata_04c958(void) { } /* STUB 0x8C04C958 184 bytes */
-void gamedata_04c9c8(void) { } /* STUB 0x8C04C9C8 72 bytes */
-void gamedata_04ca10(void) { } /* STUB 0x8C04CA10 146 bytes */
-void gamedata_04caa2(void) { } /* STUB 0x8C04CAA2 60 bytes */
-void gamedata_04cade(void) { } /* STUB 0x8C04CADE 54 bytes */
-void gamedata_04cb14(void) { } /* STUB 0x8C04CB14 76 bytes */
-s32 gd_item_get(s32 p0) { return 0; } /* STUB 0x8C04CB60 28 bytes */
+/* total-stat thresholds for the overall grade (gamedata_04c958) */
+const int D_8C079424[7] = {
+    224, 332, 469, 707, 1142, 1999, 9999
+};
+int gamedata_04c958(GdChar *c)
+{
+    int i;
+    int sum;
+
+    sum = 0;
+    sum += c->f02;
+    sum += c->f04;
+    sum += c->f06;
+    sum += c->hpmax;
+    sum += c->mpmax;
+    for (i = 0; ; i++) {
+        if (sum <= D_8C079424[i]) {
+            break;
+        }
+    }
+    return i;
+}
+void gamedata_04c9c8(GdChar *c, char *out)
+{
+    char tbl[8] = "FEDCBAS";
+
+    *out++ = tbl[gamedata_04c958(c)];
+    *out = 0;
+}
+void gamedata_04ca10(GdStats *d)
+{
+    GameData *g;
+    int lim;
+
+    g = &B_8C2EDFB0;
+    lim = 255 - B_8C2EDFB0.f06;
+    if (lim < d->f06) {
+        d->f06 = lim;
+    }
+    lim = 255 - B_8C2EDFB0.f08;
+    if (lim < d->f08) {
+        d->f08 = lim;
+    }
+    lim = 255 - B_8C2EDFB0.f0a;
+    if (lim < d->f0a) {
+        d->f0a = lim;
+    }
+    lim = 999 - B_8C2EDFB0.f0c;
+    if (lim < d->f0c) {
+        d->f0c = lim;
+    }
+}
+void gamedata_04caa2(short *out)
+{
+    int i;
+
+    for (i = 0; i < 12; i++) {
+        *out++ = gd_item_get(i + 111);
+    }
+}
+void gamedata_04cade(short *in)
+{
+    int i;
+
+    for (i = 0; i < 12; i++) {
+        gd_item_add(i + 111, *in++);
+    }
+}
+/* NEAR 5: the flag word is loaded into r2 and the bit number into r3 in the original, r3/r2 here;
+ * tried (1 << bit) & w, != 0, a (unsigned short) cast. */
+int gamedata_04cb14(int idx, int bit)
+{
+    if (idx < 0 || idx >= 64) {
+        return 0;
+    }
+    if (g_bitflags16[idx] & 1 << bit) {
+        return 1;
+    }
+    return 0;
+}
+int gd_item_get(int id) { return 0; } /* STUB 0x8C04CB60 28 bytes */
 void gd_item_set(s32 p0, s32 p1) { } /* STUB 0x8C04CB7C 22 bytes */
 s32 gd_var_get(s32 p0) { return 0; } /* STUB 0x8C04CB92 32 bytes */
 void gd_var_set(s32 p0, s32 p1) { } /* STUB 0x8C04CBB2 26 bytes */
