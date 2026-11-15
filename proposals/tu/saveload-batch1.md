@@ -15,3 +15,10 @@
 
 ## Structs
 - SaveLoadWork (0xC4, pointer B_8C2EF534): +0x08 base, +0x0C page, +0x10 col, +0x14 row, +0x28 malloc'd buffer (gamedata_04deb2()*512), +0x2C file info[4] (0x14 each), +0x7C status[4] (save_write), +0xB0 message (D_8C08B8B4[n]), +0xB4 fade task, +0xB8 previous update, +0xBC next update. Evidence: saveload_create / save_write / 05ea6c / 05ecde stores.
+- SaveLoadWork more fields: +0x00 mode (1 = save, else load; saveload_create r5), +0x18 cursor (row*2+col, 06004c), +0x1C overwrite yes/no choice (menu_05890c/menu_059176 in save_overwrite_prompt), +0x20 load slot / +0x24 loaded flag (save_load_file), +0x8C SlRecord rec[4] (8 bytes: int playtime, char +4 table index 0..17, char +5 level 1..99), +0xAC retry counter (05fc24, >= 120 gives up), +0xB0 msg is `char *` (D_8C08B8B4[n]), +0xC0 flash/timer (draw_header colour, 05fdd4/0606a4 countdown).
+- D_8C08B8B4: `char *[]` saveload message table; D_8C08B8D4/D8/E4/EC are its entries 8/9/12/14 (05ef9a only matches with `D_8C08B8B4[8]` etc.).
+- D_8C08B8E8: header position {short x, y; char *, char *} (same 12-byte layout as the D_8C079C04 table); only `D_8C08B8E8[0].x` (array of struct) gives the original `mov.w @(2,rN)`.
+- D_8C079C04: 12-byte table {short x, y; char *name; char *desc} indexed by SlRecord +4.
+- SlDrive (sys_066500 result): +0x00 short (0 = no card), +0x10 int (11 = busy), +0x4C int ready.
+- Prototypes: `void saveload_draw_header(int x, int y)` (2 args, not 3); `void saveload_05f464(int x, int y)`; `void saveload_05ef9a(int x, int y, int slot)`; `void saveload_05ee1c(int x, int y, int w, int h, int page)`; `int menu_05890c(int *value, int n, int a, int b)`; `void menu_059518(SlRect *, int, int color, float alpha)`; `void menu_059338(SlRect *, float z, int, int color)`; `int saveload_060230(void)`.
+- B_8C555CFC bit 2 set while writing (save_overwrite_prompt), cleared after.
