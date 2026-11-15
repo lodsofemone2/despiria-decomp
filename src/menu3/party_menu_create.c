@@ -3,7 +3,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: pad_0645f8 */
+/* link: pad_064800 */
 
 
 #include "types.h"
@@ -597,10 +597,9 @@ void pad_0645f8(Task *task)
         se_play(0x82);
     }
 }
-/* NEAR 44 (in TU context, compiled 4 bytes early): the roster exts.w is gone with the roster as the
- * struct member menu_b_8C2EDFB0.roster (include/gvars.h, map pass 3); the instructions through the
- * first pool now match, what differs is pool placement after the 4-byte shift from pad_064224 /
- * pad_064528 (both NEAR), plus open problem 1 in the else-if. */
+/* The pool dump after `mov.w #0x81,r4` lands where the ROM has it only with the roster test as
+ * two nested ifs (`id >= 0 && dead == 1` dumps it 3 instructions late: the nesting counts toward
+ * SHC's pool-distance budget). */
 void pad_064800(Task *task)
 {
     MindRecord *mind;
@@ -615,8 +614,10 @@ void pad_064800(Task *task)
     n = 0;
     for (i = 0; i < menu_b_8C2EDFB0.mem_size; i++) {
         id = menu_b_8C2EDFB0.roster[i];
-        if (id >= 0 && g_minds[id].dead == 1) {
-            B_8C2EF54C->ent[n++].id = id;
+        if (id >= 0) {
+            if (g_minds[id].dead == 1) {
+                B_8C2EF54C->ent[n++].id = id;
+            }
         }
     }
     B_8C2EF54C->ent[n].id = -1;
