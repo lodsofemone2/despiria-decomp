@@ -1883,6 +1883,11 @@ int tex_slot_load_afs(int afs, int entry, int slot)
     return req;
 }
 extern int overlay_b_8C17AF40;
+/* {0, 0, 0} and {1, 1, 1}: probably initialised locals in the original; as initialisers here the
+ * C section has a gap (D_8C0784DC..D_8C078688 is not defined in this file) and cannot be placed.
+ * The struct copies compile to the same code. */
+extern const Vec3 D_8C078688;
+extern const Vec3 D_8C078694;
 
 void *sys_malloc(unsigned long size);
 void sys_free(void *p);
@@ -1891,17 +1896,15 @@ void movie_07271c(int a, int b);
 void tex_slot_upload(int slot, int w, int h);
 
 /* the captured screen texture (slot overlay_b_8C17AF40), shrunk to 320x240 and drawn once.
- * NEAR 5: (1) the switch's default: the original's compare jumps straight to the end and a dead
+ * NEAR 1: the switch's default: the original's compare jumps straight to the end and a dead
  * `bra` follows case 1, here only `default: break;` gives the dead bra and the jump targets it
- * (open problem, see msgwin_update); (2) the pool words of the two initialised Vec3s: the C
- * section is only placeable once the data between D_8C0784DC and D_8C078694 (the tex slot table
- * D_8C078530, the two njPrint formats) is defined in this file too. */
+ * (open problem, see msgwin_update). */
 int overlay_draw(void)
 {
     int unused;
     SprDrawObj obj;
-    Vec3 pos = {0.0f, 0.0f, 0.0f};
-    Vec3 scale = {1.0f, 1.0f, 1.0f};
+    Vec3 pos;
+    Vec3 scale;
     short *buf;
     int size;
     int ofs;
@@ -1909,6 +1912,8 @@ int overlay_draw(void)
     int x;
     int y;
 
+    pos = D_8C078688;
+    scale = D_8C078694;
     njSetTexture(&sprite_d_8C0810A4);
     switch (B_8C17AF3C) {
     case 1:
