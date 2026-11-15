@@ -1,7 +1,7 @@
 /* sys_0664b4.c -- translation unit sys_0664b4 (sys), 0x8C0664B4-0x8C06810C, 55 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: func_8c06685c */
+/* link: sys_067148 */
 
 
 #include "types.h"
@@ -130,8 +130,8 @@ extern int B_8C386538;
 extern int B_8C38653C;
 VmuDrive *sys_066500(int drive);
 extern int D_8C08BAF0;
-extern int D_8C08BAF4;
-extern int D_8C08BAF8;
+extern Uint32 D_8C08BAF4;
+extern Uint32 D_8C08BAF8;
 extern int D_8C08BAFC;
 /* the VMU check task's work (8 bytes) */
 typedef struct VmuCheck {
@@ -468,10 +468,9 @@ void sys_066974(void)
         D_8C08BAF0 = 0;
     }
 }
-/* NEAR 2: the (Uint32) casts give the ROM's global-before-local order in NJM_LOCATION (NEAR 7
- * without them); left: the y half loads D_8C08BAF8 into r2 in the ROM, r3 here. Declaring the
- * cursor globals unsigned matches this block exactly but breaks the `< 0` clamps; s32/long,
- * unsigned ox/oy, (unsigned)(ox + G) and operand swaps do not (fix/small-files). */
+/* The debug cursor D_8C08BAF4/F8 is unsigned (the NJM_LOCATION halves add it as Uint32: the y half's
+ * register choice only matches with unsigned globals, not with (Uint32) casts on int globals);
+ * the clamps cast it back to int (signed cmp/pz, cmp/ge in the ROM). */
 void func_8c0669c8(void)
 {
     int j;
@@ -501,16 +500,16 @@ void func_8c0669c8(void)
     } else if (g_pad_work.cur->repeat & PAD_DOWN) {
         D_8C08BAF8++;
     }
-    if (D_8C08BAF4 < 0) {
+    if ((int)D_8C08BAF4 < 0) {
         D_8C08BAF4 = 0;
     }
-    if (D_8C08BAF4 >= 48) {
+    if ((int)D_8C08BAF4 >= 48) {
         D_8C08BAF4 = 47;
     }
-    if (D_8C08BAF8 < 0) {
+    if ((int)D_8C08BAF8 < 0) {
         D_8C08BAF8 = 0;
     }
-    if (D_8C08BAF8 >= 32) {
+    if ((int)D_8C08BAF8 >= 32) {
         D_8C08BAF8 = 31;
     }
     if (g_pad_work.cur->pressed & PAD_Y) {
@@ -519,7 +518,7 @@ void func_8c0669c8(void)
     ox = 64 / D_8C08BAFC;
     oy = 64 / D_8C08BAFC;
     njPrintSize(D_8C08BAFC);
-    njPrint(NJM_LOCATION(ox + (Uint32)D_8C08BAF4, oy + (Uint32)D_8C08BAF8), "_");
+    njPrint(NJM_LOCATION(ox + D_8C08BAF4, oy + D_8C08BAF8), "_");
     for (i = 0; i < 32; i++) {
         for (j = 0; j < 48; j++) {
             if (D_8C08C9F0[i * 48 + j]) {
@@ -635,8 +634,10 @@ int save_vmu_info(int drive)
             buLoadFileEx(drive, D_8C08B8A4, buf, 1, 1);
             while (buStat(drive) == -1) {
             }
-            if (buGetLastError(drive) == 0 && saveload_05ebb0(buf + 128) == 1) {
-                return 1;
+            if (buGetLastError(drive) == 0) {
+                if (saveload_05ebb0(buf + 128) == 1) {
+                    return 1;
+                }
             }
         } else if (count == 4) {
             for (i = 0; i < 4; i++) {
