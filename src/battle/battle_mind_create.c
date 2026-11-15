@@ -116,9 +116,9 @@ typedef struct BtlUnit {
     /* 0x123 */ u8 unk_123[1];                   /* (-) */
     /* 0x124 */ f32 tint[3];                     /* (a) no asm access seen */
     /* 0x130 */ s32 tint_class;                  /* (a) asm 4 */
-    /* 0x134 */ u8 unk_134[36];                  /* (-) */
-    /* 0x158 */ s16 status_anim;                 /* (a) no asm access seen */
-    /* 0x15A */ u8 unk_15A[8];                   /* (-) */
+    /* 0x134 */ f32 icon_a[9];                   /* status icon alphas */
+    /* 0x158 */ char icon_on[9];                 /* status icons shown (-1 = off) */
+    /* 0x161 */ u8 unk_161[1];
     /* 0x162 */ s16 f_162;                       /* (b) st 2; sign? */
     /* 0x164 */ s16 no_guard;                    /* (a) asm 2 */
     /* 0x166 */ s16 rage;                        /* (a) asm 2 */
@@ -4224,11 +4224,87 @@ BtlUnit *battle_unit_index(s32 slot)
         return &g_battle_units[2];
     }
 }
-void battle_icons_fade_in(BtlUnit *p0) { } /* STUB 0x8C026712 114 bytes */
-void battle_icons_fade_out(BtlUnit *p0) { } /* STUB 0x8C026784 112 bytes */
-void battle_icons_hide(BtlUnit *p0) { } /* STUB 0x8C0267F4 50 bytes */
-void battle_icons_show(BtlUnit *p0) { } /* STUB 0x8C026826 50 bytes */
-void battle_icons_setup(BtlUnit *p0) { } /* STUB 0x8C026858 236 bytes */
+void battle_icons_fade_in(BtlUnit *u)
+{
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        if (u->icon_on[i] != -1) {
+            u->icon_a[i] += 0.02f;
+        }
+        if (u->icon_a[i] > 1.0f) {
+            u->icon_a[i] = 1.0f;
+        }
+    }
+}
+
+void battle_icons_fade_out(BtlUnit *u)
+{
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        if (u->icon_on[i] != -1) {
+            u->icon_a[i] -= 0.02f;
+        }
+        if (u->icon_a[i] < 0.0f) {
+            u->icon_a[i] = 0.0f;
+        }
+    }
+}
+
+void battle_icons_hide(BtlUnit *u)
+{
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        u->icon_a[i] = 0.0f;
+    }
+}
+
+void battle_icons_show(BtlUnit *u)
+{
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        u->icon_a[i] = 1.0f;
+    }
+}
+
+void battle_icons_setup(BtlUnit *u)
+{
+    u32 status;
+    s32 i;
+
+    status = u->status;
+    memset(u->icon_on, -1, 9);
+    if (status & 8) {
+        u->icon_on[0] = 0;
+    }
+    if (status & 2) {
+        u->icon_on[1] = 0;
+    }
+    if (status & 16) {
+        u->icon_on[2] = 0;
+    }
+    if (status & 4) {
+        u->icon_on[3] = 0;
+    }
+    if (status & 0x200) {
+        u->icon_on[4] = 0;
+    }
+    if (status & 0x400) {
+        u->icon_on[5] = 0;
+    }
+    if (status & 0x8000) {
+        u->icon_on[6] = 0;
+    }
+    if (status & 0x10000) {
+        u->icon_on[7] = 0;
+    }
+    for (i = 0; i < 9; i++) {
+        u->icon_on[i] = 0;
+    }
+}
 void func_8c026944(void) { } /* STUB 0x8C026944 268 bytes */
 void battle_draw_icon_row(s32 p0, s32 p1, s32 p2, s16 p3, s16 p4, s16 p5) { } /* STUB 0x8C026A50 364 bytes */
 s32 battle_draw_status_icons(BtlUnit *p0, u32 p1, s16 p2, s16 p3, s16 p4) { return 0; } /* STUB 0x8C026BBC 464 bytes */
