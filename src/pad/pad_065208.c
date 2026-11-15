@@ -181,18 +181,42 @@ typedef struct ScVm {
     short f_002;            /* 0x2 */
     char pad04[0x08];
     unsigned char *code;    /* 0x0C */
-    int pad10;
+    short *entry;           /* 0x10: start pc of the event */
     short *labels;          /* 0x14 */
     char pad18[0x08];
     int vars[81];           /* 0x20 */
     unsigned int flags;     /* 0x164: 0x20 reload event, 0x40 loading, 8 battle */
     unsigned short pc;      /* 0x168 */
-    char pad16A[0x4C8 - 0x16A];
+    char pad16A[0x378 - 0x16A];
+    unsigned short f_378;   /* 0x378 */
+    char pad37A[0x3F4 - 0x37A];
+    Task *f_3F4;            /* 0x3F4 */
+    int pad3F8;
+    int pos[50];            /* 0x3FC: per-slot packed position */
+    int f_4C4;              /* 0x4C4 */
     int load_req;           /* 0x4C8: file_load_* request bits */
 } ScVm;                     /* 0x4CC */
 
 void script_decode_operand(ScVm *vm, ScOperand *opnd);
 extern ScVm *g_script_ctx[5];
+extern Task *g_field_task;
+
+typedef struct FieldWork {
+    int state;              /* 0x00: 3 battle requested, 4 battle running */
+    char pad04[0x12];
+    short f_16;             /* 0x16 */
+    char pad18[0x02];
+    unsigned short f_1A;    /* 0x1A */
+} FieldWork;
+
+typedef struct ScObj {
+    char pad00[0x5C];
+    int visible;            /* 0x5C */
+} ScObj;
+
+ScVm *script_0674ba(void);
+int gd_var_get(int id);
+int script_06cd1e(int id);
 extern int B_8C386520[5];
 extern int B_8C386534;
 extern PadState B_8C2EF5AC[];
@@ -1307,15 +1331,67 @@ void script_task_update(Task *task)
         }
     }
 }
-void func_8c06745c(void) { } /* STUB 0x8C06745C 60 bytes */
-void script_067498(void) { } /* STUB 0x8C067498 24 bytes */
-void script_0674b0(void) { } /* STUB 0x8C0674B0 10 bytes */
-void script_0674ba(void) { } /* STUB 0x8C0674BA 22 bytes */
-void script_0674d0(void) { } /* STUB 0x8C0674D0 40 bytes */
-void script_0674f8(void) { } /* STUB 0x8C0674F8 64 bytes */
-void script_067538(void) { } /* STUB 0x8C067538 22 bytes */
-void script_06754e(void) { } /* STUB 0x8C06754E 40 bytes */
-void script_battle_hook(ScVm *vm) { } /* STUB 0x8C067576 112 bytes */
+void func_8c06745c(void)
+{
+    unsigned int i;
+
+    for (i = 0; i < 5; i++) {
+        if (g_script_ctx[i]) {
+            sys_free(g_script_ctx[i]);
+        }
+    }
+}
+void script_067498(void)
+{
+    B_8C386534 = 1;
+}
+void script_0674b0(void)
+{
+    B_8C386534 = 0;
+}
+ScVm *script_0674ba(void)
+{
+    return g_script_ctx[0];
+}
+int *script_0674d0(void)
+{
+    return &script_0674ba()->pos[gd_var_get(0)];
+}
+int script_0674f8(void)
+{
+    Task *t;
+
+    t = script_0674ba()->f_3F4;
+    if (((ScObj *)t->obj)->visible == 0) {
+        return 0;
+    }
+    return 1;
+}
+int script_067538(void)
+{
+    return script_0674ba()->f_4C4;
+}
+int script_06754e(void)
+{
+    return script_06cd1e(script_0674ba()->f_378);
+}
+void script_battle_hook(ScVm *vm)
+{
+    FieldWork *fw;
+
+    fw = g_field_task->work;
+    if (fw->state == 3) {
+        vm->flags = 0;
+        vm->pc = *vm->entry;
+        if (fw->f_1A == 2) {
+            vm->vars[8] = 999;
+        } else {
+            vm->vars[8] = fw->f_16;
+        }
+        vm->vars[7] = fw->f_1A;
+        fw->state = 4;
+    }
+}
 void script_ctx_init(ScVm *vm, int id) { } /* STUB 0x8C0675E6 250 bytes */
 void script_0676e0(void) { } /* STUB 0x8C0676E0 80 bytes */
 void script_load_event(ScVm *vm) { } /* STUB 0x8C067730 80 bytes */
