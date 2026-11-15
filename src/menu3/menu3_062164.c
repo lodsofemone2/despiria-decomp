@@ -129,6 +129,7 @@ extern char *D_8C08B9B0[];
 extern char *D_8C08B9B8[];
 extern char *D_8C08B9BC[];
 extern char D_8C07A1A0[];
+extern char *D_8C08B9C0[];
 extern u8 B_8C2EDF90;            /* button config: one byte per action, 9 bytes */
 extern u8 B_8C2EDF91;
 extern u8 B_8C2EDF92;
@@ -203,6 +204,8 @@ void util_07330c(char *buf, int val, int digits);
 char *strcat(char *dst, const char *src);
 int util_073432(char *text, int w);
 void menu_059338(M3Rect *rect, float z, int style, u32 color);
+float dennou_05824e(void);
+void menu_059518(M3Rect *rect, int style, u32 color, float alpha);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
 void menu3_0638dc(Task *task);
@@ -1144,7 +1147,54 @@ void menu3_063f8c(void)
     rect.y1 = y + h;
     menu_059338(&rect, z - 2, 1, 0xC0020202);
 }
-void pad_064224(void) { } /* STUB 0x8C064224 346 bytes */
+/* NEAR 35: `rect.x1 = b * 2 + w`: the ROM copies b (mov r3,r2; shll r2) and keeps it in r3 for
+ * the next line; ours shifts r3 in place and reloads b. Tried w + b * 2, 2 * b, b << 1,
+ * unsigned/long/register b. */
+void pad_064224(void)
+{
+    int x;
+    int y;
+    int w;
+    int h;
+    int z;
+    int i;
+    int pad1;
+    int pad2;
+    TextDesc desc;
+    int style;
+    int n;
+    int b;
+    float f;
+    M3Rect rect;
+
+    w = 144;
+    h = 48;
+    x = 320 - w / 2;
+    y = 240 - h / 2;
+    b = 8;
+    z = -30;
+    style = 0;
+    f = dennou_05824e();
+    rect.x0 = x - b;
+    rect.y0 = y - b;
+    rect.x1 = b * 2 + w;
+    rect.y1 = b * 2 + h;
+    menu_059518(&rect, style, 0xC0020202, f);
+    if (f != 1.0f) {
+        return;
+    }
+    menu_058c26(x, B_8C2EF54C->f38 * 24 + y, z - 2, 144, 24);
+    n = 2;
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 1;
+    desc.color = -1;
+    for (i = 0; i < n; i++) {
+        print_text_desc(D_8C08B9C0[i], &desc);
+        desc.y += 24.0f;
+    }
+}
 void pad_06437e(void) { } /* STUB 0x8C06437E 426 bytes */
 void pad_064528(void) { } /* STUB 0x8C064528 208 bytes */
 void pad_0645f8(Task *p0) { } /* STUB 0x8C0645F8 520 bytes */
