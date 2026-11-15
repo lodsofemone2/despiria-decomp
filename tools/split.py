@@ -8,6 +8,7 @@ Outputs: asm/<module>/<function>.s   one file per function (global symbol + .siz
          asm/lib_text.s, asm/lib_text2.s   library region units that .include the functions in order
          asm/game_functions.tsv            game functions: each one is its own object (section
                                            .text.<name>, see gen() and README "Per-function objects")
+         asm/game_text.cls                 halfword classes of the game code (tools/tu_map.py)
          asm/game_data.s, asm/lib_data.s   data regions: labels + .incbin chunks
          linkers/1ST_READ.ld               linker script (regions at their original addresses,
                                            BSS symbols as absolute assignments)
@@ -638,6 +639,13 @@ def main():
         for s0, e0, n, m in funcs:
             if unit_of(s0) in PEROBJ_UNITS:
                 fh.write('%s\t%s\t0x%08X\t0x%08X\t%d\n' % (n, m, s0, e0, s0 & 2))
+
+    # halfword classes of the game code for tools/tu_map.py: one character per halfword from
+    # 0x8C010000 (i insn, l pool4, L pool4 second half, w pool2, t jump table, u unclassified)
+    gs, ge = REGIONS[0][1], REGIONS[0][2]
+    code = {'insn': 'i', 'pool4': 'l', 'pool4b': 'L', 'pool2': 'w', 'table': 't'}
+    with open(os.path.join(root, 'asm', 'game_text.cls'), 'w') as fh:
+        fh.write(''.join(code.get(cls.get(x), 'u') for x in range(gs, ge, 2)) + '\n')
 
     # symbols.txt
     with open(os.path.join(root, 'symbols.txt'), 'w') as fh:
