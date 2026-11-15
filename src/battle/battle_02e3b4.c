@@ -2285,7 +2285,7 @@ s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
-                        break;
+                        break; /* RESIDUE: dead break after return -- decides the next case's registers */
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2313,7 +2313,7 @@ s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
-                        break;
+                        break; /* RESIDUE: dead break after return -- decides the next case's registers */
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2355,7 +2355,7 @@ s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
-                        break;
+                        break; /* RESIDUE: dead break after return -- decides the next case's registers */
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2383,7 +2383,7 @@ s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
-                        break;
+                        break; /* RESIDUE: dead break after return -- decides the next case's registers */
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2415,7 +2415,7 @@ s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
-                        break;
+                        break; /* RESIDUE: dead break after return -- decides the next case's registers */
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2443,7 +2443,7 @@ s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
-                        break;
+                        break; /* RESIDUE: dead break after return -- decides the next case's registers */
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2485,7 +2485,7 @@ s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
-                        break;
+                        break; /* RESIDUE: dead break after return -- decides the next case's registers */
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2513,7 +2513,7 @@ s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
-                        break;
+                        break; /* RESIDUE: dead break after return -- decides the next case's registers */
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2545,7 +2545,7 @@ s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
-                        break;
+                        break; /* RESIDUE: dead break after return -- decides the next case's registers */
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2573,7 +2573,7 @@ s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
-                        break;
+                        break; /* RESIDUE: dead break after return -- decides the next case's registers */
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];

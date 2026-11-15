@@ -2827,7 +2827,7 @@ void script_06cb16(Task *t)
     ((ObjWork *)t->obj)->alpha -= 1.0f / 6.0f;
     if (((ObjWork *)t->obj)->alpha <= 0.0f) {
         ((ObjWork *)t->obj)->alpha = 0.0f;
-    } else {
+    } else { /* RESIDUE: empty else { } -- its bra is a pool dump point */
         /* empty else (macro residue?): its `bra` is the dump point that takes script_06ca88's
          * 0.1f and this function's 1/6 pool */
     }

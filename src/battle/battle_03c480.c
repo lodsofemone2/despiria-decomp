@@ -2701,7 +2701,12 @@ void battle_st_rewards_items(Task *t)
 }
 /* NEAR 5 (and battle_st_exp NEAR 6): r1/r2 swapped from the first instruction -- the register
  * state SHC carries in from the previous function. EQUIV after a stand-in predecessor
- * `extern char g1; void f(void) { g1++; }`; not reproduced by battle_st_rewards_items (MATCH). */
+ * `extern char g1; void f(void) { g1++; }`; not reproduced by battle_st_rewards_items (MATCH).
+ * Map pass 5: not a file head (NEAR 5 as one). Both MATCH after the stand-in
+ * `extern int a, b, c; void f(void) { a = b + c; }`, and after battle_st_rewards_items ending in a
+ * dead `if (0) { x = 0; i = 0; }` / `while (0) { x = 0; i = 0; }` -- which costs rewards_items a
+ * 4-byte bra (NEAR 41). Code-free forms (`0 && (x = 0, i = 0);`, `?:`) do not advance the
+ * rotation. So the entry state is two rotation steps past rewards_items' last allocation. */
 void battle_st_exp_wait(Task *t)
 {
     if (B_8C2EDB80) t->update = battle_st_end;
@@ -3684,7 +3689,7 @@ s32 battle_045b1e(void)
     case 0:
         B_8C2EDB9E++;
         return 1;
-        break;
+        break; /* RESIDUE: dead break after return -- decides the next case's registers */
     case 1:
         if (g_pad_work.cur->pressed & 4) {
             B_8C2EDB9E = 0;
@@ -3706,7 +3711,7 @@ s32 battle_045bd6(void)
     case 0:
         B_8C2EDB9E++;
         return 1;
-        break;
+        break; /* RESIDUE: dead break after return -- decides the next case's registers */
     case 1:
         if (g_pad_work.cur->pressed & 4) {
             B_8C2EDB9E = 0;
@@ -3728,7 +3733,7 @@ s32 battle_045c5a(void)
     case 0:
         B_8C2EDB9F++;
         return 1;
-        break;
+        break; /* RESIDUE: dead break after return -- decides the next case's registers */
     case 1:
         if (g_pad_work.cur->pressed & 4) {
             B_8C2EDB9F = 0;
@@ -3750,7 +3755,7 @@ s32 battle_045ce2(void)
     case 0:
         B_8C2EDB9F++;
         return 1;
-        break;
+        break; /* RESIDUE: dead break after return -- decides the next case's registers */
     case 1:
         if (g_pad_work.cur->pressed & 4) {
             B_8C2EDB9F = 0;

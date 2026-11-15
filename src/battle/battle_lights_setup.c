@@ -3678,7 +3678,7 @@ dead:
     if (u->status & 16) {
         if (!u->f_0C8) {
             if (g_battle_units[0].hp > 0) {
-                do { /* macro residue */
+                do { /* RESIDUE: do { } while (0) -- its label ends register tracking */
                 if (!battle_msg_slot_any() && u->state == 27 && u->phase == 3) {
                     if (u->hit_damage <= 0) {
                         if (!(g_battle_units[3].status & 1)) {
@@ -4107,7 +4107,7 @@ Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos,
             t->pos.y = pos.y;
             t->pos.z = pos.z;
             t->pos.x += 52.0f;
-        } else {
+        } else { /* RESIDUE: empty else { } -- its bra is a pool dump point */
         }
         break;
     }

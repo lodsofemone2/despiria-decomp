@@ -453,7 +453,7 @@ void master_st_field(Task *task)
         task->update = master_st_field_init;
         break;
     case 1:
-        if (1) {
+        if (1) { /* RESIDUE: if (1) { break; } break; -- last case of a switch without default */
             break;
         }
         break;

@@ -1030,7 +1030,7 @@ void msgwin_update(Task *t)
                         w->color.g = w->color.a = 255;
                     }
                     w->pos += 2;
-                    if (1) {
+                    if (1) { /* RESIDUE: if (1) { break; } break; -- last case of a switch without default */
                         break;
                     }
                     break;
@@ -1943,7 +1943,7 @@ int overlay_draw(void)
         obj.anim = 0;
         obj.amp = 0.0f;
         sprite_draw_3d(&obj, 0.0f, pos, scale);
-        if (1) {
+        if (1) { /* RESIDUE: if (1) { break; } break; -- last case of a switch without default */
             break;
         }
         break;
@@ -2440,7 +2440,7 @@ int func_8c016f62(void)
     int unused;
 
     sprite_016f80();
-    goto end;
+    goto end; /* RESIDUE: goto l; l: -- an empty bra to the next statement */
 end:
     return 1;
 }

@@ -820,7 +820,7 @@ void saveload_06004c(Task *task)
     saveload_05f464(x, y);
     if (g_pad_work.cur->pressed & 4) {
         D_8C08B8A4[11] = B_8C2EF534->cursor + '0';
-        while (0) {
+        while (0) { /* RESIDUE: while (0) { } -- an empty bra next; nop */
         }
         switch (B_8C2EF534->status[B_8C2EF534->cursor]) {
         case 3:

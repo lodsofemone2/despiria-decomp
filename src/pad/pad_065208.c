@@ -383,7 +383,7 @@ void file_load_service(void)
             if ((r->buffer = r->dest) == 0) {
                 if ((r->buffer = sys_malloc(r->size_aligned + 32)) == 0) {
                     error_report(2, r->name);
-                    goto fail;
+                    goto fail; /* RESIDUE: goto l; l: -- an empty bra to the next statement */
                 fail:
                     lib_8c0c6ab8(r->adxf);
                     r->adxf = 0;
@@ -400,7 +400,7 @@ void file_load_service(void)
             r->timer = 0;
             return;
         case 2:
-            while (0) {
+            while (0) { /* RESIDUE: while (0) { } -- an empty bra next; nop */
             }
             stat = ADXF_GetStat(r->adxf);
             r->timer++;
@@ -774,7 +774,7 @@ void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
 
     found = -1;
     for (i = 0; i < D_8C16B600; i++) {
-        if (0) {
+        if (0) { /* RESIDUE: dead if (0) { x = c; } -- bra next + one register-rotation step */
             found = -1; /* dead code (macro residue): gives the loop-top `bra next` and the
                          * original's register for `found` */
         }
