@@ -233,6 +233,10 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+char *util_0740ac(int id);
+void print_text_wrapped0(char *text, int x, int y, int flags, int color, int lines);
+int battle_target_scope_text(int scope, char *buf);
+void print_text_ex(char *text, int x, int y, int z, int flags, int n);
 int util_074190(int item);
 int util_074100(int item);
 int util_074148(int item);
@@ -1914,7 +1918,7 @@ void menu_05b820(int item, int mind)
     se_play(170);
 }
 
-/* NEAR 35: only the constant fold of `240 + x - wob + 12` (ours: x - wob + 252; ROM keeps 240 and
+/* NEAR 24: only the constant fold of `240 + x - wob + 12` (ours: x - wob + 252; ROM keeps 240 and
  * +12 apart, same as menu_05c600); rest of the diff is the pool shift. Tried x + 240 ..., parens,
  * (int) casts on each part. */
 void menu_05ba20(int item, int active)
@@ -1983,7 +1987,34 @@ void menu_05ba20(int item, int active)
     menu_059724(item);
 }
 
-void menu_05bda4(void) { } /* STUB 0x8C05BDA4 272 bytes */
+void menu_05bda4(int item)
+{
+    PlayerStatus *st;
+    int x;
+    int y;
+    int kind;
+    int id;
+    char buf[16];
+    int n;
+
+    st = &menu_b_8C2EDFB0;
+    menu_05861c(item, &x, &y);
+    if ((id = g_menu_work->items[g_menu_work->scroll[1]].id) < 0) {
+        return;
+    }
+    x += 24;
+    y += 12;
+    print_text_c(D_8C08B480[13], x + 144, y, 0, -1);
+    y += 24;
+    print_text_wrapped0(util_0740ac(id), x, y, 1, -1, 8);
+    kind = menu_0591bc(id);
+    if (kind == 16 || kind == 17) {
+        n = battle_target_scope_text(util_074190(id), buf);
+        print_text_ex(buf, x + 96, y + 24, -10, 1, n);
+    }
+    menu_059724(item);
+}
+
 void menu_05beb4(void) { } /* STUB 0x8C05BEB4 1616 bytes */
 void menu_05c504(void) { } /* STUB 0x8C05C504 252 bytes */
 void menu_05c600(int item)
