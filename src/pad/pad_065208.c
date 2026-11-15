@@ -177,21 +177,28 @@ typedef struct ScOperand {
 } ScOperand;
 
 typedef struct ScVm {
-    short f_000;            /* 0x0 */
-    short f_002;            /* 0x2 */
-    char pad04[0x08];
+    short f_000;            /* 0x0: event file (AFS 9 entry) */
+    short f_002;            /* 0x2: entry index */
+    void *data;             /* 0x04: loaded event file */
+    char *f_008;            /* 0x08 */
     unsigned char *code;    /* 0x0C */
     short *entry;           /* 0x10: start pc of the event */
     short *labels;          /* 0x14 */
-    char pad18[0x08];
+    char *f_018;            /* 0x18 */
+    char *f_01C;            /* 0x1C */
     int vars[81];           /* 0x20 */
     unsigned int flags;     /* 0x164: 0x20 reload event, 0x40 loading, 8 battle */
     unsigned short pc;      /* 0x168 */
-    char pad16A[0x378 - 0x16A];
+    char pad16A[2];
+    unsigned short id;      /* 0x16C */
+    char buf16E[0x370 - 0x16E];
+    int f_370;              /* 0x370 */
+    int pad374;
     unsigned short f_378;   /* 0x378 */
-    char pad37A[0x3F4 - 0x37A];
-    Task *f_3F4;            /* 0x3F4 */
-    int pad3F8;
+    char pad37A[0x3F0 - 0x37A];
+    Task *f_3F0;            /* 0x3F0 */
+    Task *fade;             /* 0x3F4 */
+    Task *letterbox;        /* 0x3F8 */
     int pos[50];            /* 0x3FC: per-slot packed position */
     int f_4C4;              /* 0x4C4 */
     int load_req;           /* 0x4C8: file_load_* request bits */
@@ -226,7 +233,24 @@ extern int D_8C08BB54[];
 extern int D_8C08BB24[];
 extern char D_8C07A7FC[];
 void script_task_update(Task *task);
-void script_ctx_init(ScVm *vm, int id);
+void script_ctx_init(ScVm *vm, unsigned short id);
+void script_free(ScVm *vm);
+void script_067f9a(ScVm *vm);
+void script_067ffc(ScVm *vm);
+Task *fade_create(int frames, char r, char g, char b, char a, char to_r, char to_g, char to_b, char to_a,
+                  NJS_POINT3 pos, NJS_POINT3 size);
+Task *letterbox_create(void);
+extern NJS_POINT3 D_8C07A804;
+extern NJS_POINT3 D_8C07A810;
+
+typedef struct ScHeader {
+    int f_00;
+    int entry;              /* 0x04: offsets from the file start */
+    int labels;             /* 0x08 */
+    int code;               /* 0x0C */
+    int f_10;               /* 0x10 */
+    int f_14;               /* 0x14 */
+} ScHeader;
 void script_load_event(ScVm *vm);
 void script_on_loaded(ScVm *vm);
 void script_battle_hook(ScVm *vm);
@@ -1361,7 +1385,7 @@ int script_0674f8(void)
 {
     Task *t;
 
-    t = script_0674ba()->f_3F4;
+    t = script_0674ba()->fade;
     if (((ScObj *)t->obj)->visible == 0) {
         return 0;
     }
@@ -1392,11 +1416,81 @@ void script_battle_hook(ScVm *vm)
         fw->state = 4;
     }
 }
-void script_ctx_init(ScVm *vm, int id) { } /* STUB 0x8C0675E6 250 bytes */
-void script_0676e0(void) { } /* STUB 0x8C0676E0 80 bytes */
-void script_load_event(ScVm *vm) { } /* STUB 0x8C067730 80 bytes */
-void script_on_loaded(ScVm *vm) { } /* STUB 0x8C067780 192 bytes */
-void script_free(s32 p0) { } /* STUB 0x8C067840 32 bytes */
+void script_ctx_init(ScVm *vm, unsigned short id)
+{
+    int unused1;
+    int unused2;
+    NJS_POINT3 pos;
+    NJS_POINT3 size;
+
+    memset(vm, 0, sizeof(ScVm));
+    if (id != 999) {
+        pos = D_8C07A804;
+        size = D_8C07A810;
+        vm->fade = fade_create(1, 0, 0, 0, 0, 0, 0, 0, 0, pos, size);
+        vm->letterbox = letterbox_create();
+    }
+    vm->flags = 0;
+    vm->pc = 0;
+    vm->id = id;
+    vm->f_370 = 0;
+    vm->data = 0;
+    vm->f_378 = 1;
+}
+void script_0676e0(ScVm *vm)
+{
+    int unused1;
+    int unused2;
+    Task *t;
+
+    if ((t = vm->f_3F0) != 0) {
+        task_kill(t);
+    }
+    if ((t = vm->fade) != 0) {
+        task_kill(t);
+    }
+    script_free(vm);
+    script_067f9a(vm);
+    script_067ffc(vm);
+}
+void script_load_event(ScVm *vm)
+{
+    int unused[4];
+
+    if (vm->data) {
+        script_free(vm);
+    }
+    vm->load_req = file_load_afs(9, vm->f_000, 0, 0, 0);
+    vm->flags = 0x40;
+}
+void script_on_loaded(ScVm *vm)
+{
+    ScHeader *hdr;
+    char *base;
+    unsigned short ev;
+
+    hdr = file_load_get_ptr(vm->load_req);
+    vm->data = hdr;
+    vm->f_008 = vm->buf16E;
+    base = (char *)hdr;
+    vm->code = (unsigned char *)(base + hdr->code);
+    vm->entry = (short *)(base + hdr->entry);
+    vm->labels = (short *)(base + hdr->labels);
+    vm->f_018 = base + hdr->f_10;
+    vm->f_01C = base + hdr->f_14;
+    if ((ev = vm->entry[1]) != 0xFFFF) {
+        vm->pc = ev;
+        script_run(vm);
+        vm->flags = 0;
+    }
+    vm->pc = vm->entry[vm->f_002];
+}
+void script_free(ScVm *vm)
+{
+    if (vm->data) {
+        sys_free(vm->data);
+    }
+}
 void script_run(ScVm *vm) { } /* STUB 0x8C067860 444 bytes */
 void script_decode_operand(ScVm *vm, ScOperand *opnd) { } /* STUB 0x8C067A1C 98 bytes */
 void script_op_arith(s32 p0) { } /* STUB 0x8C067A7E 428 bytes */
@@ -1439,7 +1533,7 @@ void script_op_compare(ScVm *vm)
 void script_op_command(s32 p0) { } /* STUB 0x8C067D18 266 bytes */
 void script_decode_args(s32 p0) { } /* STUB 0x8C067E22 230 bytes */
 void script_operand_value(s32 p0, s32 * p1, u16 p2, s32 p3) { } /* STUB 0x8C067F08 146 bytes */
-void script_067f9a(void) { } /* STUB 0x8C067F9A 98 bytes */
-void script_067ffc(void) { } /* STUB 0x8C067FFC 68 bytes */
+void script_067f9a(ScVm *vm) { } /* STUB 0x8C067F9A 98 bytes */
+void script_067ffc(ScVm *vm) { } /* STUB 0x8C067FFC 68 bytes */
 void script_068040(void) { } /* STUB 0x8C068040 44 bytes */
 void script_06806c(void) { } /* STUB 0x8C06806C 160 bytes */
