@@ -2589,6 +2589,10 @@ void battle_030eac(BattleUnit *src)
     u->hud_alpha = 0;
     u->hud_t = 0.0f;
 }
+/* NEAR 287: the ROM keeps &battle_b_8C6F4880 in r3 across the statements from u->hp to the
+ * battle_party_slot_unit call (and r2 into the memcpy of the part pool), loading the enemy id's
+ * pool address into r8; our SHC reloads it every statement. Tried: const/void* base, pointer
+ * arithmetic, struct-member forms for either global, int/short id. Rest of the function matches. */
 void battle_load_enemies(void)
 {
     s32 i;
@@ -2683,7 +2687,7 @@ void battle_load_enemies(void)
                         r = battle_rand_percent(0, have);
                         u->roster_model[j] = pool[r];
                         for (k = r; k < 7; k++) {
-                            pool[k] = pool[k + 1];
+                            pool[k] = *(pool + k + 1);
                         }
                         have--;
                         break;
