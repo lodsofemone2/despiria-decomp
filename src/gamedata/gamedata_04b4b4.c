@@ -4,48 +4,158 @@
 
 #include "types.h"
 
-/* from src/gamedata/gamedata_04beb6.c */
-typedef struct GdEntry {
-    short id;
-    char pad02[60];
-} GdEntry;                       /* 62 bytes */
+#include <string.h>
 
-typedef struct GdTable {
-    char pad00[0x2E];
+/* one party character record (62 bytes), menu_b_8C2EDFB0.chars[] */
+typedef struct GdChar {
+    short id;                    /* 0x00: -1 = empty slot */
+    short st[9];                 /* 0x02 */
+    short v[5];                  /* 0x14 */
+    short eq[12];                /* 0x1E */
+    short f36;                   /* 0x36 */
+    short f38;                   /* 0x38 */
+    short f3a;                   /* 0x3A */
+    char  f3c;                   /* 0x3C */
+} GdChar;                        /* 0x3E */
+
+typedef struct GameData {
+    int   f00;                   /* 0x00 */
+    short level;                 /* 0x04 */
+    short f06;                   /* 0x06 */
+    short f08;                   /* 0x08 */
+    short f0a;                   /* 0x0A */
+    short f0c;                   /* 0x0C */
+    short f0e;                   /* 0x0E */
+    short f10;                   /* 0x10 */
+    short f12;                   /* 0x12 */
+    int   f14;                   /* 0x14 */
+    char  pad18[4];
+    short f1c;                   /* 0x1C */
+    short f1e;                   /* 0x1E */
+    short f20;                   /* 0x20 */
+    short f22;                   /* 0x22 */
+    char  pad24[10];
     unsigned short count;        /* 0x2E */
-    short idx[83];               /* 0x30 */
-    GdEntry entries[66];         /* 0xD6 */
-} GdTable;
+    short party[6];              /* 0x30 */
+    short reserve[2];            /* 0x3C */
+    char  pad40[0x96];
+    GdChar chars[66];            /* 0xD6 */
+} GameData;                      /* 0x10D4 */
 
-extern GdTable B_8C2EDFB0;
-/* from src/gamedata/gamedata_04dfa4.c */
+/* stat deltas, gamedata_04b688 */
+typedef struct GdStats {
+    short f06;                   /* 0x00 */
+    short f08;                   /* 0x02 */
+    short f0a;                   /* 0x04 */
+    short f0c;                   /* 0x06 */
+    short f0e;                   /* 0x08 */
+    short f10;                   /* 0x0A */
+    short f12;                   /* 0x0C */
+} GdStats;
+
+extern GameData B_8C2EDFB0;
+extern unsigned char g_story_flags[];
+
+void gd_item_add(int id, int n);
+void gamedata_04bd34(int slot, int id);
 int gamedata_04ded4(int id);
 
-void gamedata_04b4b4(void) { } /* STUB 0x8C04B4B4 358 bytes */
-void gamedata_04b61a(void) { } /* STUB 0x8C04B61A 42 bytes */
-void func_8c04b644(void) { } /* STUB 0x8C04B644 68 bytes */
-void gamedata_04b688(void) { } /* STUB 0x8C04B688 100 bytes */
+void gamedata_04b4b4(void)
+{
+    unsigned char *flags;
+    GameData *g;
+    char *p;
+    int i;
+
+    flags = g_story_flags;
+    memset(flags, 0, 0x48C);
+    g = &B_8C2EDFB0;
+    p = (char *)g;
+    for (i = 0; i < sizeof(GameData); i++) {
+        p[i] = 0;
+    }
+    g->level = 1;
+    g->f06 = 20;
+    g->f08 = 15;
+    g->f0a = 10;
+    g->f0c = g->f0e = 100;
+    g->f10 = 30;
+    g->f12 = 30;
+    g->count = 2;
+    for (i = 0; i < 66; i++) {
+        g->chars[i].id = -1;
+    }
+    g->f1c = -1;
+    g->f1e = -1;
+    g->f20 = 46;
+    g->f22 = -1;
+    gd_item_add(g->f20, 1);
+    for (i = 0; i < 6; i++) {
+        g->party[i] = -1;
+    }
+    for (i = 0; i < 2; i++) {
+        g->reserve[i] = -1;
+    }
+    g->reserve[0] = g->party[0] = 0;
+    g->reserve[1] = g->party[1] = 1;
+    gamedata_04bd34(0, 0);
+    gamedata_04bd34(1, 7);
+}
+void gamedata_04b61a(int f0e, int f00, int f14)
+{
+    GameData *g;
+
+    g = &B_8C2EDFB0;
+    g->f0e = f0e;
+    g->f00 = f00;
+    g->f14 = f14;
+}
+void func_8c04b644(int level, int f0c, int f06, int f08, int f0a, int f10, int f12)
+{
+    GameData *g;
+
+    g = &B_8C2EDFB0;
+    g->level = level;
+    g->f0c = f0c;
+    g->f06 = f06;
+    g->f08 = f08;
+    g->f0a = f0a;
+    g->f10 = f10;
+    g->f12 = f12;
+}
+void gamedata_04b688(GdStats *d)
+{
+    GameData *g;
+
+    g = &B_8C2EDFB0;
+    g->f06 += d->f06;
+    g->f08 += d->f08;
+    g->f0a += d->f0a;
+    g->f10 += d->f10;
+    g->f12 += d->f12;
+    g->f0c += d->f0c;
+}
 void gamedata_04b6ec(void) { } /* STUB 0x8C04B6EC 214 bytes */
 void gamedata_04b7c2(void) { } /* STUB 0x8C04B7C2 56 bytes */
 void gamedata_04b7fa(void) { } /* STUB 0x8C04B7FA 454 bytes */
 void gamedata_04b9c0(void) { } /* STUB 0x8C04B9C0 390 bytes */
 void gamedata_04bb46(void) { } /* STUB 0x8C04BB46 494 bytes */
-void gamedata_04bd34(void) { } /* STUB 0x8C04BD34 44 bytes */
+void gamedata_04bd34(int slot, int id) { } /* STUB 0x8C04BD34 44 bytes */
 void gamedata_04bd60(void) { } /* STUB 0x8C04BD60 74 bytes */
 void func_8c04bdaa(void) { } /* STUB 0x8C04BDAA 90 bytes */
 void gamedata_04be04(void) { } /* STUB 0x8C04BE04 106 bytes */
 void gamedata_04be6e(void) { } /* STUB 0x8C04BE6E 72 bytes */
 int gamedata_04beb6(int id)
 {
-    GdTable *t;
+    GameData *t;
     int i;
     int unused;
     int k;
 
     t = &B_8C2EDFB0;
     for (i = 0; i < t->count; i++) {
-        k = t->idx[i];
-        if (k >= 0 && t->entries[k].id == id) {
+        k = t->party[i];
+        if (k >= 0 && t->chars[k].id == id) {
             return i;
         }
     }
@@ -90,7 +200,7 @@ s32 gd_item_get(s32 p0) { return 0; } /* STUB 0x8C04CB60 28 bytes */
 void gd_item_set(s32 p0, s32 p1) { } /* STUB 0x8C04CB7C 22 bytes */
 s32 gd_var_get(s32 p0) { return 0; } /* STUB 0x8C04CB92 32 bytes */
 void gd_var_set(s32 p0, s32 p1) { } /* STUB 0x8C04CBB2 26 bytes */
-void gd_item_add(s32 p0, s32 p1) { } /* STUB 0x8C04CBCC 184 bytes */
+void gd_item_add(int id, int n) { } /* STUB 0x8C04CBCC 184 bytes */
 void gamedata_04cc84(void) { } /* STUB 0x8C04CC84 40 bytes */
 void gamedata_04ccac(void) { } /* STUB 0x8C04CCAC 116 bytes */
 void gamedata_04cd20(void) { } /* STUB 0x8C04CD20 216 bytes */
