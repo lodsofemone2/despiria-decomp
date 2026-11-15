@@ -130,7 +130,20 @@ extern int D_8C08BAF4;
 extern int D_8C08BAF8;
 extern int D_8C08BAFC;
 extern PadState *g_pad;
-extern void *B_8C386508;
+extern int *B_8C386508;
+extern char *D_8C08BB00[];
+extern char *D_8C08BB0C[];
+extern PadState *g_pad;
+
+typedef struct TextDesc {
+    float x, y, z;
+    int flags;                  /* 0x0C */
+    int color;                  /* 0x10 */
+} TextDesc;
+
+int save_vmu_info(int drive);
+void print_text_desc(char *text, TextDesc *desc);
+void task_kill(Task *task);
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
 int sys_0707a4(void);
 void dennou_create(void);
@@ -1023,8 +1036,66 @@ void sys_066bf8(void)
     B_8C386508 = t->work;
     memset(B_8C386508, 0, 8);
 }
-void sys_066c78(Task *task) { } /* STUB 0x8C066C78 484 bytes */
-s32 save_vmu_info(s32 p0) { return 0; } /* STUB 0x8C066E5C 652 bytes */
+/* NEAR 15: after `if (B_8C386508[1] != 0)` the original treats r3 (the loaded B_8C386508) as free
+ * (`mov #1,r3` for desc.flags) and reloads it for the `== 0x1001` test; ours keeps it and shifts
+ * to r2. Same family as func_8c0669c8's else-if reload. Tried `if (x)`, ternary, swapped
+ * if/else, empty then-branch. */
+void sys_066c78(Task *task)
+{
+    unsigned int i;
+
+    if (B_8C386508[0] <= 0) {
+        int st0;
+        int st1;
+
+        B_8C386508[0] = 7;
+        st0 = save_vmu_info(0);
+        st1 = save_vmu_info(1);
+        if (st0 != 2 && st1 != 2) {
+            if (st0 < 0x1000 || st1 < 0x1000) {
+                goto quit;
+            }
+            if (st0 == 0x1002 || st1 == 0x1002) {
+                B_8C386508[1] = 0x1002;
+            } else {
+                B_8C386508[1] = 0x1001;
+            }
+        }
+    } else {
+        B_8C386508[0]--;
+    }
+    if (B_8C386508[1] != 0) {
+        int unused;
+        TextDesc desc;
+
+        desc.x = 128.0f;
+        desc.y = 128.0f;
+        desc.z = -10.0f;
+        desc.flags = 1;
+        desc.color = -1;
+        if (B_8C386508[1] == 0x1001) {
+            i = 0;
+        } else {
+            i = 1;
+        }
+        desc.x = 320 - (int)strlen(D_8C08BB00[i]) * 24 / 2 / 2;
+        print_text_desc(D_8C08BB00[i], &desc);
+        desc.y += 24.0f;
+        for (i = 0; i < 6; i++) {
+            desc.y += 24.0f;
+            desc.x = 320 - (int)strlen(D_8C08BB0C[i]) * 24 / 2 / 2;
+            print_text_desc(D_8C08BB0C[i], &desc);
+        }
+    }
+    if (g_pad->pressed & PAD_START) {
+        goto quit;
+    }
+    return;
+quit:
+    task_kill(task);
+    dennou_create();
+}
+int save_vmu_info(int drive) { return 0; } /* STUB 0x8C066E5C 652 bytes */
 void sys_0670e8(void) { } /* STUB 0x8C0670E8 34 bytes */
 void sys_06710a(void) { } /* STUB 0x8C06710A 62 bytes */
 void sys_067128(void) { } /* STUB 0x8C067128 32 bytes */
