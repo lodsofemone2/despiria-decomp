@@ -203,7 +203,11 @@ void func_8c070ed0(void)
 }
 /* Task.obj as the draw loop reads it */
 typedef struct DrawObj {
-    u8 pad[0x50];
+    u8 pad[0x40];
+    f32 r;          /* 0x40 */
+    f32 g;          /* 0x44 */
+    f32 b;          /* 0x48 */
+    f32 a;          /* 0x4C */
     int type;       /* 0x50: 0 none, 1 sprite 3D, 2 sprite, 3 model, 4..8 see task_run_all */
     int f54;        /* 0x54 */
     int f58;        /* 0x58 */
@@ -291,113 +295,204 @@ int task_run_all(int layer)
         return 0;
     }
     last_type = 9;
-    t = g_task_list->next;
-    nobj = 0;
-    while (t != g_task_list) {
+    for (t = g_task_list->next, nobj = 0; t != g_task_list; t = next) {
         next = t->next;
-        if (t->obj != 0) {
-            nobj++;
-            if (((DrawObj *)t->obj)->visible >= 1) {
-                switch (((DrawObj *)t->obj)->type) {
-                case 0:
-                    break;
-                case 3:
-                    if (last_type != ((DrawObj *)t->obj)->type) {
-                        njControl3D(0x800);
-                    }
-                    last_type = ((DrawObj *)t->obj)->type;
-                    if (((DrawObj *)t->obj)->flags & 8) {
-                        njColorClampMode(1);
-                    } else {
-                        njColorClampMode(0);
-                    }
-                    model_draw(t->obj);
-                    njColorClampMode(0);
-                    break;
-                case 1:
-                case 2:
-                    if (last_type != ((DrawObj *)t->obj)->type) {
-                        njControl3D(0x10004);
-                    }
-                    if (((DrawObj *)t->obj)->flags & 1) {
-                        njTextureFilterMode(0);
-                    } else {
-                        njTextureFilterMode(1);
-                    }
-                    if (((DrawObj *)t->obj)->flags & 16) {
-                        njTextureClampMode(0);
-                        njSetConstantAttr(0xFFFE7FFF, 0);
-                    } else {
-                        njTextureClampMode(3);
-                        njSetConstantAttr(0, 0x18000);
-                    }
-                    if (((DrawObj *)t->obj)->flags & 2) {
-                        njColorBlendingMode(0, 8);
-                        njColorBlendingMode(1, 10);
-                    }
-                    last_type = ((DrawObj *)t->obj)->type;
-                    if (((DrawObj *)t->obj)->type == 1) {
-                        sprite_draw_3d(t->obj, t->pos, t->scale, t->rot.z);
-                    } else {
-                        sprite_draw_simple(t->obj, t->pos, t->scale, t->rot.z);
-                    }
-                    njColorBlendingMode(0, 8);
-                    njColorBlendingMode(1, 6);
-                    break;
-                case 4:
-                    if (last_type != ((DrawObj *)t->obj)->type) {
-                        njControl3D(0x10004);
-                    }
-                    last_type = ((DrawObj *)t->obj)->type;
-                    njTextureClampMode(3);
-                    objdraw_04e104(t->obj, t->pos, t->scale, t->rot.y);
-                    break;
-                case 5:
-                    if (last_type != ((DrawObj *)t->obj)->type) {
-                        njControl3D(0x10004);
-                    }
-                    last_type = ((DrawObj *)t->obj)->type;
-                    text_draw_string(t->obj, t->pos, t->scale);
-                    break;
-                case 6:
-                    if (last_type != ((DrawObj *)t->obj)->type) {
-                        njControl3D(0x10004);
-                    }
-                    last_type = ((DrawObj *)t->obj)->type;
-                    text_draw_char_scaled(t->obj, t->pos, t->scale, t->rot.x);
-                    break;
-                case 7:
-                    if (last_type != ((DrawObj *)t->obj)->type) {
-                        njControl3D(0x10004);
-                    }
-                    last_type = ((DrawObj *)t->obj)->type;
-                    draw_textured_quad(t->obj, t->pos, t->scale);
-                    break;
-                case 8:
-                    if (last_type != ((DrawObj *)t->obj)->type) {
-                        njControl3D(0x10004);
-                    }
-                    last_type = ((DrawObj *)t->obj)->type;
-                    draw_sprite_uv_c(((DrawObj *)t->obj)->uv, ((DrawObj *)t->obj)->f54, t->pos.z, sys_071b30(t));
-                    break;
-                default:
-                    t->obj = 0;
-                    break;
-                }
-            }
+        if (t->obj == 0) {
+            continue;
         }
-        t = next;
+        nobj++;
+        if (((DrawObj *)t->obj)->visible < 1) {
+            continue;
+        }
+        switch (((DrawObj *)t->obj)->type) {
+        case 0:
+            break;
+        case 3:
+            if (last_type != ((DrawObj *)t->obj)->type) {
+                njControl3D(0x800);
+            }
+            last_type = ((DrawObj *)t->obj)->type;
+            if (((DrawObj *)t->obj)->flags & 8) {
+                njColorClampMode(1);
+            } else {
+                njColorClampMode(0);
+            }
+            model_draw(t->obj);
+            njColorClampMode(0);
+            break;
+        case 1:
+        case 2:
+            if (last_type != ((DrawObj *)t->obj)->type) {
+                njControl3D(0x10004);
+            }
+            if (((DrawObj *)t->obj)->flags & 1) {
+                njTextureFilterMode(0);
+            } else {
+                njTextureFilterMode(1);
+            }
+            if (((DrawObj *)t->obj)->flags & 16) {
+                njTextureClampMode(0);
+                njSetConstantAttr(0xFFFE7FFF, 0);
+            } else {
+                njTextureClampMode(3);
+                njSetConstantAttr(0, 0x18000);
+            }
+            if (((DrawObj *)t->obj)->flags & 2) {
+                njColorBlendingMode(0, 8);
+                njColorBlendingMode(1, 10);
+            }
+            last_type = ((DrawObj *)t->obj)->type;
+            if (((DrawObj *)t->obj)->type == 1) {
+                sprite_draw_3d(t->obj, t->pos, t->scale, t->rot.z);
+            } else {
+                sprite_draw_simple(t->obj, t->pos, t->scale, t->rot.z);
+            }
+            njColorBlendingMode(0, 8);
+            njColorBlendingMode(1, 6);
+            break;
+        case 4:
+            if (last_type != ((DrawObj *)t->obj)->type) {
+                njControl3D(0x10004);
+            }
+            last_type = ((DrawObj *)t->obj)->type;
+            njTextureClampMode(3);
+            objdraw_04e104(t->obj, t->pos, t->scale, t->rot.y);
+            break;
+        case 5:
+            if (last_type != ((DrawObj *)t->obj)->type) {
+                njControl3D(0x10004);
+            }
+            last_type = ((DrawObj *)t->obj)->type;
+            text_draw_string(t->obj, t->pos, t->scale);
+            break;
+        case 6:
+            if (last_type != ((DrawObj *)t->obj)->type) {
+                njControl3D(0x10004);
+            }
+            last_type = ((DrawObj *)t->obj)->type;
+            text_draw_char_scaled(t->obj, t->pos, t->scale, t->rot.x);
+            break;
+        case 7:
+            if (last_type != ((DrawObj *)t->obj)->type) {
+                njControl3D(0x10004);
+            }
+            last_type = ((DrawObj *)t->obj)->type;
+            draw_textured_quad(t->obj, t->pos, t->scale);
+            break;
+        case 8:
+            if (last_type != ((DrawObj *)t->obj)->type) {
+                njControl3D(0x10004);
+            }
+            last_type = ((DrawObj *)t->obj)->type;
+            draw_sprite_uv_c(((DrawObj *)t->obj)->uv, ((DrawObj *)t->obj)->f54, t->pos.z, sys_071b30(t));
+            break;
+        default:
+            t->obj = 0;
+            break;
+        }
     }
     lib_8c0d72e8();
     return count;
 }
-void task_kill(s32 p0) { } /* STUB 0x8C071538 22 bytes */
+void task_kill(Task *t)
+{
+    if (t != 0) {
+        t->kill = 1;
+    }
+}
 s32 task_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { return 0; } /* STUB 0x8C07154E 914 bytes */
-void func_8c0718e0(void) { } /* STUB 0x8C0718E0 168 bytes */
-void sys_071988(void) { } /* STUB 0x8C071988 120 bytes */
-void sys_071a00(void) { } /* STUB 0x8C071A00 22 bytes */
-void func_8c071a16(void) { } /* STUB 0x8C071A16 30 bytes */
-void sys_071a34(void) { } /* STUB 0x8C071A34 104 bytes */
+/* task iterator: first/next task of one priority */
+typedef struct TaskIter {
+    Task *cur;
+    int priority;
+} TaskIter;
+
+extern TaskIter *D_8C08C40C;
+
+/* NEAR: loop condition registers (see mem_alloc) and the first literal pool is dumped after
+ * `return t` here, after the `break` in the original. Tried for/while, else-if. */
+Task *func_8c0718e0(int priority)
+{
+    int unused;
+    Task *t;
+    Task *next;
+    int i;
+
+    t = g_task_list->next;
+    i = 0;
+    while (t != g_task_list) {
+        next = t->next;
+        if (t->priority == priority) {
+            D_8C08C40C->cur = t;
+            D_8C08C40C->priority = priority;
+            return t;
+        }
+        if (t->priority > priority) {
+            break;
+        }
+        t = next;
+        i++;
+    }
+    return 0;
+}
+/* not in symbols.txt: 0x8C071952 and 0x8C071984, inside func_8c0718e0's extent (proposal) */
+Task *func_8c071952(void)
+{
+    if (D_8C08C40C->cur->next->priority == D_8C08C40C->priority) {
+        return D_8C08C40C->cur = D_8C08C40C->cur->next;
+    } else {
+        return 0;
+    }
+}
+void func_8c071984(void)
+{
+}
+int sys_071988(int type, int kill)
+{
+    int unused10;
+    Task *t;
+    Task *next;
+    int unused04;
+    int n;
+
+    n = 0;
+    for (t = g_task_list->next; t != g_task_list; t = next) {
+        next = t->next;
+        if (t->obj == 0) {
+            continue;
+        }
+        if (((DrawObj *)t->obj)->type == type) {
+            n++;
+            if (kill == 1) {
+                task_kill(t);
+            }
+        }
+    }
+    return n;
+}
+void sys_071a00(int type)
+{
+    sys_071988(type, 1);
+}
+int func_8c071a16(int type)
+{
+    return sys_071988(type, 0);
+}
+void sys_071a34(Task *t, f32 a, f32 r, f32 g, f32 b)
+{
+    DrawObj *obj;
+
+    if (t == 0) {
+        return;
+    }
+    if ((obj = t->obj) == 0) {
+        return;
+    }
+    obj->a = a;
+    obj->r = r;
+    obj->g = g;
+    obj->b = b;
+}
 void sys_071a9c(void) { } /* STUB 0x8C071A9C 148 bytes */
 int sys_071b30(Task *t) { return 0; } /* STUB 0x8C071B30 124 bytes */
 Task *sys_071bac(Task *t) { return 0; } /* STUB 0x8C071BAC 48 bytes */
