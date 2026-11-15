@@ -22,3 +22,15 @@
 * `battle_icons_setup(BattleUnit *)`, `battle_icons_hide(BattleUnit *)`.
 * `battle_d_8C08A5AC` is a 12-byte struct array {s16 x, y, ?, ?, z, ?} indexed by unit index
   (icon_x / icon_y / f_118).
+
+## Hidden/bogus function: battle_alua_draw_status is the tail of battle_alua_update
+
+* `battle_alua_draw_status` (0x8C01EE78, 2236 bytes) has no prologue: it starts in the middle
+  of a statement (`mov.l @(60,r15),r2; mov #27,r3; mov.l r3,@(60,r2)` -- r15+60 is
+  battle_alua_update's unit pointer local), and its last block `bra`s back to 0x8C01EE48 inside
+  battle_alua_update. battle_alua_update's far `goto end` jumps (`mov.l #battle_alua_draw_status+0xF4;
+  jmp`) land at 0x8C01EF6C inside it; the epilogue (`add #72,r15; lds.l pr; mov.l r8`) of
+  battle_alua_update's 72-byte frame is at its end. So battle_alua_update spans
+  0x8C01CDA0-0x8C01F734 (10644 bytes) and the symbol battle_alua_draw_status should be dropped
+  (symbols.txt / config/tu.csv / functions.h). The C for battle_alua_update in this branch is
+  written as one function covering both extents.
