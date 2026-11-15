@@ -2627,7 +2627,62 @@ void menu_05d5b0(Task *task)
     }
 }
 
-int menu_05d83c(MindSort *list, int item) { return 0; } /* STUB 0x8C05D83C 468 bytes */
+int menu_05d83c(MindSort *list, int item)
+{
+    int i;
+    int cnt;
+    int kind;
+    int sub;
+    int n;
+    int id;
+
+    n = menu_b_8C2EDFB0.mem_size;
+    for (i = 0; i < 7; i++) {
+        list[i].id = -1;
+        list[i].key = 0.0f;
+    }
+    kind = util_074148(item);
+    sub = util_074190(item);
+    cnt = 0;
+    switch (kind) {
+    case 10:
+        if (menu_b_8C2EDFB0.exp < gamedata_04d200()) {
+            list->id = 999;
+            cnt++;
+        }
+        for (i = 0; i < n; i++) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c28e(id) == 1) {
+                list[(int)(i + 1)].id = id;
+                cnt++;
+            }
+        }
+        break;
+    case 11:
+        for (i = 0; i < n; i++) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c2de(id) == 1) {
+                list[(int)(i + 1)].id = id;
+                cnt++;
+            }
+        }
+        break;
+    case 15:
+        if (menu_b_8C2EDFB0.flags) {
+            list->id = 999;
+            cnt++;
+        }
+        break;
+    case 14:
+        for (i = 0; i < n; i++) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c32e(id) == 1) {
+                list[(int)(i + 1)].id = id;
+                cnt++;
+            }
+        }
+        break;
+    }
+    return cnt;
+}
+
 void menu_05da10(Task *task) { } /* STUB 0x8C05DA10 1020 bytes */
 void menu_05de0c(Task *task) { } /* STUB 0x8C05DE0C 484 bytes */
 void menu_05dff0(Task *task) { } /* STUB 0x8C05DFF0 664 bytes */
