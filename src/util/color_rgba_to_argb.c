@@ -117,12 +117,80 @@ void util_07330c(unsigned short *dst, int value, int ndigits)
     dst[j++] = ((value + 0x824F) >> 8 & 0xFF) | ((value + 0x824F) & 0xFF) << 8;
     dst[j] = 0;
 }
-void util_0733e0(void) { } /* STUB 0x8C0733E0 82 bytes */
-void util_073432(void) { } /* STUB 0x8C073432 74 bytes */
-void util_07347c(void) { } /* STUB 0x8C07347C 64 bytes */
-void util_0734bc(void) { } /* STUB 0x8C0734BC 72 bytes */
-void util_073504(void) { } /* STUB 0x8C073504 74 bytes */
-void util_07354e(void) { } /* STUB 0x8C07354E 94 bytes */
+int util_0733e0(char *list, char *key)
+{
+    int i;
+    int unused;
+
+    for (i = 0; *list != 0; list += 2, i++) {
+        if (list[0] == key[0] && list[1] == key[1]) {
+            return i;
+        }
+    }
+    return -1;
+}
+extern int strlen(const char *s);
+
+int util_073432(char *s, int width)
+{
+    int w;
+    int len;
+
+    w = 24;
+    len = strlen(s) / 2;
+    len *= w;
+    return (width - len) / 2;
+}
+int util_07347c(char *s, int width)
+{
+    int w;
+    int len;
+
+    w = 16;
+    len = strlen(s);
+    len *= w;
+    return (width - len) / 2;
+}
+char util_0734bc(char *s)
+{
+    unsigned int i;
+
+    for (i = 0; ; i++) {
+        if (s[i] == '.') {
+            return s[i - 1];
+        } else if (s[i] == 0) {
+            return 0;
+        }
+    }
+}
+void util_073504(char *s, char c)
+{
+    unsigned int i;
+
+    for (i = 0; ; i++) {
+        if (s[i] == '.') {
+            s[i - 1] = c;
+            break;
+        } else if (s[i] == 0) {
+            break;
+        }
+    }
+}
+void util_07354e(char *s, char *ext)
+{
+    unsigned int i;
+
+    for (i = 0; ; i++) {
+        if (s[i] == '.') {
+            s[i + 1] = ext[0];
+            s[i + 2] = ext[1];
+            s[i + 3] = ext[2];
+            break;
+        } else if (s[i] == 0) {
+            break;
+        }
+    }
+}
 void format_playtime(s32 p0, s32 p1) { } /* STUB 0x8C0735AC 160 bytes */
 void func_8c07364c(void) { } /* STUB 0x8C07364C 112 bytes */
 void util_0736bc(void) { } /* STUB 0x8C0736BC 136 bytes */
