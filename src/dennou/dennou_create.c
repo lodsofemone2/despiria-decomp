@@ -170,6 +170,8 @@ void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
 void draw_window_frame_inset(MRect *rect, int style, float z, int color);
 void menu_0592ec(MRect *rect, int style, int color);
+void menu_059338(MRect *rect, float z, int style, int color);
+void menu_059414(MBox *box, float z, int style, int color, float scale);
 int util_0740d6(int id);
 int util_0741fc(int id);
 void bgm_stop(int ch);
@@ -884,9 +886,54 @@ void menu_0593d4(MBox *box, int style, int color)
     menu_0592ec(&rect, style, color);
 }
 
-void menu_059414(void) { } /* STUB 0x8C059414 260 bytes */
-void menu_059518(void) { } /* STUB 0x8C059518 40 bytes */
-void menu_059540(void) { } /* STUB 0x8C059540 104 bytes */
+/* NEAR 5: ours keeps h in fr2 after `rect.y0 = cy - h` and loads w into fr1 for rect.x1 (ROM
+ * reloads both into fr2); tried w + cx, w = w / 2.0f, (float)cx casts. */
+void menu_059414(MBox *box, float z, int style, int color, float scale)
+{
+    MRect rect;
+    int cx;
+    int cy;
+    float w;
+    float h;
+
+    w = box->w;
+    h = box->h;
+    cx = box->x + w / 2.0f;
+    cy = box->y + h / 2.0f;
+    w *= scale;
+    h *= scale;
+    if (w < 16.0f) {
+        w = 16.0f;
+    }
+    if (h < 16.0f) {
+        h = 16.0f;
+    }
+    w /= 2.0f;
+    h /= 2.0f;
+    rect.x0 = cx - w;
+    rect.y0 = cy - h;
+    rect.x1 = cx + w;
+    rect.y1 = cy + h;
+    menu_059338(&rect, z, style, color);
+}
+
+void menu_059518(MBox *box, int style, int color, float scale)
+{
+    menu_059414(box, -40.0f, style, color, scale);
+}
+
+void menu_059540(int x, int y, int w, int h, int style, int c0, int c1, int c2, int c3)
+{
+    MRect rect;
+
+    rect.x0 = x;
+    rect.y0 = y;
+    rect.x1 = x + w;
+    rect.y1 = y + h;
+    draw_rect_4color(&rect, -40.0f, c0, c1, c2, c3);
+    draw_window_frame_inset(&rect, style, -30.0f, -1);
+}
+
 void menu_0595a8(void) { } /* STUB 0x8C0595A8 380 bytes */
 void menu_059724(int item) { } /* STUB 0x8C059724 36 bytes */
 void menu_059748(void) { } /* STUB 0x8C059748 100 bytes */
