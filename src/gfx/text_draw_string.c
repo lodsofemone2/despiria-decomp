@@ -1441,16 +1441,15 @@ typedef struct SprDrawObj {
     NJS_SPRITE spr;          /* 0x64 */
     float frame;             /* 0x84 */
     int anim;                /* 0x88 */
+    char pad8c[0x14];
+    float amp;               /* 0xA0: wave amplitude, 0 = plain sprite */
+    short speed;             /* 0xA4: wave phase step */
 } SprDrawObj;
 
-typedef struct SprPos {
-    float x, y, z;
-    float sx, sy;
-} SprPos;
 
 extern NJS_TEXANIM D_8C0894CC;
 
-int sprite_draw(SprDrawObj *o, float ang, SprPos pos)
+int sprite_draw(SprDrawObj *o, float ang, Vec3 pos, Vec3 scale)
 {
     NJS_TEXANIM unused;
     NJS_ARGB col;
@@ -1483,16 +1482,16 @@ int sprite_draw(SprDrawObj *o, float ang, SprPos pos)
         D_8C0894CC.texid = o->slot;
         o->spr.tanim = &D_8C0894CC;
         o->spr.ang = ang;
-        o->spr.sx = pos.sx;
-        o->spr.sy = pos.sy;
+        o->spr.sx = scale.x;
+        o->spr.sy = scale.y;
         o->spr.p.x = pos.x;
         o->spr.p.y = pos.y;
         o->spr.p.z = pos.z;
     } else {
         o->spr.tanim = g_tex_slots[o->slot].anims[o->anim];
         o->spr.ang = ang;
-        o->spr.sx = pos.sx;
-        o->spr.sy = pos.sy;
+        o->spr.sx = scale.x;
+        o->spr.sy = scale.y;
         o->spr.p.x = pos.x;
         o->spr.p.y = pos.y;
         o->spr.p.z = pos.z;
@@ -1523,7 +1522,7 @@ int sprite_draw(SprDrawObj *o, float ang, SprPos pos)
     col.r = col.g = col.b = col.a = 1.0f;
     njSetConstantMaterial(&col);
 }
-int sprite_draw_simple(SprDrawObj *o, float ang, SprPos pos)
+int sprite_draw_simple(SprDrawObj *o, float ang, Vec3 pos, Vec3 scale)
 {
     NJS_TEXANIM anim;
     NJS_ARGB col;
@@ -1550,16 +1549,16 @@ int sprite_draw_simple(SprDrawObj *o, float ang, SprPos pos)
         anim.texid = o->slot;
         o->spr.tanim = &anim;
         o->spr.ang = ang;
-        o->spr.sx = pos.sx;
-        o->spr.sy = pos.sy;
+        o->spr.sx = scale.x;
+        o->spr.sy = scale.y;
         o->spr.p.x = pos.x;
         o->spr.p.y = pos.y;
         o->spr.p.z = pos.z;
     } else {
         o->spr.tanim = g_tex_slots[o->slot].anims[o->anim];
         o->spr.ang = ang;
-        o->spr.sx = pos.sx;
-        o->spr.sy = pos.sy;
+        o->spr.sx = scale.x;
+        o->spr.sy = scale.y;
         o->spr.p.x = pos.x;
         o->spr.p.y = pos.y;
         o->spr.p.z = pos.z;
@@ -1579,7 +1578,204 @@ int sprite_draw_simple(SprDrawObj *o, float ang, SprPos pos)
     col.r = col.g = col.b = col.a = 1.0f;
     njSetConstantMaterial(&col);
 }
-s32 sprite_draw_3d(s32 p0, s32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, s32 p7) { return 0; } /* STUB 0x8C014728 4496 bytes */
+/* the sprite drawn as a mesh of strips (each glyph cell through sprite_draw_centered), or as a
+ * waving band when flags & 0x20 */
+extern Uint32 menu_b_8C555CE8;
+
+int sprite_draw_3d(SprDrawObj *o, float ang, Vec3 pos, Vec3 scale)
+{
+    NJS_POINT2 pts[64];
+    NJS_COLOR cols[64];
+    NJS_COLOR uvs[64];
+    NJS_POINT2COL pc;
+    NJS_MATRIX unused;
+    int j;
+    int k;
+    int n;
+    int cu;
+    NJS_TEXANIM *ta;
+    NJS_TEXANIM anim;
+    float frac;
+    float a1;
+    float a2;
+    Uint32 attr;
+    NJS_COLOR col;
+    int segs;
+    float dv;
+    float v;
+    float dy;
+    float x0;
+    float y0;
+    float y;
+    float w;
+    float phase;
+    float speed;
+    float amp;
+    float s;
+
+    if (o->amp == 0.0f) {
+        return sprite_draw(o, ang, pos, scale);
+    }
+    if (o->a == 0.0f) {
+        return 0;
+    }
+    if (g_tex_slots[o->slot].loaded == 0) {
+        return 0;
+    }
+    if (g_tex_slots[o->slot].anims[o->anim] != 0) {
+        ta = g_tex_slots[o->slot].anims[o->anim] + (int)o->frame;
+    } else {
+        anim.sx = g_tex_slots[o->slot].w;
+        anim.sy = g_tex_slots[o->slot].h;
+        anim.cx = 0;
+        anim.cy = 0;
+        anim.u1 = anim.v1 = 0;
+        anim.u2 = anim.v2 = 255;
+        anim.texid = o->slot;
+        ta = &anim;
+    }
+    pc.p = pts;
+    pc.col = cols;
+    pc.tex = uvs;
+    njSetTexture(&sprite_d_8C0810A4);
+    njSetTextureNum(o->slot);
+    if (o->flags & 32) {
+        col.argb.r = o->r * 255.0f;
+        col.argb.g = o->g * 255.0f;
+        col.argb.b = o->b * 255.0f;
+        col.argb.a = o->a * 255.0f;
+        attr = 0x80000060;
+        segs = 64;
+        amp = o->amp;
+        speed = o->speed;
+        pc.tex[0].tex.u = 0;
+        pc.tex[1].tex.u = ta->u2;
+        pc.tex[2].tex.u = ta->u2;
+        pc.tex[3].tex.u = 0;
+        for (n = 0; n < 4; n++) {
+            pc.col[n] = col;
+        }
+        dv = (float)ta->v2 / segs;
+        if (dv < 1.0f) {
+            dv = 1.0f;
+        }
+        v = 0.0f;
+        y = 0.0f;
+        phase = menu_b_8C555CE8;
+        w = ta->sx * scale.x;
+        x0 = pos.x - ta->cx * scale.x;
+        y0 = pos.y - ta->cy * scale.y;
+        dy = (float)ta->sy / segs * scale.y;
+        for (n = 0; n < segs; n++) {
+            s = njCos(NJM_DEG_ANG(phase)) * amp;
+            pc.p[0].x = x0 + s;
+            pc.p[1].x = pc.p[0].x + w;
+            pc.p[0].y = pc.p[1].y = y0 + y;
+            pc.tex[0].tex.v = pc.tex[1].tex.v = v;
+            phase += speed;
+            y += dy;
+            v += dv;
+            s = njCos(NJM_DEG_ANG(phase)) * amp;
+            pc.p[3].x = x0 + s;
+            pc.p[2].x = pc.p[3].x + w;
+            pc.p[2].y = pc.p[3].y = y0 + y;
+            pc.tex[2].tex.v = pc.tex[3].tex.v = v;
+            njDrawPolygon2D(&pc, 4, pos.z, attr);
+        }
+    } else if (o->frame != (int)o->frame && g_tex_slots[o->slot].anims[o->anim] != 0) {
+        frac = o->frame - (int)o->frame;
+        a1 = (1.0f - frac) * 1.0f + frac * 0.0f;
+        a2 = 1.0f;
+        col.argb.r = o->r * a1 * 255.0f;
+        col.argb.g = o->g * a1 * 255.0f;
+        col.argb.b = o->b * a1 * 255.0f;
+        col.argb.a = o->a * a1 * 255.0f;
+        for (j = 0; j < ta->sx; j += ta->sx / 4) {
+            n = 0;
+            cu = j;
+            for (k = 0; k <= ta->sy; k += ta->sy / 4, n++) {
+                pc.p[n].x = pos.x + cu * scale.x - ta->cx * scale.x;
+                pc.p[n].y = pos.y + k * scale.y - ta->cy * scale.y;
+                sprite_draw_centered((SprObj *)o, &pc.tex[n].tex.u, &pc.tex[n].tex.v, o->amp,
+                                     ta->u1 + cu * (ta->u2 - ta->u1) / ta->sx,
+                                     ta->v1 + k * (ta->v2 - ta->v1) / ta->sy);
+                pc.col[n] = col;
+            }
+            cu += ta->sx / 4;
+            for (k = ta->sy; k >= 0; k -= ta->sy / 4, n++) {
+                pc.p[n].x = pos.x + cu * scale.x - ta->cx * scale.x;
+                pc.p[n].y = pos.y + k * scale.y - ta->cy * scale.y;
+                sprite_draw_centered((SprObj *)o, &pc.tex[n].tex.u, &pc.tex[n].tex.v, o->amp,
+                                     ta->u1 + cu * (ta->u2 - ta->u1) / ta->sx,
+                                     ta->v1 + k * (ta->v2 - ta->v1) / ta->sy);
+                pc.col[n] = col;
+            }
+            pc.num = n;
+            njDrawPolygon2D(&pc, n, pos.z + 1.0f, 0x80000060);
+        }
+
+        ta = &g_tex_slots[o->slot].anims[o->anim][(int)o->frame + 1];
+        col.argb.a = o->a * a2 * 255.0f;
+        for (j = 0; j < ta->sx; j += ta->sx / 4) {
+            n = 0;
+            cu = j;
+            for (k = 0; k <= ta->sy; k += ta->sy / 4, n++) {
+                pc.p[n].x = pos.x + cu * scale.x - ta->cx * scale.x;
+                pc.p[n].y = pos.y + k * scale.y - ta->cy * scale.y;
+                sprite_draw_centered((SprObj *)o, &pc.tex[n].tex.u, &pc.tex[n].tex.v, o->amp,
+                                     ta->u1 + cu * (ta->u2 - ta->u1) / ta->sx,
+                                     ta->v1 + k * (ta->v2 - ta->v1) / ta->sy);
+                pc.col[n] = col;
+            }
+            cu += ta->sx / 4;
+            for (k = ta->sy; k >= 0; k -= ta->sy / 4, n++) {
+                pc.p[n].x = pos.x + cu * scale.x - ta->cx * scale.x;
+                pc.p[n].y = pos.y + k * scale.y - ta->cy * scale.y;
+                sprite_draw_centered((SprObj *)o, &pc.tex[n].tex.u, &pc.tex[n].tex.v, o->amp,
+                                     ta->u1 + cu * (ta->u2 - ta->u1) / ta->sx,
+                                     ta->v1 + k * (ta->v2 - ta->v1) / ta->sy);
+                pc.col[n] = col;
+            }
+            pc.num = n;
+            njDrawPolygon2D(&pc, n, pos.z + -1.0f, 0x80000060);
+        }
+
+    } else {
+        col.argb.r = o->r * 255.0f;
+        col.argb.g = o->g * 255.0f;
+        col.argb.b = o->b * 255.0f;
+        col.argb.a = o->a * 255.0f;
+        if (o->a != 1.0f) {
+            attr = 0x80000060;
+        } else {
+            attr = 0x80000020;
+        }
+        for (j = 0; j < ta->sx; j += ta->sx / 4) {
+            n = 0;
+            cu = j;
+            for (k = 0; k <= ta->sy; k += ta->sy / 4, n++) {
+                pc.p[n].x = pos.x + cu * scale.x - ta->cx * scale.x;
+                pc.p[n].y = pos.y + k * scale.y - ta->cy * scale.y;
+                sprite_draw_centered((SprObj *)o, &pc.tex[n].tex.u, &pc.tex[n].tex.v, o->amp,
+                                     ta->u1 + cu * (ta->u2 - ta->u1) / ta->sx,
+                                     ta->v1 + k * (ta->v2 - ta->v1) / ta->sy);
+                pc.col[n] = col;
+            }
+            cu += ta->sx / 4;
+            for (k = ta->sy; k >= 0; k -= ta->sy / 4, n++) {
+                pc.p[n].x = pos.x + cu * scale.x - ta->cx * scale.x;
+                pc.p[n].y = pos.y + k * scale.y - ta->cy * scale.y;
+                sprite_draw_centered((SprObj *)o, &pc.tex[n].tex.u, &pc.tex[n].tex.v, o->amp,
+                                     ta->u1 + cu * (ta->u2 - ta->u1) / ta->sx,
+                                     ta->v1 + k * (ta->v2 - ta->v1) / ta->sy);
+                pc.col[n] = col;
+            }
+            pc.num = n;
+            njDrawPolygon2D(&pc, n, pos.z, attr);
+        }
+
+    }
+}
 void tex_slot_free(s32 p0) { } /* STUB 0x8C0158B8 106 bytes */
 void tex_slots_free_dynamic(void) { } /* STUB 0x8C015922 58 bytes */
 void func_8c01595c(void) { } /* STUB 0x8C01595C 312 bytes */
