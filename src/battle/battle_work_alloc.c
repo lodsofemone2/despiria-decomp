@@ -1328,6 +1328,8 @@ s32 battle_02e41c(s32 mode, s32 who)
     battle_b_8C2EC7B0 = 1;
     return 0;
 }
+/* NEAR 2: same r1/r3 difference as battle_02e41c at the final `if (mode != 0)` (also tried
+ * `0 != mode`, unprototyped print_text / battle_03bb14). */
 s32 battle_02eb2a(s32 mode, s32 who)
 {
     BattleUnit *u;
