@@ -352,9 +352,16 @@ int battle_033ed0(s16 who, s16 side, s16 v);
 float battle_03408e(s16 pct);
 s16 battle_0348f0(s16 v);
 s16 battle_034960(s16 a, s16 b);
+extern s8 D_8C08A88C[4][4];                    /* element multiplier x10 */
+extern s8 D_8C08A89C[4][4];                    /* element hit rate % */
+extern s16 battle_b_8C2EDB42;
+int battle_03c1bc();                           /* other worker's range */
+void battle_034acc(s16 kind, s16 target);
 /* ability definition record (only what this file touches) */
 typedef struct BtlAbility {
-    u8    unk_00[0x42];
+    u8    unk_00[0x3A];
+    s16   f_3A;                  /* 0x3A */
+    u8    unk_3C[6];
     s16   power;                 /* 0x42 */
     u8    unk_44[0x10];
     s16   element;               /* 0x54 */
@@ -4028,13 +4035,99 @@ s16 battle_034708(BattleUnit *t, s16 v, s16 item)
     }
     return dmg;
 }
-void battle_034840(void) { } /* STUB 0x8C034840 96 bytes */
-void battle_0348a0(void) { } /* STUB 0x8C0348A0 80 bytes */
-void battle_0348f0(void) { } /* STUB 0x8C0348F0 112 bytes */
-void battle_034960(void) { } /* STUB 0x8C034960 108 bytes */
-void battle_0349cc(void) { } /* STUB 0x8C0349CC 116 bytes */
-void battle_034a40(void) { } /* STUB 0x8C034A40 140 bytes */
-void battle_034acc(void) { } /* STUB 0x8C034ACC 1292 bytes */
+s16 battle_034840(s16 v)
+{
+    float fv;
+    s16 dmg;
+
+    fv = v;
+    dmg = fv * 0.5019608f;
+    dmg = battle_0348f0(dmg);
+    if (dmg < 1) {
+        dmg = 1;
+    }
+    if (dmg > 999) {
+        dmg = 999;
+    }
+    return dmg;
+}
+s16 battle_0348a0(BattleUnit *a)
+{
+    s16 dmg;
+
+    dmg = a->atk / 10;
+    dmg = battle_0348f0(dmg);
+    if (dmg < 1) {
+        dmg = 1;
+    }
+    if (dmg > 255) {
+        dmg = 255;
+    }
+    return dmg;
+}
+s16 battle_0348f0(s16 v)
+{
+    s16 r;
+    s16 ret;
+    int sign;
+
+    r = v / 10 + 1;
+    ret = 0;
+    r = battle_rand_percent(0, r);
+    sign = battle_rand_percent(0, 2);
+    if (sign) {
+        ret = v + r;
+    } else {
+        ret = v - r;
+    }
+    return ret;
+}
+s16 battle_034960(s16 a, s16 b)
+{
+    a -= 12;
+    b -= 12;
+    if (a < 0) {
+        return 10;
+    }
+    if (b < 0) {
+        return 10;
+    }
+    if (a > 3) {
+        return 10;
+    }
+    if (b > 3) {
+        return 10;
+    }
+    return D_8C08A88C[a][b];
+}
+s16 battle_0349cc(s16 a, s16 b)
+{
+    a -= 12;
+    b -= 12;
+    if (a < 0) {
+        return 100;
+    }
+    if (b < 0) {
+        return 100;
+    }
+    if (a > 3) {
+        return 100;
+    }
+    if (b > 3) {
+        return 100;
+    }
+    return D_8C08A89C[a][b];
+}
+void battle_034a40(BattleUnit *u, s16 a, s16 item)
+{
+    if (u->status & 2) {
+        a = battle_rand_percent(0, 2);
+        g_battle_targets[0] = battle_03c1bc();
+        battle_b_8C2EDB42 = -1;
+    }
+    battle_034acc(g_abidata[g_itemdata[item].abil].f_3A, a);
+}
+void battle_034acc(s16 kind, s16 target) { } /* STUB 0x8C034ACC 1292 bytes */
 void battle_034fd8(void) { } /* STUB 0x8C034FD8 2488 bytes */
 void battle_035990(void) { } /* STUB 0x8C035990 152 bytes */
 void battle_035a28(void) { } /* STUB 0x8C035A28 1584 bytes */
