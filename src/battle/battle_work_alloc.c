@@ -6,6 +6,7 @@
 #include "types.h"
 #include "task.h"
 #include "battle.h"
+#include "pad.h"
 
 /* from src/battle/battle_03264a.c */
 
@@ -73,6 +74,19 @@ typedef struct MsgWinDef {
 } MsgWinDef;
 extern MsgWinDef D_8C078E20;
 
+/* battle debug menu entry (D_8C08A7B0[6]) */
+typedef struct BattleDebugItem {
+    s32   value;
+    char *name;
+    s32   min;
+    s32   max;
+} BattleDebugItem;
+extern BattleDebugItem D_8C08A7B0[];
+extern s32 D_8C08A810;                         /* debug menu on */
+extern s32 D_8C08A814;                         /* debug menu cursor */
+extern char D_8C078E68[];                      /* ">" */
+extern char D_8C078E6C[];                      /* "%s %d" */
+
 void *memcpy(void *, const void *, unsigned int);
 void *memset(void *, int, unsigned int);
 int rand(void);
@@ -125,6 +139,10 @@ void battle_043960(int who);
 void battle_confused_msg(char *name);
 void text_measure(char *s, int *len, int *width);
 int msgwin_create(MsgWinDef *def);
+int menu_05890c(int *p, int a, int b, int c);
+void njPrint(unsigned int loc, const char *fmt, ...);
+void battle_set_anim_speed(int a, int b);
+u32 battle_02d950(int kind);
 int tex_slot_load_afs(int dir, int file, int slot);
 int model_slot_load0(int model, int slot);
 int file_load_done(int handle);
@@ -799,7 +817,57 @@ u32 battle_02d950(int kind)
     }
     return bit;
 }
-void battle_02d9ec(void) { } /* STUB 0x8C02D9EC 484 bytes */
+void battle_02d9ec(void)
+{
+    s32 n;
+    s32 x;
+    s32 y;
+    s32 i;
+    BattleDebugItem *item;
+
+    if (g_pad_work.cur->pressed & 8) {
+        D_8C08A810 ^= 1;
+    }
+    if (D_8C08A810) {
+        n = 6;
+        x = 12;
+        y = (30 - n) / 2;
+        menu_05890c(&D_8C08A814, 3, 0, n - 1);
+        item = &D_8C08A7B0[D_8C08A814];
+        menu_05890c(&item->value, 4, item->min, item->max);
+        njPrint(((x - 1) << 16) | (y + D_8C08A814), D_8C078E68);
+        for (i = 0; i < n; i++) {
+            item = &D_8C08A7B0[i];
+            njPrint((x << 16) | (y + i), D_8C078E6C, item->name, item->value);
+            switch (i) {
+            case 6:
+                battle_set_anim_speed(2, item->value);
+                break;
+            case 7:
+                battle_set_anim_speed(1, item->value);
+                break;
+            case 0:
+                g_battle_units[0].status = battle_02d950(item->value);
+                break;
+            case 1:
+                g_battle_units[1].status = battle_02d950(item->value);
+                break;
+            case 2:
+                g_battle_units[2].status = battle_02d950(item->value);
+                break;
+            case 3:
+                g_battle_units[3].status = battle_02d950(item->value);
+                break;
+            case 4:
+                g_battle_units[4].status = battle_02d950(item->value);
+                break;
+            case 5:
+                g_battle_units[5].status = battle_02d950(item->value);
+                break;
+            }
+        }
+    }
+}
 void battle_02dbd0(void) { } /* STUB 0x8C02DBD0 1112 bytes */
 void battle_02e028(void) { } /* STUB 0x8C02E028 112 bytes */
 void battle_02e098(void) { } /* STUB 0x8C02E098 534 bytes */
