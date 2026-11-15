@@ -26,7 +26,9 @@ typedef struct SlFile {
 /* VMU drive state returned by sys_066500 */
 typedef struct SlDrive {
     short f_00;
-    char pad02[0x4C - 2];
+    char pad02[0x10 - 2];
+    int f_10;                /* 0x10: 11 = busy? */
+    char pad14[0x4C - 0x14];
     int ready;               /* 0x4C */
 } SlDrive;
 
@@ -129,6 +131,11 @@ void saveload_05fdd4(Task *task);
 void saveload_05fc24(Task *task);
 void save_overwrite_prompt(Task *task);
 void master_04817e(int slot);
+void save_check_file(Task *task);
+void saveload_0606a4(Task *task);
+int saveload_060230(void);
+int buAnalyzeBackupFileImage(void *info, void *image);
+void gamedata_04db0c(void *buf);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
 void menu_058c26(int x, int y, int z, int w, int h);
 int menu_059176(int choice);
@@ -853,7 +860,69 @@ int saveload_060230(void)
     }
     return best;
 }
-void saveload_0602a2(Task * p0) { } /* STUB 0x8C0602A2 198 bytes */
-void saveload_060368(void) { } /* STUB 0x8C060368 340 bytes */
-void save_check_file(void * p0) { } /* STUB 0x8C0604BC 488 bytes */
-void saveload_0606a4(void) { } /* STUB 0x8C0606A4 172 bytes */
+void saveload_0602a2(Task *task)
+{
+    int x;
+    int y;
+
+    x = D_8C08B8E8[0].x;
+    y = D_8C08B8E8[0].y;
+    saveload_draw_header(x, y);
+    switch (save_load_file()) {
+    case 0:
+        break;
+    case 1:
+        saveload_05ea6c(task, saveload_05f97c);
+        dennou_058230(0.0f, 1.0f / 9.0f);
+        break;
+    case 2:
+        B_8C2EF534->cursor = saveload_060230();
+        saveload_05ed1a(B_8C2EF534->cursor);
+        saveload_05ecde(2);
+        saveload_05ea6c(task, save_check_file);
+        dennou_058230(0.0f, 1.0f / 15.0f);
+        break;
+    }
+}
+void saveload_060368(Task *task)
+{
+    int x;
+    int y;
+    int unused1;
+    int unused2;
+    int unused3;
+    int drive;
+    SlDrive *dev;
+    char info[104];
+
+    x = D_8C08B8E8[0].x;
+    y = D_8C08B8E8[0].y;
+    drive = saveload_05ed04();
+    dev = sys_066500(drive);
+    saveload_draw_header(x, y);
+    y += 88;
+    saveload_05f464(x, y);
+    if (dev->ready == 0) {
+        se_play(0x83);
+        task->update = saveload_05f97c;
+        sound_06ff2a(17);
+        return;
+    }
+    if (dev->f_10 != 11) {
+        if (buStat(drive) == 0) {
+            if (buAnalyzeBackupFileImage(info, B_8C2EF534->buf) != 0) {
+                se_play(0x83);
+                B_8C2EF534->flash = -1;
+                sound_06ff2a(17);
+            } else {
+                gamedata_04db0c(B_8C2EF534->buf);
+                B_8C2EF534->flash = 14;
+                saveload_05ecde(10);
+            }
+            task->update = saveload_0606a4;
+            return;
+        }
+    }
+}
+void save_check_file(Task * p0) { } /* STUB 0x8C0604BC 488 bytes */
+void saveload_0606a4(Task * p0) { } /* STUB 0x8C0606A4 172 bytes */
