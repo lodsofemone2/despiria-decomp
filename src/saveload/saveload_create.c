@@ -844,9 +844,11 @@ int saveload_060230(void)
     best = 0;
     max = 0;
     for (i = 0; i < 4; i++) {
-        if (B_8C2EF534->status[i] == 1 && max < B_8C2EF534->rec[i].f_00) {
-            max = B_8C2EF534->rec[i].f_00;
-            best = i;
+        if (B_8C2EF534->status[i] == 1) {
+            if (max < B_8C2EF534->rec[i].f_00) {
+                max = B_8C2EF534->rec[i].f_00;
+                best = i;
+            }
         }
     }
     return best;
