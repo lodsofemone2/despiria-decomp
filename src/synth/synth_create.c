@@ -118,6 +118,8 @@ typedef struct SynRank {
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
 extern s32 D_8C08B3B0[];
+extern MenuRect D_8C08B714;              /* enhance progress bar rect */
+extern char *D_8C08B3AC[];               /* "enhance done" message */
 extern char *D_8C08B460[];               /* sort mode labels */
 extern char *D_8C08B394[];
 extern char *D_8C08B398[];
@@ -208,6 +210,8 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+void draw_rect_4color(Rect *r, float z, u32 c0, u32 c1, u32 c2, u32 c3);
+void draw_line(s32 x0, s32 y0, s32 x1, s32 y1, float z, u32 c0, u32 c1);
 s32 gamedata_04beb6(s32 id);
 s32 gamedata_04bf58(s32 id);
 void gamedata_04c1a8(s32 id);
@@ -238,7 +242,7 @@ s32 gamedata_04c25a(s32 fam);
 s32 gamedata_04c0a2(s32 slot);
 s32 gamedata_04c6f0(s32 slot);
 void draw_dialog_box(s32 page, s32 b);
-void menu_draw_mind_card(s32 rect, MindRecord *m, s32 b);
+void menu_draw_mind_card(s32 rect, MindRecord *m, s32 changed);
 void menu_05ae08(s32 rect, s16 *abilities);
 s32 gamedata_04b9c0(void);
 s32 gamedata_04c00a(void);
@@ -2109,7 +2113,130 @@ void synth_0566a4(Task *task)
         break;
     }
 }
-void synth_056800(Task *p0) { } /* STUB 0x8C056800 1292 bytes */
+void synth_056800(Task *task)
+{
+    s32 i;
+    s32 slot;
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    s32 z;
+    MindRecord *m;
+
+    synth_0527a8();
+    slot = g_synth_work->slot;
+    m = &g_minds[slot];
+    synth_053230(36);
+    menu_05ae08(37, g_minds[slot].abilities);
+    menu_draw_mind_card(35, &g_minds[slot], g_synth_work->changed_mask);
+    if (g_synth_work->enhance_t < 1.0f) {
+        MenuRect *bar;
+        u32 col = -1;
+        s32 barh;
+        s32 se;
+        s32 step;
+        float thr[6] = { 0.32f, 0.41f, 0.5f, 0.590000033f, 0.77f, 1.5f };
+
+        bar = &D_8C08B714;
+        barh = bar->h * g_synth_work->enhance_t;
+        se = 39;
+        z = -10;
+        {
+            Rect r;
+            u32 c_top;
+            u32 c_bot;
+
+            c_top = 0x20FFFFFF;
+            c_bot = 0x80FFFFFF;
+            r.x = bar->x;
+            r.y = bar->y + barh - 16;
+            r.w = bar->x + bar->w;
+            r.h = bar->y + barh;
+            draw_rect_4color(&r, z, c_top, c_top, c_bot, c_bot);
+            draw_line(bar->x, bar->y + barh, bar->x + bar->w, bar->y + barh, z, col, col);
+        }
+        g_synth_work->enhance_t += 0.025f;
+        step = g_synth_work->anim_step;
+        if (g_synth_work->enhance_t >= thr[step]) {
+            s32 old;
+
+            old = g_synth_work->changed_mask;
+            switch (step) {
+            case 0:
+                if (g_synth_work->stat_delta.v[0]) {
+                    g_synth_work->changed_mask |= 1;
+                }
+                m->atk = g_synth_work->new_stats.v[0];
+                break;
+            case 1:
+                if (g_synth_work->stat_delta.v[1]) {
+                    g_synth_work->changed_mask |= 2;
+                }
+                m->def = g_synth_work->new_stats.v[1];
+                break;
+            case 2:
+                if (g_synth_work->stat_delta.v[2]) {
+                    g_synth_work->changed_mask |= 4;
+                }
+                m->spd = g_synth_work->new_stats.v[2];
+                break;
+            case 3:
+                if (g_synth_work->stat_delta.v[3]) {
+                    g_synth_work->changed_mask |= 8;
+                }
+                m->hp_max = m->hp = g_synth_work->new_stats.v[3];
+                break;
+            case 4:
+                if (g_synth_work->stat_delta.v[4]) {
+                    g_synth_work->changed_mask |= 16;
+                }
+                m->mp_max = m->mp = g_synth_work->new_stats.v[4];
+                break;
+            }
+            g_synth_work->anim_step++;
+            if (old != g_synth_work->changed_mask) {
+                se_play(se);
+            }
+        }
+    } else {
+        char *text;
+        Rect r;
+        float t;
+        SynSprite desc;
+
+        text = D_8C08B3AC[0];
+        t = dennou_05824e();
+        w = (s32)strlen(text) * 24 / 2 + 24;
+        h = 36;
+        x = 0x140 - w / 2;
+        y = 0xF0 - h / 2;
+        z = -10;
+        if (t == 1.0f) {
+            desc.x = x + 12;
+            desc.y = y + 6;
+            desc.z = z;
+            desc.a = 1;
+            desc.b = -1;
+            print_text_desc(text, &desc);
+        }
+        r.x = x;
+        r.y = y;
+        r.w = w;
+        r.h = h;
+        menu_059414(&r, z - 1, 1, 0xC0020202, t);
+        if (B_8C2EF608.cur->pressed & 6) {
+            for (i = 0; i < 12; i++) {
+                g_synth_work->cells[i] = -g_synth_work->genes_edit[i] + g_synth_work->genes_orig[i];
+            }
+            gamedata_04cade(g_synth_work->cells);
+            se_play(0x81);
+            synth_051da8(task, synth_0557cc);
+            g_synth_work->sort_label_frames = 0;
+            gamedata_04caa2(g_synth_work->cells);
+        }
+    }
+}
 void synth_056d0c(Task *p0) { } /* STUB 0x8C056D0C 560 bytes */
 void synth_056f3c(void) { } /* STUB 0x8C056F3C 254 bytes */
 void synth_05703a(void) { } /* STUB 0x8C05703A 550 bytes */
