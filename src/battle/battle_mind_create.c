@@ -4647,7 +4647,99 @@ void battle_status_tick_c(BtlUnit *u)
         }
     }
 }
-void battle_status_update(BtlUnit *p0, s16 p1) { } /* STUB 0x8C027DE2 1040 bytes */
+/* part 2 declarations */
+typedef struct BtlFxSlot {       /* 0x194-byte records at B_8C2EC88C */
+    s32   on;
+    u8    unk_04[0x190];
+} BtlFxSlot;
+extern BtlFxSlot B_8C2EC88C[];
+extern s16 B_8C2EC84C;
+
+void battle_status_update(BtlUnit *u, s16 phase)
+{
+    s16 dmg;
+    u16 r;
+
+    if (phase) {
+        if (u->status & 0x400) {
+            dmg = 30;
+            u->hp -= dmg;
+            battle_damage_popup(dmg, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, 0, u->index);
+            battle_gauge_anim(&u->f_0F8, dmg, u->hp_max, 0, 88);
+        } else if (u->status & 0x200) {
+            dmg = 10;
+            u->hp -= dmg;
+            battle_damage_popup(dmg, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, 0, u->index);
+            battle_gauge_anim(&u->f_0F8, dmg, u->hp_max, 0, 88);
+        }
+    } else {
+        if (u->status & 0x2000) {
+            u->bleed_turns++;
+            if (u->bleed_turns > 3) {
+                u->status &= ~0x2000;
+                u->bleed_turns = 0;
+            } else if (u->bleed_turns > 1) {
+                if ((r = battle_rand_percent(0, u->bleed_turns + 1)) == 0) {
+                    u->status &= ~0x2000;
+                    u->bleed_turns = 0;
+                }
+            }
+        }
+        if (u->status & 0x10000) {
+            u->bleed_turns++;
+            if (u->bleed_turns > 1) {
+                r = battle_rand_percent(0, u->bleed_turns + 1);
+                u->f_000 = 0;
+                if (r > 0) {
+                    B_8C2EC84C = 1;
+                    u->bleed_turns = 0;
+                    if (battle_b_8C2EBA60 != -1) {
+                        B_8C2EC88C[battle_b_8C2EBA60].on = 0;
+                    }
+                    if (battle_b_8C2EBA62 != -1) {
+                        B_8C2EC88C[battle_b_8C2EBA62].on = 0;
+                    }
+                    battle_b_8C2EBA60 = battle_b_8C2EBA62 = -1;
+                }
+            }
+        } else if (u->status & 0x8000) {
+            u->bleed_turns++;
+            if (u->bleed_turns > 3) {
+                u->status &= ~0x8000;
+                u->bleed_turns = 0;
+                if (battle_b_8C2EBA60 != -1) {
+                    B_8C2EC88C[battle_b_8C2EBA60].on = 0;
+                }
+                if (battle_b_8C2EBA62 != -1) {
+                    B_8C2EC88C[battle_b_8C2EBA62].on = 0;
+                }
+                battle_b_8C2EBA60 = battle_b_8C2EBA62 = -1;
+            } else if (u->bleed_turns > 1) {
+                if ((r = battle_rand_percent(0, u->bleed_turns + 1)) == 0) {
+                    u->status &= ~0x8000;
+                    u->bleed_turns = 0;
+                    if (battle_b_8C2EBA60 != -1) {
+                        B_8C2EC88C[battle_b_8C2EBA60].on = 0;
+                    }
+                    if (battle_b_8C2EBA62 != -1) {
+                        B_8C2EC88C[battle_b_8C2EBA62].on = 0;
+                    }
+                    battle_b_8C2EBA60 = battle_b_8C2EBA62 = -1;
+                }
+            }
+        }
+        if (u->status & 0x40000) {
+            u->status &= ~0x20000;
+            u->bleed_turns = 0;
+        } else if (u->status & 0x20000) {
+            u->bleed_turns++;
+            if (u->bleed_turns > 2) {
+                u->status &= ~0x20000;
+                u->bleed_turns = 0;
+            }
+        }
+    }
+}
 void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
 void battle_unit_set_dead(BtlUnit *p0) { } /* STUB 0x8C02ABE6 86 bytes */
 void battle_pick_targets(void) { } /* STUB 0x8C02AC3C 512 bytes */
