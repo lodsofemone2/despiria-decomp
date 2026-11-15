@@ -58,7 +58,43 @@ extern unsigned char B_8C554278[];   /* gdfscurdir */
 extern unsigned char B_8C53AEA4[];   /* gMapleRecvBuf */
 extern unsigned char B_8C546EC4[];   /* gMapleSendBuf */
 extern s32 B_8C555C70;
-extern s32 B_8C555C74;
+extern char *B_8C555C74;
+extern s32 B_8C555C78;
+extern u32 menu_b_8C555CE8;
+extern char D_8C07AAAC[];           /* "ERROR!!" */
+extern char D_8C07AAB4[];           /* "-%s-" */
+extern char D_8C07AABC[];           /* "--%s--" */
+typedef struct ErrMsg {
+    char *line[3];
+} ErrMsg;
+extern ErrMsg D_8C07AAC4[];         /* message lines per id */
+extern char *D_8C08C28C[];          /* error names */
+
+typedef struct ErrRect {
+    int x0, y0, x1, y1;
+} ErrRect;
+
+typedef struct TextDesc {
+    float x, y, z;
+    int a;
+    int b;
+} TextDesc;
+
+typedef struct MemBlock {
+    struct MemBlock *next;
+    struct MemBlock *prev;
+    int id;
+    int size;
+} MemBlock;
+extern MemBlock *mem_d_8C08C29C;
+
+void njPrint(unsigned int loc, const char *fmt, ...);
+unsigned int strlen(const char *s);
+void print_text_desc(char *s, TextDesc *desc);
+void draw_rect_4color(ErrRect *rect, float z, int c0, int c1, int c2, int c3);
+void draw_window_frame_inset(ErrRect *rect, int style, float z, int col);
+void pad_064f0c(void);
+void sound_06fd1c(int id, int *width, int *lines);
 
 extern s32 B_8C2EDF78;
 extern s32 sys_b_8C555CFC;
@@ -182,13 +218,133 @@ void sound_06fc50(void)
     B_8C555C70 = 0;
     B_8C555C74 = 0;
 }
-void error_display(void) { } /* STUB 0x8C06FC68 132 bytes */
-void error_report(s32 p0, s32 p1) { } /* STUB 0x8C06FCEC 24 bytes */
-void sound_06fd04(void) { } /* STUB 0x8C06FD04 24 bytes */
-void sound_06fd1c(void) { } /* STUB 0x8C06FD1C 128 bytes */
-void sound_06fd9c(void) { } /* STUB 0x8C06FD9C 398 bytes */
-void sound_06ff2a(void) { } /* STUB 0x8C06FF2A 38 bytes */
-void sound_06ff50(void) { } /* STUB 0x8C06FF50 16 bytes */
-void sound_06ff60(void) { } /* STUB 0x8C06FF60 128 bytes */
-void sound_06ffe0(void) { } /* STUB 0x8C06FFE0 24 bytes */
+void error_display(void)
+{
+    if (B_8C555C70 != 0) {
+        if ((menu_b_8C555CE8 & 31) >= 15) {
+            njPrint(0x000F000E, D_8C07AAAC);
+        }
+        njPrint(0x000C000F, D_8C07AAB4, D_8C08C28C[B_8C555C70]);
+        njPrint(0x000C0010, D_8C07AABC, B_8C555C74);
+    }
+}
+void error_report(s32 code, char *msg)
+{
+    B_8C555C70 = code;
+    B_8C555C74 = msg;
+}
+void sound_06fd04(void)
+{
+    B_8C555C78 = 0;
+}
+void sound_06fd1c(int id, int *width, int *lines)
+{
+    int i;
+    char *s;
+    int len;
+    int n;
+    int max;
+
+    max = n = 0;
+    for (i = 0; i < 3; i++) {
+        if ((s = D_8C07AAC4[id].line[i]) != 0) {
+            len = strlen(s);
+            if (max < len) {
+                max = len;
+            }
+            n++;
+        }
+    }
+    max /= 2;
+    *width = max;
+    *lines = n;
+}
+void sound_06fd9c(void)
+{
+    int i;
+    char *s;
+    int unused;
+    TextDesc desc;
+    int col;
+    ErrRect rect;
+    int x;
+    int y;
+    int w;
+    int h;
+    int z;
+    int style;
+
+    if (B_8C555C78 != 0) {
+        col = 0xD0101010;
+        sound_06fd1c(B_8C555C78, &w, &h);
+        w *= 24;
+        h *= 24;
+        x = 320 - w / 2;
+        y = 240 - h / 2;
+        z = -7;
+        style = 1;
+        desc.x = x;
+        desc.y = y;
+        desc.z = z;
+        desc.a = 1;
+        desc.b = -1;
+        for (i = 0; i < 3; i++) {
+            desc.y = i * 24 + y;
+            if ((s = D_8C07AAC4[B_8C555C78].line[i]) != 0) {
+                print_text_desc(s, &desc);
+            }
+        }
+        rect.x0 = x - 12;
+        rect.y0 = y - 12;
+        rect.x1 = x + w + 12;
+        rect.y1 = y + h + 12;
+        draw_rect_4color(&rect, z - 2, col, col, col, col);
+        draw_window_frame_inset(&rect, style, z - 1, -1);
+        if (g_pad->pressed & 0x060E) {
+            B_8C555C78 = 0;
+        }
+        pad_064f0c();
+    }
+}
+void sound_06ff2a(s32 id)
+{
+    B_8C555C78 = id;
+}
+s32 sound_06ff50(void)
+{
+    return B_8C555C78;
+}
+/* sound_06ff60..sound_06ffe0 (+ the unlisted sound_06ffd0) MATCH compiled as their own file; match.py
+ * shows NEAR 8 only because sound_06ffd0 is not in symbols.txt (its 16 bytes count to sound_06ff60). */
+int sound_06ff60(void *heap, int size)
+{
+    if (heap == 0) {
+        return 0;
+    }
+    if (size < 0) {
+        return 0;
+    }
+    mem_d_8C08C29C->prev = mem_d_8C08C29C->next = (MemBlock *)(((int)heap + 15) & ~15);
+    mem_d_8C08C29C->id = -999;
+    mem_d_8C08C29C->prev->next = mem_d_8C08C29C;
+    mem_d_8C08C29C->prev->prev = mem_d_8C08C29C;
+    mem_d_8C08C29C->prev->id = 0;
+    mem_d_8C08C29C->prev->size = size;
+    return 1;
+}
+/* 0x8C06FFD0, 16 bytes: not in symbols.txt (hidden inside sound_06ff60's extent) */
+void sound_06ffd0(void)
+{
+    mem_d_8C08C29C->prev = mem_d_8C08C29C->next = mem_d_8C08C29C;
+}
+void sound_06ffe0(void)
+{
+    int a;
+    int b;
+    int c;
+    int d;
+
+    d = c = 0;
+    a = 0;
+}
 /* link: sound_06f920 */

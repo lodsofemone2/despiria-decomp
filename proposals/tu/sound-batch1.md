@@ -20,3 +20,24 @@
 * sound_06fb26 -> heap init: syMallocInit(HEAP_AREA, HEAP_SIZE) from _BSG32_BGN.
 * lib_8c0d0594 -> syBtExit (called after sbExitSystem on GD errors, as in the sample); lib_8c0ce2bc -> syMallocInit; lib_8c0ce316 -> syMallocFinish.
 * B_8C552EE4 gdfswork, B_8C554278 gdfscurdir, B_8C53AEA4 gMapleRecvBuf, B_8C546EC4 gMapleSendBuf (pdInitPeripheral args).
+* **sound_06fc50..sound_06ff50 is one file, sound_06ff60..sound_06ffe0 another.** Compiled alone, sound_06fc50..sound_06ff50
+  (8 functions) all MATCH; sound_06ff50's pool (B_8C555C78) only lands right after it at file end. sound_06ff60.. alone:
+  sound_06ffe0 MATCH and sound_06ff60 identical except for the hidden function below.
+  Full proposed split of TU sound_06f8e8: {06f8e8,06f8fc,06f920} | {main} | {06fa9c..06fc00 sbinit} | {06fc50..06ff50 error box} | {06ff60,06ffd0,06ffe0 mem list}.
+  Experiment: `tools/match.py sound_06f8e8 --src <slice>` where the slice keeps the header + those functions.
+
+## Symbols
+
+* New function **sound_06ffd0** at 0x8C06FFD0, 16 bytes (inside sound_06ff60's current extent, after its pool):
+  `mem_d_8C08C29C->prev = mem_d_8C08C29C->next = mem_d_8C08C29C;` (asm D208 6322 6122 6022 2102 1301 000B 0009,
+  pool word at 0x8C06FFF4). sound_06ff60 should end at 0x8C06FFD0.
+* sound_06ff60 -> list-heap init `int (void *heap, int size)`: returns 0 for NULL/negative, aligns heap to 16,
+  sentinel id -999 (0xFC19); mem_d_8C08C29C is `MemBlock *` {next, prev, id, size}.
+* error_report(s32 code, char *msg): B_8C555C70 = code (index into D_8C08C28C name table), B_8C555C74 = msg (printed with "--%s--").
+* sound_06fd9c -> message box draw (D_8C07AAC4 = `struct { char *line[3]; }[]` indexed by B_8C555C78; closes on pad pressed & 0x060E);
+  sound_06ff2a/sound_06ff50/sound_06fd04 = set/get/clear of B_8C555C78; sound_06fd1c(id, int *width, int *lines).
+
+## Prototypes
+
+* draw_window_frame_inset(Rect *rect, int style, float z, int col) -- float is the 3rd argument (sound_06fd9c evaluates it between r6 and r5); functions.h has (u32, s32*, s32, s32).
+* draw_rect_4color(Rect *rect, float z, int c0, int c1, int c2, int c3) (as in gfx obj_color_init.c); functions.h guess differs.
