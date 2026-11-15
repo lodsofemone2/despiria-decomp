@@ -130,8 +130,8 @@ extern int B_8C386538;
 extern int B_8C38653C;
 VmuDrive *sys_066500(int drive);
 extern int D_8C08BAF0;
-extern int D_8C08BAF4;
-extern int D_8C08BAF8;
+extern Uint32 D_8C08BAF4;
+extern Uint32 D_8C08BAF8;
 extern int D_8C08BAFC;
 /* the VMU check task's work (8 bytes) */
 typedef struct VmuCheck {
@@ -216,7 +216,14 @@ typedef struct ScVm {
 
 void script_decode_operand(ScVm *vm, ScOperand *opnd);
 void script_operand_value(ScVm *vm, unsigned char *p, unsigned short type, ScOperand *opnd);
-extern ScVm *g_script_ctx[5];
+/* the script system's globals at 8C38650C are one struct: script_system_create's clearing loop
+ * loads the constant before the array address only for members (as two arrays: NEAR 4); script_task_update and
+ * func_8c06745c match with it too */
+typedef struct ScriptSys {
+    ScVm *vm[5];            /* 0x00 */
+    int f_14[5];            /* 0x14: B_8C386520 */
+} ScriptSys;
+extern ScriptSys g_script_ctx;
 extern Task *g_field_task;
 
 typedef struct FieldWork {
@@ -235,7 +242,6 @@ typedef struct ScObj {
 ScVm *script_0674ba(void);
 int gd_var_get(int id);
 int script_06cd1e(int id);
-extern int B_8C386520[5];
 extern int B_8C386534;
 extern PadState B_8C2EF5AC[];
 extern int D_8C08BB84;
@@ -252,8 +258,13 @@ void script_op_command(ScVm *vm);
 void script_decode_args(ScVm *vm);
 void battle_ai_pre_cmd(ScVm *vm, int op);
 void battle_ai_post_cmd(ScVm *vm, int op);
-extern void (*D_8C08C0C4[])(ScVm *vm);
-extern void (*D_8C08BBA4[])(ScVm *vm);
+/* command handler tables: entries are one-member structs (as plain function-pointer arrays SHC
+ * reuses the index register for the loaded pointer; script_op_command NEAR 8) */
+typedef struct ScCmd {
+    void (*fn)(ScVm *vm);
+} ScCmd;
+extern ScCmd D_8C08C0C4[];
+extern ScCmd D_8C08BBA4[];
 void script_067f9a(ScVm *vm);
 void script_067ffc(ScVm *vm);
 void script_067498(void);
@@ -468,10 +479,9 @@ void sys_066974(void)
         D_8C08BAF0 = 0;
     }
 }
-/* NEAR 2: the (Uint32) casts give the ROM's global-before-local order in NJM_LOCATION (NEAR 7
- * without them); left: the y half loads D_8C08BAF8 into r2 in the ROM, r3 here. Declaring the
- * cursor globals unsigned matches this block exactly but breaks the `< 0` clamps; s32/long,
- * unsigned ox/oy, (unsigned)(ox + G) and operand swaps do not (fix/small-files). */
+/* The debug cursor D_8C08BAF4/F8 is unsigned (the NJM_LOCATION halves add it as Uint32: the y half's
+ * register choice only matches with unsigned globals, not with (Uint32) casts on int globals);
+ * the clamps cast it back to int (signed cmp/pz, cmp/ge in the ROM). */
 void func_8c0669c8(void)
 {
     int j;
@@ -501,16 +511,16 @@ void func_8c0669c8(void)
     } else if (g_pad_work.cur->repeat & PAD_DOWN) {
         D_8C08BAF8++;
     }
-    if (D_8C08BAF4 < 0) {
+    if ((int)D_8C08BAF4 < 0) {
         D_8C08BAF4 = 0;
     }
-    if (D_8C08BAF4 >= 48) {
+    if ((int)D_8C08BAF4 >= 48) {
         D_8C08BAF4 = 47;
     }
-    if (D_8C08BAF8 < 0) {
+    if ((int)D_8C08BAF8 < 0) {
         D_8C08BAF8 = 0;
     }
-    if (D_8C08BAF8 >= 32) {
+    if ((int)D_8C08BAF8 >= 32) {
         D_8C08BAF8 = 31;
     }
     if (g_pad_work.cur->pressed & PAD_Y) {
@@ -519,7 +529,7 @@ void func_8c0669c8(void)
     ox = 64 / D_8C08BAFC;
     oy = 64 / D_8C08BAFC;
     njPrintSize(D_8C08BAFC);
-    njPrint(NJM_LOCATION(ox + (Uint32)D_8C08BAF4, oy + (Uint32)D_8C08BAF8), "_");
+    njPrint(NJM_LOCATION(ox + D_8C08BAF4, oy + D_8C08BAF8), "_");
     for (i = 0; i < 32; i++) {
         for (j = 0; j < 48; j++) {
             if (D_8C08C9F0[i * 48 + j]) {
@@ -635,8 +645,10 @@ int save_vmu_info(int drive)
             buLoadFileEx(drive, D_8C08B8A4, buf, 1, 1);
             while (buStat(drive) == -1) {
             }
-            if (buGetLastError(drive) == 0 && saveload_05ebb0(buf + 128) == 1) {
-                return 1;
+            if (buGetLastError(drive) == 0) {
+                if (saveload_05ebb0(buf + 128) == 1) {
+                    return 1;
+                }
             }
         } else if (count == 4) {
             for (i = 0; i < 4; i++) {
@@ -681,8 +693,6 @@ void sys_067168(int a, int b)
     B_8C386538 = a;
     B_8C38653C = b;
 }
-/* NEAR 4: in the clearing loop the original loads the constant 0 before the array address
- * (`mov #0,r3; mov.l pool,r0`); ours loads the address first. Tried NULL casts, Uint32 i. */
 void script_system_create(void)
 {
     ScVm *vm;
@@ -694,12 +704,12 @@ void script_system_create(void)
         return;
     }
     for (i = 0; i < 5; i++) {
-        g_script_ctx[i] = 0;
-        B_8C386520[i] = 0;
+        g_script_ctx.vm[i] = 0;
+        g_script_ctx.f_14[i] = 0;
     }
     B_8C386534 = 0;
     for (i = 0; i < 1; i++) {
-        g_script_ctx[i] = vm = sys_malloc(sizeof(ScVm));
+        g_script_ctx.vm[i] = vm = sys_malloc(sizeof(ScVm));
         script_ctx_init(vm, i);
         vm->f_000 = B_8C386538;
         vm->f_002 = B_8C38653C;
@@ -747,9 +757,7 @@ void func_8c067348(void)
     njColorBlendingMode(0, D_8C08BB24[D_8C08BB84]);
     njColorBlendingMode(1, D_8C08BB24[D_8C08BB88]);
 }
-/* NEAR 15: after `if ((vm = g_script_ctx[i]) != 0)` the original reloads vm from the stack for
- * the flags test and takes the next free register at each else-if (r1, r2, r3); ours reuses
- * r3. Same family as func_8c0669c8 / sys_066c78 (value reuse across a conditional branch). */
+/* g_script_ctx as a struct (ScriptSys) gives the original reloads here too (was NEAR 15). */
 void script_task_update(Task *task)
 {
     unsigned int i;
@@ -764,9 +772,9 @@ void script_task_update(Task *task)
         return;
     }
     for (i = 0; i < 5; i++) {
-        if ((vm = g_script_ctx[i]) != 0) {
+        if ((vm = g_script_ctx.vm[i]) != 0) {
             if (vm->flags & 0x20) {
-                script_load_event(g_script_ctx[i]);
+                script_load_event(g_script_ctx.vm[i]);
             } else if (vm->flags & 0x40) {
                 if (file_load_done(vm->load_req) == 1) {
                     script_on_loaded(vm);
@@ -789,8 +797,8 @@ void func_8c06745c(void)
     unsigned int i;
 
     for (i = 0; i < 5; i++) {
-        if (g_script_ctx[i]) {
-            sys_free(g_script_ctx[i]);
+        if (g_script_ctx.vm[i]) {
+            sys_free(g_script_ctx.vm[i]);
         }
     }
 }
@@ -804,7 +812,7 @@ void script_0674b0(void)
 }
 ScVm *script_0674ba(void)
 {
-    return g_script_ctx[0];
+    return g_script_ctx.vm[0];
 }
 int *script_0674d0(void)
 {
@@ -920,10 +928,10 @@ void script_free(ScVm *vm)
         sys_free(vm->data);
     }
 }
-/* NEAR 6: (1) the switch's compare-chain default jumps to a `bra` at the switch end (0x8C0679FC)
- * in the original; ours threads it straight to the loop end (tried `default: break;`, cases
- * with `continue`); (2) the g_field_task reload in case 62 takes r1 where ours takes r3 (the
- * conditional-branch register family, see func_8c0669c8). */
+/* NEAR 5: case 62 falls into `default: break;` (the ROM's dispatch default targets that bra; was
+ * NEAR 6). Left: the g_field_task reload in case 62 takes r1 (rotation continues from the test)
+ * where ours restarts at r3. Tried: nested if, `!= 0`, `||`/empty-then, early breaks, FieldWork
+ * member store, Sint32 / [0] store, a Task * local, B_8C2EDF68.field_task (gvars.h member). */
 void script_run(ScVm *vm)
 {
     unsigned char op;
@@ -972,6 +980,7 @@ void script_run(ScVm *vm)
                 if (vm->id != 999 && g_field_task) {
                     *(int *)g_field_task->work = 1;
                 }
+            default:
                 break;
             }
         }
@@ -1076,10 +1085,7 @@ void script_op_compare(ScVm *vm)
         vm->pc += 2;
     }
 }
-/* NEAR 8: in the handler-table test/call the original never reuses the index register for the
- * loaded pointer (`mov.l @(r0,r3),r2; tst r2,r2`); ours does (`r3`). Tried `!= 0`,
- * `(*tbl[i])(vm)`, int/unsigned op. The empty then-branch `if (flags & 1) { } else` gives the
- * original `bt; bra` + pool dump. */
+/* The empty then-branch `if (flags & 1) { } else` gives the original `bt; bra` + pool dump. */
 void script_op_command(ScVm *vm)
 {
     int unused1;
@@ -1099,13 +1105,13 @@ void script_op_command(ScVm *vm)
     }
     if (vm->id == 999) {
         battle_ai_pre_cmd(vm, op);
-        if (D_8C08C0C4[op - 64]) {
-            D_8C08C0C4[op - 64](vm);
+        if (D_8C08C0C4[op - 64].fn) {
+            D_8C08C0C4[op - 64].fn(vm);
         }
         battle_ai_post_cmd(vm, op);
     } else {
-        if (D_8C08BBA4[op - 64]) {
-            D_8C08BBA4[op - 64](vm);
+        if (D_8C08BBA4[op - 64].fn) {
+            D_8C08BBA4[op - 64].fn(vm);
         }
     }
     if (vm->flags & 1) {
@@ -1201,8 +1207,8 @@ void script_068040(void)
     int i;
 
     i = 0;
-    script_067f9a(g_script_ctx[i]);
-    script_067ffc(g_script_ctx[i]);
+    script_067f9a(g_script_ctx.vm[i]);
+    script_067ffc(g_script_ctx.vm[i]);
     script_067498();
 }
 void script_06806c(TexSize *out, Uint32 gidx)

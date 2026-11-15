@@ -819,17 +819,22 @@ int movie_072e0e(unsigned int mask, int bit, int step)
     }
     return bit;
 }
-/* NEAR 6: the original re-reads the low byte of col from the stack (mov.b @(4,r15)) after each
- * shift; ours reuses the shifted register. Tried `col = col >> 8`, casts, char *out. */
-void movie_072e7e(unsigned int col, unsigned char *out)
+/* out is a byte-colour struct (script_get_string's Rgba8): with named fields SHC re-reads the
+ * low byte of col from the stack after each shift, as the original does; `unsigned char *out`
+ * with out[3]..out[0] reuses the shifted register (was NEAR 6). */
+typedef struct Rgba8 {
+    unsigned char r, g, b, a;
+} Rgba8;
+
+void movie_072e7e(unsigned int col, Rgba8 *out)
 {
-    out[3] = col;
+    out->a = col;
     col >>= 8;
-    out[2] = col;
+    out->b = col;
     col >>= 8;
-    out[1] = col;
+    out->g = col;
     col >>= 8;
-    out[0] = col;
+    out->r = col;
 }
 /* movie_072eb4 + movie_072f44: movie_072f44 (0x8C072F44, 92 bytes incl. pool) is a hidden
  * function (found by tools/split.py). */

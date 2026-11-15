@@ -54,10 +54,11 @@ int util_073e9e(void)
     return B_8C6F4864;
 }
 
-/* NEAR 120: control flow, pools and the copy loops are the original's; the register
- * allocation differs (orig: mask 0xFFF in r14 loaded before the call, s r13, i r12, dst r11,
- * n r10, src r9, 0 in r8, the constant 0x100 spilled to @(12,r15)); declaration order does not
- * move it */
+/* NEAR 94 (was 120): `mask` (N - 1, set before the util_073a2a call so it lives in r14 as in the
+ * ROM) and `bit` (256, set after the header loads: the ROM's stack slot @(12,r15)) are locals; the
+ * pools of util_073e6c/util_073e9e then match. Left: s is a scratch register here (ROM r13) and
+ * left a callee-saved one (ROM r5); s assigned before the call gets r14 instead; declaration
+ * order, `register` (worse), s->limit via the global do not give the ROM's priority order. */
 int pos_parse(void)
 {
     int k, c, j, r, left;
@@ -68,7 +69,10 @@ int pos_parse(void)
     int i;
     Lzss *s;
     unsigned short flags;
+    int mask;
+    int bit;
 
+    mask = N - 1;
     util_073a2a();
     s = &B_8C6F4858;
     n = 0;
@@ -78,8 +82,9 @@ int pos_parse(void)
     left = s->left;
     src = (char *)s->src;
     dst = s->dst;
+    bit = 256;
     for (;;) {
-        if (((flags >>= 1) & 256) == 0) {
+        if (((flags >>= 1) & bit) == 0) {
             flags = *src++ | 0xFF00;
         }
         if (flags & 1) {
@@ -90,7 +95,7 @@ int pos_parse(void)
             }
             n++;
             ring[r++] = c;
-            r &= N - 1;
+            r &= mask;
             if (n > s->limit) {
                 break;
             }
@@ -99,15 +104,15 @@ int pos_parse(void)
             j = (u8)*src++;
             i |= (j & 0xF0) << 4;
             j = (j & 0x0F) + THRESHOLD;
-            if (i + j >= N - 1 || j + r >= N - 1) {
+            if (i + j >= mask || j + r >= mask) {
                 for (k = 0; k <= j; k++) {
-                    c = ring[i++ & (N - 1)];
+                    c = ring[i++ & (mask)];
                     *dst++ = c;
                     if (--left < 0) {
                         goto end;
                     }
                     ring[r++] = c;
-                    r &= N - 1;
+                    r &= mask;
                     n++;
                 }
             } else {
