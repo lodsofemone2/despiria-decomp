@@ -3419,11 +3419,80 @@ dead:
             }
         }
         break;
-    case 11: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
+    case 11:
+        u->hud_t -= 0.02f;
+        battle_icons_fade_out(u);
+        if (u->hud_t < 0.0f) {
+            u->hud_t = 0.0f;
+        }
+        if (u->status & 1) {
+            u->state = 0;
+            u->phase = 0;
+        } else {
+            if (((BtlModel *)t->obj)->alpha >= 1.0f) {
+                sound_06ed00(0x88, battle_d_8C08A5F6[u->index]);
+            }
+            ((BtlModel *)t->obj)->alpha -= 0.02f;
+            t->rot.y += 45.0f;
+            if (t->rot.y >= 360.0f) {
+                t->rot.y = 0.0f;
+            }
+            t->scale.x -= 0.02f;
+            t->scale.y -= 0.02f;
+            t->scale.z -= 0.02f;
+            if (t->scale.x <= 0.0f) {
+                t->scale.x = 0.0f;
+            }
+            if (t->scale.y <= 0.0f) {
+                t->scale.y = 0.0f;
+            }
+            if (t->scale.z <= 0.0f) {
+                t->scale.z = 0.0f;
+            }
+            if (((BtlModel *)t->obj)->alpha <= 0.0f) {
+                ((BtlModel *)t->obj)->alpha = 0.0f;
+                u->state = 0;
+                u->phase = 0;
+            }
+        }
         break;
-    case 13: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
+    case 13:
+        battle_check_morale(u);
+        if (battle_status_message(u) == 1) {
+            break;
+        }
+        battle_033604(D_8C078A6C);
+        if (u->action_timer == 0.0f) {
+            u->action_step = 0.03f;
+            u->guarding = 1;
+            u->phase = 2;
+            l4 = u->mp_max / 8;
+            u->mp += l4;
+            if (u->mp > u->mp_max) {
+                u->mp = u->mp_max;
+            }
+        }
+        if (u->action_timer >= 1.0f) {
+            model_set_motion(obj, 1);
+            u->action_timer = 0.0f;
+            u->action_step = 0.0f;
+            u->state = 27;
+            u->phase = 3;
+        }
+        u->action_timer += u->action_step;
         break;
-    case 21: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
+    case 21:
+        battle_icons_show(u);
+        ((BtlModel *)t->obj)->visible = 1;
+        t->scale.x = 1.0f;
+        t->scale.y = 1.0f;
+        t->scale.z = 1.0f;
+        ((BtlModel *)t->obj)->alpha += 0.02f;
+        if (((BtlModel *)t->obj)->alpha >= 1.0f) {
+            ((BtlModel *)t->obj)->alpha = 1.0f;
+            u->phase = 3;
+            u->state = 27;
+        }
         break;
     case 23: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
         break;
