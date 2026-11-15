@@ -348,6 +348,26 @@ char *strcat(char *, const char *);
 void srand(unsigned int seed);
 int timer_count(void);
 int battle_032480(short kind);
+int battle_033ed0(s16 who, s16 side, s16 v);
+float battle_03408e(s16 pct);
+s16 battle_0348f0(s16 v);
+int battle_03c370();                           /* (s16 element), other worker's range */
+void battle_03c2ec();                          /* (int, BattleUnit *) */
+void battle_03c35c();                          /* (int, BattleUnit *) */
+/* item record (80 bytes), g_itemdata[] */
+typedef struct BtlItemDef {
+    u8    unk_00[0x44];
+    s16   power;                 /* 0x44 */
+    u8    unk_46[10];
+} BtlItemDef;
+extern BtlItemDef *g_itemdata;
+/* 44-byte attack records behind battle_b_8C6F4888: [0] bare hands, [75 + item id] weapons */
+typedef struct BtlAttack {
+    u8    unk_00[0x12];
+    s16   power;                 /* 0x12 */
+    u8    unk_14[0x18];
+} BtlAttack;
+extern BtlAttack *battle_b_8C6F4888;
 
 void battle_load_party(void);
 void battle_load_enemies(void);
@@ -3799,7 +3819,57 @@ float battle_03408e(s16 pct)
     }
     return f;
 }
-void battle_0340e0(void) { } /* STUB 0x8C0340E0 524 bytes */
+s16 battle_0340e0(BattleUnit *a, BattleUnit *t)
+{
+    s16 dmg;
+    float crit;
+    float base;
+    float x;
+    float tdef;
+    s16 unused;
+    s16 d;
+    s16 equip[4];
+    int el;
+
+    dmg = 0;
+    base = 0.0f;
+    crit = battle_03408e(a->crit_rate);
+    el = battle_03c370(t->element);
+    if (crit > 1.0f) {
+        t->hit_se = 0xB1;
+        if (t->index != 0 && t->index != 3) {
+            battle_03c2ec(7, t);
+        } else if (t->index == 3) {
+            battle_03c35c(7, t);
+        }
+    } else {
+        t->hit_se = 37;
+        if (t->index != 0 && t->index != 3) {
+            battle_03c2ec(el, t);
+        } else if (t->index == 3) {
+            battle_03c35c(el, t);
+        }
+    }
+    gamedata_04d10a(equip);
+    if (equip[0] < 0) {
+        base = battle_b_8C6F4888->power;
+    } else {
+        base = g_itemdata[equip[0]].power + battle_b_8C6F4888[equip[0] + 75].power;
+    }
+    x = base * (a->atk / 255.0f) * crit;
+    d = battle_033ed0(a->index, t->index, x);
+    x -= d;
+    tdef = t->def;
+    dmg = ((1.0f - tdef / 255.0f) * 0.75f + 0.25f) * x;
+    dmg = battle_0348f0(dmg);
+    if (dmg < 1) {
+        dmg = 1;
+    }
+    if (dmg > 255) {
+        dmg = 255;
+    }
+    return dmg;
+}
 void battle_0342ec(void) { } /* STUB 0x8C0342EC 420 bytes */
 void battle_034490(void) { } /* STUB 0x8C034490 518 bytes */
 void battle_034696(void) { } /* STUB 0x8C034696 114 bytes */
