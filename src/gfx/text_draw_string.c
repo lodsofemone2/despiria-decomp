@@ -2878,9 +2878,85 @@ void draw_gauge(Gauge *g)
         }
     }
 }
-void func_8c018054(void) { } /* STUB 0x8C018054 528 bytes */
-void sprite_set_frame(s32 p0, s32 p1) { } /* STUB 0x8C018264 34 bytes */
-void load_pos_file(s32 p0, s32 p1) { } /* STUB 0x8C018286 74 bytes */
+/* the four corners of sprite frame n as textured vertices (the last y adds w: original bug) */
+void func_8c018054(NJS_SPRITE *sp, int n, float pri, NJS_TEXTUREH_VTX *vtx)
+{
+    float x0;
+    float y0;
+    float w;
+    float h;
+    float u0;
+    float v0;
+    float u1;
+    float v1;
+    Uint32 bcol;
+    Uint32 ocol;
+    NJS_TEXANIM *ta;
+
+    ta = &sp->tanim[n];
+    w = ta->sx * sp->sx;
+    h = ta->sy * sp->sy;
+    u0 = ta->u1 * (1.0f / 256.0f);
+    v0 = ta->v1 * (1.0f / 256.0f);
+    u1 = ta->u2 * (1.0f / 256.0f);
+    v1 = ta->v2 * (1.0f / 256.0f);
+    pri = 1.0f / -pri;
+    x0 = sp->p.x - ta->cx * sp->sx;
+    y0 = sp->p.y - ta->cy * sp->sy;
+    bcol = -1;
+    ocol = 0;
+    vtx->x = x0;
+    vtx->y = y0;
+    vtx->z = pri;
+    vtx->u = u0;
+    vtx->v = v0;
+    vtx->bcol = bcol;
+    vtx->ocol = ocol;
+    vtx++;
+    vtx->x = x0;
+    vtx->y = y0 + h;
+    vtx->z = pri;
+    vtx->u = u0;
+    vtx->v = v1;
+    vtx->bcol = bcol;
+    vtx->ocol = ocol;
+    vtx++;
+    vtx->x = x0 + w;
+    vtx->y = y0;
+    vtx->z = pri;
+    vtx->u = u1;
+    vtx->v = v0;
+    vtx->bcol = bcol;
+    vtx->ocol = ocol;
+    vtx++;
+    vtx->x = x0 + w;
+    vtx->y = y0 + w;
+    vtx->z = pri;
+    vtx->u = u1;
+    vtx->v = v1;
+    vtx->bcol = bcol;
+    vtx->ocol = ocol;
+    vtx++;
+}
+
+void sprite_set_frame(Task *t, int frame)
+{
+    SprDrawObj *o;
+
+    o = t->obj;
+    o->frame = frame;
+}
+
+void util_073e6c(char *name, int a, void *buf, int size);
+void pos_parse(void);
+void tex_upload_from_file(void *buf, int a, int n, int b);
+
+void load_pos_file(char *name, int n)
+{
+    util_073e6c(name, 0, _nj_texture_buffer_st, 0x7FFFFFFF);
+    pos_parse();
+    tex_upload_from_file(_nj_texture_buffer_st, 1, n, 0);
+}
 s32 obj_model_init(s32 p0, s32 p1) { return 0; } /* STUB 0x8C0182D0 128 bytes */
 s32 model_draw(s32 p0, s32 p1) { return 0; } /* STUB 0x8C018350 556 bytes */
 void model_slot_free(s32 p0) { } /* STUB 0x8C01857C 280 bytes */
