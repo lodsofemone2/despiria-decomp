@@ -8,6 +8,10 @@
 #include "pad.h"
 #include <ninja.h>
 
+typedef struct SlPos {
+    short x, y;
+} SlPos;
+
 typedef struct SlRect {
     int x0, y0, x1, y1;
 } SlRect;
@@ -82,7 +86,7 @@ extern char D_8C079CFC[];         /* "SAVE" */
 extern char D_8C079D04[];         /* "LOAD" */
 extern int B_8C2EF538;
 extern PadState *g_pad;
-extern struct { short x, y; } D_8C08B8E8;   /* header position */
+extern SlPos D_8C08B8E8[];        /* header position */
 extern float D_8C08B8F4;
 extern NJS_POINT3 D_8C079CE8;
 
@@ -558,16 +562,16 @@ void saveload_05f97c(Task *task)
     int y;
     int w;
     int h;
-    int unused1;
     int z;
     int sx;
     int sy;
+    int unused1;
     int unused2;
-    int unused3;
     int i;
-    int unused4;
+    int unused3;
     int flag;
     int drive;
+    int unused4[6];
 
     if (B_8C2EF534->mode == 1) {
         flag = 0;
@@ -575,8 +579,8 @@ void saveload_05f97c(Task *task)
         flag = 1;
     }
     menu_05890c(&B_8C2EF534->base, 3, 0, 1);
-    x = D_8C08B8E8.x;
-    y = D_8C08B8E8.y;
+    x = D_8C08B8E8[0].x;
+    y = D_8C08B8E8[0].y;
     z = -20;
     saveload_05ecde(7);
     saveload_draw_header(x, y);
@@ -623,8 +627,8 @@ void saveload_05fb8c(Task *task)
     int x;
     int y;
 
-    x = D_8C08B8E8.x;
-    y = D_8C08B8E8.y;
+    x = D_8C08B8E8[0].x;
+    y = D_8C08B8E8[0].y;
     saveload_draw_header(x, y);
     switch (save_load_file()) {
     case 0:
