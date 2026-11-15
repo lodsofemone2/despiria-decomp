@@ -86,12 +86,12 @@ typedef struct BgmChan {
     int fade_len;       /* 0x4C */
     int fade_to;        /* 0x50 */
     int fade_cnt;       /* 0x54 */
-    void *buf;          /* 0x58: track data buffer */
+    void *buf[1];       /* 0x58: track data buffer */
     int f5C;            /* 0x5C */
 } BgmChan;
 
 extern BgmChan sound_b_8C452C60[3];
-extern char B_8C52ED80[];   /* ADXT work, 3 x 0x4060 */
+extern char B_8C52ED80[3][0x4060];  /* ADXT work */
 
 void *ADXT_Create(int maxch, void *work, int worksize);
 void sound_06f08c(int ch);
@@ -101,6 +101,38 @@ void bgm_load(int no, int ch);
 void ADXT_Stop(void *adxt);
 void ADXT_StartMem(void *adxt, void *buf);
 void ADXT_Pause(void *adxt, int sw);
+void ADXT_Destroy(void *adxt);
+void ADXT_Init(void);
+void lib_8c0c55ee(void *adxt, int vol);
+int file_load_afs(int dir, int no, void *buf, int a, int b);
+int file_load_done(int req);
+int file_065c5c(int req);
+int file_open(int dir, char *name, int a, int b, int c);
+void *file_load_get_ptr(int fh);
+void *file_065ad8(char *name, int *size);
+void sys_free(void *p);
+void lib_8c0ce316(void);
+void sound_06fb26(void);
+int sdLibInit(void *a, int b, int c);
+int sdMemBlkCreate(void **mb);
+int sdMemBlkSetPrm(void *mb, void *p, int size, int a, int b);
+int sdMemBlkDestroy(void *mb);
+int sdMemBlkSetTransferMode(int mode);
+int sdDrvInit(void *mb);
+int lib_8c0ca51c(void *mb);
+int sdBankDownload(void *mb, int a, int b);
+int sdSysSetSlotMax(int a, int b, int c);
+void sound_load_banks(void);
+void bgm_set_volume(int ch, int vol);
+
+typedef struct BankFile {
+    char *name;
+    int a;
+    int b;
+} BankFile;
+extern BankFile D_8C08C268[];
+extern char D_8C07AA7C[];
+extern char D_8C07AA88[];
 int sound_06eedc(int v);
 
 int sound_06e638(int id)
@@ -475,7 +507,7 @@ void sound_06eff4(void)
 
     for (i = 0; i < 3; i++) {
         sound_06f08c(i);
-        sound_b_8C452C60[i].adxt = ADXT_Create(1, B_8C52ED80 + i * 0x4060, 0x4060);
+        sound_b_8C452C60[i].adxt = ADXT_Create(1, B_8C52ED80[i], 0x4060);
     }
 }
 void sound_06f058(int ch)
@@ -488,6 +520,8 @@ void sound_06f058(int ch)
     b->f0C = 0;
     b->f10 = 0;
 }
+/* NEAR 2: only the pool word for the initializer data (D_8C07AA70): match.py cannot place const
+ * data holding relocations, so it stays 0 in our object. The code is identical. */
 void sound_06f08c(int ch)
 {
     BgmChan *b;
@@ -510,7 +544,7 @@ void sound_06f08c(int ch)
     b->f28 = 0x800;
     b->f2C = 0;
     b->f38 = 1;
-    b->buf = bufs[ch];
+    b->buf[0] = bufs[ch];
     sound_06f058(ch);
 }
 void bgm_play(int no, int ch)
@@ -533,7 +567,7 @@ void bgm_play(int no, int ch)
     b->vol = sound_06f558(255);
     b->fade_cnt = b->fade_len = 0;
     if (b->no == no) {
-        ADXT_StartMem(b->adxt, b->buf);
+        ADXT_StartMem(b->adxt, b->buf[0]);
         sound_06f694(b->adxt, b->vol);
         b->state = 2;
     } else {
@@ -555,7 +589,7 @@ void sound_06f22c(int ch)
     BgmChan *b;
 
     b = &sound_b_8C452C60[ch];
-    ADXT_StartMem(b->adxt, b->buf);
+    ADXT_StartMem(b->adxt, b->buf[0]);
     sound_06f694(b->adxt, b->vol);
     b->state = 2;
 }
@@ -569,16 +603,198 @@ void sound_06f278(int ch, int sw)
     b = &sound_b_8C452C60[ch];
     ADXT_Pause(b->adxt, sw);
 }
-void bgm_stop(int ch) { } /* STUB 0x8C06F2C4 126 bytes */
-void sound_06f342(void) { } /* STUB 0x8C06F342 38 bytes */
-void func_8c06f368(void) { } /* STUB 0x8C06F368 78 bytes */
-void bgm_load(int no, int ch) { } /* STUB 0x8C06F3B6 142 bytes */
-void sound_06f444(void) { } /* STUB 0x8C06F444 276 bytes */
-int sound_06f558(int v) { return 0; } /* STUB 0x8C06F558 52 bytes */
-void bgm_volume_fade(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C06F58C 128 bytes */
-void bgm_set_volume(int ch, int vol) { } /* STUB 0x8C06F60C 64 bytes */
-void sound_06f64c(void) { } /* STUB 0x8C06F64C 72 bytes */
-void sound_06f694(void *adxt, int vol) { } /* STUB 0x8C06F694 48 bytes */
-void sound_init(void) { } /* STUB 0x8C06F6C4 364 bytes */
-void sound_load_banks(void) { } /* STUB 0x8C06F830 184 bytes */
+void bgm_stop(int ch)
+{
+    BgmChan *b;
+
+    if (ch < 0 || ch > 3) {
+        return;
+    }
+    b = &sound_b_8C452C60[ch];
+    if (b->state == 2) {
+        ADXT_Stop(b->adxt);
+        b->state = 0;
+    } else if (b->state == 1) {
+        sound_b_8C452C60[ch].no = -1;
+        b->state = 0;
+    }
+}
+int sound_06f342(int ch)
+{
+    return sound_b_8C452C60[ch].state;
+}
+/* NEAR only because sound_06f38a (below) is not in symbols.txt: its bytes count to func_8c06f368. */
+int func_8c06f368(int ch)
+{
+    return sound_b_8C452C60[ch].no;
+}
+/* 0x8C06F38A, 44 bytes: not in symbols.txt (hidden inside func_8c06f368's extent) */
+int sound_06f38a(int ch)
+{
+    return sound_b_8C452C60[ch].vol;
+}
+void bgm_load(int no, int ch)
+{
+    BgmChan *b;
+    int x;
+    int y;
+    int n;
+    int req[6];
+    int err;
+    int ret;
+    int z;
+    int i;
+
+    err = 0;
+    b = &sound_b_8C452C60[ch];
+    n = 1;
+    for (i = 0; i < n; i++) {
+        ret = file_load_afs(4, no, b->buf[0], 0, 0);
+        err |= ret;
+    }
+    b->req = err;
+    b->f38 = 1;
+    b->state = 1;
+    sound_06f058(ch);
+}
+void sound_06f444(void)
+{
+    int i;
+    int x;
+    int y;
+    int z;
+    BgmChan *b;
+    float t;
+
+    for (i = 0; i < 3; i++) {
+        b = &sound_b_8C452C60[i];
+        switch (b->state) {
+        case 0:
+            break;
+        case 1:
+            if (file_load_done(b->req) == 1) {
+                b->f14 = file_065c5c(b->req);
+                ADXT_StartMem(b->adxt, b->buf[0]);
+                sound_06f694(b->adxt, b->vol);
+                b->state = 2;
+            }
+            break;
+        case 2:
+            if (b->fade_cnt > 0) {
+                b->fade_cnt--;
+                t = (float)b->fade_cnt / b->fade_len;
+                b->vol = ((float)b->fade_from - b->fade_to) * t + b->fade_to;
+                sound_06f694(b->adxt, b->vol);
+            }
+            break;
+        }
+    }
+}
+int sound_06f558(int v)
+{
+    return (v - 255) / 1.02f + -30.0f;
+}
+void bgm_volume_fade(int ch, int vol, int frames)
+{
+    BgmChan *b;
+    int unused;
+
+    b = &sound_b_8C452C60[ch];
+    if (frames == 0) {
+        bgm_set_volume(ch, vol);
+        return;
+    }
+    frames /= 33;
+    b->fade_from = b->vol;
+    b->fade_to = sound_06f558(vol);
+    b->fade_len = frames;
+    b->fade_cnt = frames;
+}
+void bgm_set_volume(int ch, int vol)
+{
+    BgmChan *b;
+
+    b = &sound_b_8C452C60[ch];
+    b->vol = sound_06f558(vol);
+    sound_06f694(b->adxt, b->vol);
+}
+void sound_06f64c(void)
+{
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        ADXT_Destroy(sound_b_8C452C60[i].adxt);
+    }
+}
+void sound_06f694(void *adxt, int vol)
+{
+    if (vol <= -280) {
+        vol = -999;
+    }
+    lib_8c0c55ee(adxt, vol);
+}
+void sound_init(void)
+{
+    void *mb;
+    void *mb2;
+    int x;
+    int y;
+    int ret;
+    int fh;
+    void *p;
+    void *p2;
+    int z;
+    int w;
+    int size;
+
+    sound_06fb26();
+    fh = file_open(3, D_8C07AA7C, 0, 0, 0);
+    p = file_load_get_ptr(fh);
+    size = file_065c5c(fh);
+    sdLibInit(0, 0, 0);
+    sdMemBlkCreate(&mb);
+    sdMemBlkSetPrm(mb, p, size, -1, 0);
+    sdDrvInit(mb);
+    sdMemBlkDestroy(mb);
+    sys_free(p);
+    sdMemBlkSetTransferMode(0);
+    fh = file_open(3, D_8C07AA88, 0, 0, 0);
+    p2 = file_load_get_ptr(fh);
+    size = file_065c5c(fh);
+    sdMemBlkCreate(&mb2);
+    sdMemBlkSetPrm(mb2, p2, size, -1, 0);
+    ret = lib_8c0ca51c(mb2);
+    sdMemBlkDestroy(mb2);
+    sys_free(p2);
+    sound_load_banks();
+    sdMemBlkSetTransferMode(1);
+    lib_8c0ce316();
+    sdSysSetSlotMax(20, 32, 12);
+    ADXT_Init();
+}
+void sound_load_banks(void)
+{
+    void *mb;
+    int x;
+    int y;
+    void *h;
+    int i;
+    int n;
+    int size;
+    BankFile *e;
+    int z;
+
+    sdMemBlkSetTransferMode(0);
+    n = 2;
+    for (i = 0; i < n; i++) {
+        e = &D_8C08C268[i];
+        h = file_065ad8(e->name, &size);
+        sdMemBlkCreate(&mb);
+        sdMemBlkSetPrm(mb, h, size, -1, 0);
+        sdBankDownload(mb, e->a, e->b);
+        sdMemBlkDestroy(mb);
+        sys_free(h);
+    }
+    sdMemBlkSetTransferMode(1);
+}
 /* link: sound_06e7bc */

@@ -66,3 +66,18 @@
   06e7bc = unit can act (f_0E8 != 0, status bits 0 and 5 clear), 06e832 = status bit 0 set.
 * sound_b_8C452A40 is `SePort[8]` (0x44 bytes: sdShot handle, state 0/1/2, no, bank, vol[2], pan[2], pitch[2], repeat, interval, timer, dirty bits, pan/pitch random ranges);
   sound_06e960(port, short no, short bank) arms a port, sound_06e9c0 = first free port, sound_06ea08 = open all ports, sound_06ea6c = per-frame port update.
+* New function **sound_06f38a** at 0x8C06F38A, 44 bytes incl. pool + dead epilogue (hidden in func_8c06f368's extent; func_8c06f368 should end at 0x8C06F38A):
+  `int (int ch) { return sound_b_8C452C60[ch].vol; }`. With sound_06e892 and sound_06f38a in symbols.txt every function of sound_06e638 MATCHes in TU context
+  except sound_06e960 (split above) and sound_06f08c (below); the SHC listing of both hidden functions equals the original disassembly.
+* sound_06f08c: NEAR 2, only the pool word pointing at its `void *bufs[3]` initializer (D_8C07AA70 = {0x8C452D80, 0x8C48ED80, 0x8C4CAD80}).
+  match.py does not place const data that carries relocations. Proposed symbols for the three 0x3C000-byte BGM track buffers:
+  B_8C452D80, B_8C48ED80, B_8C4CAD80 (C currently writes them as sound_b_8C452C60 + 0x120/0x3C120/0x78120).
+* sound_b_8C452C60 is `BgmChan[3]` (0x60 bytes: state, ADXT handle, vol, ..., rate 44100 @0x20, track no @0x3C, file req @0x40, fade from/len/to/cnt @0x48..0x54, buf[] @0x58).
+  B_8C52ED80 is `char [3][0x4060]` ADXT work (ADXT_Create matches only with `B_8C52ED80[i]`, not `B_8C52ED80 + i * 0x4060`).
+* Names: sound_06f444 -> bgm_update (per-frame: load done -> ADXT_StartMem, fades); sound_06f558 -> bgm_vol_to_db `(v - 255) / 1.02f + -30.0f`;
+  sound_06f694 -> bgm_set_out_vol (vol <= -280 -> -999, then lib_8c0c55ee = ADXT_SetOutVol); sound_06f64c -> bgm_destroy_all;
+  sound_06eff4 -> bgm_create_all; sound_06f08c -> bgm_chan_init; sound_06f342 -> bgm_get_state; func_8c06f368 -> bgm_get_no; sound_06f278 -> bgm_pause(ch, sw);
+  sound_06ec88 -> se_close_ports (bug kept: p++ only when the handle is open); sound_06ed00 -> se_play_pan; sound_06ee1c -> se_set_repeat(port, n, interval);
+  sound_06ee54/sound_06ee98 -> random pan/pitch range; sound_06ef06/sound_06ef5c/sound_06efb0 -> se_set_pan/vol/pitch; sound_06eedc -> clamp to -128..127.
+* SePort.bank is at 0x08 and .no at 0x0A (se_play_on: no >= 128 -> bank 1, no - 128); sdShotPlay(handle, bank, no, 0).
+* file_load_afs(int dir, int no, void *buf, int, int); file_open(int dir, char *name, int, int, int); file_065ad8(char *name, int *size) returns the loaded buffer.
