@@ -154,6 +154,7 @@ void synth_update(Task *task);
 void synth_051da8(Task *task, TaskFunc next);
 void synth_054782(Task *task);
 void synth_0557cc(Task *task);
+void synth_055a68(Task *task);
 void synth_056d0c(Task *task);
 void synth_057278(Task *task);
 void synth_055274(Task *task);
@@ -182,6 +183,8 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+s32 gamedata_04c0a2(s32 slot);
+s32 gamedata_04c6f0(s32 slot);
 void draw_dialog_box(s32 page, s32 b);
 void menu_draw_mind_card(s32 rect, MindRecord *m, s32 b);
 void menu_05ae08(s32 rect, s16 *abilities);
@@ -1663,8 +1666,66 @@ void synth_055274(Task *task)
         synth_051da8(task, synth_057c12);
     }
 }
-void synth_0557cc(Task *p0) { } /* STUB 0x8C0557CC 668 bytes */
-void synth_055a68(void) { } /* STUB 0x8C055A68 996 bytes */
+void synth_0557cc(Task *task)
+{
+    s32 unused1;
+    s32 unused2;
+    s32 unused3;
+    s32 sel;
+
+    synth_0527a8();
+    if (g_synth_work->cursor[5] == 1) {
+        draw_dialog_box(10, 0);
+    } else {
+        draw_dialog_box(9, 0);
+    }
+    sel = synth_0523d8();
+    synth_054b10(44);
+    synth_054e24(45);
+    if (sel >= 0) {
+        menu_05ae08(37, g_minds[sel].abilities);
+        menu_draw_mind_card(35, &g_minds[sel], 0);
+    } else {
+        menu_05ae08(37, 0);
+        menu_draw_mind_card(35, 0, 0);
+    }
+    if (sel >= 0 && gamedata_04c0a2(sel) >= gamedata_04b7c2()) {
+        synth_052624(1);
+    }
+    if (g_synth_work->side_anim != 0.0f) {
+        return;
+    }
+    if (B_8C2EF608.cur->pressed & 2) {
+        se_play(0x82);
+        synth_051da8(task, synth_054782);
+    } else if (sel >= 0) {
+        if (B_8C2EF608.cur->pressed & 4) {
+            if (gamedata_04c6f0(sel) == 1) {
+                se_play(0x83);
+                sound_06ff2a(2);
+            } else if (gamedata_04c0a2(sel) >= gamedata_04b7c2()) {
+                se_play(0x83);
+                sound_06ff2a(1);
+            } else {
+                se_play(0x81);
+                synth_051ef8(2, 1);
+                synth_051f6e(sel);
+                g_synth_work->slot = sel;
+                synth_051da8(task, synth_055a68);
+                return;
+            }
+            se_play(0x83);
+        } else if (B_8C2EF608.cur->pressed & 0x200) {
+            g_synth_work->load_handle = model_slot_load0(g_minds[sel].id, 0);
+            g_synth_work->return_state = task->update;
+            g_synth_work->slot = sel;
+            g_synth_work->side_view = 1;
+            synth_051da8(task, synth_057c12);
+            se_play(0x81);
+        }
+    }
+}
+void synth_055a68(Task *p0) { } /* STUB 0x8C055A68 996 bytes */
 void synth_055e4c(void) { } /* STUB 0x8C055E4C 554 bytes */
 void synth_056076(void) { } /* STUB 0x8C056076 246 bytes */
 void synth_05616c(void) { } /* STUB 0x8C05616C 468 bytes */
