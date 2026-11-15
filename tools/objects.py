@@ -94,6 +94,26 @@ def symoff_from_object(objdump, obj, name):
     return sec, off
 
 
+def place_prefix_data(tu, elf, sec, syms):
+    """Fallback for a linked PREFIX whose data section is too short to be unique in the game data
+    (battle_02e3b4: only the 9-byte "Alua" literal, found 3 times): SHC emits a file's literals in
+    source order, so the prefix's section is the start of the whole TU file's section. Compile the
+    whole file, place its section of the same name, and use that address if the prefix bytes are
+    its start. None when the whole file does not compile or does not place either."""
+    import tempfile
+    path = os.path.join('src', tu['module'], tu['tu'] + '.c')
+    try:
+        with tempfile.TemporaryDirectory() as wd:
+            whole, _, _ = T.compile_text(open(path, encoding='latin-1').read(), wd, 'whole')
+    except (OSError, T.CompileError):
+        return None
+    mine = elf.data(sec)
+    for i, s in whole.data_sections():
+        if s['name'] == sec['name'] and whole.data(s)[:len(mine)] == mine:
+            return T.place_data(whole, i, s, syms)
+    return None
+
+
 def tu_lines(tu, obj, part, syms, cdefined):
     """Linker script lines for one linked TU object."""
     elf = T.Elf(obj)
@@ -117,6 +137,8 @@ def tu_lines(tu, obj, part, syms, cdefined):
             sys.exit('%s: %s has %d bytes of %s: define globals in asm (use extern), not in the TU file'
                      % (obj, tu['tu'], s['size'], s['name']))
         a = T.place_data(elf, i, s, syms)
+        if a is None and part[-1] != tu['functions'][-1]:
+            a = place_prefix_data(tu, elf, s, syms)
         if a is None:
             sys.exit('%s: the bytes of its %s section (%d) are not found exactly once in the game data'
                      % (obj, s['name'], s['size']))

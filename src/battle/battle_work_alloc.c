@@ -986,7 +986,7 @@ void battle_st_next_turn(Task *task)
     g_battle_units[2].f_000 = 0;
     B_8C2EC6F8++;
 }
-/* NEAR 60 (cut after battle_swap_failed_msg): instructions identical; the literal pool after the
+/* NEAR 57 (open problem 0, pool placement): instructions identical; the literal pool after the
  * draw_bar block is dumped two instructions later than in the ROM (pool timing, cf. battle_st_load
  * where nested ifs fixed the same symptom; nesting the outer if here made it worse). */
 void battle_st_main(Task *task)
