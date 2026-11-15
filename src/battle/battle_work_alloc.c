@@ -2264,6 +2264,11 @@ typedef struct AbilDef {
     s16   d_spd;
     s16   d_4A;
     s16   d_4C;
+    s16   f_4E;
+    s16   f_50;
+    s16   f_52;
+    s16   element;               /* 0x54 */
+    s16   f_56;
 } AbilDef;
 
 extern BattleUnit *battle_b_8C2EC790[];        /* targets of the action, NULL-terminated */
@@ -2313,6 +2318,9 @@ extern char D_8C078F80[];
 extern char D_8C078F88[];
 extern char D_8C078F94[];
 extern char D_8C078F9C[];
+s16 battle_0349cc(s16 a, s16 b);
+int battle_03c370(int elem);
+void battle_03c2ec(int cls, BattleUnit *u);
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -3030,8 +3038,46 @@ void battle_0387a8(BattleUnit *u)
     }
     u->sealed_ability = r;
 }
-void battle_038834(void) { } /* STUB 0x8C038834 280 bytes */
-void battle_03894c(void) { } /* STUB 0x8C03894C 88 bytes */
+s16 battle_038834(BattleUnit *a, BattleUnit *t, AbilDef *ab)
+{
+    f32 power;
+    f32 mul;
+    s16 dmg;
+    s16 unused;
+    int cls;
+
+    dmg = 0;
+    mul = battle_0349cc(ab->element, t->element) / 100.0f;
+    power = ab->f_42 * (a->atk / 255.0f) * mul;
+    dmg = power * ((1.0f - t->def / 255.0f) * 0.75f + 0.25f);
+    cls = battle_03c370(t->element);
+    battle_03c2ec(cls, t);
+    if (t->index != 0 && t->index != 3 && mul == 1.25f) {
+        battle_03c2ec(5, t);
+    }
+    if (dmg < 1) {
+        dmg = 1;
+    }
+    if (dmg > 255) {
+        dmg = 255;
+    }
+    return dmg;
+}
+s16 battle_03894c(BattleUnit *a, AbilDef *ab)
+{
+    s16 v;
+    f32 atk;
+
+    atk = a->atk;
+    v = ab->f_42 * (atk / 255.0f);
+    if (v < 1) {
+        v = 1;
+    }
+    if (v > 999) {
+        v = 999;
+    }
+    return v;
+}
 void battle_0389a4(void) { } /* STUB 0x8C0389A4 568 bytes */
 void battle_038bdc(void) { } /* STUB 0x8C038BDC 428 bytes */
 void battle_038d88(void) { } /* STUB 0x8C038D88 480 bytes */
@@ -3069,10 +3115,10 @@ void battle_03c15a(void) { } /* STUB 0x8C03C15A 50 bytes */
 s32 battle_rand_percent(s32 p0, s32 p1) { return 0; } /* STUB 0x8C03C18C 48 bytes */
 void battle_03c1bc(void) { } /* STUB 0x8C03C1BC 214 bytes */
 void battle_03c292(void) { } /* STUB 0x8C03C292 90 bytes */
-void battle_03c2ec(void) { } /* STUB 0x8C03C2EC 22 bytes */
+void battle_03c2ec(int cls, BattleUnit *u) { } /* STUB 0x8C03C2EC 22 bytes */
 void battle_03c302(void) { } /* STUB 0x8C03C302 90 bytes */
 void battle_03c35c(void) { } /* STUB 0x8C03C35C 20 bytes */
-void battle_03c370(void) { } /* STUB 0x8C03C370 50 bytes */
+int battle_03c370(int elem) { return 0; } /* STUB 0x8C03C370 50 bytes */
 void battle_03c3a2(void) { } /* STUB 0x8C03C3A2 82 bytes */
 void battle_03c3f4(int a) { } /* STUB 0x8C03C3F4 94 bytes */
 void battle_03c452(void) { } /* STUB 0x8C03C452 46 bytes */
