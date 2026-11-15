@@ -64,6 +64,15 @@ typedef struct BattleBox {
 } BattleBox;
 extern BattleBox battle_d_8C08AD4C[];
 
+/* message window definition (72 bytes) passed to msgwin_create */
+typedef struct MsgWinDef {
+    f32   x;                     /* 0x00 */
+    u8    unk_04[56];
+    char *text;                  /* 0x3C */
+    u8    unk_40[8];
+} MsgWinDef;
+extern MsgWinDef D_8C078E20;
+
 void *memcpy(void *, const void *, unsigned int);
 void *memset(void *, int, unsigned int);
 int rand(void);
@@ -114,6 +123,8 @@ int battle_03c480(void);
 int battle_03fbbc(int who);
 void battle_043960(int who);
 void battle_confused_msg(char *name);
+void text_measure(char *s, int *len, int *width);
+int msgwin_create(MsgWinDef *def);
 int tex_slot_load_afs(int dir, int file, int slot);
 int model_slot_load0(int model, int slot);
 int file_load_done(int handle);
@@ -737,7 +748,19 @@ void battle_swap_failed_msg(BattleUnit *u)
         }
     }
 }
-void battle_02d8d2(void) { } /* STUB 0x8C02D8D2 766 bytes */
+void battle_02d8d2(char *text)
+{
+    int len;
+    int width;
+    MsgWinDef def;
+
+    def = D_8C078E20;
+    text_measure(text, &len, &width);
+    def.x = 320 - len * 24 / 2;
+    def.text = text;
+    msgwin_create(&def);
+    return;
+}
 void battle_02d950(void) { } /* STUB 0x8C02D950 156 bytes */
 void battle_02d9ec(void) { } /* STUB 0x8C02D9EC 484 bytes */
 void battle_02dbd0(void) { } /* STUB 0x8C02DBD0 1112 bytes */
