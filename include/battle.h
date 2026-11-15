@@ -44,9 +44,12 @@ typedef struct BattleUnit {
     /* 0x044 */ s16 heal_amount;                 /* (a) asm 2 */
     /* 0x046 */ s16 f_046;                       /* (b) ld 5, st 5 */
     /* 0x048 */ s16 hit_damage;                  /* (a) asm 2 */
-    /* 0x04A */ s16 stat_delta[3];               /* (a) asm 2 */
+    /* 0x04A */ s16 delta_atk;                   /* (c) battle_034fd8 (battle core C); asm 2 */
+    /* 0x04C */ s16 delta_def;                   /* (c) asm 2 */
+    /* 0x04E */ s16 delta_spd;                   /* (c) asm 2 */
     /* 0x050 */ s16 crit_rate;                   /* (a) no asm access seen */
-    /* 0x052 */ u8 unk_052[4];                   /* (-) */
+    /* 0x052 */ s16 delta_052;                   /* (c) no asm access seen */
+    /* 0x054 */ s16 delta_054;                   /* (c) no asm access seen */
     /* 0x056 */ s16 action_id;                   /* (a) asm 2 */
     /* 0x058 */ f32 hit_timer;                   /* (a) asm 4 */
     /* 0x05C */ f32 hit_step;                    /* (a) asm 4 */
@@ -56,7 +59,7 @@ typedef struct BattleUnit {
     /* 0x06A */ u8 unk_06A[2];                   /* (-) */
     /* 0x06C */ s32 f_06C;                       /* (b) ld 3, st 4 */
     /* 0x070 */ s32 f_070;                       /* (b) ld 4, st 5 */
-    /* 0x074 */ u8 unk_074[17];                  /* (-) */
+    /* 0x074 */ char name[17];                   /* (c) unit name (memcpy 18 bytes from MindDef, battle_030020); no asm access seen */
     /* 0x085 */ s8 f_085;                        /* (b) st 9; sign? */
     /* 0x086 */ s8 f_086;                        /* (b) st 6; sign? */
     /* 0x087 */ s8 f_087;                        /* (b) ld 4, st 7 */
@@ -68,10 +71,8 @@ typedef struct BattleUnit {
     /* 0x096 */ u8 unk_096[2];                   /* (-) */
     /* 0x098 */ u32 status;                      /* (a) asm 4 */
     /* 0x09C */ s32 f_09C;                       /* (b) ld 6, st 22 */
-    /* 0x0A0 */ s16 f_0A0;                       /* (b) ld 19, st 5 */
-    /* 0x0A2 */ s16 f_0A2;                       /* (b) ld 2 */
-    /* 0x0A4 */ s16 f_0A4;                       /* (b) ld 27, st 8 */
-    /* 0x0A6 */ u8 unk_0A6[10];                  /* (-) */
+    /* 0x0A0 */ s16 mind_model[2];               /* (c) field Minds' model ids (battle_load_party); asm 2 */
+    /* 0x0A4 */ s16 roster_model[6];             /* (c) Memory roster model ids (battle_load_party); asm 2 */
     /* 0x0B0 */ s16 abilities[5];                /* (a) asm 2 */
     /* 0x0BA */ s16 f_0BA;                       /* (b) ld 118, st 35 */
     /* 0x0BC */ s16 element;                     /* (a) asm 2 */
@@ -83,12 +84,15 @@ typedef struct BattleUnit {
     /* 0x0C8 */ s16 f_0C8;                       /* (b) ld 1, st 9 */
     /* 0x0CA */ s16 f_0CA;                       /* (b) ld 3, st 13 */
     /* 0x0CC */ u8 unk_0CC[2];                   /* (-) */
-    /* 0x0CE */ s16 action_param[4];             /* (a) asm 2 */
+    /* 0x0CE */ s16 swap_slot;                   /* (c) battle_036058 / battle_03936a (battle core C); asm 2 */
+    /* 0x0D0 */ s16 f_0D0;                       /* (c) asm 2 */
+    /* 0x0D2 */ s16 swap_mind;                   /* (c) asm 2 */
+    /* 0x0D4 */ s16 f_0D4;                       /* (c) asm 2 */
     /* 0x0D6 */ u8 unk_0D6[2];                   /* (-) */
     /* 0x0D8 */ s32 exp;                         /* (a) asm 4 */
     /* 0x0DC */ s32 money;                       /* (a) asm 4 */
     /* 0x0E0 */ s32 f_0E0;                       /* (b) ld 3, st 4 */
-    /* 0x0E4 */ u8 unk_0E4[2];                   /* (-) */
+    /* 0x0E4 */ s16 f_0E4;                       /* (c) st 2 (battle_030020); no asm access seen */
     /* 0x0E6 */ s16 mood;                        /* (a) asm 2 */
     /* 0x0E8 */ s16 f_0E8;                       /* (b) st 30; sign? */
     /* 0x0EA */ u8 unk_0EA[2];                   /* (-) */

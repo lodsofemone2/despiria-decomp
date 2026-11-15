@@ -13,9 +13,9 @@
 #include "script.h"
 
 /* ---- battle ---- */
-s32 battle_mind_create(s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 3 int / 0 float arg regs */
+Task *battle_mind_create(void *, int, int, Vec3f); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
 void battle_mind_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-s32 battle_alua_create(s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 0 float arg regs */
+Task *battle_alua_create(void *, Vec3f); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
 void battle_alua_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 void battle_alua_draw_status(s32, s32, s32, s8, s16 *, s32 *, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 0 int / 0 float arg regs */
 void battle_set_anim_speed(s32, s32);
@@ -23,9 +23,9 @@ void battle_sprite_set_anim(s32, s32, s32);
 void battle_sprite_anim_step(s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void battle_enemy_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 void nop_21f78(void);
-s32 battle_enemy_create(s32);
+Task *battle_enemy_create(void *); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
 void battle_enemy_model_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-s32 battle_enemy_model_create(s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 3 int / 0 float arg regs */
+Task *battle_enemy_model_create(void *, int, int, Vec3f); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
 void battle_effect_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 s32 battle_effect_load(s32, s8, s32); /* guessed: Ghidra had untyped (xunknown) values */
 s32 nop_24fde(void); /* guessed: Ghidra had untyped (xunknown) values */
@@ -71,28 +71,28 @@ void battle_model_set_pos(s32, s32, s32); /* guessed: Ghidra had untyped (xunkno
 void battle_model_follow_unit(s32, s32);
 void battle_unit_fx_init(s32, s32);
 void battle_unit_fx_update(s32, s32);
-s32 battle_work_alloc(void);
-s32 battle_start(void);
-void battle_st_init(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void battle_st_fadeout(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void battle_destroy(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void battle_st_setup(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void battle_st_load(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void battle_st_intro(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void battle_st_round_start(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void battle_st_turn_start(Task *); /* task callback (update/destroy/state); arg from asm r4 */
+Task *battle_work_alloc(void); /* verified: linked from src/battle/battle_work_alloc.c */
+Task *battle_start(void); /* verified: linked from src/battle/battle_work_alloc.c */
+void battle_st_init(Task *); /* verified: linked from src/battle/battle_work_alloc.c */
+void battle_st_fadeout(Task *); /* verified: linked from src/battle/battle_work_alloc.c */
+void battle_destroy(Task *); /* verified: linked from src/battle/battle_work_alloc.c */
+void battle_st_setup(Task *); /* verified: linked from src/battle/battle_work_alloc.c */
+void battle_st_load(Task *); /* verified: linked from src/battle/battle_work_alloc.c */
+void battle_st_intro(Task *); /* verified: linked from src/battle/battle_work_alloc.c */
+void battle_st_round_start(Task *); /* verified: linked from src/battle/battle_work_alloc.c */
+void battle_st_turn_start(Task *); /* verified: linked from src/battle/battle_work_alloc.c */
 void battle_st_first_turn(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 void battle_st_next_turn(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 void battle_st_main(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 void battle_swap_failed_msg(s32);
-void battle_load_party(void);
-void battle_load_enemies(void);
-s32 battle_party_slot_unit(s16);
-void text_center_x(s32); /* guessed: asm prologue reads 4 int / 0 float arg regs */
+void battle_load_party(void); /* verified: linked from src/battle/battle_02e3b4.c */
+void battle_load_enemies(void); /* verified: linked from src/battle/battle_02e3b4.c */
+s16 battle_party_slot_unit(s16); /* verified: linked from src/battle/battle_02e3b4.c */
+s16 text_center_x(char *, s16, s16, s16); /* verified: linked from src/battle/battle_02e3b4.c */
 void battle_confused_msg(s32); /* guessed: Ghidra had untyped (xunknown) values */
 void battle_status_effects_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void battle_draw_bar(s32, s16, s16, s16, s16, s16, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 battle_rand_percent(s32, s32);
+void battle_draw_bar(s16, s16, s16, s16, s16, u32, u32, u32, u32); /* verified: declared and called by linked C in src/battle/battle_02e3b4.c */
+s32 battle_rand_percent(s32, s32); /* verified: declared and called by linked C in src/battle/battle_02e3b4.c */
 s32 battle_menu_prompt_mind_space(void); /* guessed: Ghidra had untyped (xunknown) values */
 s32 battle_menu_mind_or_space(void); /* guessed: Ghidra had untyped (xunknown) values */
 s32 battle_menu_recover(s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 0 int / 0 float arg regs */
@@ -118,6 +118,30 @@ void *battle_0327ce(int); /* verified: declared and called by linked C in src/so
 int battle_0399c8(int, int); /* verified: declared and called by linked C in src/sound/sound_06e638.c */
 int battle_03a218(int, int, short *); /* verified: declared and called by linked C in src/menu3/menu3_062164.c */
 char *battle_03a2be(int); /* verified: declared and called by linked C in src/dennou/dennou_create.c */
+void battle_02d768(void); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
+Task *battle_02e2ae(f32 *); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
+void battle_02e3b4(void); /* verified: linked from src/battle/battle_02e3b4.c */
+s32 battle_02e41c(s32, s32); /* verified: linked from src/battle/battle_02e3b4.c */
+s32 battle_02eb2a(s32, s32); /* verified: linked from src/battle/battle_02e3b4.c */
+s32 battle_02f122(s32, s32); /* verified: linked from src/battle/battle_02e3b4.c */
+s32 battle_02f8b0(s32, s32); /* verified: linked from src/battle/battle_02e3b4.c */
+void *battle_02ff8e(int); /* verified: linked from src/battle/battle_02e3b4.c; local type(s) BattleUnit written as void * */
+void battle_02fff6(s16 *, s16 *); /* verified: linked from src/battle/battle_02e3b4.c */
+void battle_030020(void *, s16, s16, s16); /* verified: linked from src/battle/battle_02e3b4.c; local type(s) BattleUnit written as void * */
+void battle_030eac(void *); /* verified: linked from src/battle/battle_02e3b4.c; local type(s) BattleUnit written as void * */
+s16 battle_032418(s16); /* verified: linked from src/battle/battle_02e3b4.c */
+int battle_032480(short); /* verified: linked from src/battle/battle_02e3b4.c */
+int battle_0325b2(short); /* verified: linked from src/battle/battle_02e3b4.c */
+int battle_0325fe(short); /* verified: linked from src/battle/battle_02e3b4.c */
+int battle_03264a(short); /* verified: linked from src/battle/battle_02e3b4.c */
+s16 battle_032ba8(s8, s16, s16, s16); /* verified: declared and called by linked C in src/battle/battle_02e3b4.c */
+s16 battle_032f14(s8, s16, s16, s16); /* verified: declared and called by linked C in src/battle/battle_02e3b4.c */
+s16 battle_033280(s8, s16, s16, s16); /* verified: declared and called by linked C in src/battle/battle_02e3b4.c */
+float battle_03a340(s16, s16, s16); /* verified: declared and called by linked C in src/battle/battle_02e3b4.c */
+void battle_03bb14(s16, s16, s16); /* verified: declared and called by linked C in src/battle/battle_02e3b4.c */
+void battle_03c452(void); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
+void battle_0451de(int, int, float, float, float, float, float, float, float); /* verified: declared and called by linked C in src/battle/battle_02e3b4.c */
+void battle_045948(void); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
 
 /* ---- battle_ai ---- */
 void battle_ai_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
@@ -381,7 +405,7 @@ void sprite_draw(void *, float, Vec3f, Vec3f); /* verified: declared and called 
 s32 sprite_draw_simple(f32, s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 1 float arg regs */
 s32 sprite_draw_3d(s32, s32, f32, f32, f32, f32, f32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 1 float arg regs */
 void tex_slot_free(int); /* verified: declared and called by linked C in src/encounter/encounter_050ec4.c */
-void tex_slots_free_dynamic(void);
+void tex_slots_free_dynamic(void); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
 void tex_slot_set_size(s32, s32);
 void tex_slot_set_flag(s32, s16); /* guessed: Ghidra had untyped (xunknown) values */
 s32 tex_slot_width(s32); /* guessed: Ghidra had untyped (xunknown) values */
@@ -393,7 +417,7 @@ s32 overlay_show(s32); /* guessed: Ghidra had untyped (xunknown) values */
 void sprite_anim_bind(void *, void *, int); /* verified: declared and called by linked C in src/master/master_create.c */
 void sprite_anims_bind_a(int); /* verified: declared and called by linked C in src/master/master_create.c */
 s32 sprite_anims_bind_b(s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 anim_frame_count(s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
+int anim_frame_count(int, int); /* verified: declared and called by linked C in src/battle/battle_02e3b4.c */
 int tex_slot_ready(int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
 s32 sprite_create(s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 2 int / 3 float arg regs */
 s32 sprite_create_scaled(s32, s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 2 int / 5 float arg regs */
@@ -607,7 +631,7 @@ void script_op_compare(s32);
 void script_op_command(s32);
 void script_decode_args(s32);
 void script_operand_value(s32, s32 *, u16, s32);
-unsigned short *script_get_string(int, int); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
+void *script_get_string(void *, int); /* verified: linked from src/script/script_get_string.c; local type(s) Script written as void * */
 void script_msg_show(s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void sc_msg(ScriptCtx *); /* script command handler (tables 8C08BBA4 / 8C08C0C4); return type from Ghidra */
 void sc_msg_at(ScriptCtx *); /* script command handler (tables 8C08BBA4 / 8C08C0C4); return type from Ghidra */
@@ -825,8 +849,8 @@ void tex_desc_clear(s32 *); /* guessed: Ghidra had untyped (xunknown) values */
 void tex_release(s32 *, s32);
 void tex_release_ref(s32 *, s32);
 void texlist_release(s32);
-void gfx_frame_setup(void);
-void tex_slot_upload(s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
+void gfx_frame_setup(void); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
+void tex_slot_upload(int, int, int); /* verified: declared and called by linked C in src/battle/battle_work_alloc.c */
 s32 tex_cache_find(s32, s32 *); /* guessed: Ghidra had untyped (xunknown) values */
 void draw_sprite_rect(void *, float, int); /* verified: declared and called by linked C in src/saveload/saveload_create.c */
 void draw_sprite_uv(void *, int, float, int, int, int, int, int); /* verified: declared and called by linked C in src/field/popup_text_create.c */
