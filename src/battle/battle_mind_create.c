@@ -4650,6 +4650,11 @@ void battle_status_tick_c(BtlUnit *u)
 void battle_status_update(BtlUnit *p0, s32 p1) { } /* STUB 0x8C027DE2 1040 bytes */
 void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
 /* part 3 declarations */
+typedef struct BtlEntry {
+    s32   id, key;
+} BtlEntry;
+extern BtlEntry *g_battle_work;     /* BattleWork: starts with the 100 {id, key} entries */
+s32 party_get_member(BtlEntry *w, s32 n);
 Task *field_0466e8(void);   /* field file: defined void, its r0 (the task) is used here */
 Task *battle_get_unit_task(s32 slot);
 extern s16 battle_b_8C2EDB58;
@@ -4799,7 +4804,120 @@ void battle_spawn_hit_fx(s16 index)
     fx->pos.y = t->pos.y;
     fx->pos.z = t->pos.z + 5.0f;
 }
-s32 battle_build_target_list(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02B034 988 bytes */
+s32 battle_build_target_list(BtlUnit *u, s16 kind, s16 side)
+{
+    s32 i;
+    s32 n;
+    s32 end;
+    s32 r;
+    s32 r2;
+    s16 list[7];
+    s16 start;
+    s16 lim;
+
+    if (side != 0 && side != 3) {
+        return -1;
+    }
+    memset(list, -1, 14);
+    switch (kind) {
+    case 10:
+        r = battle_rand_percent(0, 3);
+        if (r > 0) {
+            start = 3;
+        } else {
+            start = 0;
+        }
+        n = 0;
+        for (i = start; i < start + 3; i++) {
+            if (g_battle_units[i].f_0BA == 1 && !(g_battle_units[i].status & 1)) {
+                list[n++] = i;
+            }
+        }
+        if (list[1] == -1) {
+            g_battle_targets[0] = list[0];
+        } else {
+            r = battle_rand_percent(0, n);
+            g_battle_targets[0] = list[r];
+        }
+        g_battle_targets[1] = -1;
+        break;
+    case 11:
+        r = battle_rand_percent(0, 6);
+        r2 = battle_rand_percent(3, 5);
+        u->action_param2 = r2;
+        u->action_param0 = r;
+        break;
+    case 8:
+        if (side == 0) {
+            lim = battle_b_8C2EDB58;
+            i = 0;
+            n = 0;
+            for (; i < lim; i++) {
+                if (u->f_0A4[i] != -1 && !(g_battle_reserve_party[i].status & 1)) {
+                    if (i != battle_b_8C2EBA60 && i != battle_b_8C2EBA62) {
+                        list[n++] = i;
+                    }
+                }
+            }
+        } else if (side == 3) {
+            lim = 6;
+            i = 0;
+            n = 0;
+            for (; i < lim; i++) {
+                if (u->f_0A4[i] != -1 && !(g_battle_reserve_enemy[i].status & 1)) {
+                    if (i != battle_b_8C2EBA60 && i != battle_b_8C2EBA62) {
+                        list[n++] = i;
+                    }
+                }
+            }
+        }
+        list[n] = -1;
+        if (list[0] != -1) {
+            if (list[1] == -1) {
+                u->action_param0 = list[0];
+                u->f_094 = list[0];
+            } else {
+                r = battle_rand_percent(0, n);
+                u->action_param0 = list[r];
+                u->f_094 = list[r];
+            }
+        }
+        break;
+    case 3:
+        i = party_get_member(g_battle_work, 20);
+        r = battle_rand_percent(0, i);
+        u->f_068 = g_battle_work[r].id;
+        break;
+    case 14:
+        break;
+    case 13:
+        break;
+    case 1:
+        n = battle_rand_percent(0, 2);
+        if (n > 0) {
+            i = 3;
+        } else {
+            i = 0;
+        }
+        end = i + 3;
+        n = 0;
+        i = 0;
+        for (; i < end; i++) {
+            if (g_battle_units[i].f_0BA == 1) {
+                list[n++] = i;
+            }
+        }
+        if (list[1] == -1) {
+            g_battle_targets[0] = list[0];
+        } else {
+            r = battle_rand_percent(0, n);
+            g_battle_targets[0] = list[r];
+        }
+        g_battle_targets[1] = -1;
+        break;
+    }
+    return 0;
+}
 s16 battle_effect_tex_cache(s32 p0) { return 0; } /* STUB 0x8C02B410 192 bytes */
 void battle_gauge_anim_update(Task * p0) { } /* STUB 0x8C02B4D0 216 bytes */
 s32 battle_gauge_anim(void *p0, s16 p1, s16 p2, s16 p3, s16 p4) { return 0; } /* STUB 0x8C02B5A8 184 bytes */
