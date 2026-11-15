@@ -36,8 +36,8 @@ typedef struct GameData {
     short f0e;                   /* 0x0E */
     short f10;                   /* 0x10 */
     short f12;                   /* 0x12 */
-    int   f14;                   /* 0x14 */
-    char  pad18[4];
+    unsigned int exp;            /* 0x14 */
+    int   money;                 /* 0x18: g_money */
     short f1c;                   /* 0x1C */
     short f1e;                   /* 0x1E */
     short f20;                   /* 0x20 */
@@ -169,7 +169,7 @@ void gamedata_04b61a(int f0e, int f00, int f14)
     g = &B_8C2EDFB0;
     g->f0e = f0e;
     g->f00 = f00;
-    g->f14 = f14;
+    g->exp = f14;
 }
 void func_8c04b644(int level, int f0c, int f06, int f08, int f0a, int f10, int f12)
 {
@@ -981,11 +981,53 @@ int gamedata_04cdf8(int slot)
     }
     return 0;
 }
-void gamedata_04ce86(void) { } /* STUB 0x8C04CE86 126 bytes */
-void gamedata_04cf04(void) { } /* STUB 0x8C04CF04 78 bytes */
-void gd_money_add(s32 p0) { } /* STUB 0x8C04CF52 62 bytes */
-void gd_exp_add(s32 p0) { } /* STUB 0x8C04CF90 48 bytes */
-void gamedata_04cfc0(void) { } /* STUB 0x8C04CFC0 80 bytes */
+void gamedata_04ce86(int slot, int n)
+{
+    B_8C2EDFB0.chars[slot].mp += n;
+    if (B_8C2EDFB0.chars[slot].mp > B_8C2EDFB0.chars[slot].mpmax) {
+        B_8C2EDFB0.chars[slot].mp = B_8C2EDFB0.chars[slot].mpmax;
+    } else if (B_8C2EDFB0.chars[slot].mp < 0) {
+        B_8C2EDFB0.chars[slot].mp = 0;
+    }
+}
+int gamedata_04cf04(int slot)
+{
+    if (slot < 0) {
+        return 0;
+    }
+    if (B_8C2EDFB0.chars[slot].mp == B_8C2EDFB0.chars[slot].mpmax) {
+        return 1;
+    }
+    return 0;
+}
+void gd_money_add(int n)
+{
+    B_8C2EDFB0.money += n;
+    if (B_8C2EDFB0.money < 0) {
+        B_8C2EDFB0.money = 0;
+    } else if (B_8C2EDFB0.money > 9999999) {
+        B_8C2EDFB0.money = 9999999;
+    }
+}
+void gd_exp_add(int n)
+{
+    B_8C2EDFB0.exp += n;
+    if (B_8C2EDFB0.exp < 0) {
+        B_8C2EDFB0.exp = 0;
+    } else if (B_8C2EDFB0.exp > 99999) {
+        B_8C2EDFB0.exp = 99999;
+    }
+}
+int gamedata_04cfc0(int id)
+{
+    GameData *g;
+
+    g = &B_8C2EDFB0;
+    if (g->f1c == id || g->f1e == id || g->f20 == id || g->f22 == id) {
+        return 1;
+    }
+    return 0;
+}
 void gamedata_04d010(void) { } /* STUB 0x8C04D010 250 bytes */
 void gamedata_04d10a(void) { } /* STUB 0x8C04D10A 54 bytes */
 void gamedata_04d140(void) { } /* STUB 0x8C04D140 126 bytes */
