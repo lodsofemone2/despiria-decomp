@@ -487,6 +487,8 @@ void saveload_draw_header(int x, int y)
         print_text_desc(msg, &desc);
     }
 }
+/* NEAR 11: register rotation off by one from `if (B_8C2EF538 == 1 && stat == 0)` (orig r3/r2,
+ * ours r2/r3). Tried: nested ifs, else-if return chain. */
 int save_load_file(void)
 {
     int i;
