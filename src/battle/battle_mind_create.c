@@ -4648,6 +4648,7 @@ void battle_status_tick_c(BtlUnit *u)
     }
 }
 /* part 2 declarations */
+int abs(int);
 typedef struct BtlFxSlot {       /* 0x194-byte records at B_8C2EC88C */
     s32   on;
     u8    unk_04[0x190];
@@ -4839,6 +4840,270 @@ void battle_execute_action(BtlUnit *u, s16 kind)
         }
         break;
     case 12:
+        if (u->status & 1) {
+            v = -1;
+            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+            break;
+        }
+        f16 = abs(u->stat_delta);
+        f20 = f16 - u->stat_resist;
+        if (f20 <= 0.0f) {
+            f20 = 10.0f;
+        }
+        if (u->stat_delta < 0) {
+            f20 *= -1.0f;
+        }
+        if (f20 != 0.0f) {
+            if (u->index == 0) {
+                    l2 = u->f_018 - u->f_00C;
+                    l2 = 0;
+                    f12 = u->f_012;
+                    f16 = abs((s16)(f20 / 100.0f * f12));
+                    l8 = f20 / 100.0f * f12;
+                    if (f16 < 10.0f) {
+                        if (u->stat_delta > 0) {
+                            l8 = 10;
+                        } else if (u->stat_delta < 0) {
+                            l8 = -10;
+                        } else {
+                            l8 = 0;
+                        }
+                    }
+                    if (f16 > 99.0f) {
+                        if (u->stat_delta > 0) {
+                            l8 = 99;
+                        } else if (u->stat_delta < 0) {
+                            l8 = -99;
+                        } else {
+                            l8 = 0;
+                        }
+                    }
+                    u->f_012 += l8;
+                    if (u->f_012 > 255) {
+                        u->f_012 = 255;
+                    }
+                    if (u->f_012 < 0) {
+                        u->f_012 = 0;
+                    }
+                    u->atk = l2 + u->f_012;
+                    if (u->atk > 255) {
+                        u->atk = 255;
+                    }
+                    if (u->atk < 0) {
+                        u->atk = 0;
+                    }
+                    l8 = (f32)u->f_012 - f12;
+                    l2 = u->f_01A - u->f_00E;
+                    f12 = u->f_014;
+                    f16 = abs((s16)(f20 / 100.0f * f12));
+                    l6 = f20 / 100.0f * f12;
+                    if (f16 < 10.0f) {
+                        if (u->stat_delta1 > 0) {
+                            l6 = 10;
+                        } else if (u->stat_delta1 < 0) {
+                            l6 = -10;
+                        } else {
+                            l6 = 0;
+                        }
+                    }
+                    if (f16 > 99.0f) {
+                        if (u->stat_delta1 > 0) {
+                            l6 = 99;
+                        } else if (u->stat_delta1 < 0) {
+                            l6 = -99;
+                        } else {
+                            l6 = 0;
+                        }
+                    }
+                    u->f_014 += l6;
+                    if (u->f_014 > 255) {
+                        u->f_014 = 255;
+                    }
+                    if (u->f_014 < 0) {
+                        u->f_014 = 0;
+                    }
+                    u->def = l2 + u->f_014;
+                    if (u->def > 255) {
+                        u->def = 255;
+                    }
+                    if (u->def < 0) {
+                        u->def = 0;
+                    }
+                    l6 = (f32)u->f_014 - f12;
+                    l2 = u->f_01C - u->f_010;
+                    f12 = u->f_016;
+                    f16 = abs((s16)(f20 / 100.0f * f12));
+                    l4 = f20 / 100.0f * f12;
+                    if (f16 < 10.0f) {
+                        if (u->stat_delta2 > 0) {
+                            l4 = 10;
+                        } else if (u->stat_delta2 < 0) {
+                            l4 = -10;
+                        } else {
+                            l4 = 0;
+                        }
+                    }
+                    if (f16 > 99.0f) {
+                        if (u->stat_delta2 > 0) {
+                            l4 = 99;
+                        } else if (u->stat_delta2 < 0) {
+                            l4 = -99;
+                        } else {
+                            l4 = 0;
+                        }
+                    }
+                    u->f_016 += l4;
+                    if (u->f_016 > 255) {
+                        u->f_016 = 255;
+                    }
+                    if (u->f_016 < 0) {
+                        u->f_016 = 0;
+                    }
+                    u->spd = l2 + u->f_016;
+                    if (u->spd > 255) {
+                        u->spd = 255;
+                    }
+                    if (u->spd < 0) {
+                        u->spd = 0;
+                    }
+                    l4 = (f32)u->f_016 - f12;
+            } else {
+                    f12 = u->atk;
+                    f16 = abs((s16)(f20 / 100.0f * f12));
+                    l8 = f20 / 100.0f * f12;
+                    if (f16 < 10.0f) {
+                        if (u->stat_delta > 0) {
+                            l8 = 10;
+                        } else if (u->stat_delta < 0) {
+                            l8 = -10;
+                        } else {
+                            l8 = 0;
+                        }
+                    }
+                    if (f16 > 99.0f) {
+                        if (u->stat_delta > 0) {
+                            l8 = 99;
+                        } else if (u->stat_delta < 0) {
+                            l8 = -99;
+                        } else {
+                            l8 = 0;
+                        }
+                    }
+                    u->atk += l8;
+                    if (u->atk > 255) {
+                        u->atk = 255;
+                    }
+                    if (u->atk < 0) {
+                        u->atk = 0;
+                    }
+                    l8 = (f32)u->atk - f12;
+                    if (u->index == 3) {
+                        f12 = u->def;
+                        f16 = abs((s16)(f20 / 100.0f * f12));
+                        l6 = f20 / 100.0f * f12;
+                        if (f16 < 10.0f) {
+                            if (u->stat_delta1 > 0) {
+                                l6 = 10;
+                            } else if (u->stat_delta1 < 0) {
+                                l6 = -10;
+                            } else {
+                                l6 = 0;
+                            }
+                        }
+                        if (f16 > 99.0f) {
+                            if (u->stat_delta1 > 0) {
+                                l6 = 99;
+                            } else if (u->stat_delta1 < 0) {
+                                l6 = -99;
+                            } else {
+                                l6 = 0;
+                            }
+                        }
+                        u->def += l6;
+                        if (u->def > 255) {
+                            u->def = 255;
+                        }
+                        if (u->def < 0) {
+                            u->def = 0;
+                        }
+                        l6 = (f32)u->def - f12;
+                    } else {
+                        f12 = u->def;
+                        f16 = abs((s16)(f20 / 100.0f * f12));
+                        l6 = f20 / 100.0f * f12;
+                        if (f16 < 10.0f) {
+                            if (u->stat_delta1 > 0) {
+                                l6 = 10;
+                            } else if (u->stat_delta1 < 0) {
+                                l6 = -10;
+                            } else {
+                                l6 = 0;
+                            }
+                        }
+                        if (f16 > 99.0f) {
+                            if (u->stat_delta1 > 0) {
+                                l6 = 99;
+                            } else if (u->stat_delta1 < 0) {
+                                l6 = -99;
+                            } else {
+                                l6 = 0;
+                            }
+                        }
+                        u->def += l6;
+                        if (u->def > 255) {
+                            u->def = 255;
+                        }
+                        if (u->def < 0) {
+                            u->def = 0;
+                        }
+                        l6 = (f32)u->def - f12;
+                    }
+                    f12 = u->spd;
+                    f16 = abs((s16)(f20 / 100.0f * f12));
+                    l4 = f20 / 100.0f * f12;
+                    if (f16 < 10.0f) {
+                        if (u->stat_delta2 > 0) {
+                            l4 = 10;
+                        } else if (u->stat_delta2 < 0) {
+                            l4 = -10;
+                        } else {
+                            l4 = 0;
+                        }
+                    }
+                    if (f16 > 99.0f) {
+                        if (u->stat_delta2 > 0) {
+                            l4 = 99;
+                        } else if (u->stat_delta2 < 0) {
+                            l4 = -99;
+                        } else {
+                            l4 = 0;
+                        }
+                    }
+                    u->spd += l4;
+                    if (u->spd > 255) {
+                        u->spd = 255;
+                    }
+                    if (u->spd < 0) {
+                        u->spd = 0;
+                    }
+                    l4 = (f32)u->spd - f12;
+            }
+            l8 = abs(l8);
+            l6 = abs(l6);
+            l4 = abs(l4);
+            if (f20 < 0.0f) {
+                battle_damage_popup(l8, 255, 0, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 4, 0, kind, u->index);
+                battle_damage_popup(l6, 255, 0, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 5, 20, kind, u->index);
+                battle_damage_popup(l4, 255, 0, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 6, 40, kind, u->index);
+            } else {
+                battle_damage_popup(l8, 255, 255, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 4, 0, kind, u->index);
+                battle_damage_popup(l6, 255, 255, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 5, 20, kind, u->index);
+                battle_damage_popup(l4, 255, 255, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 6, 40, kind, u->index);
+            }
+        } else {
+            v = -1;
+            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+        }
         break;
     case 4:
         break;
