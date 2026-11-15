@@ -3349,7 +3349,6 @@ void battle_044614(s16 x, s16 y, s16 w, s16 h, s16 sel)
     draw_rect_4color(&r, battle_d_8C08AD64[0].z, 0x80000000, 0x80000000, 0x20404040, 0x20404040);
     battle_03b29c(0, 0);
 }
-/* NEAR 14: r1/r2 rotation in the unit-1/2 hp/mp tests and the 0x11E masks (same as battle_0402d6). */
 s16 battle_044a8c(s16 item)
 {
     s16 n;
@@ -3362,24 +3361,31 @@ s16 battle_044a8c(s16 item)
     switch (kind) {
     case 10:
         if (!(g_battle_units[0].status & 1) && g_battle_units[0].hp < g_battle_units[0].hp_max) n++;
-        if (g_battle_units[1].f_0BA == 1 && !(g_battle_units[1].status & 1)
-            && g_battle_units[1].hp < g_battle_units[1].hp_max) n++;
-        if (g_battle_units[2].f_0BA == 1 && !(g_battle_units[2].status & 1)
-            && g_battle_units[2].hp < g_battle_units[2].hp_max) n++;
+        if (g_battle_units[1].f_0BA == 1) {
+            if (!(g_battle_units[1].status & 1) && g_battle_units[1].hp < g_battle_units[1].hp_max) n++;
+        }
+        if (g_battle_units[2].f_0BA == 1) {
+            if (!(g_battle_units[2].status & 1) && g_battle_units[2].hp < g_battle_units[2].hp_max) n++;
+        }
         break;
     case 11:
-        if (g_battle_units[1].f_0BA == 1 && !(g_battle_units[1].status & 1)
-            && g_battle_units[1].mp < g_battle_units[1].mp_max) n++;
-        if (g_battle_units[2].f_0BA == 1 && !(g_battle_units[2].status & 1)
-            && g_battle_units[2].mp < g_battle_units[2].mp_max) n++;
+        if (g_battle_units[1].f_0BA == 1) {
+            if (!(g_battle_units[1].status & 1) && g_battle_units[1].mp < g_battle_units[1].mp_max) n++;
+        }
+        if (g_battle_units[2].f_0BA == 1) {
+            if (!(g_battle_units[2].status & 1) && g_battle_units[2].mp < g_battle_units[2].mp_max) n++;
+        }
         break;
     case 12:
-        if (g_battle_units[0].f_0BA == 1 && !(g_battle_units[0].status & 1)
-            && (g_battle_units[0].status & 0x11E)) n++;
-        if (g_battle_units[1].f_0BA == 1 && !(g_battle_units[1].status & 1)
-            && (g_battle_units[1].status & 0x11E)) n++;
-        if (g_battle_units[2].f_0BA == 1 && !(g_battle_units[2].status & 1)
-            && (g_battle_units[2].status & 0x11E)) n++;
+        if (g_battle_units[0].f_0BA == 1) {
+            if (!(g_battle_units[0].status & 1) && (g_battle_units[0].status & 0x11E)) n++;
+        }
+        if (g_battle_units[1].f_0BA == 1) {
+            if (!(g_battle_units[1].status & 1) && (g_battle_units[1].status & 0x11E)) n++;
+        }
+        if (g_battle_units[2].f_0BA == 1) {
+            if (!(g_battle_units[2].status & 1) && (g_battle_units[2].status & 0x11E)) n++;
+        }
         break;
     case 13:
         n++;
