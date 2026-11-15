@@ -27,3 +27,24 @@
   measured on the real code size. A first-pass "split before party_get_member" was wrong: with stubs
   for the functions in between, the distance is short and SHC emits `bsr`, so menu_05d5b0 only matches
   once everything up to party_get_member is real C (or with party_get_member left out for the test).
+
+## Idioms found (for docs/compiler.md)
+
+* A `short` array element that is a struct member (`G.roster[i]`) loads with `mov.w @(r0,rN)` and no
+  `exts.w`; as a standalone `short[]` global, SHC adds `exts.w` when the value goes to an int local.
+* `if (c) { return a; } else { return b; }` and `if (c) return a; return b;` allocate differently
+  (menu_059d4c matched only with `else`).
+* A then-block ending in a nested `if/else` whose branches both `return` is followed by a dead
+  `bra` (SHC does not see the block as returning); a then-block ending in a plain `return;` is not
+  (menu_05d5b0).
+* `bsr` vs `jsr` to a same-file callee is decided on the real distance, with a threshold below 4 KB
+  (jsr at +0xFC2): stubs in between shorten the distance, so such a call only matches once the
+  functions in between are real C.
+* `(float)a / f()` keeps the left operand in fr12 across the call (`fmov fr12,@-r15` in the prologue).
+
+## NEAR left (not linked past menu_058af0)
+
+* menu_058b38 NEAR 8: one register (h into r2 vs ROM r3) before a mid-function pool dump.
+* menu_059414 NEAR 5: float register choice in the last two rect stores.
+* menu_05ba20, menu_05c600: constant fold `240 + x - wob + 12` (documented open problem).
+* menu_05da10 NEAR 54: ROM reloads the g_menu_work pool address at `case 2:`.
