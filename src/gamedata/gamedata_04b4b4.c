@@ -42,7 +42,8 @@ typedef struct GameData {
     short f1e;                   /* 0x1E */
     short f20;                   /* 0x20 */
     short f22;                   /* 0x22 */
-    char  pad24[10];
+    unsigned char found[9];      /* 0x24: mind discovered bits (g_mind_discovered) */
+    char  pad2d;
     unsigned short count;        /* 0x2E */
     short party[6];              /* 0x30 */
     short reserve[2];            /* 0x3C */
@@ -100,7 +101,6 @@ void util_074b42(GdBonus *b, short *eq);
 void util_074bf6(GdBonus *b);
 void util_073b74(int first, int n, GdSortEnt *list);
 extern unsigned char g_story_flags[];
-extern unsigned short D_8C0793C8[];
 
 void gd_item_add(int id, int n);
 void gamedata_04bd34(int slot, int id);
@@ -214,6 +214,14 @@ int gamedata_04b6ec(void)
     }
     return 1;
 }
+/* per-level value table (gamedata_04b7c2), levels 1..42 */
+const unsigned short D_8C0793C8[42] = {
+    12, 14, 16, 18, 20, 22, 25, 28, 32, 36,
+    40, 45, 50, 56, 64, 72, 80, 90, 100, 110,
+    125, 140, 160, 180, 200, 225, 250, 280, 310, 340,
+    370, 400, 430, 460, 500, 550, 600, 675, 750, 850,
+    1000, 1188
+};
 int gamedata_04b7c2(void)
 {
     int lv;
@@ -728,10 +736,57 @@ void gamedata_04c710(int slot, int hp, int mp)
     c->hp = hp;
     c->mp = mp;
 }
-void gamedata_04c73c(int id) { } /* STUB 0x8C04C73C 68 bytes */
-void gamedata_04c780(void) { } /* STUB 0x8C04C780 72 bytes */
-void gamedata_04c7c8(void) { } /* STUB 0x8C04C7C8 400 bytes */
-void gamedata_04c832(void) { } /* STUB 0x8C04C832 294 bytes */
+void gamedata_04c73c(int id)
+{
+    int byte;
+    int bit;
+
+    byte = id / 8;
+    bit = id % 8;
+    B_8C2EDFB0.found[byte] |= 1 << bit;
+}
+void gamedata_04c780(int id)
+{
+    int byte;
+    int bit;
+
+    byte = id / 8;
+    bit = id % 8;
+    B_8C2EDFB0.found[byte] &= ~(1 << bit);
+}
+int gamedata_04c7c8(int id)
+{
+    int byte;
+    int bit;
+
+    if (id >= 66 || id < 0) {
+        return 0;
+    }
+    byte = id / 8;
+    bit = 1 << id % 8;
+    if (B_8C2EDFB0.found[byte] & bit) {
+        return 1;
+    }
+    return 0;
+}
+void gamedata_04c832(GdChar *c, char *out)
+{
+    int d;
+    char tbl[8] = "FEDCBAS";
+
+    d = 37;
+    *out++ = tbl[c->f02 / d];
+    *out++ = tbl[c->f04 / d];
+    *out++ = tbl[c->f06 / d];
+    d = 143;
+    *out++ = tbl[c->hpmax / d];
+    d = 143;
+    *out++ = tbl[c->mpmax / d];
+    *out++ = ' ';
+    d = (c->f02 + c->f04 + c->f06 + c->hpmax + c->mpmax) / 395;
+    *out++ = tbl[d];
+    *out = 0;
+}
 void gamedata_04c958(void) { } /* STUB 0x8C04C958 184 bytes */
 void gamedata_04c9c8(void) { } /* STUB 0x8C04C9C8 72 bytes */
 void gamedata_04ca10(void) { } /* STUB 0x8C04CA10 146 bytes */
