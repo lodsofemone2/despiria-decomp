@@ -216,7 +216,14 @@ typedef struct ScVm {
 
 void script_decode_operand(ScVm *vm, ScOperand *opnd);
 void script_operand_value(ScVm *vm, unsigned char *p, unsigned short type, ScOperand *opnd);
-extern ScVm *g_script_ctx[5];
+/* the script system's globals at 8C38650C are one struct: script_system_create's clearing loop
+ * loads the constant before the array address only for members (as two arrays: NEAR 4); script_task_update and
+ * func_8c06745c match with it too */
+typedef struct ScriptSys {
+    ScVm *vm[5];            /* 0x00 */
+    int f_14[5];            /* 0x14: B_8C386520 */
+} ScriptSys;
+extern ScriptSys g_script_ctx;
 extern Task *g_field_task;
 
 typedef struct FieldWork {
@@ -235,7 +242,6 @@ typedef struct ScObj {
 ScVm *script_0674ba(void);
 int gd_var_get(int id);
 int script_06cd1e(int id);
-extern int B_8C386520[5];
 extern int B_8C386534;
 extern PadState B_8C2EF5AC[];
 extern int D_8C08BB84;
@@ -682,8 +688,6 @@ void sys_067168(int a, int b)
     B_8C386538 = a;
     B_8C38653C = b;
 }
-/* NEAR 4: in the clearing loop the original loads the constant 0 before the array address
- * (`mov #0,r3; mov.l pool,r0`); ours loads the address first. Tried NULL casts, Uint32 i. */
 void script_system_create(void)
 {
     ScVm *vm;
@@ -695,12 +699,12 @@ void script_system_create(void)
         return;
     }
     for (i = 0; i < 5; i++) {
-        g_script_ctx[i] = 0;
-        B_8C386520[i] = 0;
+        g_script_ctx.vm[i] = 0;
+        g_script_ctx.f_14[i] = 0;
     }
     B_8C386534 = 0;
     for (i = 0; i < 1; i++) {
-        g_script_ctx[i] = vm = sys_malloc(sizeof(ScVm));
+        g_script_ctx.vm[i] = vm = sys_malloc(sizeof(ScVm));
         script_ctx_init(vm, i);
         vm->f_000 = B_8C386538;
         vm->f_002 = B_8C38653C;
@@ -748,9 +752,7 @@ void func_8c067348(void)
     njColorBlendingMode(0, D_8C08BB24[D_8C08BB84]);
     njColorBlendingMode(1, D_8C08BB24[D_8C08BB88]);
 }
-/* NEAR 15: after `if ((vm = g_script_ctx[i]) != 0)` the original reloads vm from the stack for
- * the flags test and takes the next free register at each else-if (r1, r2, r3); ours reuses
- * r3. Same family as func_8c0669c8 / sys_066c78 (value reuse across a conditional branch). */
+/* g_script_ctx as a struct (ScriptSys) gives the original reloads here too (was NEAR 15). */
 void script_task_update(Task *task)
 {
     unsigned int i;
@@ -765,9 +767,9 @@ void script_task_update(Task *task)
         return;
     }
     for (i = 0; i < 5; i++) {
-        if ((vm = g_script_ctx[i]) != 0) {
+        if ((vm = g_script_ctx.vm[i]) != 0) {
             if (vm->flags & 0x20) {
-                script_load_event(g_script_ctx[i]);
+                script_load_event(g_script_ctx.vm[i]);
             } else if (vm->flags & 0x40) {
                 if (file_load_done(vm->load_req) == 1) {
                     script_on_loaded(vm);
@@ -790,8 +792,8 @@ void func_8c06745c(void)
     unsigned int i;
 
     for (i = 0; i < 5; i++) {
-        if (g_script_ctx[i]) {
-            sys_free(g_script_ctx[i]);
+        if (g_script_ctx.vm[i]) {
+            sys_free(g_script_ctx.vm[i]);
         }
     }
 }
@@ -805,7 +807,7 @@ void script_0674b0(void)
 }
 ScVm *script_0674ba(void)
 {
-    return g_script_ctx[0];
+    return g_script_ctx.vm[0];
 }
 int *script_0674d0(void)
 {
@@ -1202,8 +1204,8 @@ void script_068040(void)
     int i;
 
     i = 0;
-    script_067f9a(g_script_ctx[i]);
-    script_067ffc(g_script_ctx[i]);
+    script_067f9a(g_script_ctx.vm[i]);
+    script_067ffc(g_script_ctx.vm[i]);
     script_067498();
 }
 void script_06806c(TexSize *out, Uint32 gidx)
