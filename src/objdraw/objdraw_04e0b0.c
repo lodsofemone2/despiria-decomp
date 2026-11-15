@@ -21,7 +21,7 @@ typedef struct ShopState {
     int sel;                 /* 0x8DC */
     u8 pad8e0[0x28];
     int f908;                /* 0x908 */
-    int f90c;                /* 0x90C */
+    char *f90c;              /* 0x90C: help text */
     int f910;                /* 0x910 */
     int f914;                /* 0x914 */
     int f918;                /* 0x918 */
@@ -92,7 +92,7 @@ void pad_064f0c(void);
 int se_play(short);
 void sound_06efb0(short, int, int);
 void menu_059518(void *, int, int, float);
-void objdraw_04e800(int a, int b, int c, int d);
+void objdraw_04e800(char *a, int b, int c, int d);
 void sprite_create_child_a(int a, int b, float x, float y, float z, int color);
 void sprite_create_a(int a, int b, float x, float y, float z);
 
@@ -120,7 +120,16 @@ void print_text_wrapped_desc(char *s, TextDesc *desc, int lines);
 int battle_target_scope_text(int scope, char *buf);
 int menu_0591bc(int item);
 int sprintf(char *buf, const char *fmt, ...);
-extern char menu_b_8C2EDFB0[];
+typedef struct GameState {
+    u8 pad00[0x18];
+    int money;               /* 0x18 */
+} GameState;
+
+extern GameState menu_b_8C2EDFB0;
+extern char *D_8C08B388[];
+void print_text_c(char *s, int x, int y, int flags, int color);
+void menu_058c00(int x, int y, int w, int h);
+unsigned int strlen(const char *s);
 extern char D_8C07945C[];
 extern u32 menu_b_8C555CE8;
 void shop_04e99a(Task *task, TaskFunc next);
@@ -269,7 +278,7 @@ void objdraw_04e104(ObjDraw *obj, float t, NJS_POINT3 pos, NJS_POINT3 scl)
     njSetConstantAttr(0, 0x18000);
     njPopMatrix(1);
 }
-void objdraw_04e800(int a, int b, int c, int d)
+void objdraw_04e800(char *a, int b, int c, int d)
 {
     B_8C2EF514->f90c = a;
     B_8C2EF514->f910 = b;
@@ -522,7 +531,7 @@ int shop_04f214(ShopItem *list)
 }
 void shop_04f284(int k, int sel)
 {
-    char *p;
+    GameState *p;
     int x;
     int y;
     int z;
@@ -533,7 +542,7 @@ void shop_04f284(int k, int sel)
     char buf[16];
     int unused2;
 
-    p = menu_b_8C2EDFB0;
+    p = &menu_b_8C2EDFB0;
     shop_04eafc(k, &x, &y);
     x += 20;
     y += 28;
@@ -565,9 +574,81 @@ void shop_04f284(int k, int sel)
     sprintf(buf, D_8C07945C, price);
     shop_04f190(buf, x + 76, y + 60);
 }
-void shop_04f41c(void) { } /* STUB 0x8C04F41C 240 bytes */
-void shop_04f50c(void) { } /* STUB 0x8C04F50C 264 bytes */
-void shop_04f614(void) { } /* STUB 0x8C04F614 104 bytes */
+void shop_04f41c(int k)
+{
+    int i;
+    int unused;
+    int x;
+    int y;
+    TextDesc desc;
+
+    shop_04ece4(k);
+    if (dennou_05824e() != 1.0f) {
+        return;
+    }
+    x = shop_d_8C08B2A4[k].x;
+    y = shop_d_8C08B2A4[k].y;
+    x += 12;
+    y += 12;
+    menu_058c00(x, y + B_8C2EF514->f8c0[0] * 24, 96, 24);
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    for (i = 0; i < 3; i++) {
+        desc.y = i * 24 + y;
+        print_text_desc(D_8C08B388[i], &desc);
+    }
+}
+/* NEAR 7: the colour constant for draw_rect_4color is loaded into r3 in the original (r1 here)
+ * and the call address into r1 (r2): register choice only (tried y + p->h). */
+void shop_04f50c(int k)
+{
+    int unused1;
+    int flags;
+    int x;
+    int y;
+    int unused2;
+    char *text;
+    int color;
+    Rect rect;
+    ShopRect *p;
+
+    p = &shop_d_8C08B2A4[k];
+    x = p->x;
+    y = p->y;
+    y += 8;
+    flags = 1;
+    rect.x0 = 0;
+    rect.y0 = y;
+    rect.x1 = 640;
+    rect.y1 = p->h + y;
+    draw_rect_4color(&rect, -40.0f, 0xC0020202, 0xC0020202, 0xC0020202, 0xC0020202);
+    color = (int)(dennou_05824e() * 255.0f) << 24 | 0x00FFFFFF;
+    if ((text = B_8C2EF514->f90c) != 0) {
+        print_text_c(text, 320 - (int)strlen(text) * 24 / 2 / 2, y + (p->h - 24) / 2, flags, color);
+    }
+}
+void shop_04f614(int k)
+{
+    GameState *p;
+    int x;
+    int y;
+    int z;
+    char buf[32];
+    int color;
+
+    p = &menu_b_8C2EDFB0;
+    shop_04eafc(k, &x, &y);
+    x += 50;
+    y += 18;
+    z = -20;
+    color = -1;
+    shop_04ece4(k);
+    sprintf(buf, D_8C07945C, p->money);
+    shop_04f190(buf, x, y);
+}
 void shop_04f67c(void) { } /* STUB 0x8C04F67C 252 bytes */
 void shop_04f778(void) { } /* STUB 0x8C04F778 296 bytes */
 void shop_04f8a0(void) { } /* STUB 0x8C04F8A0 220 bytes */
