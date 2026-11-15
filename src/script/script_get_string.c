@@ -123,9 +123,9 @@ typedef struct GdFlags {
     unsigned char story[256];    /* 0x000 */
     int gvars[8];                /* 0x100 */
     int items[144];              /* 0x120 */
-    int f360;                    /* 0x360 */
+    unsigned int mode_bits;      /* 0x360: g_mode_bits */
     int playtime;                /* 0x364 */
-    unsigned int mode_bits;      /* 0x368 */
+    int f368;                    /* 0x368 */
     unsigned short bits[64];     /* 0x36C */
 } GdFlags;
 
@@ -191,6 +191,12 @@ extern unsigned int menu_b_8C555CE8;  /* frame counter (random seed) */
 extern int battle_b_8C2EB9E0;    /* battle id */
 extern int B_8C2EBA30;
 extern int B_8C2EBA34;
+extern Task *B_8C446DB8;         /* shop task */
+extern int g_synth_done;
+extern int B_8C446DC4;           /* level-up done */
+extern int g_money;
+extern short gamedata_b_8C2EDFBE;
+extern char D_8C07A8B0[];        /* stat change format */
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -292,6 +298,18 @@ extern PadGlobals B_8C2EF608;
 void task_kill(Task *task);
 Task *task_create(int prio, int size, int a, int b, int c, int d, int e, int f);
 void gd_var_set(int var, int value);
+void gd_money_add(int n);
+void gd_exp_add(int n);
+void gamedata_04c1a8(int a);
+int gamedata_04ccac(int a);
+Task *shop_create(int shop, int rate);
+Task *synth_create(int *result);
+void exp_popup_show(int n);
+int levelup_create(int *result);
+void levelup_051780(Vec3f *pos, char *s, unsigned int col, int frames);
+void levelup_051488(void);
+int sprintf(char *buf, const char *fmt, ...);
+int abs(int n);
 int gd_var_get(int var);
 int gd_item_get(int item);
 void gd_item_set(int item, int n);
@@ -2208,17 +2226,165 @@ void sc_start_battle(Script *sc)
     sc->flags = 2;
 }
 
-void sc_shop(void * p0) { } /* STUB 0x8C06BF10 160 bytes */
-void sc_synthesis_menu(void * p0) { } /* STUB 0x8C06BFB0 120 bytes */
-void sc_yield(void * p0) { } /* STUB 0x8C06C028 28 bytes */
-void sc_set_mode_bits(void * p0) { } /* STUB 0x8C06C044 26 bytes */
-void sc_clear_mode_bits(void * p0) { } /* STUB 0x8C06C05E 34 bytes */
-void sc_add_money(void * p0) { } /* STUB 0x8C06C080 26 bytes */
-void sc_get_money(void * p0) { } /* STUB 0x8C06C09A 30 bytes */
-void sc_cmd_b7(void * p0) { } /* STUB 0x8C06C0B8 32 bytes */
-void sc_bitflag16(void * p0) { } /* STUB 0x8C06C0D8 126 bytes */
-void sc_gain_exp(void * p0) { } /* STUB 0x8C06C156 174 bytes */
-void sc_change_stat(void * p0) { } /* STUB 0x8C06C204 284 bytes */
+void sc_shop(Script *sc)
+{
+    int rate;
+
+    switch (sc->cmd_step) {
+    case 0:
+        if (sc->argc == 2) {
+            rate = sc->args[1];
+        } else {
+            rate = 100;
+        }
+        B_8C446DB8 = shop_create(sc->args[0], rate);
+        sc->cmd_step = 1;
+        sc->flags |= 1;
+        break;
+    case 1:
+        if (B_8C446DB8->user_ptr) {
+            task_kill(B_8C446DB8);
+            sc->flags ^= 1;
+        }
+    }
+    sc->flags |= 2;
+}
+
+void sc_synthesis_menu(Script *sc)
+{
+    Task *t;
+
+    switch (sc->cmd_step) {
+    case 0:
+        t = synth_create(&g_synth_done);
+        sc->cmd_step = 1;
+        sc->flags |= 1;
+        break;
+    case 1:
+        if (g_synth_done) {
+            sc->flags ^= 1;
+        }
+    }
+    sc->flags |= 2;
+}
+
+void sc_yield(Script *sc)
+{
+    int unused;
+
+    sc->flags |= 2;
+}
+
+void sc_set_mode_bits(Script *sc)
+{
+    g_story_flags.mode_bits |= sc->args[0];
+}
+
+void sc_clear_mode_bits(Script *sc)
+{
+    g_story_flags.mode_bits &= ~sc->args[0];
+}
+
+void sc_add_money(Script *sc)
+{
+    gd_money_add(sc->args[0]);
+}
+
+void sc_get_money(Script *sc)
+{
+    sc->var[9] = g_money;
+}
+
+void sc_cmd_b7(Script *sc)
+{
+    gamedata_04c1a8(sc->args[0]);
+}
+
+void sc_bitflag16(Script *sc)
+{
+    int idx;
+    int bit;
+
+    idx = sc->args[0];
+    bit = sc->args[1];
+    if (idx < 0 || idx >= 64) {
+        return;
+    }
+    switch (sc->args[2]) {
+    case 0:
+        g_story_flags.bits[idx] |= 1 << bit;
+        break;
+    case 1:
+        g_story_flags.bits[idx] &= ~(1 << bit);
+        break;
+    }
+}
+
+void sc_gain_exp(Script *sc)
+{
+    int n;
+
+    switch (sc->cmd_step) {
+    case 0:
+        n = sc->args[0];
+        if (n < 0) {
+            n = 0;
+        } else if (n > 999) {
+            n = 999;
+        }
+        gd_exp_add(n);
+        exp_popup_show(n);
+        if (levelup_create(&B_8C446DC4)) {
+            sc->flags = 3;
+            sc->cmd_step = 1;
+        }
+        break;
+    case 1:
+        if (B_8C446DC4) {
+            sc->flags ^= 1;
+        }
+        sc->flags |= 2;
+        break;
+    }
+}
+
+void sc_change_stat(Script *sc)
+{
+    char buf[8];
+    Vec3f pos;
+    int n;
+    u32 col;
+
+    switch (sc->cmd_step) {
+    case 0:
+        n = gamedata_04ccac(sc->args[0]);
+        if (gamedata_b_8C2EDFBE == 0) {
+            gamedata_b_8C2EDFBE = 1;
+        }
+        if (n < 0) {
+            n = abs(n);
+            col = 0xFFFF7070;
+        } else {
+            col = 0xFF70FF70;
+        }
+        sprintf(buf, D_8C07A8B0, n);
+        pos.x = 256.0f;
+        pos.y = 240.0f;
+        pos.z = -10.0f;
+        levelup_051780(&pos, buf, col, 40);
+        sc->flags = 1;
+        sc->work[0] = 40;
+        sc->cmd_step = 1;
+        break;
+    case 1:
+        if (sc->work[0]-- == 0) {
+            sc->flags ^= 1;
+            levelup_051488();
+        }
+    }
+    sc->flags |= 2;
+}
+
 s32 ** sc_party_menu(void * p0) { return 0; } /* STUB 0x8C06C320 296 bytes */
 s32 ** sc_counter_op(void * p0) { return 0; } /* STUB 0x8C06C448 204 bytes */
 void sc_nopc8(void * p0) { } /* STUB 0x8C06C514 10 bytes */
