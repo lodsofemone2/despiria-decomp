@@ -78,3 +78,36 @@
 * BattleUnit: 0x0CE..0xD4 are four named fields (`&u->action_param2` is one constant),
   0x134 `f32 icon_a[9]`, 0x158 `char icon_on[9]`, 0x190 `Task *ai_task`, 0x074 `char name[17]`,
   stat_delta (0x4A) is a named field (`mov #74,r0; mov.w r2,@(r0,r1)`).
+
+## Part 2: battle_status_update, battle_execute_action
+
+* Both functions are instruction-identical to the original when the later stubs are padded to
+  their real size (a copy of the TU with every STUB body filled by calls to a dummy, judged with
+  `match.py <fn> --src`): battle_status_update MATCH in TU context already, battle_execute_action
+  EQUIV padded / NEAR 245 unpadded (only `bsr battle_gauge_anim` vs `jsr` and the shifted jump
+  table / far-break targets that follow from it; real distance to battle_gauge_anim > 4 KB).
+* Prototypes: `void battle_status_update(BtlUnit *u, s16 phase)` and
+  `void battle_execute_action(BtlUnit *u, s16 kind)` (both spill r5 with `mov.w`); `kind` is
+  the damage-popup channel passed through as its 11th argument.
+* BtlUnit: 0x052 `s16 f_052` (resist-gauge delta, case 8 adds it to f_104 with base f_100) and
+  0x054 `s16 f_054` (case 9, same on stat_resist 0x106 with base f_102). 0x00C..0x01C are three
+  stat triples (base 0x0C.., current 0x12.., equipped 0x18..); case 5 clamps `def` but stores the
+  clamp into f_01A (original bug, reproduced).
+* B_8C2EC88C is an array of 0x194-byte records whose first word is cleared
+  (`B_8C2EC88C[battle_b_8C2EBA60].on = 0`); declared here as `BtlFxSlot`.
+* Popup scale constant 0x3DCCCCCE (not 0.1f = 0x3DCCCCCD) is `1.0f / 30.0f * 3.0f` folded
+  (case 12's stat popups).
+
+### Findings for docs/compiler.md
+
+* **Shift-tolerant compare for a long function**: compile with the unfinished cases empty plus
+  a filler in the last case (calls to a dummy) sized to the real total, so far breaks stay
+  `mov.l/jmp` and pools land as in the original; compare instruction text with pool loads
+  resolved to their values and branch targets masked. The first differing block is the matched
+  prefix; case bodies can then be added in memory order (source order) one at a time.
+* **`if (x == 0)` vs `if (!x)` on a loaded field** changes the register picked for the next
+  global address (case 16: `u->index == 0` gives the original r3, `!u->index` r1).
+* **Nested `if (a > 0) { if (a == K) ... }` instead of `&&` moved a pool dump from mid-statement
+  to the start of the following then-block** (case 4's power_down/rage overrides) -- the same
+  size-estimate effect as batch 4's nesting note, here with an `if (pct != 0.0f)` long branch
+  (`bf body; bra else`) right after.
