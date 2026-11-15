@@ -304,6 +304,8 @@ int gamedata_04be04(int id);
 int gamedata_04c25a(int slot);
 void gamedata_04bd34(int slot, int id);
 int gamedata_04c00a(void);
+unsigned int util_0730f0(unsigned int a, unsigned int b, float t);
+void sys_070584(int a, int b);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -1675,7 +1677,51 @@ void sc_bg_load_show(Script *sc)
     sc->flags |= 2;
 }
 
-void sc_bg_fade(void * p0) { } /* STUB 0x8C06B0D8 356 bytes */
+void sc_bg_fade(Script *sc)
+{
+    Task *t;
+    u32 c;
+
+    t = sc->bg;
+    if (t == 0) {
+        return;
+    }
+    switch (sc->cmd_step) {
+    case 0:
+        sc->work[0] = 20;
+        sc->flags |= 1;
+        if (sc->argc >= 1) {
+            sc->cmd_step = 2;
+            t->f_03C = 0.0f;
+            ((ObjWork *)t->obj)->f60 |= 8;
+            break;
+        } else {
+            sc->cmd_step = 1;
+        }
+    case 1:
+        ((ObjWork *)t->obj)->alpha -= 0.05f;
+        if (((ObjWork *)t->obj)->alpha <= 0.0f) {
+            ((ObjWork *)t->obj)->alpha = 0.0f;
+            model_slot_free(0);
+            task_kill(t);
+            sc->bg = 0;
+            sc->flags &= ~1;
+            sys_070584(0, -1);
+        }
+        break;
+    case 2:
+        t->f_03C += 1.0f / 60.0f;
+        if (t->f_03C >= 1.0f) {
+            t->f_03C = 1.0f;
+            sc->cmd_step = 1;
+        }
+        c = util_0730f0(0, 0xFFFFFF, t->f_03C);
+        sys_070584(c, ~c);
+        break;
+    }
+    sc->flags |= 2;
+}
+
 void sc_portrait_fx(void * p0) { } /* STUB 0x8C06B23C 860 bytes */
 void sc_set_option(void * p0) { } /* STUB 0x8C06B598 92 bytes */
 void sc_set_bg_color(void * p0) { } /* STUB 0x8C06B5F4 48 bytes */
