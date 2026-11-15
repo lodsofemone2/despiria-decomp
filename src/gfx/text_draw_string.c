@@ -1,8 +1,10 @@
 /* text_draw_string.c -- translation unit text_draw_string (gfx), 0x8C011408-0x8C0194DC, 128 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
+/* link: text_draw_char_ex */
 
 #include "types.h"
+#include <ninja.h>
 
 extern char sprite_d_8C0810A4[];
 void nj_set_texture(void *texlist);
@@ -57,6 +59,19 @@ typedef struct Font {
     int shadow_ofs;          /* 0x88 */
     unsigned int flags;      /* 0x8C */
 } Font;
+
+/* the sprite-font variant: same header as Font, a material colour at 0x70 */
+typedef struct SprFont {
+    char pad00[0x54];
+    int tex;                 /* 0x54 */
+    char pad58[0x0C];
+    char *text;              /* 0x64 */
+    int base_tex;            /* 0x68 */
+    char pad6c[0x04];
+    NJS_ARGB mat;            /* 0x70 */
+} SprFont;
+
+extern NJS_LIGHT B_8C555D00;
 
 Glyph *font_find_glyph(unsigned short code, Font *font);
 extern Glyph D_8C07E4A0[];
@@ -333,8 +348,80 @@ int text_draw_char(char *s, Font *font, Vec3 pos, Vec3 scale)
     }
     return 1;
 }
-s32 text_draw_char_scaled(f32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { return 0; } /* STUB 0x8C011E24 184 bytes */
-s32 text_draw_char_ex(s32 p0, s8 * p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9) { return 0; } /* STUB 0x8C011EDC 516 bytes */
+int text_draw_char_ex(char *s, SprFont *font, int angle, Vec3 pos, Vec3 scale);
+
+int text_draw_char_scaled(SprFont *font, float angle, Vec3 pos, Vec3 scale)
+{
+    Vec3 cur;
+    int ok;
+    int r;
+    int unused;
+    char *p;
+    char *q;
+
+    ok = 1;
+    cur.x = pos.x;
+    cur.y = pos.y;
+    cur.z = pos.z;
+    nj_set_texture(&sprite_d_8C0810A4);
+    p = font->text;
+    q = font->text;
+    r = text_draw_char_ex(p, font, angle, cur, scale);
+    if (r == 0) {
+        ok = 0;
+    }
+    njSetLightColor(&B_8C555D00, 1.0f, 1.0f, 1.0f);
+    return ok;
+}
+
+int text_draw_char_ex(char *s, SprFont *font, int angle, Vec3 pos, Vec3 scale)
+{
+    NJS_SPRITE spr;
+    NJS_TEXANIM anim;
+    Glyph *glyph;
+    int unused0;
+    NJS_ARGB shadow = {1.0f, 0.1f, 0.1f, 0.1f};
+    short code;
+    short unused1;
+    int width;
+
+    code = (unsigned char)s[1] | (s[0] << 8);
+    font->tex = font->base_tex;
+    if (font->tex < 0 || font->tex >= 21) {
+        return 0;
+    }
+    glyph = font_find_glyph(code, (Font *)font);
+    if (glyph == 0) {
+        return 0;
+    }
+    width = font_char_width(font->tex);
+    njSetTextureNum(font->tex);
+    anim.sx = 24;
+    anim.sy = 24;
+    anim.cx = 12;
+    anim.cy = 12;
+    anim.u1 = glyph->u * width;
+    anim.v1 = glyph->v * width;
+    anim.u2 = glyph->u * width + width;
+    anim.v2 = glyph->v * width + width;
+    anim.texid = font->tex;
+    anim.attr = 0;
+    spr.tlist = (NJS_TEXLIST *)&sprite_d_8C0810A4;
+    spr.tanim = &anim;
+    spr.ang = NJM_DEG_ANG(angle);
+    spr.sx = scale.x;
+    spr.sy = scale.y;
+    spr.p.x = pos.x;
+    spr.p.y = pos.y;
+    njSetConstantMaterial(&font->mat);
+    njDrawSprite2D(&spr, 0, pos.z, 35);
+    spr.p.x = pos.x + 2.0f;
+    spr.p.y = pos.y + 2.0f;
+    shadow.a = font->mat.a;
+    njSetConstantMaterial(&shadow);
+    njDrawSprite2D(&spr, 0, pos.z + -10.0f, 35);
+    return 1;
+}
 void print_text(s32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C0120E0 52 bytes */
 void print_text_desc(s32 p0, s32 p1) { } /* STUB 0x8C012114 34 bytes */
 void print_text_c(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C012136 52 bytes */
