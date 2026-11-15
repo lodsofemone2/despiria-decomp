@@ -5106,6 +5106,116 @@ void battle_execute_action(BtlUnit *u, s16 kind)
         }
         break;
     case 4:
+        if (g_battle_units[0].status & 1) {
+            break;
+        }
+        if (g_battle_units[3].status & 1) {
+            break;
+        }
+        if (u->status & 1) {
+            v = -1;
+            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+            break;
+        }
+        f16 = abs(u->stat_delta);
+        f20 = f16 - u->stat_resist;
+        if (u->power_down > 0) {
+            if (u->power_down == 30000) {
+                f20 = f16;
+            }
+        }
+        if (u->rage > 0) {
+            if (u->rage == 20000) {
+                f20 = f16;
+            }
+        }
+        if (f20 <= 0.0f) {
+            f20 = 10.0f;
+        }
+        if (u->stat_delta < 0) {
+            f20 *= -1.0f;
+        }
+        if (f20 != 0.0f) {
+            if (u->index == 0) {
+                f12 = u->f_012;
+                l2 = u->f_018 - u->f_00C;
+                l2 = 0;
+                f16 = abs((s16)(f20 / 100.0f * f12));
+                v = f20 / 100.0f * f12;
+                if (f16 < 10.0f) {
+                    if (u->stat_delta > 0) {
+                        v = 10;
+                    } else if (u->stat_delta < 0) {
+                        v = -10;
+                    } else {
+                        v = 0;
+                    }
+                }
+                if (f16 > 99.0f) {
+                    if (u->stat_delta > 0) {
+                        v = 99;
+                    } else if (u->stat_delta < 0) {
+                        v = -99;
+                    } else {
+                        v = 0;
+                    }
+                }
+                u->f_012 += v;
+                if (u->f_012 > 255) {
+                    u->f_012 = 255;
+                }
+                if (u->f_012 < 0) {
+                    u->f_012 = 0;
+                }
+                u->atk = l2 + u->f_012;
+                if (u->atk > 255) {
+                    u->atk = 255;
+                }
+                if (u->atk < 0) {
+                    u->atk = 0;
+                }
+                v = (f32)u->f_012 - f12;
+            } else {
+                f12 = u->atk;
+                f16 = abs((s16)(f20 / 100.0f * f12));
+                v = f20 / 100.0f * f12;
+                if (f16 < 10.0f) {
+                    if (u->stat_delta > 0) {
+                        v = 10;
+                    } else if (u->stat_delta < 0) {
+                        v = -10;
+                    } else {
+                        v = 0;
+                    }
+                }
+                if (f16 > 99.0f) {
+                    if (u->stat_delta > 0) {
+                        v = 99;
+                    } else if (u->stat_delta < 0) {
+                        v = -99;
+                    } else {
+                        v = 0;
+                    }
+                }
+                u->atk += v;
+                if (u->atk > 255) {
+                    u->atk = 255;
+                }
+                if (u->atk < 0) {
+                    u->atk = 0;
+                }
+                v = (f32)u->atk - f12;
+            }
+            v = abs(v);
+            if (f20 < 0.0f) {
+                battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 4, 0, kind, u->index);
+            } else {
+                battle_damage_popup(v, 255, 255, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 4, 0, kind, u->index);
+            }
+        } else {
+            v = -1;
+            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+        }
         break;
     case 5:
         break;
