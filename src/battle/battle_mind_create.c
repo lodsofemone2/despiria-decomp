@@ -180,6 +180,12 @@ typedef struct BtlAluaState {
     s8    f4;                    /* 0x04 */
 } BtlAluaState;
 
+/* effect slots (battle_b_8C2EBA5C): three "playing" flags and a cursor */
+typedef struct BtlSlots {
+    char  on[3];
+    char  cur;
+} BtlSlots;
+
 /* model object (task->obj) */
 typedef struct BtlModel {
     u8    unk_00[0x40];
@@ -295,8 +301,8 @@ void battle_status_tick_b(BtlUnit *u);
 void model_set_motion(BtlModel *obj, s32 motion);
 void battle_execute_action(BtlUnit *u, s32 kind);
 s32 battle_msg_slot_any(void);
-s32 battle_slot_is_set(u8 *slots, s8 i);
-void battle_slot_clear(u8 *slots, s8 i);
+s32 battle_slot_is_set(BtlSlots *slots, char i);
+void battle_slot_clear(BtlSlots *slots, char i);
 int tex_slot_load_afs(int a, int b, int c);
 void sprite_anim_bind(void *a, void *b, int c);
 void util_07354e(char *a, char *b);
@@ -415,8 +421,8 @@ s32 battle_check_morale(BtlUnit *u);
 s32 battle_status_message(BtlUnit *u);
 void battle_033604(char *s);
 void battle_035990(BtlUnit *u, s16 action, s32 a);
-void battle_slots_reset(u8 *slots);
-void battle_slot_set(u8 *slots, s8 i);
+void battle_slots_reset(BtlSlots *slots);
+void battle_slot_set(BtlSlots *slots, char i);
 s16 battle_party_slot_unit(s16 slot);
 s32 battle_03bed8(s16 effect);
 s32 battle_03bf00(s16 effect);
@@ -426,7 +432,7 @@ void battle_036058(BtlUnit *u, BtlAbi *abi);
 s32 battle_effect_spawn(s16 target, s32 effect, s8 kind, s16 a, Vec3f pos, s32 b, s32 c, s32 d, s16 index, s16 action);
 extern BtlAbi *g_abidata;
 extern s16 g_battle_targets[];
-extern u8 battle_b_8C2EBA5C[];
+extern BtlSlots battle_b_8C2EBA5C[];
 extern s16 battle_b_8C2EBC44;
 extern char D_8C078A6C[];
 void battle_unit_set_dead(BtlUnit *u);
@@ -3935,11 +3941,51 @@ s32 nop_24fde(void)
 {
     return 1;
 }
-void battle_slots_reset(u8 *p0) { } /* STUB 0x8C025000 60 bytes */
-s32 battle_slot_next(s32 p0) { return 0; } /* STUB 0x8C02503C 74 bytes */
-s32 battle_slot_is_set(u8 *p0, s8 p1) { return 0; } /* STUB 0x8C025086 60 bytes */
-void battle_slot_set(u8 *p0, s8 p1) { } /* STUB 0x8C0250C2 40 bytes */
-void battle_slot_clear(u8 *p0, s8 p1) { } /* STUB 0x8C0250EA 40 bytes */
+void battle_slots_reset(BtlSlots *slots)
+{
+    memset(slots, 0, 4);
+    battle_b_8C2EB9BE = 0;
+    battle_b_8C2EB9BC = 0;
+    battle_b_8C2EB9C0 = 0;
+}
+
+s16 battle_slot_next(BtlSlots *slots)
+{
+    s16 r;
+
+    if (slots->cur >= 0 && slots->cur < 3) {
+        r = slots->cur++;
+    } else {
+        slots->cur = 0;
+        return -1;
+    }
+    return r;
+}
+
+s32 battle_slot_is_set(BtlSlots *slots, char i)
+{
+    if (i >= 0 && i < 3) {
+        if (slots->on[i] == 1) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void battle_slot_set(BtlSlots *slots, char i)
+{
+    if (i >= 0 && i < 3) {
+        slots->on[i] = 1;
+    }
+}
+
+void battle_slot_clear(BtlSlots *slots, char i)
+{
+    if (i >= 0 && i < 3) {
+        slots->on[i] = 0;
+    }
+}
+
 s32 battle_effect_spawn(s16 p0, s32 p1, s8 p2, s16 p3, Vec3f p4, s32 p5, s32 p6, s32 p7, s16 p8, s16 p9) { return 0; } /* STUB 0x8C025112 1132 bytes */
 void battle_damage_popup_update(Task * p0) { } /* STUB 0x8C02557E 3946 bytes */
 s32 battle_damage_popup(s32 p0, u8 p1, u8 p2, u8 p3, f32 p4, Vec3f p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10, s16 p11) { return 0; } /* STUB 0x8C0264E8 318 bytes */
