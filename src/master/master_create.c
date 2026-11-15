@@ -141,6 +141,7 @@ void field_st_fade_in_setup(Task *task);
 void field_st_fade_in(Task *task);
 void field_st_main(Task *task);
 void field_st_zoom(Task *task);
+void field_draw_cursor(FieldState *work, float alpha);
 void field_st_idle(Task *task);
 void task_kill(Task *task);
 void overlay_hide(void);
@@ -650,7 +651,47 @@ void field_draw_cursor(FieldState *work, float alpha)
     color = (unsigned int)(alpha * 204.0f) << 24 | 0x010101;
     menu_059384(rect, z - 2.5f, 7, color, alpha_bits | 0xFFFFFF);
 }
-void field_st_zoom(Task * p0) { } /* STUB 0x8C048E10 402 bytes */
+void field_st_zoom(Task *task)
+{
+    FieldState *work;
+    float t;
+    Vec3f pos;
+    Vec3f size;
+    PosHotspot *spot;
+    float x;
+    float y;
+    float w;
+    float h;
+
+    work = task->work;
+    ((FieldObj *)task->obj)->f4C += 0.0859375f;
+    if (((FieldObj *)task->obj)->f4C >= 0.6875f) {
+        task->update = field_st_idle;
+    }
+    t = ((FieldObj *)task->obj)->f4C / 0.6875f;
+    if (t > 1.0f) {
+        t = 1.0f;
+    }
+    field_draw_cursor(work, t);
+    spot = &work->pos_data->spot[work->f16];
+    w = spot->w;
+    h = spot->h;
+    x = spot->x;
+    y = spot->y;
+    pos.x = (w / 2.0f + x - work->f0C) * 2.0f;
+    pos.y = (h / 2.0f + y) * 2.0f;
+    pos.z = 0.0f;
+    size.x = w * 2.0f;
+    size.y = h * 2.0f;
+    size.z = 1.0f;
+    if (pos.x > 2688.0f) {
+        pos.x -= 2688.0f;
+    }
+    if (pos.x < 0.0f) {
+        pos.x += 2688.0f;
+    }
+    field_draw(((FieldObj *)task->obj)->f4C * 255.0f, pos, size);
+}
 void field_st_idle(Task * p0) { } /* STUB 0x8C048FA2 870 bytes */
 void field_st_main(Task * p0) { } /* STUB 0x8C049308 1308 bytes */
 void field_draw(int alpha, Vec3f pos, Vec3f size) { } /* STUB 0x8C049824 1356 bytes */
