@@ -36,7 +36,7 @@ extern u8 g_story_flags[256];                        /* 8C2EF084  NOTES.md story
 extern s32 g_gvars[8];                               /* 8C2EF184  NOTES.md game variables */
 extern s32 g_items[];                                /* 8C2EF1A4  NOTES.md item table */
 extern u32 g_mode_bits;                              /* 8C2EF3E4  NOTES.md */
-extern s32 g_play_time;                              /* 8C2EF3E8  NOTES.md */
+extern u32 g_play_time;                              /* 8C2EF3E8  NOTES.md; compared with cmp/hs (master batch 2) */
 extern u16 g_bitflags16[64];                         /* 8C2EF3F0  NOTES.md */
 extern ShopWork *g_shop_work;                        /* 8C2EF514  shop_create */
 extern SynthWork *g_synth_work;                      /* 8C2EF51C  synth_create; decomp-notes-synth.md */

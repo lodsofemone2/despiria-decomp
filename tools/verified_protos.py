@@ -17,6 +17,9 @@ ROOT = T.ROOT
 BASIC = {'void', 'char', 'short', 'int', 'long', 'float', 'double', 'unsigned', 'signed', 'const',
          'u8', 's8', 'u16', 's16', 'u32', 's32', 'f32', 'Uint8', 'Sint8', 'Uint16', 'Sint16', 'Uint32',
          'Sint32', 'Float', 'Bool', 'TaskFunc', 'Task', 'Vec3f'}
+# SDK scalar typedefs (sg_xpt.h) -> the identical types.h names (functions.h includes no SDK header)
+SDK_SCALAR = {'Uint8': 'u8', 'Sint8': 's8', 'Uint16': 'u16', 'Sint16': 's16', 'Uint32': 'u32', 'Sint32': 's32',
+              'Float': 'f32'}
 
 
 def header_types():
@@ -31,6 +34,7 @@ def header_types():
 
 def simplify(decl, known, local):
     """Type text -> (type usable in include/, note)."""
+    decl = re.sub(r'\b(%s)\b' % '|'.join(SDK_SCALAR), lambda m: SDK_SCALAR[m.group(1)], decl)
     words = re.findall(r'[A-Za-z_]\w*', decl)
     bad = [w for w in words if w not in known and w != 'struct']
     if not bad:

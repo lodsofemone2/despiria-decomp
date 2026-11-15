@@ -503,9 +503,9 @@
 0x8C04C6CA gamedata_04c6ca func gamedata
 0x8C04C6F0 gamedata_04c6f0 func gamedata
 0x8C04C710 gamedata_04c710 func gamedata
-0x8C04C73C gamedata_04c73c func gamedata
-0x8C04C780 gamedata_04c780 func gamedata
-0x8C04C7C8 gamedata_04c7c8 func gamedata
+0x8C04C73C gamedata_04c73c func gamedata gd_found_set
+0x8C04C780 gamedata_04c780 func gamedata gd_found_clear
+0x8C04C7C8 gamedata_04c7c8 func gamedata gd_found_test
 0x8C04C832 gamedata_04c832 func gamedata
 0x8C04C958 gamedata_04c958 func gamedata
 0x8C04C9C8 gamedata_04c9c8 func gamedata
@@ -531,15 +531,15 @@
 0x8C04D10A gamedata_04d10a func gamedata
 0x8C04D140 gamedata_04d140 func gamedata
 0x8C04D1BE gamedata_04d1be func gamedata
-0x8C04D200 gamedata_04d200 func gamedata
+0x8C04D200 gamedata_04d200 func gamedata gd_hp_max
 0x8C04D232 gamedata_04d232 func gamedata
 0x8C04D28C gamedata_04d28c func gamedata
-0x8C04D31A gamedata_04d31a func gamedata
+0x8C04D31A gamedata_04d31a func gamedata gd_equip_stats
 0x8C04D45A gamedata_04d45a func gamedata
-0x8C04D524 gd_party_name_level func gamedata
-0x8C04DB0C gamedata_04db0c func gamedata
+0x8C04D524 gd_party_name_level func gamedata gd_save_image_build
+0x8C04DB0C gamedata_04db0c func gamedata gd_save_image_load
 0x8C04DEB2 gamedata_04deb2 func gamedata
-0x8C04DED4 gamedata_04ded4 func gamedata
+0x8C04DED4 gamedata_04ded4 func gamedata dict_get_raw
 0x8C04DF0C dict_set_state func gamedata
 0x8C04DF68 gamedata_04df68 func gamedata
 0x8C04DF86 dict_get_state func gamedata
@@ -855,7 +855,7 @@
 0x8C0660C8 sys_0660c8 func sys
 0x8C0660FA sys_0660fa func sys
 0x8C066188 tex_upload_from_file func sys
-0x8C066384 afs_find_by_name func sys
+0x8C066384 afs_find_by_name func sys afs_map_id
 0x8C06647A sys_06647a func sys
 0x8C066494 sys_066494 func sys
 0x8C0664B4 sys_0664b4 func sys

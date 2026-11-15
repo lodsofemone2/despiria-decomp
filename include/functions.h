@@ -111,11 +111,12 @@ void battle_st_end(Task *); /* task callback (update/destroy/state); arg from as
 void battle_st_gameover(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 void battle_gameover_fadeout(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 void battle_gameover_draw(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-s32 battle_target_scope_text(s16, s32); /* guessed: Ghidra had untyped (xunknown) values */
+int battle_target_scope_text(int, char *); /* verified: declared and called by linked C in src/shop/shop_04e800.c */
 s32 battle_faint_check(s32 *); /* guessed: Ghidra had untyped (xunknown) values */
 void popup_text_create(void *, int, int); /* verified: linked from src/field/popup_text_create.c; local type(s) PopupText written as void * */
 void *battle_0327ce(int); /* verified: declared and called by linked C in src/sound/sound_06e638.c */
 int battle_0399c8(int, int); /* verified: declared and called by linked C in src/sound/sound_06e638.c */
+int battle_03a218(int, int, short *); /* verified: declared and called by linked C in src/menu3/menu3_062164.c */
 
 /* ---- battle_ai ---- */
 void battle_ai_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
@@ -155,10 +156,10 @@ void sc_ai_iter_next(ScriptCtx *); /* script command handler (tables 8C08BBA4 / 
 /* ---- dennou ---- */
 void dennou_create(void);
 void dennou_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void dennou_058230(float, float); /* verified: declared and called by linked C in src/menu2/menu2_060750.c src/saveload/saveload_create.c */
-float dennou_05824e(void); /* verified: declared and called by linked C in src/saveload/saveload_create.c */
-float dennou_058264(void); /* verified: declared and called by linked C in src/menu2/menu2_060750.c src/saveload/saveload_create.c */
-float dennou_058270(void); /* verified: declared and called by linked C in src/menu2/menu2_060750.c src/saveload/saveload_create.c */
+void dennou_058230(float, float); /* verified: declared and called by linked C in src/menu2/menu2_060750.c src/menu3/menu3_0632e0.c src/menu3/party_menu_create.c src/saveload/saveload_create.c src/shop/shop_04e800.c */
+float dennou_05824e(void); /* verified: declared and called by linked C in src/saveload/saveload_create.c src/shop/shop_04e800.c */
+float dennou_058264(void); /* verified: declared and called by linked C in src/menu2/menu2_060750.c src/menu3/party_menu_create.c src/saveload/saveload_create.c src/shop/shop_04e800.c */
+float dennou_058270(void); /* verified: declared and called by linked C in src/menu2/menu2_060750.c src/menu3/party_menu_create.c src/saveload/saveload_create.c src/shop/shop_04e800.c */
 
 /* ---- encounter ---- */
 int encounter_pick(int); /* verified: linked from src/encounter/encounter_pick.c */
@@ -169,19 +170,19 @@ int encounter_050fac(int); /* verified: linked from src/encounter/encounter_pick
 int encounter_050fd4(int); /* verified: linked from src/encounter/encounter_pick.c */
 
 /* ---- field ---- */
-void field_st_load_panorama(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void field_st_fade_in_setup(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void field_st_fade_in(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void field_find_hotspot(s32);
-void field_draw_hotspot(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void field_st_turning(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void field_draw_cursor(u32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 1 float arg regs */
-void field_st_zoom(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void field_st_idle(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void field_st_main(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void field_draw(u32, u8, f32, f32, s32, f32, f32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 0 float arg regs */
-void field_hotspot_test(u16 *, f32 *, u32);
-s32 title_create(void);
+void field_st_load_panorama(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_st_fade_in_setup(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_st_fade_in(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_find_hotspot(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_draw_hotspot(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_st_turning(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_draw_cursor(void *, float); /* verified: linked from src/master/field_set_view_range.c; local type(s) FieldState written as void * */
+void field_st_zoom(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_st_idle(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_st_main(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_draw(unsigned char, Vec3f, Vec3f); /* verified: linked from src/master/field_set_view_range.c */
+void field_hotspot_test(void *, void *, unsigned int); /* verified: linked from src/master/field_set_view_range.c; local type(s) HotspotQuery,PosFile written as void * */
+Task *title_create(void); /* verified: linked from src/master/field_set_view_range.c */
 void field_046334(int, int, int, int, int, int); /* verified: linked from src/field/popup_text_create.c */
 void field_046370(Task *); /* verified: linked from src/field/popup_text_create.c */
 void field_046534(void); /* verified: linked from src/field/popup_text_create.c */
@@ -209,6 +210,14 @@ void func_8c0475a2(void); /* verified: linked from src/field/popup_text_create.c
 void func_8c0475e0(Task *); /* verified: linked from src/field/popup_text_create.c */
 void func_8c04782e(Task *); /* verified: linked from src/field/popup_text_create.c */
 void func_8c047c68(Task *); /* verified: linked from src/field/popup_text_create.c */
+int field_049e96(void); /* verified: linked from src/master/field_set_view_range.c */
+void field_049ec6(void); /* verified: linked from src/master/field_set_view_range.c */
+void field_049f0c(void); /* verified: linked from src/master/field_set_view_range.c */
+void field_04a05c(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_04a118(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_04a14c(int); /* verified: linked from src/master/field_set_view_range.c */
+void field_04a1a8(void); /* verified: linked from src/master/field_set_view_range.c */
+int func_8c049f38(void); /* verified: linked from src/master/field_set_view_range.c */
 
 /* ---- file ---- */
 s32 file_load_name(s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
@@ -219,23 +228,95 @@ void file_load_set_slot(s32, s32, s32); /* guessed: Ghidra had untyped (xunknown
 int file_load_done(int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c src/sound/sound_06e960.c */
 void *file_065ad8(char *, int *); /* verified: declared and called by linked C in src/sound/sound_06e960.c */
 int file_065c5c(int); /* verified: declared and called by linked C in src/sound/sound_06e960.c */
+void file_065b90(int, int); /* verified: declared and called by linked C in src/menu3/menu3_062164.c src/shop/shop_04e800.c */
+void file_065c90(int, int); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
 
 /* ---- gamedata ---- */
-s32 gd_item_get(s32); /* guessed: Ghidra had untyped (xunknown) values */
-void gd_item_set(s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 gd_var_get(s32); /* guessed: Ghidra had untyped (xunknown) values */
-void gd_var_set(s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-void gd_item_add(s32, s32);
-void gd_money_add(s32);
-void gd_exp_add(s32);
-s32 gd_party_name_level(s32);
-void dict_set_state(u32, u8);
-u32 dict_get_state(s32); /* guessed: Ghidra had untyped (xunknown) values */
-int gamedata_04d200(void); /* verified: declared and called by linked C in src/levelup/exp_popup_update.c */
-int gamedata_04deb2(void); /* verified: declared and called by linked C in src/saveload/saveload_create.c */
-int gamedata_04df68(int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
-int gamedata_04dfa4(int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
-int gamedata_04dfc2(int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
+int gd_item_get(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gd_item_set(int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gd_var_get(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gd_var_set(int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gd_item_add(int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gd_money_add(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gd_exp_add(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void *gd_party_name_level(void *); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void dict_set_state(int, char); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int dict_get_state(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04d200(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04deb2(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04df68(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04dfa4(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04dfc2(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void func_8c04b644(int, int, int, int, int, int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void func_8c04bdaa(int *); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void func_8c04c134(int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void func_8c04e050(float, float, float, float); /* verified: linked from src/gamedata/func_8c04e050.c */
+void gamedata_04b4b4(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04b61a(int, int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04b688(void *); /* verified: linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void * */
+int gamedata_04b6ec(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04b7c2(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04b7fa(int, int, short *); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04b9c0(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04bb46(void *, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdSortEnt written as void * */
+void gamedata_04bd34(int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04bd60(int, int, int *); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04be04(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04be6e(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04beb6(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04bf28(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04bf58(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04bfbe(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c00a(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c05a(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c0a2(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04c0ee(int, int *); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04c1a8(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c25a(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c28e(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c2de(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c32e(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c370(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c3cc(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+float gamedata_04c410(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+float gamedata_04c44c(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04c488(int, void *); /* verified: linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void * */
+int gamedata_04c4d0(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04c526(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04c5b8(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c672(int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04c6ca(int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c6f0(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04c710(int, int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04c73c(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04c780(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04c7c8(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04c832(void *, char *); /* verified: linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdChar written as void * */
+int gamedata_04c958(void *); /* verified: linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdChar written as void * */
+void gamedata_04c9c8(void *, char *); /* verified: linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdChar written as void * */
+void gamedata_04ca10(void *); /* verified: linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void * */
+void gamedata_04caa2(short *); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04cade(short *); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04cb14(int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04cc84(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04ccac(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04cd20(int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04cdf8(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04ce86(int, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04cf04(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04cfc0(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04d010(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04d10a(short *); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04d140(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04d1be(void *); /* verified: linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void * */
+void gamedata_04d232(short *, int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04d28c(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04d31a(short *, void *, void *); /* verified: linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void * */
+void gamedata_04d45a(short *, void *); /* verified: linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void * */
+void gamedata_04db0c(char *); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04ded4(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+void gamedata_04dfe0(int); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
+int gamedata_04dffe(void); /* verified: linked from src/gamedata/gamedata_04b4b4.c */
 
 /* ---- gfx ---- */
 void obj_color_init(void *, int); /* verified: linked from src/gfx/obj_color_init.c; local type(s) Obj written as void * */
@@ -262,18 +343,18 @@ s32 text_draw_char(s32, s8 *, s32, s32, s32, s32, s32); /* guessed: Ghidra had u
 s32 text_draw_char_scaled(f32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 1 float arg regs */
 s32 text_draw_char_ex(s32, s8 *, s32, s32, s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 3 int / 0 float arg regs */
 void print_text(s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-void print_text_desc(char *, void *); /* verified: declared and called by linked C in src/saveload/saveload_create.c src/sound/sound_06fc50.c */
+void print_text_desc(char *, void *); /* verified: declared and called by linked C in src/menu3/menu3_0632e0.c src/menu3/party_menu_create.c src/saveload/saveload_create.c src/shop/shop_04e800.c src/sound/sound_06fc50.c */
 void print_text_c(char *, int, int, int, int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
 void print_text_ex(s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void print_number(s16, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 s32 print_text_wrapped(s32, s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 s32 print_text_wrapped_center(s32, s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 print_text_wrapped_desc(u32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 3 int / 0 float arg regs */
+void print_text_wrapped_desc(char *, void *, int); /* verified: declared and called by linked C in src/shop/shop_04e800.c */
 void print_text_wrapped0(s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void text_render(f32, s32, s32 *, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void text_render_desc(char *, void *, float); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
 void text_render_at(u32, s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 4 int / 1 float arg regs */
-void print_text_small(s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
+void print_text_small(unsigned short *, int, int, int, unsigned int); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
 s32 print_text_small_wrapped(s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void text_render_glyphs(char *, void *, int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
 void msg_glyph_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
@@ -284,17 +365,17 @@ void msgwin_update(Task *); /* task callback (update/destroy/state); arg from as
 s32 msgwin_create(s32); /* guessed: Ghidra had untyped (xunknown) values */
 void text_measure(char *, int *, int *); /* verified: declared and called by linked C in src/field/popup_text_create.c */
 s32 font_glyph_uv(s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-void gfx_init(void);
-void gfx_clear_flag(void);
-void debug_show_memory(void);
+void gfx_init(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
+void gfx_clear_flag(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
+void debug_show_memory(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
 void tex_slots_init(void);
-void gfx_reset(void);
-void nop_13ecc(void);
+void gfx_reset(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
+void nop_13ecc(void); /* verified: declared and called by linked C in src/master/master_create.c */
 void obj_sprite_init(s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void obj_type8_init(s32); /* guessed: asm prologue reads 2 int / 0 float arg regs */
 void angle_wrap(f32 *);
 s32 sprite_draw_centered(u32, s32, s16 *, s16 *, s16, s16); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 4 int / 1 float arg regs */
-s32 sprite_draw(u32, s32, s32, s32, f32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 1 float arg regs */
+void sprite_draw(void *, float, Vec3f, Vec3f); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
 s32 sprite_draw_simple(f32, s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 1 float arg regs */
 s32 sprite_draw_3d(s32, s32, f32, f32, f32, f32, f32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 1 float arg regs */
 void tex_slot_free(int); /* verified: declared and called by linked C in src/encounter/encounter_050ec4.c */
@@ -302,13 +383,13 @@ void tex_slots_free_dynamic(void);
 void tex_slot_set_size(s32, s32);
 void tex_slot_set_flag(s32, s16); /* guessed: Ghidra had untyped (xunknown) values */
 s32 tex_slot_width(s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 tex_slot_load_file(s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 tex_slot_load_afs(s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 overlay_draw(void); /* guessed: Ghidra had untyped (xunknown) values */
-s32 overlay_hide(void); /* guessed: Ghidra had untyped (xunknown) values */
+int tex_slot_load_file(char *, char *, int); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
+int tex_slot_load_afs(int, int, int); /* verified: declared and called by linked C in src/master/field_set_view_range.c src/master/master_create.c src/menu3/menu3_062164.c src/shop/shop_04e800.c */
+void overlay_draw(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
+void overlay_hide(void); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
 s32 overlay_show(s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 sprite_anim_bind(s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 sprite_anims_bind_a(s32); /* guessed: Ghidra had untyped (xunknown) values */
+void sprite_anim_bind(void *, void *, int); /* verified: declared and called by linked C in src/master/master_create.c */
+void sprite_anims_bind_a(int); /* verified: declared and called by linked C in src/master/master_create.c */
 s32 sprite_anims_bind_b(s32); /* guessed: Ghidra had untyped (xunknown) values */
 s32 anim_frame_count(s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 int tex_slot_ready(int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
@@ -327,55 +408,113 @@ void levelup_051610(Task *); /* verified: linked from src/levelup/exp_popup_upda
 void levelup_051780(Vec3f *, char *, unsigned int, int); /* verified: linked from src/levelup/exp_popup_update.c */
 
 /* ---- master ---- */
-s32 master_create(void);
-void master_st_boot(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void master_st_field_init(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void master_st_field_load(Task *); /* task callback (update/destroy/state); arg from asm r4 */
+Task *master_create(void); /* verified: linked from src/master/master_create.c */
+void master_st_boot(Task *); /* verified: linked from src/master/master_create.c */
+void master_st_field_init(Task *); /* verified: linked from src/master/master_create.c */
+void master_st_field_load(Task *); /* verified: linked from src/master/master_create.c */
 void master_st_field(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-s32 field_set_view_range(s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 field_create(void);
-void field_destroy(Task *); /* task callback (update/destroy/state); arg from asm r4 */
-void field_turn_to(f32, s32, s32);
+int field_set_view_range(Task *, int, int); /* verified: linked from src/master/field_set_view_range.c */
+Task *field_create(void); /* verified: linked from src/master/field_set_view_range.c */
+void field_destroy(Task *); /* verified: linked from src/master/field_set_view_range.c */
+void field_turn_to(Task *, float, int); /* verified: linked from src/master/field_set_view_range.c */
 int master_0481b8(void); /* verified: declared and called by linked C in src/saveload/saveload_create.c */
+void master_047f9c(int); /* verified: linked from src/master/master_create.c */
+int master_047fac(void); /* verified: linked from src/master/master_create.c */
 
 /* ---- mem ---- */
 s32 mem_alloc(s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void mem_free(s32);
 
 /* ---- menu ---- */
-s32 menu_create(s32); /* guessed: Ghidra had untyped (xunknown) values */
+void menu_create(void *); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
 void menu_status_page(s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 0 float arg regs */
 void menu_draw_mind_card(s32, f32, s32, s16 *, u32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 3 int / 0 float arg regs */
 s32 party_get_member(s32 *, s32);
 void menu_05861c(int, int *, int *); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
 void menu_058680(int, int, int, int, int, int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
-void menu_058c00(int, int, int, int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
+void menu_058c00(int, int, int, int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c src/menu3/menu3_0632e0.c src/shop/shop_04e800.c */
 void menu_058c4c(int *, int *, int, int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
 void menu_059338(void *, float, int, unsigned int); /* verified: declared and called by linked C in src/levelup/exp_popup_update.c */
-void menu_059518(void *, int, int, float); /* verified: declared and called by linked C in src/saveload/saveload_create.c */
+void menu_059518(void *, int, int, float); /* verified: declared and called by linked C in src/saveload/saveload_create.c src/shop/shop_04e800.c */
 void menu_059540(int, int, int, int, int, int, int, int, int); /* verified: declared and called by linked C in src/saveload/saveload_create.c */
 void menu_059724(int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
+void menu_058490(void); /* verified: declared and called by linked C in src/menu3/menu3_0632e0.c */
+void menu_05854c(void); /* verified: declared and called by linked C in src/menu3/party_menu_create.c */
+int menu_05890c(int *, int, int, int); /* verified: declared and called by linked C in src/menu3/menu3_0632e0.c */
+void menu_058c26(int, int, int, int, int); /* verified: declared and called by linked C in src/menu3/menu3_0632e0.c src/menu3/party_menu_create.c */
+int menu_0591bc(int); /* verified: declared and called by linked C in src/shop/shop_04e800.c */
+void menu_059384(int *, float, int, unsigned int, unsigned int); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
+void menu_0595a8(int, void *, int); /* verified: declared and called by linked C in src/menu3/menu3_0632e0.c */
 
 /* ---- menu3 ---- */
-s32 **levelup_create(s32 *); /* guessed: Ghidra had untyped (xunknown) values */
-s32 party_menu_create(s32 *); /* guessed: Ghidra had untyped (xunknown) values */
+Task *levelup_create(int *); /* verified: linked from src/menu3/menu3_062164.c */
+Task *party_menu_create(int *); /* verified: linked from src/menu3/party_menu_create.c */
+Task *menu3_062164(int *); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_062270(Task *); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_0622b4(void); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_062740(void); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_062810(Task *); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_062884(Task *); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_0628dc(Task *); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_062de0(Task *); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_062e10(Task *); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_062ed8(Task *); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_062fa0(Task *); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_06313c(Task *); /* verified: linked from src/menu3/menu3_062164.c */
+void menu3_063204(Task *); /* verified: linked from src/menu3/menu3_062164.c */
+Task *menu3_0632e0(int *); /* verified: linked from src/menu3/menu3_0632e0.c */
+void menu3_063370(Task *); /* verified: linked from src/menu3/menu3_0632e0.c */
+void menu3_063384(Task *); /* verified: linked from src/menu3/menu3_0632e0.c */
+void menu3_0633b4(int); /* verified: linked from src/menu3/menu3_0632e0.c */
+void menu3_0633d8(int); /* verified: linked from src/menu3/menu3_0632e0.c */
+void menu3_0635c8(void); /* verified: linked from src/menu3/menu3_0632e0.c */
+void menu3_063698(int); /* verified: linked from src/menu3/menu3_0632e0.c */
+void menu3_0637dc(Task *); /* verified: linked from src/menu3/menu3_0632e0.c */
+void menu3_063db4(Task *); /* verified: linked from src/menu3/party_menu_create.c */
+void menu3_063df0(void); /* verified: linked from src/menu3/party_menu_create.c */
+void menu3_063df4(Task *, TaskFunc); /* verified: linked from src/menu3/party_menu_create.c */
+void menu3_063e3c(Task *); /* verified: linked from src/menu3/party_menu_create.c */
+int menu3_063ef4(int); /* verified: linked from src/menu3/party_menu_create.c */
+int menu3_063f5c(void); /* verified: linked from src/menu3/party_menu_create.c */
+void menu3_063f8c(void); /* verified: linked from src/menu3/party_menu_create.c */
 
 /* ---- movie ---- */
-void movie_stop_all(void); /* verified: declared and called by linked C in src/sound/main.c */
-s32 movie_play_afs(s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 movie_play_file(s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
-int movie_is_playing(int); /* verified: declared and called by linked C in src/field/popup_text_create.c */
-s32 movie_state(s32); /* guessed: Ghidra had untyped (xunknown) values */
-s32 movie_service(void); /* guessed: Ghidra had untyped (xunknown) values */
-void movie_0725d2(int); /* verified: declared and called by linked C in src/field/popup_text_create.c */
-void movie_0726b4(int, int); /* verified: declared and called by linked C in src/field/popup_text_create.c */
+void movie_stop_all(void); /* verified: linked from src/sys/sys_071bdc.c */
+int movie_play_afs(int, int, int, char *); /* verified: linked from src/sys/sys_071bdc.c */
+int movie_play_file(int, int, char *); /* verified: linked from src/sys/sys_071bdc.c */
+int movie_is_playing(int); /* verified: linked from src/sys/sys_071bdc.c */
+int movie_state(int); /* verified: linked from src/sys/sys_071bdc.c */
+int movie_service(void); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_0725d2(int); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_0726b4(int, int); /* verified: linked from src/sys/sys_071bdc.c */
+void func_8c07245e(int); /* verified: linked from src/sys/sys_071bdc.c */
+void func_8c07275c(int, int, int, int, int, int); /* verified: linked from src/sys/sys_071bdc.c */
+void func_8c0727ec(int, int, int, int, int, int); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_071ddc(int, int); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_071e04(int, int, float *); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_071e48(int, int, int); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_0724b4(int, char *); /* verified: linked from src/sys/sys_071bdc.c */
+int movie_0724f0(int); /* verified: linked from src/sys/sys_071bdc.c */
+int movie_072550(int); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_07257e(int, int); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_07267c(int, int); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_0726e8(int, int); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_07271c(int, int); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_0728e4(int); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_072a86(void); /* verified: linked from src/sys/sys_071bdc.c */
+void movie_072ab4(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
 
 /* ---- pad ---- */
-void pad_read(void);
-void pad_read_port(s32);
-void file_load_service(void);
-void pad_064f0c(void); /* verified: declared and called by linked C in src/menu2/menu2_060750.c src/saveload/saveload_create.c src/sound/sound_06fc50.c */
+void pad_read(void); /* verified: linked from src/pad/pad_064c24.c */
+void pad_read_port(int); /* verified: linked from src/pad/pad_064c24.c */
+void file_load_service(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
+void pad_064f0c(void); /* verified: linked from src/pad/pad_064c24.c */
 void pad_0652c0(void); /* verified: declared and called by linked C in src/sound/main.c */
+void pad_064c24(void); /* verified: linked from src/pad/pad_064c24.c */
+void pad_064ec0(void); /* verified: linked from src/pad/pad_064c24.c */
+int pad_064ec4(int); /* verified: linked from src/pad/pad_064c24.c */
+void pad_065208(void); /* verified: linked from src/pad/pad_065208.c */
+void pad_065260(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
 
 /* ---- saveload ---- */
 Task *saveload_create(int *, int); /* verified: linked from src/saveload/saveload_create.c */
@@ -400,7 +539,7 @@ void saveload_05ee1c(int, int, int, int, int); /* verified: linked from src/save
 void saveload_05ef9a(int, int, int); /* verified: linked from src/saveload/saveload_create.c */
 
 /* ---- script ---- */
-void script_system_create(void);
+void script_system_create(void); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
 void script_task_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 void script_battle_hook(s32);
 void script_ctx_init(s32, s16);
@@ -414,7 +553,7 @@ void script_op_compare(s32);
 void script_op_command(s32);
 void script_decode_args(s32);
 void script_operand_value(s32, s32 *, u16, s32);
-s32 script_get_string(s32, s32);
+unsigned short *script_get_string(int, int); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
 void script_msg_show(s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void sc_msg(ScriptCtx *); /* script command handler (tables 8C08BBA4 / 8C08C0C4); return type from Ghidra */
 void sc_msg_at(ScriptCtx *); /* script command handler (tables 8C08BBA4 / 8C08C0C4); return type from Ghidra */
@@ -512,10 +651,23 @@ void sc_nopca(ScriptCtx *); /* script command handler (tables 8C08BBA4 / 8C08C0C
 void sc_nopcb(ScriptCtx *); /* script command handler (tables 8C08BBA4 / 8C08C0C4); return type from Ghidra */
 void script_portrait_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 void script_bg_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
+int script_067538(void); /* verified: declared and called by linked C in src/gamedata/gamedata_04b4b4.c src/menu3/menu3_062164.c */
+int script_06754e(void); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
 
 /* ---- shop ---- */
-s32 shop_create(s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
+Task *shop_create(int, int); /* verified: linked from src/shop/shop_04e800.c */
 void shop_load(s32);
+void shop_04e800(char *, int, int, int); /* verified: linked from src/shop/shop_04e800.c */
+void shop_04e99a(Task *, TaskFunc); /* verified: linked from src/shop/shop_04e800.c */
+void shop_04e9e4(Task *); /* verified: linked from src/shop/shop_04e800.c */
+void shop_04eaa0(int); /* verified: linked from src/shop/shop_04e800.c */
+void shop_04eafc(int, int *, int *); /* verified: linked from src/shop/shop_04e800.c */
+void shop_04eb9c(int); /* verified: linked from src/shop/shop_04e800.c */
+void shop_04ece4(int); /* verified: linked from src/shop/shop_04e800.c */
+void shop_04f190(unsigned char *, int, int); /* verified: linked from src/shop/shop_04e800.c */
+int shop_04f214(void *); /* verified: linked from src/shop/shop_04e800.c; local type(s) ShopItem written as void * */
+void shop_04f284(int, int); /* verified: linked from src/shop/shop_04e800.c */
+void shop_04f41c(int); /* verified: linked from src/shop/shop_04e800.c */
 
 /* ---- sound ---- */
 int se_play(short); /* verified: linked from src/sound/sound_06e960.c */
@@ -591,9 +743,9 @@ void sound_06ffd0(void); /* verified: linked from src/sound/sound_06ff60.c */
 void sound_06ffe0(void); /* verified: linked from src/sound/sound_06ff60.c */
 
 /* ---- sprite ---- */
-void sprite_create_a(u32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 2 int / 3 float arg regs */
+void sprite_create_a(int, int, float, float, float); /* verified: declared and called by linked C in src/shop/shop_04e800.c */
 void sprite_create_child_a(u32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 3 int / 3 float arg regs */
-void sprite_create_b(u32, u32, u32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 6 float arg regs */
+Task *sprite_create_b(int, float, float, float, float, float, float); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
 void sprite_create_c(u32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 3 float arg regs */
 void draw_color_quad_f(f32, f32, f32, f32, f32, f32, f32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void draw_digit(s32, s32, f32 *); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 2 int / 0 float arg regs */
@@ -608,7 +760,7 @@ void tex_slot_upload(s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) v
 s32 tex_cache_find(s32, s32 *); /* guessed: Ghidra had untyped (xunknown) values */
 void draw_sprite_rect(void *, float, int); /* verified: declared and called by linked C in src/saveload/saveload_create.c */
 void draw_sprite_uv(void *, int, float, int, int, int, int, int); /* verified: declared and called by linked C in src/field/popup_text_create.c */
-void draw_sprite_uv_c(void *, int, float, int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
+void draw_sprite_uv_c(void *, int, float, int); /* verified: declared and called by linked C in src/menu2/menu2_060750.c src/menu3/menu3_062164.c */
 void draw_line(u32, s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 4 int / 1 float arg regs */
 void draw_window_frame(u32, s32 *, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 3 int / 1 float arg regs */
 void draw_window_frame_inset(void *, int, float, int); /* verified: declared and called by linked C in src/sound/sound_06fc50.c */
@@ -651,27 +803,59 @@ void mind_special_show(s32); /* guessed: Ghidra had untyped (xunknown) values */
 void tex_upload_from_file(s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 s32 afs_find_by_name(s32); /* guessed: Ghidra had untyped (xunknown) values */
 s32 save_vmu_info(s32); /* guessed: Ghidra had untyped (xunknown) values */
-void sys_init(void);
-void game_reset_init(void); /* verified: declared and called by linked C in src/sound/main.c */
-void game_init(void);
-s32 game_frame(void); /* guessed: Ghidra had untyped (xunknown) values */
-void draw_dialog_box(s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 2 int / 0 float arg regs */
-s32 task_run_all(s32, s32); /* guessed: Ghidra had untyped (xunknown) values; asm prologue reads 1 int / 0 float arg regs */
+void sys_init(void); /* verified: linked from src/sys/sys_init.c */
+void game_reset_init(void); /* verified: linked from src/sys/sys_init.c */
+void game_init(void); /* verified: linked from src/sys/sys_init.c */
+s32 game_frame(void); /* verified: linked from src/sys/sys_init.c */
+void draw_dialog_box(int, int); /* verified: declared and called by linked C in src/menu3/menu3_062164.c */
+int task_run_all(int); /* verified: declared and called by linked C in src/sys/sys_init.c */
 void task_kill(Task *); /* verified: declared and called by linked C in src/field/popup_text_create.c src/levelup/exp_popup_update.c src/menu2/menu2_060750.c src/saveload/saveload_create.c */
 s32 task_create(s32, s32, s32, s32, s32, s32, s32, s32); /* guessed: Ghidra had untyped (xunknown) values */
 void sys_06647a(void); /* verified: declared and called by linked C in src/sound/sound_06fa9c.c */
-void sys_0664d6(void); /* verified: declared and called by linked C in src/sound/main.c */
-void *sys_066500(int); /* verified: declared and called by linked C in src/saveload/saveload_create.c */
+void sys_0664d6(void); /* verified: linked from src/sys/sys_0664b4.c */
+void *sys_066500(int); /* verified: linked from src/sys/sys_0664b4.c; local type(s) VmuDrive written as void * */
 int sys_066950(int); /* verified: declared and called by linked C in src/saveload/saveload_create.c */
-void sys_07045c(void); /* verified: declared and called by linked C in src/sound/main.c */
+void sys_07045c(void); /* verified: linked from src/sys/sys_init.c */
 void sys_0709bc(int, int *, int *); /* verified: linked from src/sys/sys_0709bc.c */
+int func_8c0665b4(int, char *); /* verified: linked from src/sys/sys_0664b4.c */
+void func_8c066666(int); /* verified: linked from src/sys/sys_0664b4.c */
+void func_8c06685c(int, int, int); /* verified: linked from src/sys/sys_0664b4.c */
+int func_8c0703a4(int, int, int, int, int); /* verified: linked from src/sys/sys_init.c */
+void func_8c070794(u32); /* verified: linked from src/sys/sys_init.c */
+void sys_066000(void); /* verified: declared and called by linked C in src/master/master_create.c */
+void sys_066008(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
+void sys_0664b4(void); /* verified: linked from src/sys/sys_0664b4.c */
+int sys_06651c(int, char *, void *); /* verified: linked from src/sys/sys_0664b4.c */
+int sys_06654c(int, char *, void *, int); /* verified: linked from src/sys/sys_0664b4.c */
+void sys_0665dc(int); /* verified: linked from src/sys/sys_0664b4.c */
+void sys_066644(int); /* verified: linked from src/sys/sys_0664b4.c */
+void sys_0666c0(int); /* verified: linked from src/sys/sys_0664b4.c */
+void sys_066718(void); /* verified: linked from src/sys/sys_0664b4.c */
+s32 sys_066744(s32, s32, s32, u32); /* verified: linked from src/sys/sys_0664b4.c */
+s32 sys_066820(s32, s32, s32, u32); /* verified: linked from src/sys/sys_0664b4.c */
+void sys_066974(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
+void sys_066bf8(void); /* verified: declared and called by linked C in src/master/master_create.c */
+void sys_067168(int, int); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
+void sys_07054c(void); /* verified: linked from src/sys/sys_init.c */
+void sys_070584(int, int); /* verified: linked from src/sys/sys_init.c */
+void sys_070720(void); /* verified: linked from src/sys/sys_init.c */
+u32 sys_070752(void); /* verified: linked from src/sys/sys_init.c */
+void sys_07077c(u32); /* verified: linked from src/sys/sys_init.c */
+u32 sys_0707a4(void); /* verified: linked from src/sys/sys_init.c */
+void sys_0707b4(int, int); /* verified: linked from src/sys/sys_init.c */
+void sys_070870(void); /* verified: linked from src/sys/sys_init.c */
+void sys_070880(int, int, int, int, u16 *); /* verified: linked from src/sys/sys_init.c */
+void sys_070a74(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
+int sys_070ea8(void); /* verified: declared and called by linked C in src/sys/sys_init.c */
+void sys_071bdc(void); /* verified: linked from src/sys/sys_071bdc.c */
+void sys_071c16(void); /* verified: linked from src/sys/sys_071bdc.c */
 
 /* ---- title ---- */
 void title_update(Task *); /* task callback (update/destroy/state); arg from asm r4 */
 
 /* ---- util ---- */
 unsigned int color_rgba_to_argb(unsigned int); /* verified: linked from src/util/color_rgba_to_argb.c */
-void format_playtime(char *, int); /* verified: declared and called by linked C in src/saveload/saveload_create.c */
+void format_playtime(char *, int); /* verified: declared and called by linked C in src/gamedata/gamedata_04b4b4.c src/saveload/saveload_create.c */
 s32 random_range(s32, s32);
 s32 pos_parse(void); /* guessed: Ghidra had untyped (xunknown) values */
 unsigned int util_0730f0(unsigned int, unsigned int, float); /* verified: linked from src/util/color_rgba_to_argb.c */
@@ -679,7 +863,41 @@ int util_07319e(char *, int); /* verified: linked from src/util/color_rgba_to_ar
 int util_0731f0(int); /* verified: linked from src/util/color_rgba_to_argb.c */
 void util_07322c(unsigned short *, int, int); /* verified: linked from src/util/color_rgba_to_argb.c */
 void util_0737c0(int, void *); /* verified: declared and called by linked C in src/field/popup_text_create.c */
-short util_0742ea(int); /* verified: declared and called by linked C in src/sound/sound_06e638.c */
+short util_0742ea(int); /* verified: linked from src/util/func_8c074004.c */
+void func_8c074004(int, int); /* verified: linked from src/util/func_8c074004.c */
+int util_073432(char *, int); /* verified: declared and called by linked C in src/menu3/party_menu_create.c */
+void util_07354e(char *, char *); /* verified: declared and called by linked C in src/master/field_set_view_range.c */
+int util_074040(int); /* verified: linked from src/util/func_8c074004.c */
+char *util_074088(int); /* verified: linked from src/util/func_8c074004.c */
+char *util_0740ac(int); /* verified: linked from src/util/func_8c074004.c */
+int util_0740d6(int); /* verified: linked from src/util/func_8c074004.c */
+int util_074100(int); /* verified: linked from src/util/func_8c074004.c */
+short util_074148(int); /* verified: linked from src/util/func_8c074004.c */
+int util_074190(int); /* verified: linked from src/util/func_8c074004.c */
+int util_0741d8(int); /* verified: linked from src/util/func_8c074004.c */
+int util_0741fc(int); /* verified: linked from src/util/func_8c074004.c */
+short util_07422a(int); /* verified: linked from src/util/func_8c074004.c */
+short util_074254(int); /* verified: linked from src/util/func_8c074004.c */
+char *util_07427a(int); /* verified: linked from src/util/func_8c074004.c */
+char *util_0742a2(int); /* verified: linked from src/util/func_8c074004.c */
+short util_0742c8(int); /* verified: linked from src/util/func_8c074004.c */
+short util_074312(int); /* verified: linked from src/util/func_8c074004.c */
+short util_074338(int); /* verified: linked from src/util/func_8c074004.c */
+short util_07435a(int); /* verified: linked from src/util/func_8c074004.c */
+int util_074382(int, int); /* verified: linked from src/util/func_8c074004.c */
+char *util_0743ca(int); /* verified: linked from src/util/func_8c074004.c */
+char *util_074404(int); /* verified: linked from src/util/func_8c074004.c */
+void util_07444c(int, void *); /* verified: linked from src/util/func_8c074004.c; local type(s) Stat5 written as void * */
+int util_074498(int); /* verified: linked from src/util/func_8c074004.c */
+int util_0744f8(int); /* verified: linked from src/util/func_8c074004.c */
+int util_074578(int); /* verified: linked from src/util/func_8c074004.c */
+char util_0745ce(int, int); /* verified: linked from src/util/func_8c074004.c */
+int util_0745f8(int *); /* verified: linked from src/util/func_8c074004.c */
+void util_074660(void *, int); /* verified: linked from src/util/func_8c074004.c; local type(s) SortEnt written as void * */
+int util_0746d4(int); /* verified: linked from src/util/func_8c074004.c */
+short util_074708(int, int); /* verified: linked from src/util/func_8c074004.c */
+void util_074b42(void *, short *); /* verified: declared and called by linked C in src/gamedata/gamedata_04b4b4.c */
+void util_074bf6(void *); /* verified: declared and called by linked C in src/gamedata/gamedata_04b4b4.c */
 
 /* ---- menu2 ---- */
 Task *menu2_060750(int *); /* verified: linked from src/menu2/menu2_060750.c */
@@ -691,5 +909,9 @@ void menu2_060904(int); /* verified: linked from src/menu2/menu2_060750.c */
 void menu2_0609d8(int); /* verified: linked from src/menu2/menu2_060750.c */
 void menu2_060cb8(int); /* verified: linked from src/menu2/menu2_060750.c */
 void menu2_060f30(int); /* verified: linked from src/menu2/menu2_060750.c */
+void menu2_0615b8(Task *); /* verified: declared and called by linked C in src/menu2/menu2_060750.c */
+
+/* ---- objdraw ---- */
+int objdraw_04e0b0(void *, int); /* verified: linked from src/gamedata/func_8c04e050.c; local type(s) ObjDrawWork written as void * */
 
 #endif /* DESPIRIA_FUNCTIONS_H */

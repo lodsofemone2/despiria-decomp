@@ -33,6 +33,92 @@ field_047b24,"void field_047b24(Task *, int, int, int);",linked from src/field/p
 field_047b56,void field_047b56(Task *);,linked from src/field/popup_text_create.c
 field_047c10,"void field_047c10(Task *, int, int);",linked from src/field/popup_text_create.c
 func_8c047c68,void func_8c047c68(Task *);,linked from src/field/popup_text_create.c
+func_8c04e050,"void func_8c04e050(float, float, float, float);",linked from src/gamedata/func_8c04e050.c
+objdraw_04e0b0,"int objdraw_04e0b0(void *, int);",linked from src/gamedata/func_8c04e050.c; local type(s) ObjDrawWork written as void *
+gamedata_04b4b4,void gamedata_04b4b4(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04b61a,"void gamedata_04b61a(int, int, int);",linked from src/gamedata/gamedata_04b4b4.c
+func_8c04b644,"void func_8c04b644(int, int, int, int, int, int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04b688,void gamedata_04b688(void *);,linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void *
+gamedata_04b6ec,int gamedata_04b6ec(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04b7c2,int gamedata_04b7c2(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04b7fa,"void gamedata_04b7fa(int, int, short *);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04b9c0,int gamedata_04b9c0(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04bb46,"int gamedata_04bb46(void *, int);",linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdSortEnt written as void *
+gamedata_04bd34,"void gamedata_04bd34(int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04bd60,"void gamedata_04bd60(int, int, int *);",linked from src/gamedata/gamedata_04b4b4.c
+func_8c04bdaa,void func_8c04bdaa(int *);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04be04,int gamedata_04be04(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04be6e,int gamedata_04be6e(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04beb6,int gamedata_04beb6(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04bf28,int gamedata_04bf28(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04bf58,int gamedata_04bf58(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04bfbe,int gamedata_04bfbe(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c00a,int gamedata_04c00a(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c05a,int gamedata_04c05a(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c0a2,int gamedata_04c0a2(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c0ee,"void gamedata_04c0ee(int, int *);",linked from src/gamedata/gamedata_04b4b4.c
+func_8c04c134,"void func_8c04c134(int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c1a8,void gamedata_04c1a8(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c25a,int gamedata_04c25a(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c28e,int gamedata_04c28e(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c2de,int gamedata_04c2de(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c32e,int gamedata_04c32e(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c370,int gamedata_04c370(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c3cc,int gamedata_04c3cc(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c410,float gamedata_04c410(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c44c,float gamedata_04c44c(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c488,"void gamedata_04c488(int, void *);",linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void *
+gamedata_04c4d0,int gamedata_04c4d0(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c526,void gamedata_04c526(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c5b8,void gamedata_04c5b8(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c672,"int gamedata_04c672(int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c6ca,"void gamedata_04c6ca(int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c6f0,int gamedata_04c6f0(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c710,"void gamedata_04c710(int, int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c73c,void gamedata_04c73c(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c780,void gamedata_04c780(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c7c8,int gamedata_04c7c8(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04c832,"void gamedata_04c832(void *, char *);",linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdChar written as void *
+gamedata_04c958,int gamedata_04c958(void *);,linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdChar written as void *
+gamedata_04c9c8,"void gamedata_04c9c8(void *, char *);",linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdChar written as void *
+gamedata_04ca10,void gamedata_04ca10(void *);,linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void *
+gamedata_04caa2,void gamedata_04caa2(short *);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04cade,void gamedata_04cade(short *);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04cb14,"int gamedata_04cb14(int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gd_item_get,int gd_item_get(int);,linked from src/gamedata/gamedata_04b4b4.c
+gd_item_set,"void gd_item_set(int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gd_var_get,int gd_var_get(int);,linked from src/gamedata/gamedata_04b4b4.c
+gd_var_set,"void gd_var_set(int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gd_item_add,"void gd_item_add(int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04cc84,void gamedata_04cc84(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04ccac,int gamedata_04ccac(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04cd20,"void gamedata_04cd20(int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04cdf8,int gamedata_04cdf8(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04ce86,"void gamedata_04ce86(int, int);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04cf04,int gamedata_04cf04(int);,linked from src/gamedata/gamedata_04b4b4.c
+gd_money_add,void gd_money_add(int);,linked from src/gamedata/gamedata_04b4b4.c
+gd_exp_add,void gd_exp_add(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04cfc0,int gamedata_04cfc0(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04d010,int gamedata_04d010(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04d10a,void gamedata_04d10a(short *);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04d140,void gamedata_04d140(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04d1be,void gamedata_04d1be(void *);,linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void *
+gamedata_04d200,int gamedata_04d200(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04d232,"void gamedata_04d232(short *, int);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04d28c,void gamedata_04d28c(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04d31a,"void gamedata_04d31a(short *, void *, void *);",linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void *
+gamedata_04d45a,"void gamedata_04d45a(short *, void *);",linked from src/gamedata/gamedata_04b4b4.c; local type(s) GdStats written as void *
+gd_party_name_level,void *gd_party_name_level(void *);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04db0c,void gamedata_04db0c(char *);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04deb2,int gamedata_04deb2(void);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04ded4,int gamedata_04ded4(int);,linked from src/gamedata/gamedata_04b4b4.c
+dict_set_state,"void dict_set_state(int, char);",linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04df68,int gamedata_04df68(int);,linked from src/gamedata/gamedata_04b4b4.c
+dict_get_state,int dict_get_state(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04dfa4,int gamedata_04dfa4(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04dfc2,int gamedata_04dfc2(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04dfe0,void gamedata_04dfe0(int);,linked from src/gamedata/gamedata_04b4b4.c
+gamedata_04dffe,int gamedata_04dffe(void);,linked from src/gamedata/gamedata_04b4b4.c
 obj_color_init,"void obj_color_init(void *, int);",linked from src/gfx/obj_color_init.c; local type(s) Obj written as void *
 draw_gradient_quad,"void draw_gradient_quad(void *, float, int, int, int);",linked from src/gfx/obj_color_init.c; local type(s) Rect written as void *
 draw_hgradient,"void draw_hgradient(void *, float, int, int);",linked from src/gfx/obj_color_init.c; local type(s) Rect written as void *
@@ -52,6 +138,37 @@ levelup_051488,void levelup_051488(void);,linked from src/levelup/exp_popup_upda
 levelup_051594,Task *levelup_051594(void *);,linked from src/levelup/exp_popup_update.c; local type(s) ExpPopup written as void *
 levelup_051610,void levelup_051610(Task *);,linked from src/levelup/exp_popup_update.c
 levelup_051780,"void levelup_051780(Vec3f *, char *, unsigned int, int);",linked from src/levelup/exp_popup_update.c
+field_set_view_range,"int field_set_view_range(Task *, int, int);",linked from src/master/field_set_view_range.c
+field_create,Task *field_create(void);,linked from src/master/field_set_view_range.c
+field_destroy,void field_destroy(Task *);,linked from src/master/field_set_view_range.c
+field_turn_to,"void field_turn_to(Task *, float, int);",linked from src/master/field_set_view_range.c
+field_st_load_panorama,void field_st_load_panorama(Task *);,linked from src/master/field_set_view_range.c
+field_st_fade_in_setup,void field_st_fade_in_setup(Task *);,linked from src/master/field_set_view_range.c
+field_st_fade_in,void field_st_fade_in(Task *);,linked from src/master/field_set_view_range.c
+field_find_hotspot,void field_find_hotspot(Task *);,linked from src/master/field_set_view_range.c
+field_draw_hotspot,void field_draw_hotspot(Task *);,linked from src/master/field_set_view_range.c
+field_st_turning,void field_st_turning(Task *);,linked from src/master/field_set_view_range.c
+field_draw_cursor,"void field_draw_cursor(void *, float);",linked from src/master/field_set_view_range.c; local type(s) FieldState written as void *
+field_st_zoom,void field_st_zoom(Task *);,linked from src/master/field_set_view_range.c
+field_st_idle,void field_st_idle(Task *);,linked from src/master/field_set_view_range.c
+field_st_main,void field_st_main(Task *);,linked from src/master/field_set_view_range.c
+field_draw,"void field_draw(unsigned char, Vec3f, Vec3f);",linked from src/master/field_set_view_range.c
+field_hotspot_test,"void field_hotspot_test(void *, void *, unsigned int);","linked from src/master/field_set_view_range.c; local type(s) HotspotQuery,PosFile written as void *"
+field_049e96,int field_049e96(void);,linked from src/master/field_set_view_range.c
+field_049ec6,void field_049ec6(void);,linked from src/master/field_set_view_range.c
+field_049f0c,void field_049f0c(void);,linked from src/master/field_set_view_range.c
+func_8c049f38,int func_8c049f38(void);,linked from src/master/field_set_view_range.c
+title_create,Task *title_create(void);,linked from src/master/field_set_view_range.c
+field_04a05c,void field_04a05c(Task *);,linked from src/master/field_set_view_range.c
+field_04a118,void field_04a118(Task *);,linked from src/master/field_set_view_range.c
+field_04a14c,void field_04a14c(int);,linked from src/master/field_set_view_range.c
+field_04a1a8,void field_04a1a8(void);,linked from src/master/field_set_view_range.c
+master_create,Task *master_create(void);,linked from src/master/master_create.c
+master_st_boot,void master_st_boot(Task *);,linked from src/master/master_create.c
+master_st_field_init,void master_st_field_init(Task *);,linked from src/master/master_create.c
+master_st_field_load,void master_st_field_load(Task *);,linked from src/master/master_create.c
+master_047f9c,void master_047f9c(int);,linked from src/master/master_create.c
+master_047fac,int master_047fac(void);,linked from src/master/master_create.c
 menu2_060750,Task *menu2_060750(int *);,linked from src/menu2/menu2_060750.c
 menu2_0607c4,void menu2_0607c4(Task *);,linked from src/menu2/menu2_060750.c
 menu2_0607e0,void menu2_0607e0(Task *);,linked from src/menu2/menu2_060750.c
@@ -61,6 +178,43 @@ menu2_060904,void menu2_060904(int);,linked from src/menu2/menu2_060750.c
 menu2_0609d8,void menu2_0609d8(int);,linked from src/menu2/menu2_060750.c
 menu2_060cb8,void menu2_060cb8(int);,linked from src/menu2/menu2_060750.c
 menu2_060f30,void menu2_060f30(int);,linked from src/menu2/menu2_060750.c
+menu3_062164,Task *menu3_062164(int *);,linked from src/menu3/menu3_062164.c
+menu3_062270,void menu3_062270(Task *);,linked from src/menu3/menu3_062164.c
+menu3_0622b4,void menu3_0622b4(void);,linked from src/menu3/menu3_062164.c
+menu3_062740,void menu3_062740(void);,linked from src/menu3/menu3_062164.c
+menu3_062810,void menu3_062810(Task *);,linked from src/menu3/menu3_062164.c
+menu3_062884,void menu3_062884(Task *);,linked from src/menu3/menu3_062164.c
+menu3_0628dc,void menu3_0628dc(Task *);,linked from src/menu3/menu3_062164.c
+levelup_create,Task *levelup_create(int *);,linked from src/menu3/menu3_062164.c
+menu3_062de0,void menu3_062de0(Task *);,linked from src/menu3/menu3_062164.c
+menu3_062e10,void menu3_062e10(Task *);,linked from src/menu3/menu3_062164.c
+menu3_062ed8,void menu3_062ed8(Task *);,linked from src/menu3/menu3_062164.c
+menu3_062fa0,void menu3_062fa0(Task *);,linked from src/menu3/menu3_062164.c
+menu3_06313c,void menu3_06313c(Task *);,linked from src/menu3/menu3_062164.c
+menu3_063204,void menu3_063204(Task *);,linked from src/menu3/menu3_062164.c
+menu3_0632e0,Task *menu3_0632e0(int *);,linked from src/menu3/menu3_0632e0.c
+menu3_063370,void menu3_063370(Task *);,linked from src/menu3/menu3_0632e0.c
+menu3_063384,void menu3_063384(Task *);,linked from src/menu3/menu3_0632e0.c
+menu3_0633b4,void menu3_0633b4(int);,linked from src/menu3/menu3_0632e0.c
+menu3_0633d8,void menu3_0633d8(int);,linked from src/menu3/menu3_0632e0.c
+menu3_0635c8,void menu3_0635c8(void);,linked from src/menu3/menu3_0632e0.c
+menu3_063698,void menu3_063698(int);,linked from src/menu3/menu3_0632e0.c
+menu3_0637dc,void menu3_0637dc(Task *);,linked from src/menu3/menu3_0632e0.c
+party_menu_create,Task *party_menu_create(int *);,linked from src/menu3/party_menu_create.c
+menu3_063db4,void menu3_063db4(Task *);,linked from src/menu3/party_menu_create.c
+menu3_063df0,void menu3_063df0(void);,linked from src/menu3/party_menu_create.c
+menu3_063df4,"void menu3_063df4(Task *, TaskFunc);",linked from src/menu3/party_menu_create.c
+menu3_063e3c,void menu3_063e3c(Task *);,linked from src/menu3/party_menu_create.c
+menu3_063ef4,int menu3_063ef4(int);,linked from src/menu3/party_menu_create.c
+menu3_063f5c,int menu3_063f5c(void);,linked from src/menu3/party_menu_create.c
+menu3_063f8c,void menu3_063f8c(void);,linked from src/menu3/party_menu_create.c
+pad_064c24,void pad_064c24(void);,linked from src/pad/pad_064c24.c
+pad_read,void pad_read(void);,linked from src/pad/pad_064c24.c
+pad_064ec0,void pad_064ec0(void);,linked from src/pad/pad_064c24.c
+pad_064ec4,int pad_064ec4(int);,linked from src/pad/pad_064c24.c
+pad_064f0c,void pad_064f0c(void);,linked from src/pad/pad_064c24.c
+pad_read_port,void pad_read_port(int);,linked from src/pad/pad_064c24.c
+pad_065208,void pad_065208(void);,linked from src/pad/pad_065208.c
 saveload_create,"Task *saveload_create(int *, int);",linked from src/saveload/saveload_create.c
 saveload_destroy,void saveload_destroy(Task *);,linked from src/saveload/saveload_create.c
 saveload_update,void saveload_update(Task *);,linked from src/saveload/saveload_create.c
@@ -77,6 +231,18 @@ func_8c05ed54,int func_8c05ed54(void);,linked from src/saveload/saveload_create.
 saveload_05ed9e,"void saveload_05ed9e(int, int, int);",linked from src/saveload/saveload_create.c
 saveload_05ee1c,"void saveload_05ee1c(int, int, int, int, int);",linked from src/saveload/saveload_create.c
 saveload_05ef9a,"void saveload_05ef9a(int, int, int);",linked from src/saveload/saveload_create.c
+shop_04e800,"void shop_04e800(char *, int, int, int);",linked from src/shop/shop_04e800.c
+shop_create,"Task *shop_create(int, int);",linked from src/shop/shop_04e800.c
+shop_04e99a,"void shop_04e99a(Task *, TaskFunc);",linked from src/shop/shop_04e800.c
+shop_04e9e4,void shop_04e9e4(Task *);,linked from src/shop/shop_04e800.c
+shop_04eaa0,void shop_04eaa0(int);,linked from src/shop/shop_04e800.c
+shop_04eafc,"void shop_04eafc(int, int *, int *);",linked from src/shop/shop_04e800.c
+shop_04eb9c,void shop_04eb9c(int);,linked from src/shop/shop_04e800.c
+shop_04ece4,void shop_04ece4(int);,linked from src/shop/shop_04e800.c
+shop_04f190,"void shop_04f190(unsigned char *, int, int);",linked from src/shop/shop_04e800.c
+shop_04f214,int shop_04f214(void *);,linked from src/shop/shop_04e800.c; local type(s) ShopItem written as void *
+shop_04f284,"void shop_04f284(int, int);",linked from src/shop/shop_04e800.c
+shop_04f41c,void shop_04f41c(int);,linked from src/shop/shop_04e800.c
 main,void main(void);,linked from src/sound/main.c
 sound_06e638,int sound_06e638(int);,linked from src/sound/sound_06e638.c
 sound_06e65a,int sound_06e65a(int);,linked from src/sound/sound_06e638.c
@@ -148,66 +314,181 @@ sound_06ff50,s32 sound_06ff50(void);,linked from src/sound/sound_06fc50.c
 sound_06ff60,"int sound_06ff60(void *, int);",linked from src/sound/sound_06ff60.c
 sound_06ffd0,void sound_06ffd0(void);,linked from src/sound/sound_06ff60.c
 sound_06ffe0,void sound_06ffe0(void);,linked from src/sound/sound_06ff60.c
+sys_0664b4,void sys_0664b4(void);,linked from src/sys/sys_0664b4.c
+sys_0664d6,void sys_0664d6(void);,linked from src/sys/sys_0664b4.c
+sys_066500,void *sys_066500(int);,linked from src/sys/sys_0664b4.c; local type(s) VmuDrive written as void *
+sys_06651c,"int sys_06651c(int, char *, void *);",linked from src/sys/sys_0664b4.c
+sys_06654c,"int sys_06654c(int, char *, void *, int);",linked from src/sys/sys_0664b4.c
+func_8c0665b4,"int func_8c0665b4(int, char *);",linked from src/sys/sys_0664b4.c
+sys_0665dc,void sys_0665dc(int);,linked from src/sys/sys_0664b4.c
+sys_066644,void sys_066644(int);,linked from src/sys/sys_0664b4.c
+func_8c066666,void func_8c066666(int);,linked from src/sys/sys_0664b4.c
+sys_0666c0,void sys_0666c0(int);,linked from src/sys/sys_0664b4.c
+sys_066718,void sys_066718(void);,linked from src/sys/sys_0664b4.c
+sys_066744,"s32 sys_066744(s32, s32, s32, u32);",linked from src/sys/sys_0664b4.c
+sys_066820,"s32 sys_066820(s32, s32, s32, u32);",linked from src/sys/sys_0664b4.c
+func_8c06685c,"void func_8c06685c(int, int, int);",linked from src/sys/sys_0664b4.c
 sys_0709bc,"void sys_0709bc(int, int *, int *);",linked from src/sys/sys_0709bc.c
+sys_071bdc,void sys_071bdc(void);,linked from src/sys/sys_071bdc.c
+sys_071c16,void sys_071c16(void);,linked from src/sys/sys_071bdc.c
+movie_stop_all,void movie_stop_all(void);,linked from src/sys/sys_071bdc.c
+movie_071ddc,"void movie_071ddc(int, int);",linked from src/sys/sys_071bdc.c
+movie_071e04,"void movie_071e04(int, int, float *);",linked from src/sys/sys_071bdc.c
+movie_071e48,"void movie_071e48(int, int, int);",linked from src/sys/sys_071bdc.c
+movie_play_afs,"int movie_play_afs(int, int, int, char *);",linked from src/sys/sys_071bdc.c
+movie_play_file,"int movie_play_file(int, int, char *);",linked from src/sys/sys_071bdc.c
+func_8c07245e,void func_8c07245e(int);,linked from src/sys/sys_071bdc.c
+movie_0724b4,"void movie_0724b4(int, char *);",linked from src/sys/sys_071bdc.c
+movie_0724f0,int movie_0724f0(int);,linked from src/sys/sys_071bdc.c
+movie_is_playing,int movie_is_playing(int);,linked from src/sys/sys_071bdc.c
+movie_072550,int movie_072550(int);,linked from src/sys/sys_071bdc.c
+movie_07257e,"void movie_07257e(int, int);",linked from src/sys/sys_071bdc.c
+movie_0725d2,void movie_0725d2(int);,linked from src/sys/sys_071bdc.c
+movie_07267c,"void movie_07267c(int, int);",linked from src/sys/sys_071bdc.c
+movie_0726b4,"void movie_0726b4(int, int);",linked from src/sys/sys_071bdc.c
+movie_0726e8,"void movie_0726e8(int, int);",linked from src/sys/sys_071bdc.c
+movie_07271c,"void movie_07271c(int, int);",linked from src/sys/sys_071bdc.c
+func_8c07275c,"void func_8c07275c(int, int, int, int, int, int);",linked from src/sys/sys_071bdc.c
+func_8c0727ec,"void func_8c0727ec(int, int, int, int, int, int);",linked from src/sys/sys_071bdc.c
+movie_state,int movie_state(int);,linked from src/sys/sys_071bdc.c
+movie_0728e4,void movie_0728e4(int);,linked from src/sys/sys_071bdc.c
+movie_service,int movie_service(void);,linked from src/sys/sys_071bdc.c
+movie_072a86,void movie_072a86(void);,linked from src/sys/sys_071bdc.c
+sys_init,void sys_init(void);,linked from src/sys/sys_init.c
+func_8c0703a4,"int func_8c0703a4(int, int, int, int, int);",linked from src/sys/sys_init.c
+sys_07045c,void sys_07045c(void);,linked from src/sys/sys_init.c
+sys_07054c,void sys_07054c(void);,linked from src/sys/sys_init.c
+sys_070584,"void sys_070584(int, int);",linked from src/sys/sys_init.c
+game_reset_init,void game_reset_init(void);,linked from src/sys/sys_init.c
+game_init,void game_init(void);,linked from src/sys/sys_init.c
+game_frame,s32 game_frame(void);,linked from src/sys/sys_init.c
+sys_070720,void sys_070720(void);,linked from src/sys/sys_init.c
+sys_070752,u32 sys_070752(void);,linked from src/sys/sys_init.c
+sys_07077c,void sys_07077c(u32);,linked from src/sys/sys_init.c
+func_8c070794,void func_8c070794(u32);,linked from src/sys/sys_init.c
+sys_0707a4,u32 sys_0707a4(void);,linked from src/sys/sys_init.c
+sys_0707b4,"void sys_0707b4(int, int);",linked from src/sys/sys_init.c
+sys_070870,void sys_070870(void);,linked from src/sys/sys_init.c
+sys_070880,"void sys_070880(int, int, int, int, u16 *);",linked from src/sys/sys_init.c
 color_rgba_to_argb,unsigned int color_rgba_to_argb(unsigned int);,linked from src/util/color_rgba_to_argb.c
 util_0730f0,"unsigned int util_0730f0(unsigned int, unsigned int, float);",linked from src/util/color_rgba_to_argb.c
 util_07319e,"int util_07319e(char *, int);",linked from src/util/color_rgba_to_argb.c
 util_0731f0,int util_0731f0(int);,linked from src/util/color_rgba_to_argb.c
 util_07322c,"void util_07322c(unsigned short *, int, int);",linked from src/util/color_rgba_to_argb.c
+func_8c074004,"void func_8c074004(int, int);",linked from src/util/func_8c074004.c
+util_074040,int util_074040(int);,linked from src/util/func_8c074004.c
+util_074088,char *util_074088(int);,linked from src/util/func_8c074004.c
+util_0740ac,char *util_0740ac(int);,linked from src/util/func_8c074004.c
+util_0740d6,int util_0740d6(int);,linked from src/util/func_8c074004.c
+util_074100,int util_074100(int);,linked from src/util/func_8c074004.c
+util_074148,short util_074148(int);,linked from src/util/func_8c074004.c
+util_074190,int util_074190(int);,linked from src/util/func_8c074004.c
+util_0741d8,int util_0741d8(int);,linked from src/util/func_8c074004.c
+util_0741fc,int util_0741fc(int);,linked from src/util/func_8c074004.c
+util_07422a,short util_07422a(int);,linked from src/util/func_8c074004.c
+util_074254,short util_074254(int);,linked from src/util/func_8c074004.c
+util_07427a,char *util_07427a(int);,linked from src/util/func_8c074004.c
+util_0742a2,char *util_0742a2(int);,linked from src/util/func_8c074004.c
+util_0742c8,short util_0742c8(int);,linked from src/util/func_8c074004.c
+util_0742ea,short util_0742ea(int);,linked from src/util/func_8c074004.c
+util_074312,short util_074312(int);,linked from src/util/func_8c074004.c
+util_074338,short util_074338(int);,linked from src/util/func_8c074004.c
+util_07435a,short util_07435a(int);,linked from src/util/func_8c074004.c
+util_074382,"int util_074382(int, int);",linked from src/util/func_8c074004.c
+util_0743ca,char *util_0743ca(int);,linked from src/util/func_8c074004.c
+util_074404,char *util_074404(int);,linked from src/util/func_8c074004.c
+util_07444c,"void util_07444c(int, void *);",linked from src/util/func_8c074004.c; local type(s) Stat5 written as void *
+util_074498,int util_074498(int);,linked from src/util/func_8c074004.c
+util_0744f8,int util_0744f8(int);,linked from src/util/func_8c074004.c
+util_074578,int util_074578(int);,linked from src/util/func_8c074004.c
+util_0745ce,"char util_0745ce(int, int);",linked from src/util/func_8c074004.c
+util_0745f8,int util_0745f8(int *);,linked from src/util/func_8c074004.c
+util_074660,"void util_074660(void *, int);",linked from src/util/func_8c074004.c; local type(s) SortEnt written as void *
+util_0746d4,int util_0746d4(int);,linked from src/util/func_8c074004.c
+util_074708,"short util_074708(int, int);",linked from src/util/func_8c074004.c
 battle_0327ce,void *battle_0327ce(int);,declared and called by linked C in src/sound/sound_06e638.c
 battle_0399c8,"int battle_0399c8(int, int);",declared and called by linked C in src/sound/sound_06e638.c
-dennou_058230,"void dennou_058230(float, float);",declared and called by linked C in src/menu2/menu2_060750.c src/saveload/saveload_create.c
-dennou_05824e,float dennou_05824e(void);,declared and called by linked C in src/saveload/saveload_create.c
-dennou_058264,float dennou_058264(void);,declared and called by linked C in src/menu2/menu2_060750.c src/saveload/saveload_create.c
-dennou_058270,float dennou_058270(void);,declared and called by linked C in src/menu2/menu2_060750.c src/saveload/saveload_create.c
+battle_03a218,"int battle_03a218(int, int, short *);",declared and called by linked C in src/menu3/menu3_062164.c
+battle_target_scope_text,"int battle_target_scope_text(int, char *);",declared and called by linked C in src/shop/shop_04e800.c
+debug_show_memory,void debug_show_memory(void);,declared and called by linked C in src/sys/sys_init.c
+dennou_058230,"void dennou_058230(float, float);",declared and called by linked C in src/menu2/menu2_060750.c src/menu3/menu3_0632e0.c src/menu3/party_menu_create.c src/saveload/saveload_create.c src/shop/shop_04e800.c
+dennou_05824e,float dennou_05824e(void);,declared and called by linked C in src/saveload/saveload_create.c src/shop/shop_04e800.c
+dennou_058264,float dennou_058264(void);,declared and called by linked C in src/menu2/menu2_060750.c src/menu3/party_menu_create.c src/saveload/saveload_create.c src/shop/shop_04e800.c
+dennou_058270,float dennou_058270(void);,declared and called by linked C in src/menu2/menu2_060750.c src/menu3/party_menu_create.c src/saveload/saveload_create.c src/shop/shop_04e800.c
 draw_ascii_char1,"void draw_ascii_char1(int, int, int, int, unsigned int);",declared and called by linked C in src/levelup/exp_popup_update.c
 draw_ascii_string_desc,"void draw_ascii_string_desc(char *, void *);",declared and called by linked C in src/menu2/menu2_060750.c src/saveload/saveload_create.c
 draw_ascii_string_scaled,"void draw_ascii_string_scaled(char *, int, int, int, float, unsigned int);",declared and called by linked C in src/levelup/exp_popup_update.c
+draw_dialog_box,"void draw_dialog_box(int, int);",declared and called by linked C in src/menu3/menu3_062164.c
 draw_sprite_rect,"void draw_sprite_rect(void *, float, int);",declared and called by linked C in src/saveload/saveload_create.c
 draw_sprite_uv,"void draw_sprite_uv(void *, int, float, int, int, int, int, int);",declared and called by linked C in src/field/popup_text_create.c
-draw_sprite_uv_c,"void draw_sprite_uv_c(void *, int, float, int);",declared and called by linked C in src/menu2/menu2_060750.c
+draw_sprite_uv_c,"void draw_sprite_uv_c(void *, int, float, int);",declared and called by linked C in src/menu2/menu2_060750.c src/menu3/menu3_062164.c
 draw_window_frame_inset,"void draw_window_frame_inset(void *, int, float, int);",declared and called by linked C in src/sound/sound_06fc50.c
 file_065ad8,"void *file_065ad8(char *, int *);",declared and called by linked C in src/sound/sound_06e960.c
+file_065b90,"void file_065b90(int, int);",declared and called by linked C in src/menu3/menu3_062164.c src/shop/shop_04e800.c
 file_065c5c,int file_065c5c(int);,declared and called by linked C in src/sound/sound_06e960.c
+file_065c90,"void file_065c90(int, int);",declared and called by linked C in src/master/field_set_view_range.c
 file_load_afs,"int file_load_afs(int, int, void *, int, int);",declared and called by linked C in src/sound/sound_06e960.c
-file_load_done,int file_load_done(int);,declared and called by linked C in src/menu2/menu2_060750.c src/sound/sound_06e960.c
 file_load_get_ptr,void *file_load_get_ptr(int);,declared and called by linked C in src/sound/sound_06e960.c
-file_open,"int file_open(int, char *, int, int, int);",declared and called by linked C in src/sound/sound_06e960.c
-format_playtime,"void format_playtime(char *, int);",declared and called by linked C in src/saveload/saveload_create.c
-game_reset_init,void game_reset_init(void);,declared and called by linked C in src/sound/main.c
-gamedata_04d200,int gamedata_04d200(void);,declared and called by linked C in src/levelup/exp_popup_update.c
-gamedata_04deb2,int gamedata_04deb2(void);,declared and called by linked C in src/saveload/saveload_create.c
-gamedata_04df68,int gamedata_04df68(int);,declared and called by linked C in src/menu2/menu2_060750.c
-gamedata_04dfa4,int gamedata_04dfa4(int);,declared and called by linked C in src/menu2/menu2_060750.c
-gamedata_04dfc2,int gamedata_04dfc2(int);,declared and called by linked C in src/menu2/menu2_060750.c
+file_load_service,void file_load_service(void);,declared and called by linked C in src/sys/sys_init.c
+format_playtime,"void format_playtime(char *, int);",declared and called by linked C in src/gamedata/gamedata_04b4b4.c src/saveload/saveload_create.c
+gfx_clear_flag,void gfx_clear_flag(void);,declared and called by linked C in src/sys/sys_init.c
+gfx_init,void gfx_init(void);,declared and called by linked C in src/sys/sys_init.c
+gfx_reset,void gfx_reset(void);,declared and called by linked C in src/sys/sys_init.c
 master_0481b8,int master_0481b8(void);,declared and called by linked C in src/saveload/saveload_create.c
+menu2_0615b8,void menu2_0615b8(Task *);,declared and called by linked C in src/menu2/menu2_060750.c
+menu_058490,void menu_058490(void);,declared and called by linked C in src/menu3/menu3_0632e0.c
+menu_05854c,void menu_05854c(void);,declared and called by linked C in src/menu3/party_menu_create.c
 menu_05861c,"void menu_05861c(int, int *, int *);",declared and called by linked C in src/menu2/menu2_060750.c
 menu_058680,"void menu_058680(int, int, int, int, int, int);",declared and called by linked C in src/menu2/menu2_060750.c
-menu_058c00,"void menu_058c00(int, int, int, int);",declared and called by linked C in src/menu2/menu2_060750.c
+menu_05890c,"int menu_05890c(int *, int, int, int);",declared and called by linked C in src/menu3/menu3_0632e0.c
+menu_058c00,"void menu_058c00(int, int, int, int);",declared and called by linked C in src/menu2/menu2_060750.c src/menu3/menu3_0632e0.c src/shop/shop_04e800.c
+menu_058c26,"void menu_058c26(int, int, int, int, int);",declared and called by linked C in src/menu3/menu3_0632e0.c src/menu3/party_menu_create.c
 menu_058c4c,"void menu_058c4c(int *, int *, int, int);",declared and called by linked C in src/menu2/menu2_060750.c
-menu_059338,"void menu_059338(void *, float, int, unsigned int);",declared and called by linked C in src/levelup/exp_popup_update.c
-menu_059518,"void menu_059518(void *, int, int, float);",declared and called by linked C in src/saveload/saveload_create.c
+menu_0591bc,int menu_0591bc(int);,declared and called by linked C in src/shop/shop_04e800.c
+menu_059384,"void menu_059384(int *, float, int, unsigned int, unsigned int);",declared and called by linked C in src/master/field_set_view_range.c
+menu_059518,"void menu_059518(void *, int, int, float);",declared and called by linked C in src/saveload/saveload_create.c src/shop/shop_04e800.c
 menu_059540,"void menu_059540(int, int, int, int, int, int, int, int, int);",declared and called by linked C in src/saveload/saveload_create.c
+menu_0595a8,"void menu_0595a8(int, void *, int);",declared and called by linked C in src/menu3/menu3_0632e0.c
 menu_059724,void menu_059724(int);,declared and called by linked C in src/menu2/menu2_060750.c
-movie_0725d2,void movie_0725d2(int);,declared and called by linked C in src/field/popup_text_create.c
-movie_0726b4,"void movie_0726b4(int, int);",declared and called by linked C in src/field/popup_text_create.c
-movie_is_playing,int movie_is_playing(int);,declared and called by linked C in src/field/popup_text_create.c
-movie_stop_all,void movie_stop_all(void);,declared and called by linked C in src/sound/main.c
-pad_064f0c,void pad_064f0c(void);,declared and called by linked C in src/menu2/menu2_060750.c src/saveload/saveload_create.c src/sound/sound_06fc50.c
+menu_create,void menu_create(void *);,declared and called by linked C in src/master/field_set_view_range.c
+movie_072ab4,void movie_072ab4(void);,declared and called by linked C in src/sys/sys_init.c
+nop_13ecc,void nop_13ecc(void);,declared and called by linked C in src/master/master_create.c
+overlay_draw,void overlay_draw(void);,declared and called by linked C in src/sys/sys_init.c
+overlay_hide,void overlay_hide(void);,declared and called by linked C in src/master/field_set_view_range.c
+pad_065260,void pad_065260(void);,declared and called by linked C in src/sys/sys_init.c
 pad_0652c0,void pad_0652c0(void);,declared and called by linked C in src/sound/main.c
 print_text_c,"void print_text_c(char *, int, int, int, int);",declared and called by linked C in src/menu2/menu2_060750.c
-print_text_desc,"void print_text_desc(char *, void *);",declared and called by linked C in src/saveload/saveload_create.c src/sound/sound_06fc50.c
+print_text_desc,"void print_text_desc(char *, void *);",declared and called by linked C in src/menu3/menu3_0632e0.c src/menu3/party_menu_create.c src/saveload/saveload_create.c src/shop/shop_04e800.c src/sound/sound_06fc50.c
+print_text_small,"void print_text_small(unsigned short *, int, int, int, unsigned int);",declared and called by linked C in src/master/field_set_view_range.c
+print_text_wrapped_desc,"void print_text_wrapped_desc(char *, void *, int);",declared and called by linked C in src/shop/shop_04e800.c
+script_067538,int script_067538(void);,declared and called by linked C in src/gamedata/gamedata_04b4b4.c src/menu3/menu3_062164.c
+script_06754e,int script_06754e(void);,declared and called by linked C in src/master/field_set_view_range.c
+script_get_string,"unsigned short *script_get_string(int, int);",declared and called by linked C in src/master/field_set_view_range.c
+script_system_create,void script_system_create(void);,declared and called by linked C in src/master/field_set_view_range.c
+sprite_anim_bind,"void sprite_anim_bind(void *, void *, int);",declared and called by linked C in src/master/master_create.c
 sprite_anim_update2,void sprite_anim_update2(Task *);,declared and called by linked C in src/field/popup_text_create.c
+sprite_anims_bind_a,void sprite_anims_bind_a(int);,declared and called by linked C in src/master/master_create.c
+sprite_create_a,"void sprite_create_a(int, int, float, float, float);",declared and called by linked C in src/shop/shop_04e800.c
+sprite_create_b,"Task *sprite_create_b(int, float, float, float, float, float, float);",declared and called by linked C in src/master/field_set_view_range.c
+sprite_draw,"void sprite_draw(void *, float, Vec3f, Vec3f);",declared and called by linked C in src/master/field_set_view_range.c
+sys_066000,void sys_066000(void);,declared and called by linked C in src/master/master_create.c
+sys_066008,void sys_066008(void);,declared and called by linked C in src/sys/sys_init.c
 sys_06647a,void sys_06647a(void);,declared and called by linked C in src/sound/sound_06fa9c.c
-sys_0664d6,void sys_0664d6(void);,declared and called by linked C in src/sound/main.c
-sys_066500,void *sys_066500(int);,declared and called by linked C in src/saveload/saveload_create.c
 sys_066950,int sys_066950(int);,declared and called by linked C in src/saveload/saveload_create.c
-sys_07045c,void sys_07045c(void);,declared and called by linked C in src/sound/main.c
-task_kill,void task_kill(Task *);,declared and called by linked C in src/field/popup_text_create.c src/levelup/exp_popup_update.c src/menu2/menu2_060750.c src/saveload/saveload_create.c
-tex_slot_free,void tex_slot_free(int);,declared and called by linked C in src/encounter/encounter_050ec4.c
+sys_066974,void sys_066974(void);,declared and called by linked C in src/sys/sys_init.c
+sys_066bf8,void sys_066bf8(void);,declared and called by linked C in src/master/master_create.c
+sys_067168,"void sys_067168(int, int);",declared and called by linked C in src/master/field_set_view_range.c
+sys_070a74,void sys_070a74(void);,declared and called by linked C in src/sys/sys_init.c
+sys_070ea8,int sys_070ea8(void);,declared and called by linked C in src/sys/sys_init.c
+task_run_all,int task_run_all(int);,declared and called by linked C in src/sys/sys_init.c
+tex_slot_load_afs,"int tex_slot_load_afs(int, int, int);",declared and called by linked C in src/master/field_set_view_range.c src/master/master_create.c src/menu3/menu3_062164.c src/shop/shop_04e800.c
+tex_slot_load_file,"int tex_slot_load_file(char *, char *, int);",declared and called by linked C in src/master/field_set_view_range.c
 tex_slot_ready,int tex_slot_ready(int);,declared and called by linked C in src/menu2/menu2_060750.c
 text_measure,"void text_measure(char *, int *, int *);",declared and called by linked C in src/field/popup_text_create.c
 text_render_desc,"void text_render_desc(char *, void *, float);",declared and called by linked C in src/menu2/menu2_060750.c
 text_render_glyphs,"void text_render_glyphs(char *, void *, int);",declared and called by linked C in src/menu2/menu2_060750.c
+util_073432,"int util_073432(char *, int);",declared and called by linked C in src/menu3/party_menu_create.c
+util_07354e,"void util_07354e(char *, char *);",declared and called by linked C in src/master/field_set_view_range.c
 util_0737c0,"void util_0737c0(int, void *);",declared and called by linked C in src/field/popup_text_create.c
-util_0742ea,short util_0742ea(int);,declared and called by linked C in src/sound/sound_06e638.c
+util_074b42,"void util_074b42(void *, short *);",declared and called by linked C in src/gamedata/gamedata_04b4b4.c
+util_074bf6,void util_074bf6(void *);,declared and called by linked C in src/gamedata/gamedata_04b4b4.c

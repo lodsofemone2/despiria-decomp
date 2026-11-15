@@ -64,3 +64,12 @@ sys_070ea8,task_init,initialises the task list (MATCH; head of the task file)
 sys_070880,draw_texture_rect,4 NJS_TEXTURE_VTX + njDrawTexture (MATCH)
 0x8C04E800,objdraw_04e800,old name: it stores its 4 args to g_shop_work->0x90C..0x918 and only shop functions call it; it heads the shop file (shop batch 2; map pass 2)
 0x8C2EF550,g_pad_work,"the pad file's globals are one struct: PadState[2] at 0x8C2EF550, the current pad pointer right after it (0x8C2EF608, g_pad) and the port probe (0x8C2EF60C, g_pad_port_init); accessing g_pad as the member g_pad_work.cur reproduces the per-access pool reload of menu3_0628dc, menu2_061cf8, game_frame, pad_0645f8 (map pass 2 experiments)"
+gd_party_name_level,gd_save_image_build,"builds the VMS backup image of the save: syMalloc(0xD60) save block, BUS_BACKUPFILEHEADER, buMakeBackupFileImage, returns buf or a new block (gamedata batch 2, MATCHing C)"
+gamedata_04db0c,gd_save_image_load,"restores the game state from a backup image (data at buf+0x280) (gamedata batch 2, MATCHing C)"
+gamedata_04d200,gd_hp_max,"returns the player's max HP with equipment (gamedata batch 2, MATCHing C)"
+gamedata_04d31a,gd_equip_stats,"sums the equipment stats (gamedata batch 2, MATCHing C)"
+gamedata_04c73c,gd_found_set,"sets the 'Mind discovered' bit (gamedata batch 2, MATCHing C)"
+gamedata_04c780,gd_found_clear,"clears the 'Mind discovered' bit (gamedata batch 2, MATCHing C)"
+gamedata_04c7c8,gd_found_test,"tests the 'Mind discovered' bit (gamedata batch 2, MATCHing C)"
+gamedata_04ded4,dict_get_raw,"returns the 4-bit dictionary state (gamedata batch 2, MATCHing C)"
+afs_find_by_name,afs_map_id,"an id -> id map of 13 pairs, not a name lookup; called with a char * in field_st_load_panorama and an int in title_04b32c, so the original had no prototype (pad and master batch 2)"

@@ -433,7 +433,7 @@ SEM_GLOBALS = {
  0x8C2EF184: ('g_gvars', 's32[8]', 'NOTES.md game variables'),
  0x8C2EF3F0: ('g_bitflags16', 'u16[64]', 'NOTES.md'),
  0x8C2EF3E4: ('g_mode_bits', 'u32', 'NOTES.md'),
- 0x8C2EF3E8: ('g_play_time', 's32', 'NOTES.md'),
+ 0x8C2EF3E8: ('g_play_time', 'u32', 'NOTES.md; compared with cmp/hs (master batch 2)'),
  0x8C2EDF68: ('g_master_state', 's32', 'NOTES.md game flow'),
  0x8C555CE0: ('g_soft_reset', 's32', 'NOTES.md main loop'),
  0x8C446DBC: ('g_synth_done', 's32', 'decomp-notes-synth.md 1.1'),
