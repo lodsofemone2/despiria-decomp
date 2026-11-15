@@ -443,8 +443,6 @@ s32 battle_03c480(void)
     }
     return 0;
 }
-/* NEAR: r1/r2 swapped in the two `u->f_18E -= 1` and in the last call's 5th argument; the
- * rest of the count is bsr-for-jsr from the stubs between here and the callees. */
 s32 battle_03ca76(void)
 {
     s32 unused_0c;
@@ -457,8 +455,8 @@ s32 battle_03ca76(void)
     analog = 0;
     played = 0;
     if (g_pad_work.cur->held & 0x10000) analog = 1;
-    if (battle_b_8C2EDB9C) {
-    } else {
+    if (battle_b_8C2EDB9C) goto sel;
+    {
         if (analog) {
             if (g_pad_work.cur->held & 0x10) {
                 u->f_18E -= 1;
@@ -501,6 +499,7 @@ s32 battle_03ca76(void)
             }
         }
     }
+sel:
     switch (battle_b_8C2EDB9D) {
     case 0:
         r = battle_03ce58();
@@ -585,7 +584,7 @@ s32 battle_03ca76(void)
     default:
         break;
     }
-    if (battle_b_8C2EDB72 != 0) return 0;
+    if (battle_b_8C2EDB72) return 0;
     battle_044614(battle_d_8C08AD64[0].x, battle_d_8C08AD64[0].y,
                   battle_d_8C08AD64[0].w, battle_d_8C08AD64[0].h, u->f_18E);
     return 0;
