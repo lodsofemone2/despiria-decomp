@@ -77,7 +77,10 @@ typedef struct FieldState {
 } FieldState;
 
 typedef struct FieldObj {
-    char pad00[0x4C];
+    char pad00[0x40];
+    float f40;                  /* 0x40 */
+    float f44;                  /* 0x44 */
+    float f48;                  /* 0x48 */
     float f4C;                  /* 0x4C */
     char pad50[0x0C];
     int f5C;                    /* 0x5C */
@@ -126,13 +129,26 @@ typedef struct TexSlotR {
 typedef struct TitleWork {
     Task *task[3];              /* 0x00 */
     int sel;                    /* 0x0C: menu cursor */
-    int f10[9];                 /* 0x10 */
+    int f10[3];                 /* 0x10 */
+    int f1C;                    /* 0x1C */
+    int f20[5];                 /* 0x20 */
     void *buf;                  /* 0x34: syCfg work buffer */
-    int f38[6];                 /* 0x38 */
+    int timer;                  /* 0x38: attract-mode countdown */
+    float fade;                 /* 0x3C */
+    int save_state;             /* 0x40: saveload_create result */
+    int fade_color;             /* 0x44 */
+    int mask;                   /* 0x48: texture load mask */
+    int frame;                  /* 0x4C */
 } TitleWork;
 
 extern TitleWork *B_8C2EDFAC;
 extern unsigned int B_8C555CFC;
+extern int B_8C2EF3EC;
+extern char D_8C08D2A0[];
+extern char D_8C079328[];
+extern char D_8C079330[];
+extern char D_8C079338[];
+extern char D_8C079344[];
 extern TexRect D_8C08B200;
 extern TexSlotR B_8C17A600[];
 extern unsigned int B_8C555CE8;
@@ -247,6 +263,25 @@ void field_04a118(Task *task);
 void field_04a14c(int on);
 void script_system_create(void);
 Task *sprite_create_child(int a, int b, float x, float y, float z, unsigned int color, float sx, float sy);
+void file_065b90(int mask, int a);
+void load_pos_file(void *name, int slot);
+void sprite_set_frame(Task *t, int frame);
+unsigned int sys_0707a4(void);
+void movie_play_afs(int a, int b, int c, void *d);
+void movie_07257e(int a, int b);
+void movie_07271c(int a, int b);
+void movie_0726b4(int a, int b);
+int movie_is_playing(int a);
+void movie_0725d2(int a);
+void movie_07267c(int a, int b);
+int save_vmu_info(int port);
+int menu_05890c(int *sel, int a, int b, int max);
+void saveload_create(int *state, int a);
+void saveload_05eb74(int a, short *x, short *y);
+void draw_rect_4color(int *rect, float z, int c0, int c1, int c2, int c3);
+void field_04a05c(Task *task);
+void field_04a1a8(void);
+void title_04af84(Task *task);
 void master_st_boot(Task *task);
 void master_st_field_init(Task *task);
 void master_st_field_load(Task *task);
@@ -1308,9 +1343,247 @@ void field_04a1a8(void)
         y += 32;
     }
 }
-void title_update(Task * p0) { } /* STUB 0x8C04A2A0 2596 bytes */
+/* NEAR: one difference left. At case 14 (0x8C04AA30) the original reloads &B_8C2EDFAC from a new
+ * pool word into r3 instead of using r2 from the switch head (as every other case does); the
+ * rest of case 14 follows from that register choice. Tried: case order (7 after 9, 14 before 13
+ * fixed those), early break in case 1, assignment-in-condition in case 7. */
+void title_update(Task *task)
+{
+    Task *t0;
+    Task *t1;
+    Task *t2;
+    int n;
+    int unused;
+    int x;
+    int y;
+    int z;
+    int rect[4];
+    unsigned int col;
+    int mask;
+
+    t0 = B_8C2EDFAC->task[0];
+    t1 = B_8C2EDFAC->task[1];
+    t2 = B_8C2EDFAC->task[2];
+    switch (task->user_int) {
+    case 0:
+        B_8C2EDFAC->mask = tex_slot_load_afs(8, 10, 29);
+        file_065b90(B_8C2EDFAC->mask, 1);
+        B_8C2EDFAC->mask |= mask = tex_slot_load_afs(8, 12, 26);
+        file_065b90(mask, 1);
+        load_pos_file(D_8C08D2A0, 27);
+        task->user_int = 1;
+        break;
+    case 1:
+        if (file_load_done(B_8C2EDFAC->mask) != 1) {
+            break;
+        }
+        sprite_anim_bind(D_8C079328, D_8C079330, 26);
+        t0 = task_create(0, 0, 0, 0, 1, 26, 3, 0);
+        B_8C2EDFAC->task[0] = t0;
+        ((FieldObj *)t0->obj)->f5C = 0;
+        t0->pos.x = 64.0f;
+        t0->pos.y = 64.0f;
+        t0->pos.z = -50.0f;
+        sprite_set_frame(t0, 10);
+        t2 = task_create(0, 0, 0, 0, 1, 26, 3, 0);
+        B_8C2EDFAC->task[2] = t2;
+        ((FieldObj *)t2->obj)->f5C = 0;
+        ((FieldObj *)t2->obj)->f4C = 0.5f;
+        t2->pos.x = t0->pos.x;
+        t2->pos.y = t0->pos.y;
+        t2->pos.z = t0->pos.z - 5.0f;
+        sprite_set_frame(t2, 11);
+        t1 = task_create(0, 0, 0, 0, 1, 29, 3, 0);
+        B_8C2EDFAC->task[1] = t1;
+        ((FieldObj *)t1->obj)->f5C = 0;
+        t1->scale.x = 2.5f;
+        t1->scale.y = 2.5f;
+        t1->scale.z = 0.0f;
+        ((FieldObj *)t1->obj)->f40 = 0.4f;
+        ((FieldObj *)t1->obj)->f44 = 0.4f;
+        ((FieldObj *)t1->obj)->f48 = 0.4f;
+        t1->pos.z = -60.0f;
+        B_8C2EDFAC->sel = 1;
+        B_8C2EDFAC->fade_color = 0;
+        B_8C2EDFAC->fade = 0.0f;
+        if (sys_0707a4() & 1) {
+            task->user_int = 6;
+        } else {
+            task->user_int = 3;
+            sys_07077c(1);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        if ((B_8C2EF608.cur->held & 0x10) && (B_8C2EF608.cur->held & 0x20)) {
+            movie_play_afs(0, 14, 1, D_8C079338);
+        } else {
+            movie_play_afs(0, 14, 4, D_8C079344);
+        }
+        movie_07257e(0, 0);
+        movie_07271c(0, 1);
+        movie_0726b4(0, 1);
+        task->user_int = 4;
+        break;
+    case 4:
+        if (movie_is_playing(0) == 2) {
+            if (B_8C2EF608.cur->pressed & 0x60E) {
+                task->user_int = 5;
+                B_8C2EDFAC->fade = 0.0f;
+            }
+        } else if (movie_is_playing(0) == 0) {
+            task->user_int = 6;
+            B_8C2EDFAC->fade = 1.0f;
+        }
+        break;
+    case 5:
+        B_8C2EDFAC->fade += 0.05f;
+        if (B_8C2EDFAC->fade >= 1.0f) {
+            B_8C2EDFAC->fade = 1.0f;
+            movie_0726b4(0, 0);
+            movie_0725d2(0);
+            task->user_int = 6;
+        }
+        movie_07267c(0, -(B_8C2EDFAC->fade * 300.0f));
+        break;
+    case 6:
+        field_04a14c(1);
+        B_8C2EDFAC->fade -= 0.05f;
+        if (B_8C2EDFAC->fade <= 0.0f) {
+            B_8C2EDFAC->fade = 0.0f;
+            task->user_int = 8;
+        }
+        break;
+    case 8:
+        B_8C2EDFAC->timer = 750;
+        task->user_int = 9;
+    case 9:
+        x = 320;
+        y = 344;
+        z = -10;
+        col = ((int)(njCos((float)(B_8C555CE8 * 6) * 65536.0f / 360.0f) * 63.0f) + 180) << 24 | 0xB0B0B0;
+        sprite_create_child_a(26, 3, x, y, z + 1, col);
+        sprite_create_child_a(26, 9, 444.0f, 424.0f, z + 1, 0xFFFFFFFF);
+        if ((B_8C2EF608.cur->pressed & 8) && (B_8C2EF608.cur->held & 0x606) != 0x606) {
+            se_play(53);
+            B_8C555CFC &= ~2;
+            task->user_int = 10;
+        } else {
+            if (B_8C2EDFAC->timer-- == 0) {
+                task->user_int = 7;
+            }
+        }
+        break;
+    case 7:
+        if (B_8C2EDFAC->fade == 1.0f) {
+            task->user_int = 3;
+            B_8C2EDFAC->fade = 0.0f;
+            field_04a14c(0);
+        } else {
+            if ((B_8C2EDFAC->fade += 0.125f) > 1.0f) {
+                B_8C2EDFAC->fade = 1.0f;
+            }
+        }
+        break;
+    case 10:
+        if (save_vmu_info(0) == 1 || save_vmu_info(1) == 1) {
+            B_8C2EDFAC->sel = 1;
+        } else {
+            B_8C2EDFAC->sel = 0;
+        }
+        task->user_int = 11;
+        break;
+    case 11:
+        n = 3;
+        menu_05890c(&B_8C2EDFAC->sel, 3, 0, n - 1);
+        field_04a1a8();
+        if ((B_8C2EF608.cur->pressed & 8) || (B_8C2EF608.cur->pressed & 4)) {
+            switch (B_8C2EDFAC->sel) {
+            case 0:
+                se_play(44);
+                task->user_int = 14;
+                B_8C2EDFAC->fade = 1.0f;
+                B_8C2EDFAC->fade_color = 0xFFFFFF;
+                break;
+            case 1:
+                se_play(0x81);
+                task->user_int = 13;
+                B_8C2EDFAC->save_state = -1;
+                break;
+            case 2:
+                se_play(0x81);
+                B_8C2EDFAC->f1C = B_8C2EDF68.f10;
+                task->update = title_04af84;
+                break;
+            }
+        } else if (B_8C2EF608.cur->pressed & 2) {
+            task->user_int = 8;
+            B_8C555CFC |= 2;
+        }
+        break;
+    case 14:
+        if (B_8C2EDFAC->fade <= 0.0f) {
+            B_8C2EDFAC->fade = 0.0f;
+            task->update = field_04a05c;
+        } else {
+            int r[4];
+            int c;
+
+            c = (int)B_8C2EDFAC->fade << 24 | 0xFFFFFF;
+            B_8C2EDFAC->fade -= 0.05f;
+            if (B_8C2EDFAC->fade < 0.0f) {
+                B_8C2EDFAC->fade = 0.0f;
+            }
+            ((FieldObj *)t1->obj)->f40 = B_8C2EDFAC->fade;
+            ((FieldObj *)t1->obj)->f44 = B_8C2EDFAC->fade;
+            ((FieldObj *)t1->obj)->f48 = B_8C2EDFAC->fade;
+            ((FieldObj *)t2->obj)->f40 = B_8C2EDFAC->fade;
+            ((FieldObj *)t2->obj)->f44 = B_8C2EDFAC->fade;
+            ((FieldObj *)t2->obj)->f48 = B_8C2EDFAC->fade;
+            ((FieldObj *)t0->obj)->f40 = B_8C2EDFAC->fade;
+            ((FieldObj *)t0->obj)->f44 = B_8C2EDFAC->fade;
+            ((FieldObj *)t0->obj)->f48 = B_8C2EDFAC->fade;
+        }
+        break;
+    case 13:
+        if (B_8C2EDFAC->save_state < 0) {
+            saveload_create(&B_8C2EDFAC->save_state, 0);
+            B_8C2EDFAC->save_state = 0;
+        } else if (B_8C2EDFAC->save_state != 0) {
+            if (B_8C2EDFAC->save_state == 2) {
+                short a;
+                short b;
+
+                saveload_05eb74(B_8C2EF3EC, &a, &b);
+                sys_067168(a, b);
+                se_play(44);
+                task->user_int = 14;
+                B_8C2EDFAC->fade = 1.0f;
+                B_8C2EDFAC->fade_color = 0xFFFFFF;
+            } else {
+                task->user_int = 11;
+            }
+        }
+        break;
+    }
+    if (B_8C2EDFAC->fade != 0.0f) {
+        int c;
+
+        c = ((int)(B_8C2EDFAC->fade * 255.0f) << 24) + B_8C2EDFAC->fade_color;
+        rect[0] = 0;
+        rect[1] = 0;
+        rect[2] = 640;
+        rect[3] = 480;
+        draw_rect_4color(rect, 0.0f, c, c, c, c);
+    }
+    B_8C2EDFAC->frame++;
+    if (t2 != 0) {
+        ((FieldObj *)t2->obj)->f4C = njCos((float)(B_8C2EDFAC->frame * 3) * 65536.0f / 360.0f) * 0.15f + 0.35f;
+    }
+}
 void title_04acc4(void) { } /* STUB 0x8C04ACC4 704 bytes */
-void title_04af84(void) { } /* STUB 0x8C04AF84 324 bytes */
+void title_04af84(Task *task) { } /* STUB 0x8C04AF84 324 bytes */
 void title_04b0c8(void) { } /* STUB 0x8C04B0C8 372 bytes */
 void title_04b23c(void) { } /* STUB 0x8C04B23C 240 bytes */
 void title_04b32c(void) { } /* STUB 0x8C04B32C 392 bytes */
