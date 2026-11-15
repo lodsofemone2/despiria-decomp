@@ -1,4 +1,4 @@
-/* dennou_create.c -- translation unit dennou_create (dennou), 0x8C057DC0-0x8C05E880, 86 functions.
+/* dennou_create.c -- translation unit dennou_create (dennou), 0x8C057DC0-0x8C05E880, 87 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
 
@@ -111,6 +111,7 @@ void menu_059748(void) { } /* STUB 0x8C059748 100 bytes */
 void menu_status_page(s32 p0, s32 p1) { } /* STUB 0x8C0597AC 1440 bytes */
 void menu_059d4c(void) { } /* STUB 0x8C059D4C 84 bytes */
 void func_8c059da0(void) { } /* STUB 0x8C059DA0 160 bytes */
+void menu_059e02(void) { } /* STUB 0x8C059E02 62 bytes */
 void menu_059e40(void) { } /* STUB 0x8C059E40 580 bytes */
 void menu_05a084(void) { } /* STUB 0x8C05A084 204 bytes */
 void menu_05a150(void) { } /* STUB 0x8C05A150 584 bytes */

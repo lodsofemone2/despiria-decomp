@@ -1,4 +1,4 @@
-/* pad_065208.c -- translation unit pad_065208 (pad), 0x8C065208-0x8C06810C, 84 functions.
+/* pad_065208.c -- translation unit pad_065208 (pad), 0x8C065208-0x8C06810C, 88 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
 
@@ -51,6 +51,7 @@ s32 file_load_name(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB
 s32 file_load_afs(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C065888 224 bytes */
 s32 file_open(s32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C065968 368 bytes */
 void file_065ad8(void) { } /* STUB 0x8C065AD8 184 bytes */
+void file_065b5c(void) { } /* STUB 0x8C065B5C 52 bytes */
 void file_065b90(void) { } /* STUB 0x8C065B90 52 bytes */
 void file_065bc4(void) { } /* STUB 0x8C065BC4 52 bytes */
 void func_8c065bf8(void) { } /* STUB 0x8C065BF8 42 bytes */
@@ -63,11 +64,13 @@ void file_065d5c(void) { } /* STUB 0x8C065D5C 80 bytes */
 void file_065dac(void) { } /* STUB 0x8C065DAC 134 bytes */
 void func_8c065e32(void) { } /* STUB 0x8C065E32 342 bytes */
 void file_065f88(void) { } /* STUB 0x8C065F88 40 bytes */
+void file_065f9e(void) { } /* STUB 0x8C065F9E 18 bytes */
 void file_065fb0(void) { } /* STUB 0x8C065FB0 28 bytes */
 void func_8c065fcc(void) { } /* STUB 0x8C065FCC 52 bytes */
 void sys_066000(void) { } /* STUB 0x8C066000 8 bytes */
 void sys_066008(void) { } /* STUB 0x8C066008 192 bytes */
 void sys_0660c8(void) { } /* STUB 0x8C0660C8 192 bytes */
+void sys_0660fa(void) { } /* STUB 0x8C0660FA 142 bytes */
 void tex_upload_from_file(s32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C066188 508 bytes */
 s32 afs_find_by_name(s32 p0) { return 0; } /* STUB 0x8C066384 246 bytes */
 void sys_06647a(void) { } /* STUB 0x8C06647A 26 bytes */
@@ -94,6 +97,7 @@ void sys_066c78(void) { } /* STUB 0x8C066C78 484 bytes */
 s32 save_vmu_info(s32 p0) { return 0; } /* STUB 0x8C066E5C 652 bytes */
 void sys_0670e8(void) { } /* STUB 0x8C0670E8 34 bytes */
 void sys_06710a(void) { } /* STUB 0x8C06710A 62 bytes */
+void sys_067128(void) { } /* STUB 0x8C067128 32 bytes */
 void sys_067148(void) { } /* STUB 0x8C067148 32 bytes */
 void sys_067168(void) { } /* STUB 0x8C067168 24 bytes */
 void script_system_create(void) { } /* STUB 0x8C067180 244 bytes */

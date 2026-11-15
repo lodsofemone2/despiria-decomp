@@ -21,6 +21,9 @@ CLI:
   tools/tu.py cc <src.c> <out.o>     compile for linking (honours the link directive)
   tools/tu.py cc <src.c> <out.o> --whole   compile the whole file (objdiff base)
   tools/tu.py new <tu> [--force]     write the skeleton src/<module>/<tu>.c
+  tools/tu.py sync [<tu> ...]        add a STUB for every TU function the file lacks (after the
+                                     map changed: new hidden functions, moved boundaries); all
+                                     TU files when no name is given
   tools/tu.py info <tu|function>     TU of a function, its functions and cut points
   tools/tu.py linked                 TUs linked from C (link directives) and their extent
 """
@@ -484,6 +487,42 @@ def skeleton(tu, syms):
     return '\n'.join(L) + '\n'
 
 
+def sync(tu, syms):
+    """Insert stubs for the functions of `tu` its file does not define, in TU order. Returns the
+    names added (the file is rewritten only when something is missing)."""
+    p = TUs.source(None, tu)
+    text = open(p, encoding='latin-1').read()
+    defs = definitions(text)
+    have = {d[0]: d for d in defs}
+    protos = proto_table()
+    added = []
+    ins = []                       # (offset, text)
+    fns = tu['functions']
+    for k, f in enumerate(fns):
+        if f in have:
+            continue
+        s, e = syms.extent(f)
+        line = stub_line(f, protos, s, e - s)
+        prev = next((have[x] for x in reversed(fns[:k]) if x in have), None)
+        if prev is not None:
+            ins.append((prev[2], '\n' + line))
+        else:
+            nxt = next((have[x] for x in fns[k + 1:] if x in have), None)
+            ins.append((nxt[1] if nxt else len(text), line + '\n'))
+        added.append(f)
+    if not added:
+        return added
+    # several stubs at one offset keep TU order
+    out, last = [], 0
+    for off, t in sorted(enumerate(ins), key=lambda x: (x[1][0], x[0])):
+        o, txt = t
+        out.append(text[last:o]); out.append(txt); last = o
+    out.append(text[last:])
+    with open(p, 'w', encoding='latin-1') as fh:
+        fh.write(''.join(out))
+    return added
+
+
 # ------------------------------------------------------------------ CLI
 def linked_tus(tus):
     """[(tu row, source path, linked function list, truncated text)] for every TU file with a
@@ -544,6 +583,17 @@ def main():
         with open(p, 'w') as fh:
             fh.write(skeleton(tu, Symbols()))
         print('wrote %s (%d stubs)' % (os.path.relpath(p, ROOT), len(tu['functions'])))
+    elif cmd == 'sync':
+        syms = Symbols()
+        names = sys.argv[2:] or [os.path.splitext(os.path.basename(p))[0]
+                                 for p in sorted(glob.glob(os.path.join(ROOT, 'src', '*', '*.c')))]
+        for n in names:
+            tu = tus.by_name.get(n)
+            if tu is None or not os.path.exists(tus.source(tu)):
+                print('%s: no TU file' % n); continue
+            a = sync(tu, syms)
+            if a:
+                print('%s: added stubs for %s' % (n, ' '.join(a)))
     elif cmd == 'info':
         tu = tus.get(sys.argv[2])
         if tu is None:

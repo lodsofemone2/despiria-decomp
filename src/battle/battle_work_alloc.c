@@ -1,4 +1,4 @@
-/* battle_work_alloc.c -- translation unit battle_work_alloc (battle), 0x8C02C1D4-0x8C03C480, 125 functions.
+/* battle_work_alloc.c -- translation unit battle_work_alloc (battle), 0x8C02C1D4-0x8C03C480, 128 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
 
@@ -23,6 +23,8 @@ void battle_st_main(void * p0) { } /* STUB 0x8C02D3E0 904 bytes */
 void battle_02d768(void) { } /* STUB 0x8C02D768 184 bytes */
 void battle_swap_failed_msg(s32 p0) { } /* STUB 0x8C02D820 178 bytes */
 void battle_02d8d2(void) { } /* STUB 0x8C02D8D2 766 bytes */
+void battle_02d950(void) { } /* STUB 0x8C02D950 156 bytes */
+void battle_02d9ec(void) { } /* STUB 0x8C02D9EC 484 bytes */
 void battle_02dbd0(void) { } /* STUB 0x8C02DBD0 1112 bytes */
 void battle_02e028(void) { } /* STUB 0x8C02E028 112 bytes */
 void battle_02e098(void) { } /* STUB 0x8C02E098 534 bytes */
@@ -115,6 +117,7 @@ void battle_0399c8(void) { } /* STUB 0x8C0399C8 176 bytes */
 void battle_039a78(void) { } /* STUB 0x8C039A78 622 bytes */
 void battle_039ce6(void) { } /* STUB 0x8C039CE6 554 bytes */
 void battle_039f10(void) { } /* STUB 0x8C039F10 776 bytes */
+void battle_03a08c(void) { } /* STUB 0x8C03A08C 396 bytes */
 void battle_03a218(void) { } /* STUB 0x8C03A218 166 bytes */
 void battle_03a2be(void) { } /* STUB 0x8C03A2BE 30 bytes */
 void battle_draw_bar(s32 p0, s16 p1, s16 p2, s16 p3, s16 p4, s16 p5, s32 p6, s32 p7, s32 p8, s32 p9) { } /* STUB 0x8C03A2DC 100 bytes */

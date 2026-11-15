@@ -1,4 +1,4 @@
-/* color_rgba_to_argb.c -- translation unit color_rgba_to_argb (util), 0x8C072FF8-0x8C073E6C, 25 functions.
+/* color_rgba_to_argb.c -- translation unit color_rgba_to_argb (util), 0x8C072FF8-0x8C073E6C, 27 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
 

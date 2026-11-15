@@ -2,3 +2,10 @@
 # function = the function right of the join; verdict = boundary | same.
 function,verdict,evidence
 encounter_pick,boundary,encounter_pick matches only as the first function of its file (fresh SHC register state); after encounter_050ec4 it differs in 10 halfwords of register choice
+sound_06e960,boundary,sound_06e960 is NEAR 12 in the combined file (r2/r3 entry allocation) but sound_06e960..sound_06ea6c all MATCH when sound_06e960 heads the file; nothing before it is called with bsr from it (sound batch 1)
+main,boundary,compiled after sound_06f920 in one file sound_06f920's pool is deferred into main and main's first pool dump comes too early (EQUIV); as the head of its own file main's pools land as in the ROM (sound batch 1)
+sound_06fa9c,boundary,main's last pool (g_soft_reset..game_reset_init) lands right after main only when nothing follows it in the file; sound_06fa9c..sound_06fc00 (SDK sample sbinit.c) all MATCH compiled alone (sound batch 1)
+sound_06fc50,boundary,in one file with sound_06fc00 the pool of sound_06fc00 is deferred past sound_06fc50; compiled alone sound_06fc50..sound_06ff50 all MATCH (sound batch 1)
+sound_06ff60,boundary,sound_06ff50's pool (B_8C555C78) lands right after it only at a file end; sound_06ff60..sound_06ffe0 MATCH compiled alone (sound batch 1)
+sys_070ea8,boundary,compiling sys_0709bc..draw_dialog_box as one file puts draw_dialog_box's last pool right after its epilogue as in the ROM (else SHC defers it past sys_070ea8's return 1); sys_070ea8 then matches byte for byte as a file head and cannot match in the combined file (sys batch 1)
+movie_stop_all,same,movie_stop_all MATCHes with the real sys_071c16 (C from src/sys) before it in the file; alone it is NEAR 16 and with a one-line stand-in only EQUIV; sys_071c16 only takes movie_0724b4's address (pool word, not a jsr call) (map pass 2026-11-15)

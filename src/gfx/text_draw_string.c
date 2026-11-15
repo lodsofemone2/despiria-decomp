@@ -1,4 +1,4 @@
-/* text_draw_string.c -- translation unit text_draw_string (gfx), 0x8C011408-0x8C0194DC, 120 functions.
+/* text_draw_string.c -- translation unit text_draw_string (gfx), 0x8C011408-0x8C0194DC, 128 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
 
@@ -225,7 +225,9 @@ void msgwin_update(void * p0) { } /* STUB 0x8C013050 2196 bytes */
 s32 msgwin_create(s32 p0) { return 0; } /* STUB 0x8C0138E4 324 bytes */
 void text_measure(u16 * p0, s32 * p1, s32 * p2) { } /* STUB 0x8C013A28 236 bytes */
 s32 font_glyph_uv(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C013B14 396 bytes */
+void gfx_013c08(void) { } /* STUB 0x8C013C08 152 bytes */
 void gfx_init(void) { } /* STUB 0x8C013CA0 116 bytes */
+void gfx_013cde(void) { } /* STUB 0x8C013CDE 54 bytes */
 void gfx_clear_flag(void) { } /* STUB 0x8C013D14 24 bytes */
 void debug_show_memory(void) { } /* STUB 0x8C013D2C 140 bytes */
 void tex_slots_init(void) { } /* STUB 0x8C013DB8 216 bytes */
@@ -267,6 +269,10 @@ void sprite_create_a(u32 p0, s32 p1, s32 p2) { } /* STUB 0x8C016810 62 bytes */
 void sprite_create_child_a(u32 p0, s32 p1, s32 p2, s32 p3) { } /* STUB 0x8C01684E 70 bytes */
 void sprite_create_b(u32 p0, u32 p1, u32 p2, s32 p3) { } /* STUB 0x8C016894 90 bytes */
 void sprite_create_c(u32 p0, s32 p1) { } /* STUB 0x8C0168EE 714 bytes */
+void sprite_01692a(void) { } /* STUB 0x8C01692A 160 bytes */
+void sprite_0169ca(void) { } /* STUB 0x8C0169CA 200 bytes */
+void sprite_016a92(void) { } /* STUB 0x8C016A92 206 bytes */
+void sprite_016b60(void) { } /* STUB 0x8C016B60 88 bytes */
 void draw_color_quad_f(f32 p0, f32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, s32 p7) { } /* STUB 0x8C016BB8 272 bytes */
 void draw_digit(int ch, DigitPos *p)
 {
@@ -299,6 +305,7 @@ void tex_release(s32 * p0, s32 p1) { } /* STUB 0x8C016E82 74 bytes */
 void tex_release_ref(s32 * p0, s32 p1) { } /* STUB 0x8C016ECC 104 bytes */
 void texlist_release(s32 p0) { } /* STUB 0x8C016F34 46 bytes */
 void func_8c016f62(void) { } /* STUB 0x8C016F62 86 bytes */
+void sprite_016f80(void) { } /* STUB 0x8C016F80 56 bytes */
 void gfx_frame_setup(void) { } /* STUB 0x8C016FB8 72 bytes */
 void tex_slot_upload(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C017000 236 bytes */
 s32 tex_cache_find(s32 p0, s32 * p1) { return 0; } /* STUB 0x8C0170EC 220 bytes */
@@ -325,6 +332,7 @@ void model_slot_free(s32 p0) { } /* STUB 0x8C01857C 280 bytes */
 void model_slots_free_all(void) { } /* STUB 0x8C018694 40 bytes */
 void model_slot_load0(s32 p0, s32 p1) { } /* STUB 0x8C0186BC 36 bytes */
 u32 model_slot_load_afs(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C0186E0 520 bytes */
+void sprite_0187e2(void) { } /* STUB 0x8C0187E2 262 bytes */
 u32 model_slot_load_parts(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C0188E8 260 bytes */
 void func_8c0189ec(void) { } /* STUB 0x8C0189EC 424 bytes */
 s32 model_slot_motion(s32 p0, s32 p1) { return 0; } /* STUB 0x8C018B94 102 bytes */

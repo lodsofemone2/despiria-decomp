@@ -1,4 +1,4 @@
-/* gamedata_04b4b4.c -- translation unit gamedata_04b4b4 (gamedata), 0x8C04B4B4-0x8C04E0B0, 83 functions.
+/* gamedata_04b4b4.c -- translation unit gamedata_04b4b4 (gamedata), 0x8C04B4B4-0x8C04E0B0, 85 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
 
@@ -79,7 +79,9 @@ void gamedata_04c710(void) { } /* STUB 0x8C04C710 44 bytes */
 void gamedata_04c73c(void) { } /* STUB 0x8C04C73C 68 bytes */
 void gamedata_04c780(void) { } /* STUB 0x8C04C780 72 bytes */
 void gamedata_04c7c8(void) { } /* STUB 0x8C04C7C8 400 bytes */
+void gamedata_04c832(void) { } /* STUB 0x8C04C832 294 bytes */
 void gamedata_04c958(void) { } /* STUB 0x8C04C958 184 bytes */
+void gamedata_04c9c8(void) { } /* STUB 0x8C04C9C8 72 bytes */
 void gamedata_04ca10(void) { } /* STUB 0x8C04CA10 146 bytes */
 void gamedata_04caa2(void) { } /* STUB 0x8C04CAA2 60 bytes */
 void gamedata_04cade(void) { } /* STUB 0x8C04CADE 54 bytes */
