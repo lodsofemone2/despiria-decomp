@@ -516,8 +516,7 @@ void shop_04f41c(int k)
         print_text_desc(D_8C08B388[i], &desc);
     }
 }
-/* NEAR 7: the colour constant for draw_rect_4color is loaded into r3 in the original (r1 here)
- * and the call address into r1 (r2): register choice only (tried y + p->h). */
+/* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
 void shop_04f50c(int k)
 {
     int unused1;
@@ -535,10 +534,7 @@ void shop_04f50c(int k)
     y = p->y;
     y += 8;
     flags = 1;
-    rect.x0 = 0;
-    rect.y0 = y;
-    rect.x1 = 640;
-    rect.y1 = p->h + y;
+    rect.x0 = 0, rect.y0 = y, rect.x1 = 640, rect.y1 = p->h + y;
     draw_rect_4color(&rect, -40.0f, 0xC0020202, 0xC0020202, 0xC0020202, 0xC0020202);
     color = (int)(dennou_05824e() * 255.0f) << 24 | 0x00FFFFFF;
     if ((text = B_8C2EF514->f90c) != 0) {

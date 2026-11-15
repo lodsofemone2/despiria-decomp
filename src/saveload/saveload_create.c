@@ -450,8 +450,8 @@ void saveload_05ef9a(int x, int y, int slot)
         break;
     }
 }
-/* NEAR 11: register choice from rect.y1 = y + h on (orig r3/r2, ours r2/r0), rest of the colour
- * expression shifted by one register. Tried: w + x / h + y, y1 before x1, int rect[4]. */
+/* The rect is one comma expression (as in menu_058b38): four statements give r2/r0 for
+ * `y + h` where the ROM has r3/r2 (was NEAR 11; map pass 3). */
 void saveload_05f464(int px, int py)
 {
     SlRect rect;
@@ -474,10 +474,7 @@ void saveload_05f464(int px, int py)
     h = 120;
     x = B_8C2EF534->cursor % 2 * 272 + px;
     y = B_8C2EF534->cursor / 2 * 152 + py;
-    rect.x0 = x;
-    rect.y0 = y;
-    rect.x1 = x + w;
-    rect.y1 = y + h;
+    rect.x0 = x, rect.y0 = y, rect.x1 = x + w, rect.y1 = y + h;
     color = ((int)(njCos((int)(B_8C555CE8 * 6 * 65536.0f / 360.0f)) * 64.0f) + 191) << 24 | 0x00FF5050;
     draw_sprite_rect(&rect, -30.0f, color);
 }

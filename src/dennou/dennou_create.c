@@ -854,8 +854,8 @@ void menu_058af0(int i)
     g_menu_work->f_B70[i] = 0;
 }
 
-/* NEAR 8: register choice only: `rect.y1 = y + h` loads h into r2 (ROM r3) right before the
- * mid-function pool dump; tried h + y, w + x, rect.y0 + h, y = y + 2, unsigned c0/c1/h. */
+/* The rect is filled by ONE comma expression (a SET_RECT-style macro in the original): as four
+ * statements, h lands in r2 instead of r3 before the pool dump (was NEAR 8; map pass 3). */
 void menu_058b38(int x, int y, int z, int w, int h)
 {
     MRect rect;
@@ -866,10 +866,7 @@ void menu_058b38(int x, int y, int z, int w, int h)
     c0 += (int)(nj_sin(B_8C555CE8 * 4 * 65536.0f / 360.0f) * 30.0f) << 8;
     c1 = c0 & 0xFFFFFF | 0x10000000;
     y += 2;
-    rect.x0 = x;
-    rect.y0 = y;
-    rect.x1 = x + w;
-    rect.y1 = y + h;
+    rect.x0 = x, rect.y0 = y, rect.x1 = x + w, rect.y1 = y + h;
     draw_rect_4color(&rect, z, c0, c0, c1, c1);
 }
 
@@ -1082,8 +1079,7 @@ void menu_0593d4(MBox *box, int style, int color)
     menu_0592ec(&rect, style, color);
 }
 
-/* NEAR 5: ours keeps h in fr2 after `rect.y0 = cy - h` and loads w into fr1 for rect.x1 (ROM
- * reloads both into fr2); tried w + cx, w = w / 2.0f, (float)cx casts. */
+/* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
 void menu_059414(MBox *box, float z, int style, int color, float scale)
 {
     MRect rect;
@@ -1106,10 +1102,7 @@ void menu_059414(MBox *box, float z, int style, int color, float scale)
     }
     w /= 2.0f;
     h /= 2.0f;
-    rect.x0 = cx - w;
-    rect.y0 = cy - h;
-    rect.x1 = cx + w;
-    rect.y1 = cy + h;
+    rect.x0 = cx - w, rect.y0 = cy - h, rect.x1 = cx + w, rect.y1 = cy + h;
     menu_059338(&rect, z, style, color);
 }
 

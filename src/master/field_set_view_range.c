@@ -1441,10 +1441,7 @@ void title_update(Task *task)
         ((FieldObj *)t2->obj)->f4C = njCos((float)(B_8C2EDFAC->frame * 3) * 65536.0f / 360.0f) * 0.15f + 0.35f;
     }
 }
-/* NEAR 28: register allocation only. From rect.y1 on the original reuses r3 (just used for w)
- * where ours keeps it and takes r1/r0; later loads swap r2/r3. A Rect struct (instead of
- * int[4]) fixed the y0 reuse. Tried: y1/x1 operand orders, statement order. Not a file-head
- * effect (same result as the first function of a file). */
+/* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
 void title_04acc4(void)
 {
     int i;
@@ -1470,10 +1467,7 @@ void title_04acc4(void)
     x = 320 - w / 2;
     y = 384 - h / 2;
     z = -20;
-    rect.x0 = x;
-    rect.y0 = y;
-    rect.x1 = x + w;
-    rect.y1 = y + h;
+    rect.x0 = x, rect.y0 = y, rect.x1 = x + w, rect.y1 = y + h;
     menu_059338(&rect, z - 2, 1, 0xFF010101);
     y += 2;
     for (i = 0; i < 8; i++) {

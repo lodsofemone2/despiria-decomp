@@ -432,9 +432,7 @@ void menu2_060f30(int item)
         draw_sprite_uv_c(&q, tex, -20.0f, -1);
     }
 }
-/* NEAR: rect.x1 = j * colw + x0 + w loads w into r0 here (orig r1), so j stays tracked in r1 and
- * rect.y1 indexes ys[] with `and r3,r1` instead of reloading j (`and #1,r0`); rest is the 6-byte
- * shift. Tried: w + (...), j * colw + (x0 + w), unsigned j (+ colw * j). */
+/* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
 void menu2_06111c(void)
 {
     int j;
@@ -479,10 +477,7 @@ void menu2_06111c(void)
     i = 0;
     for (j = 0; j < 4; j++) {
         colors = D_8C079FA0;
-        rect.x0 = j * colw + x0;
-        rect.y0 = ys[j & 1];
-        rect.x1 = j * colw + x0 + w;
-        rect.y1 = ys[j & 1] + rowh * 17;
+        rect.x0 = j * colw + x0, rect.y0 = ys[j & 1], rect.x1 = j * colw + x0 + w, rect.y1 = ys[j & 1] + rowh * 17;
         col = crt_074d10(colors.c[j]) & 0x00FFFFFF | 0x80000000;
         draw_vgradient(&rect, -40.0f, 0x20303030, col);
     }

@@ -532,8 +532,7 @@ void menu3_0638dc(Task *task)
         task->update = menu3_0637dc;
     }
 }
-/* NEAR 14: register choice from `rect.y1 = y + h` on (ROM h->r3, y->r2; ours r2/r1, so ours
- * still holds w in r3 after `x + w`). Tried h + y, w + x, int rect[4]. */
+/* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
 void menu3_063b00(int item)
 {
     int sel;
@@ -553,10 +552,7 @@ void menu3_063b00(int item)
     x = 320 - w / 2;
     y = 240 - h / 2;
     col = 0xC0020202;
-    rect.x0 = x;
-    rect.y0 = y;
-    rect.x1 = x + w;
-    rect.y1 = y + h;
+    rect.x0 = x, rect.y0 = y, rect.x1 = x + w, rect.y1 = y + h;
     draw_rect_4color(&rect, z - 3, col, col, col, col);
     draw_window_frame_inset(&rect, 1, z - 1, -1);
     x += 12;

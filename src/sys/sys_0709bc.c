@@ -90,8 +90,7 @@ extern void draw_line(int x0, int y0, int x1, int y1, f32 pri, u32 c0, u32 c1);
 extern void print_text_desc(char *text, TextDesc *desc);
 extern Task *sprite_create_c(int id, f32 x, f32 y, f32 pri);
 
-/* NEAR 17: r1/r2/r3 rotation in rect.y1 and the two calls after
- * it, and one in the item loop. Tried operand orders and a Rect struct (fixed the rest). */
+/* Matches with the rect as one comma expression and `if (p->item[i])` (not `!= 0`) (map pass 3). */
 void draw_dialog_box(int n, int arg1)
 {
     int i;
@@ -130,10 +129,7 @@ void draw_dialog_box(int n, int arg1)
         sys_0709bc(n, &w, &h);
         x0 = 320 - w / 2;
         y0 = 240 - h / 2;
-        rect.x0 = x0 - 12;
-        rect.y0 = y0 - 12;
-        rect.x1 = x0 + w + 12;
-        rect.y1 = y0 + h + 12;
+        rect.x0 = x0 - 12, rect.y0 = y0 - 12, rect.x1 = x0 + w + 12, rect.y1 = y0 + h + 12;
         draw_rect_4color(&rect, pri - 3, color, color, color, color);
         draw_window_frame_inset(&rect, style, pri - 1, 0xFFFFFFFF);
         desc.x = x0;
@@ -157,7 +153,7 @@ void draw_dialog_box(int n, int arg1)
             if ((spr = e->sprite) >= 0) {
                 sprite_create_c(spr, lx, ly, pri - 1);
             }
-            if (p->item[i] != 0) {
+            if (p->item[i]) {
                 desc.y = ty + e->text_y;
                 draw_line(lx + 12, ly + e->line_y, desc.x, desc.y + 12.0f, pri - 1.5f, line_color, line_color);
                 print_text_desc(D_8C08C2A8[p->item[i]], &desc);

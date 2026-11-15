@@ -419,9 +419,7 @@ void menu3_063f8c(void)
     rect.y1 = y + h;
     menu_059338(&rect, z - 2, 1, 0xC0020202);
 }
-/* NEAR 35: `rect.x1 = b * 2 + w`: the ROM copies b (mov r3,r2; shll r2) and keeps it in r3 for
- * the next line; ours shifts r3 in place and reloads b. Tried w + b * 2, 2 * b, b << 1,
- * unsigned/long/register b. */
+/* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
 void pad_064224(void)
 {
     int x;
@@ -447,10 +445,7 @@ void pad_064224(void)
     z = -30;
     style = 0;
     f = dennou_05824e();
-    rect.x0 = x - b;
-    rect.y0 = y - b;
-    rect.x1 = b * 2 + w;
-    rect.y1 = b * 2 + h;
+    rect.x0 = x - b, rect.y0 = y - b, rect.x1 = b * 2 + w, rect.y1 = b * 2 + h;
     menu_059518(&rect, style, 0xC0020202, f);
     if (f != 1.0f) {
         return;
@@ -516,8 +511,7 @@ void pad_06437e(void)
         print_text_desc(util_0743ca(g_minds[id].id), &desc);
     }
 }
-/* NEAR 15: register choice from `rect.y1 = y + 24` on (ROM reuses w's r3 after `x + w`, ours
- * keeps it; same as menu3_063b00). Tried w + x. */
+/* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
 void pad_064528(int item)
 {
     int x;
@@ -535,10 +529,7 @@ void pad_064528(int item)
     x = 320 - w / 2;
     y = 300;
     z = -20;
-    rect.x0 = x;
-    rect.y0 = y;
-    rect.x1 = x + w;
-    rect.y1 = y + 24;
+    rect.x0 = x, rect.y0 = y, rect.x1 = x + w, rect.y1 = y + 24;
     menu_059338(&rect, z - 2, 1, 0xC0020202);
     desc.x = x + 8;
     desc.y = y;
