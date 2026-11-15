@@ -1324,8 +1324,6 @@ s32 battle_03e066(void)
     }
     return 0;
 }
-/* NEAR: one register rotation in the `pressed & 0x200` test (r2/r3/r1 vs r1/r2/r0); the rest of
- * the count is bsr-for-jsr (battle_044a8c, battle_target_scope_text) while stubs sit between. */
 s32 battle_menu_recover(void)
 {
     BattleUnit *u;
@@ -1352,8 +1350,8 @@ s32 battle_menu_recover(void)
     if (g_pad_work.cur->held & 0x10000) analog = 1;
     count = party_get_member(g_battle_work, D_8C08B036[battle_b_8C2EDB89]);
     util_073b74(0, count, g_battle_work);
-    if (B_8C2EDD55 == 1) {
-    } else {
+    if (B_8C2EDD55 == 1) goto step;
+    {
         if (g_pad_work.cur->pressed & 0x200) {
             B_8C2EDB5A ^= 1;
             se_play(0x83);
@@ -1367,8 +1365,9 @@ s32 battle_menu_recover(void)
                     battle_b_8C2EDD56 = 0;
                     se_play(0x81);
                     return 1;
+                } else {
+                    se_play(0x83);
                 }
-                se_play(0x83);
             } else {
                 se_play(0x83);
             }
@@ -1402,9 +1401,11 @@ s32 battle_menu_recover(void)
                 }
             }
             if (g_pad_work.cur->held & 0x10) {
-                if (battle_b_8C2EDB86 + battle_b_8C2EDB88 > 0 && !played) {
-                    se_play(0x80);
-                    played = 1;
+                if (battle_b_8C2EDB86 + battle_b_8C2EDB88 > 0) {
+                    if (!played) {
+                        se_play(0x80);
+                        played = 1;
+                    }
                 }
                 if (battle_b_8C2EDB88 <= 0) { if (battle_b_8C2EDB86 > 0) battle_b_8C2EDB86--; }
                 battle_b_8C2EDB88--;
@@ -1437,9 +1438,11 @@ s32 battle_menu_recover(void)
                 }
             }
             if (g_pad_work.cur->repeat & 0x10) {
-                if (battle_b_8C2EDB86 + battle_b_8C2EDB88 > 0 && !played) {
-                    se_play(0x80);
-                    played = 1;
+                if (battle_b_8C2EDB86 + battle_b_8C2EDB88 > 0) {
+                    if (!played) {
+                        se_play(0x80);
+                        played = 1;
+                    }
                 }
                 if (battle_b_8C2EDB88 <= 0) { if (battle_b_8C2EDB86 > 0) battle_b_8C2EDB86--; }
                 battle_b_8C2EDB88--;
@@ -1474,6 +1477,7 @@ s32 battle_menu_recover(void)
         }
         if (battle_b_8C2EDB88 < 0) battle_b_8C2EDB88 = 0;
     }
+step:
     switch (battle_b_8C2EDD56) {
     case 0:
         battle_b_8C2EDD56++;
