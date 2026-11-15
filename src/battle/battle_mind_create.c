@@ -4756,9 +4756,9 @@ void battle_status_panel_update(Task *t)
         battle_03bf78(D_8C078A7C, w->pos.x + w->dx, w->pos.y + w->dy + 20.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
         sprintf(buf, battle_d_8C078A80, w->u->hp);
         if (w->u->hp <= 0) {
-            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 20.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->d, 1);
+            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->d, 1);
         } else {
-            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 20.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
+            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
         }
         battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 40.0f, 120, 16, -5, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
         battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 48.0f, 120, 16, -4, 0x40FF0000, 0x40FF0000, 0x40FF0000, 0x40FF0000);
