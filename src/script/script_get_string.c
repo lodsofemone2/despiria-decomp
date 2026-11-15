@@ -118,6 +118,19 @@ typedef struct TexSlotS {
 
 extern TexSlotS g_tex_slots[];
 
+/* story flags, game variables and item counts: g_story_flags (0x8C2EF084) */
+typedef struct GdFlags {
+    unsigned char story[256];    /* 0x000 */
+    int gvars[8];                /* 0x100 */
+    int items[144];              /* 0x120 */
+    int f360;                    /* 0x360 */
+    int playtime;                /* 0x364 */
+    unsigned int mode_bits;      /* 0x368 */
+    unsigned short bits[64];     /* 0x36C */
+} GdFlags;
+
+extern GdFlags g_story_flags;
+
 /* message layouts (8 bytes), D_8C08BEC0 */
 typedef struct MsgLayout {
     short x;                     /* 0x00 */
@@ -174,6 +187,10 @@ extern int B_8C446DAC;           /* movie_wait: frames to wait */
 extern int B_8C446DB0;           /* wait_movie: frames to wait */
 extern int B_8C446DB4;           /* background model load mask */
 extern short g_memory_roster[];
+extern unsigned int menu_b_8C555CE8;  /* frame counter (random seed) */
+extern int battle_b_8C2EB9E0;    /* battle id */
+extern int B_8C2EBA30;
+extern int B_8C2EBA34;
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -275,6 +292,10 @@ extern PadGlobals B_8C2EF608;
 void task_kill(Task *task);
 Task *task_create(int prio, int size, int a, int b, int c, int d, int e, int f);
 void gd_var_set(int var, int value);
+int gd_var_get(int var);
+int gd_item_get(int item);
+void gd_item_set(int item, int n);
+void srand(unsigned int seed);
 void text_measure(void *text, int *w, int *h);
 void *msgwin_create(MsgWinDesc *desc);
 int msgwin_is_done(void *win);
@@ -2050,27 +2071,144 @@ void sc_se_pan_vol(Script *sc)
     }
 }
 
-void sc_check_items(void * p0) { } /* STUB 0x8C06BB0C 130 bytes */
-void sc_set_items(void * p0) { } /* STUB 0x8C06BB8E 78 bytes */
-void script_06bbdc(void) { } /* STUB 0x8C06BBDC 124 bytes */
-void sc_add_items(void * p0) { } /* STUB 0x8C06BC58 20 bytes */
-void sc_add_item1(void * p0) { } /* STUB 0x8C06BC6C 36 bytes */
-void script_06bc90(void) { } /* STUB 0x8C06BC90 142 bytes */
-void sc_check_flags_set(void * p0) { } /* STUB 0x8C06BD1E 22 bytes */
-void sc_check_flags_clear(void * p0) { } /* STUB 0x8C06BD34 22 bytes */
-void sc_set_flags(void * p0) { } /* STUB 0x8C06BD4A 80 bytes */
-void sc_clear_flags(void * p0) { } /* STUB 0x8C06BD9A 86 bytes */
-void sc_nopa8(void * p0) { } /* STUB 0x8C06BDF0 16 bytes */
+void sc_check_items(Script *sc)
+{
+    int i;
+    int have;
+    int want;
+
+    want = sc->args[0];
+    for (i = 1; i < sc->argc; i++) {
+        if (gd_item_get(sc->args[i])) {
+            have = 1;
+        } else {
+            have = 0;
+        }
+        if (have != want) {
+            sc->var[9] = 0;
+            return;
+        }
+    }
+    sc->var[9] = 1;
+    return;
+}
+
+void sc_set_items(Script *sc)
+{
+    int i;
+
+    for (i = 0; i < sc->argc; i += 2) {
+        gd_item_set(sc->args[i], sc->args[(int)(i + 1)]);
+    }
+}
+
+void script_06bbdc(Script *sc)
+{
+    int i;
+
+    for (i = 0; i < sc->argc; i += 2) {
+        gd_item_add(sc->args[i], sc->args[(int)(i + 1)]);
+    }
+    if (i == 2) {
+        sc->var[9] = gd_item_get(sc->args[0]);
+    }
+}
+
+void sc_add_items(Script *sc)
+{
+    script_06bbdc(sc);
+}
+
+void sc_add_item1(Script *sc)
+{
+    sc->argc = 2;
+    sc->args[1] = 0;
+    script_06bbdc(sc);
+}
+
+void script_06bc90(Script *sc, int want)
+{
+    int i;
+    int set;
+
+    for (i = 0; i < sc->argc; i += 2) {
+        set = g_story_flags.story[sc->args[i]] & (1 << sc->args[(int)(i + 1)]);
+        if (set) {
+            set = 1;
+        } else {
+            set = 0;
+        }
+        if (set != want) {
+            sc->var[9] = 0;
+            return;
+        }
+    }
+    sc->var[9] = 1;
+    return;
+}
+
+void sc_check_flags_set(Script *sc)
+{
+    script_06bc90(sc, 1);
+}
+
+void sc_check_flags_clear(Script *sc)
+{
+    script_06bc90(sc, 0);
+}
+
+void sc_set_flags(Script *sc)
+{
+    int i;
+
+    for (i = 0; i < sc->argc; i += 2) {
+        g_story_flags.story[sc->args[i]] |= 1 << sc->args[(int)(i + 1)];
+    }
+}
+
+void sc_clear_flags(Script *sc)
+{
+    int i;
+
+    for (i = 0; i < sc->argc; i += 2) {
+        g_story_flags.story[sc->args[i]] &= ~(1 << sc->args[(int)(i + 1)]);
+    }
+}
+
+void sc_nopa8(Script *sc)
+{
+}
+
 void sc_set_gvars(Script *sc)
 {
     int i;
 
     for (i = 0; i < sc->argc; i += 2) {
-        gd_var_set(sc->args[i], sc->args[i + 1]);
+        gd_var_set(sc->args[i], sc->args[(int)(i + 1)]);
     }
 }
-void sc_get_gvars(void * p0) { } /* STUB 0x8C06BE54 96 bytes */
-void sc_start_battle(void * p0) { } /* STUB 0x8C06BEB4 92 bytes */
+void sc_get_gvars(Script *sc)
+{
+    int v;
+    int i;
+
+    v = 9;
+    for (i = 0; i < sc->argc; i++) {
+        sc->var[v] = gd_var_get(sc->args[i]);
+        v--;
+    }
+}
+
+void sc_start_battle(Script *sc)
+{
+    srand(menu_b_8C555CE8);
+    battle_b_8C2EB9E0 = sc->args[0];
+    B_8C2EBA30 = 1;
+    B_8C2EBA34 = 0;
+    B_8C2EDF68.state = 1;
+    sc->flags = 2;
+}
+
 void sc_shop(void * p0) { } /* STUB 0x8C06BF10 160 bytes */
 void sc_synthesis_menu(void * p0) { } /* STUB 0x8C06BFB0 120 bytes */
 void sc_yield(void * p0) { } /* STUB 0x8C06C028 28 bytes */
