@@ -184,12 +184,17 @@ typedef struct BtlModel {
     u8    unk_00[0x40];
     Vec3f scale;                 /* 0x40 */
     f32   alpha;                 /* 0x4C */
-    u8    unk_50[0xC];
+    u8    unk_50[4];
+    void *motion;                /* 0x54 */
+    u8    unk_58[4];
     s32   visible;               /* 0x5C */
     u8    unk_60[8];
     f32   speed;                 /* 0x68: motion speed */
     u8    unk_6c[0xC];
     s32   hp_pct;                /* 0x78 */
+    u8    unk_7c[8];
+    f32   frame;                 /* 0x84 */
+    s32   anim;                  /* 0x88 */
 } BtlModel;
 
 /* per-slot HUD icon positions (12 bytes), battle_d_8C08A5AC[] */
@@ -2010,9 +2015,53 @@ end:
         battle_03af3c(u->index);
     }
 }
-void battle_set_anim_speed(s32 p0, s32 p1) { } /* STUB 0x8C01F734 44 bytes */
-void battle_sprite_set_anim(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C01F760 84 bytes */
-void battle_sprite_anim_step(s32 p0, s32 p1) { } /* STUB 0x8C01F7B4 148 bytes */
+extern f32 D_8C08A604[];
+extern s32 battle_b_8C2EB9E0;
+s32 anim_frame_count(void *motion, s32 anim);
+
+void battle_set_anim_speed(s32 anim, s32 speed)
+{
+    D_8C08A604[anim] = speed * (1.0f / 20.0f);
+}
+
+void battle_sprite_set_anim(Task *t, s32 anim, BtlUnit *u)
+{
+    BtlModel *obj;
+    s32 a;
+
+    obj = t->obj;
+    a = anim;
+    if (battle_b_8C2EB9E0 == 42) {
+        a += 3;
+    }
+    obj->frame = 0.0f;
+    obj->anim = anim;
+    u->anim_speed = D_8C08A604[a];
+}
+
+void battle_sprite_anim_step(Task *t, BtlUnit *u)
+{
+    BtlModel *obj;
+    s32 anim;
+    s32 n;
+
+    obj = t->obj;
+    anim = obj->anim;
+    n = anim_frame_count(((BtlModel *)t->obj)->motion, anim) - 1;
+    if (obj->frame > n) {
+        switch (anim) {
+        case 0:
+            obj->frame -= n;
+            break;
+        case 1:
+            battle_sprite_set_anim(t, 0, u);
+            break;
+        case 2:
+            obj->frame = n;
+            break;
+        }
+    }
+}
 void battle_enemy_update(Task * p0) { } /* STUB 0x8C01F848 10032 bytes */
 void nop_21f78(void) { } /* STUB 0x8C021F78 10 bytes */
 void battle_021f82(void) { } /* STUB 0x8C021F82 754 bytes */
