@@ -187,6 +187,7 @@ void objdraw_04e0f4(int a);
 float dennou_058264(void);
 float dennou_058270(void);
 void pad_064f0c(void);
+int util_074498(int id);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
 void menu3_0638dc(Task *task);
@@ -1054,8 +1055,25 @@ void menu3_063e3c(Task *task)
         }
     }
 }
-void menu3_063ef4(void) { } /* STUB 0x8C063EF4 104 bytes */
-void menu3_063f5c(void) { } /* STUB 0x8C063F5C 48 bytes */
+int menu3_063ef4(int id)
+{
+    int v;
+
+    v = util_074498(id);
+    v = (v + 1) * 7500 * (float)g_alua_level / 99.0f;
+    return ((v - 1) / 100 + 1) * 100;
+}
+
+int menu3_063f5c(void)
+{
+    int v;
+
+    v = g_alua_level * 300;
+    if (v > 15000) {
+        v = 15000;
+    }
+    return v;
+}
 void menu3_063f8c(void) { } /* STUB 0x8C063F8C 664 bytes */
 void pad_064224(void) { } /* STUB 0x8C064224 346 bytes */
 void pad_06437e(void) { } /* STUB 0x8C06437E 426 bytes */
