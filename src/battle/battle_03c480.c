@@ -47,6 +47,14 @@ typedef struct BtlBox {
 extern BtlBox battle_d_8C08AD64[];
 
 int se_play(int id);
+void print_text(char *text, int x, int y, int flags);
+s32 battle_02e41c(s32 a, s32 b);
+s32 battle_menu_mind_or_space(void);
+extern s8 B_8C2EDBA1;
+extern s8 B_8C2EDBA2;
+extern s32 battle_b_8C2EDBA4;
+extern s32 B_8C2EDBA8;
+extern char D_8C08AEC8[];      /* SJIS "Choose a Mind or Space" */
 s32 battle_03ce58(void);
 s32 battle_menu_prompt_mind_space(void);
 s32 battle_menu_prompt_mind(void);
@@ -311,8 +319,64 @@ s32 battle_03ca76(void)
                   battle_d_8C08AD64[0].w, battle_d_8C08AD64[0].h, u->f_18E);
     return 0;
 }
-s32 battle_03ce58(void) { return 0; } /* STUB 0x8C03CE58 128 bytes */
-s32 battle_menu_prompt_mind_space(void) { return 0; } /* STUB 0x8C03CED8 220 bytes */
+s32 battle_03ce58(void)
+{
+    s32 r;
+
+    switch (B_8C2EDBA1) {
+    case 0:
+        B_8C2EDBA1++;
+        break;
+    case 1:
+        r = battle_02e41c(2, 0);
+        battle_b_8C2EDB72 = 1;
+        if (r == 1) {
+            B_8C2EDBA1 = 0;
+            return 1;
+        } else if (r == 2) {
+            battle_b_8C2EDB72 = 0;
+            B_8C2EDBA1 = 0;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
+s32 battle_menu_prompt_mind_space(void)
+{
+    s32 r;
+
+    switch (B_8C2EDBA2) {
+    case 0:
+        B_8C2EDBA2++;
+        battle_b_8C2EDBA4 = 640;
+        B_8C2EDBA8 = 53;
+        break;
+    case 1:
+        if (battle_b_8C2EDBA4 > 106) {
+            battle_b_8C2EDBA4 -= B_8C2EDBA8;
+        } else {
+            B_8C2EDBA2++;
+        }
+        if (battle_b_8C2EDBA4 < 106) battle_b_8C2EDBA4 = 106;
+        print_text(D_8C08AEC8, battle_b_8C2EDBA4, 312, 1);
+        break;
+    case 2:
+        r = battle_menu_mind_or_space();
+        if (r == 1) {
+            B_8C2EDBA2 = 0;
+            return 1;
+        } else if (r == 2) {
+            B_8C2EDBA2 = 0;
+            return 2;
+        }
+        break;
+    case 3:
+        B_8C2EDBA2 = 0;
+        break;
+    }
+    return 0;
+}
 s32 battle_menu_mind_or_space(void) { return 0; } /* STUB 0x8C03CFB4 3164 bytes */
 void battle_03dc10(void) { } /* STUB 0x8C03DC10 1110 bytes */
 s32 battle_03e066(void) { return 0; } /* STUB 0x8C03E066 362 bytes */
