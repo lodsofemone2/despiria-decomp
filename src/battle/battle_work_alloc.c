@@ -331,7 +331,7 @@ void battle_st_victory(Task *task);
 void battle_st_escape(Task *task);
 void battle_swap_failed_msg(BattleUnit *u);
 void battle_draw_bar(s16 x, s16 y, s16 w, s16 h, s16 e, u32 c0, u32 c1, u32 c2, u32 c3);
-void battle_03b29c(int a, int b);
+void battle_03b29c(s16 a, s16 b);
 void battle_0336ac(char *s, s16 x, s16 y, s16 w, s16 h);
 void battle_status_effects_update(BattleUnit *u);
 int battle_03c480(void);
