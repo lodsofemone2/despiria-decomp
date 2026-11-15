@@ -241,6 +241,13 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void menu_05b820(int item, int mind);
+void gamedata_04cd20(int id, int amt);
+int gamedata_04cdf8(int id);
+void gamedata_04ce86(int id, int amt);
+int gamedata_04cf04(int id);
+void gamedata_04cc84(int item);
+void menu_05873c(int *a, int *b);
 int party_get_member(MenuSlot *list, int kind);
 int menu_05d83c(MindSort *list, int item);
 void menu_05da10(Task *task);
@@ -2683,7 +2690,103 @@ int menu_05d83c(MindSort *list, int item)
     return cnt;
 }
 
-void menu_05da10(Task *task) { } /* STUB 0x8C05DA10 1020 bytes */
+/* NEAR 54: at `case 2:` the ROM reloads the g_menu_work pool address (ours reuses r3 from the
+ * switch dispatch); the rest is the resulting pool/branch shift. Tried g_menu_work as a struct member. */
+void menu_05da10(Task *task)
+{
+    int i;
+    int unused;
+    int it;
+    int kind;
+    int n;
+    int id;
+    int sub;
+    int amt;
+    int cnt;
+
+    draw_dialog_box(1, 0);
+    it = g_menu_work->items[g_menu_work->scroll[1]].id;
+    kind = util_074148(it);
+    sub = util_074190(it);
+    n = menu_b_8C2EDFB0.mem_size;
+    if (g_menu_work->f_B70[9] == 0) {
+        menu_05d83c(g_menu_work->use, it);
+        g_menu_work->f_B70[9] = 1;
+        g_menu_work->state = 0;
+    }
+    if (sub != 2 && sub != 3 && g_menu_work->state == 0) {
+        menu_05890c(&g_menu_work->cursor[9], 3, 0, menu_b_8C2EDFB0.mem_size);
+    }
+    menu_058c4c(&g_menu_work->f_BCC, &g_menu_work->f_BD0, it, 0);
+    menu_05ba20(4, 0);
+    menu_05c504(8, it);
+    menu_05beb4(7, 1);
+    menu_05bda4(5);
+    switch (g_menu_work->state) {
+    case 0:
+        if (B_8C2EF608.cur->pressed & PAD_A) {
+            if (sub == 2 || sub == 3) {
+                menu_05b820(it, 0);
+                g_menu_work->state = 1;
+            } else if ((id = g_menu_work->use[g_menu_work->cursor[9]].id) < 0) {
+                se_play(0x83);
+            } else {
+                menu_05b820(it, id);
+                g_menu_work->state = 1;
+            }
+        } else if (B_8C2EF608.cur->pressed & PAD_B) {
+            se_play(0x82);
+            task->update = menu_05d5b0;
+        }
+        break;
+    case 1:
+        cnt = 0;
+        for (i = 0; i < menu_b_8C2EDFB0.mem_size + 1; i++) {
+            if ((id = g_menu_work->use[i].id) >= 0) {
+                if (g_menu_work->use[i].key > 0.0f) {
+                    cnt++;
+                    if (g_menu_work->use[i].key >= g_menu_work->f_BE0) {
+                        amt = g_menu_work->f_BE0;
+                    } else {
+                        amt = g_menu_work->use[i].key;
+                    }
+                    g_menu_work->use[i].key -= amt;
+                    switch (kind) {
+                    case 10:
+                        gamedata_04cd20(id, amt);
+                        if (gamedata_04cdf8(id) == 1) {
+                            g_menu_work->use[i].key = 0.0f;
+                        }
+                        break;
+                    case 11:
+                        gamedata_04ce86(id, amt);
+                        if (gamedata_04cf04(id) == 1) {
+                            g_menu_work->use[i].key = 0.0f;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        if (cnt == 0) {
+            g_menu_work->state = 2;
+        }
+        break;
+    case 2:
+        g_menu_work->state = 0;
+        gamedata_04cc84(it);
+        if (gd_item_get(it) == 0) {
+            task->update = menu_05d5b0;
+            if (g_menu_work->items[(int)(g_menu_work->scroll[1] + 1)].id == -1) {
+                menu_05873c(&g_menu_work->cursor[1], &g_menu_work->scroll[1]);
+            }
+        } else if (menu_05d83c(g_menu_work->use, it) == 0) {
+            task->update = menu_05d5b0;
+        }
+        break;
+    }
+}
+
 void menu_05de0c(Task *task) { } /* STUB 0x8C05DE0C 484 bytes */
 void menu_05dff0(Task *task) { } /* STUB 0x8C05DFF0 664 bytes */
 void func_8c05e288(void) { } /* STUB 0x8C05E288 242 bytes */
