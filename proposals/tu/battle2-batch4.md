@@ -49,3 +49,27 @@
    file 02e3b4..030020); with battle_load_party following, SHC defers the pool past it. So
    battle_02e3b4..battle_030020 is one file (the target-cursor file: 02e3b4, 02e41c, 02eb2a,
    02f122, 02f8b0, 02ff8e, 02fff6, 030020) and battle_load_party starts the next one.
+
+## New idioms (for docs/compiler.md)
+
+* **`if (x)` vs `if (x != 0)` decides register allocation downstream**, not just the test: in
+  battle_02e41c `if (battle_b_8C2EC824)` (not `!= 0`) made the following `g -= 0.1f` keep the
+  global's address out of r0, so the 0.1f comes through `mova` instead of an integer pool word
+  (`lds/fsts`). Same in battle_swap_failed_msg (`!u->f_086`) and battle_030020 (`if (!kind)`).
+  An integer-pool float constant (`mov.l #H'3DCCCCCD; lds; fsts`) just means r0 was busy.
+* **A statement duplicated in both branches stays duplicated** (`g_battle_targets[1] = -1;` in the
+  then and the else of battle_02e41c); SHC never merges tails at -O0.
+* **NEAR 1-2 register swaps can vanish in whole-file context**: battle_02e41c/02eb2a/02f8b0 were
+  NEAR 2 (`mov.l @(16,r15),r1` vs r3 after a call) with a stub-filled or cut file and MATCH once
+  the file is complete through its real last function (battle_030020). Judge late-file NEARs
+  again after the file is finished before spending tries.
+* `x -= c` on a field whose base pointer offset equals the field offset (task->obj at 0x4C,
+  obj->f4C at 0x4C) is CSE'd by our SHC (`mov.l @(28),r0; mov #76,r2`), the ROM is not
+  (battle_02dbd0, unsolved).
+
+## Status (branch tu/battle2-batch4)
+
+MATCH in their (proposed) file context: battle_work_alloc..battle_02d9ec except battle_st_main
+(NEAR 57, pool timing); battle_02e028..battle_02e388 (battle_02dbd0 NEAR 77); battle_02e3b4..
+battle_030020 (all 8). Linked: `/* link: battle_st_turn_start */` (10 functions). Not started:
+battle_load_party (0x8C030790) onward.
