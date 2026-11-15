@@ -49,6 +49,10 @@ extern int B_8C2EDF60;
 extern int D_8C08B1F4;          /* frames per scroll step */
 extern float D_8C08B1F8;        /* fade-in step */
 
+int se_play(int id);
+void sound_06efb0(int handle, int a, int b);
+void sys_071a34(Task *task, float a, float r, float g, float b);
+
 /* 0x24-byte object record: table field_d_8C08A3CC[], also the head of the light work */
 typedef struct FieldObj {
     s32 type;                   /* 0x00 */
@@ -547,9 +551,73 @@ void func_8c04782e(Task *task)
         task->user_int--;
     }
 }
-void field_04785c(void) { } /* STUB 0x8C04785C 88 bytes */
-void field_0478b4(void) { } /* STUB 0x8C0478B4 112 bytes */
-void field_047924(void) { } /* STUB 0x8C047924 368 bytes */
+void field_04785c(Task *task)
+{
+    if (task->user_int == 0) {
+        ((FieldSprite *)task->obj)->visible = 1;
+        sound_06efb0(se_play(22), 0x200, 0);
+        task->update = NULL;
+    } else {
+        task->user_int--;
+    }
+}
+void field_0478b4(Task *task)
+{
+    if (task->user_int <= 0) {
+        task_kill(task);
+        ((FieldSprite *)task->obj)->visible = 0;
+    } else {
+        task->user_int--;
+        ((FieldSprite *)task->obj)->alpha -= task->f_03C;
+        if (((FieldSprite *)task->obj)->alpha < 0.0f) {
+            ((FieldSprite *)task->obj)->alpha = 0.0f;
+        }
+    }
+}
+/* fade in / hold / fade out: v[0] in frames, v[1] hold, v[2] out, v[3] counter, v[4] skippable */
+void field_047924(Task *task)
+{
+    BounceWork *w;
+    float f;
+    int unused;
+
+    w = task->work;
+    switch (w->step) {
+    case 0:
+        w->v[3]++;
+        if (w->v[3] > w->v[0]) {
+            w->v[3] = w->v[0];
+        }
+        f = w->v[3] / w->v[0];
+        if (w->v[3] >= w->v[0]) {
+            w->v[3] = 0.0f;
+            w->step = 1;
+        }
+        break;
+    case 1:
+        f = 1.0f;
+        w->v[3]++;
+        if (w->v[3] >= w->v[1] || (w->v[4] == 1.0f && (g_pad->pressed & 0x60E))) {
+            w->v[3] = w->v[2];
+            w->step = 2;
+        }
+        break;
+    case 2:
+        w->v[3]--;
+        if (w->v[3] < 0.0f) {
+            w->v[3] = 0.0f;
+        }
+        f = w->v[3] / w->v[2];
+        if (w->v[3] <= 0.0f) {
+            w->step = 999;
+            ((FieldSprite *)task->obj)->visible = 0;
+        }
+        break;
+    default:
+        f = 0.0f;
+    }
+    sys_071a34(task, 1.0f, f, f, f);
+}
 void field_047a94(void) { } /* STUB 0x8C047A94 144 bytes */
 void field_047b24(void) { } /* STUB 0x8C047B24 50 bytes */
 void field_047b56(void) { } /* STUB 0x8C047B56 186 bytes */
