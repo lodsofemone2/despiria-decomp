@@ -19,7 +19,9 @@ typedef struct ShopState {
     int f8c0[6];             /* 0x8C0 */
     int count;               /* 0x8D8 */
     int sel;                 /* 0x8DC */
-    u8 pad8e0[0x28];
+    u8 pad8e0[0x14];
+    int f8f4;                /* 0x8F4 */
+    u8 pad8f8[0x10];
     int f908;                /* 0x908 */
     char *f90c;              /* 0x90C: help text */
     int f910;                /* 0x910 */
@@ -129,6 +131,8 @@ extern GameState menu_b_8C2EDFB0;
 extern char *D_8C08B388[];
 void print_text_c(char *s, int x, int y, int flags, int color);
 void menu_058c00(int x, int y, int w, int h);
+void sprite_create_c(int spr, float x, float y, float z);
+char *util_074088(int i);
 unsigned int strlen(const char *s);
 extern char D_8C07945C[];
 extern u32 menu_b_8C555CE8;
@@ -649,8 +653,69 @@ void shop_04f614(int k)
     sprintf(buf, D_8C07945C, p->money);
     shop_04f190(buf, x, y);
 }
-void shop_04f67c(void) { } /* STUB 0x8C04F67C 252 bytes */
-void shop_04f778(void) { } /* STUB 0x8C04F778 296 bytes */
+void shop_04f67c(int k)
+{
+    GameState *p;
+    int x;
+    int y;
+    int z;
+    char buf[16];
+    int color;
+    int price;
+    int id;
+
+    p = &menu_b_8C2EDFB0;
+    shop_04eafc(k, &x, &y);
+    x += 56;
+    y += 8;
+    z = -20;
+    color = -1;
+    shop_04ece4(k);
+    id = B_8C2EF514->list[B_8C2EF514->sel].id;
+    if (id < 0) {
+        price = 0;
+    } else {
+        price = util_0741d8(id) * B_8C2EF514->f8c0[3];
+    }
+    if (B_8C2EF514->f8c0[0] == 0) {
+        price = price * B_8C2EF514->f928 / 100;
+    } else {
+        price /= 2;
+    }
+    if (price > 9999999) {
+        price = 9999999;
+    }
+    sprintf(buf, D_8C07945C, price);
+    shop_04f190(buf, x, y);
+}
+void shop_04f778(int k)
+{
+    GameState *p;
+    int x;
+    int y;
+    int i;
+    int id;
+    int unused;
+    TextDesc desc;
+
+    p = &menu_b_8C2EDFB0;
+    shop_04eafc(k, &x, &y);
+    x += 20;
+    y += 48;
+    shop_04ece4(k);
+    menu_058c00(x, B_8C2EF514->f8c0[1] * 24 + y, 216, 24);
+    desc.x = x + 24;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    for (i = 0; i < B_8C2EF514->f8f4; i++) {
+        desc.y = i * 24 + y;
+        id = B_8C2EF514->list[i].id;
+        sprite_create_c(menu_0591bc(id), x, desc.y, -20.0f);
+        print_text_desc(util_074088(id), &desc);
+    }
+}
 void shop_04f8a0(void) { } /* STUB 0x8C04F8A0 220 bytes */
 void shop_04f97c(void) { } /* STUB 0x8C04F97C 24 bytes */
 void shop_04f994(int arg) { } /* STUB 0x8C04F994 248 bytes */
