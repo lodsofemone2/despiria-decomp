@@ -358,13 +358,17 @@ typedef struct BtlAbility {
     s16   power;                 /* 0x42 */
     u8    unk_44[0x10];
     s16   element;               /* 0x54 */
+    u8    unk_56[2];
 } BtlAbility;
+extern BtlAbility *g_abidata;
 int battle_03c370();                           /* (s16 element), other worker's range */
 void battle_03c2ec();                          /* (int, BattleUnit *) */
 void battle_03c35c();                          /* (int, BattleUnit *) */
 /* item record (80 bytes), g_itemdata[] */
 typedef struct BtlItemDef {
-    u8    unk_00[0x44];
+    u8    unk_00[0x40];
+    s16   abil;                  /* 0x40: ability used */
+    s16   unk_42;
     s16   power;                 /* 0x44 */
     u8    unk_46[10];
 } BtlItemDef;
@@ -3977,8 +3981,53 @@ s16 battle_034490(BattleUnit *a, BattleUnit *t, BtlAbility *abil)
     }
     return dmg;
 }
-void battle_034696(void) { } /* STUB 0x8C034696 114 bytes */
-void battle_034708(void) { } /* STUB 0x8C034708 312 bytes */
+s16 battle_034696(BattleUnit *a, BtlAbility *abil)
+{
+    float aatk;
+    float pw;
+    s16 dmg;
+
+    aatk = a->atk;
+    pw = abil->power;
+    dmg = aatk / 255.0f * pw;
+    dmg = battle_0348f0(dmg);
+    if (dmg < 1) {
+        dmg = 1;
+    }
+    if (dmg > 999) {
+        dmg = 999;
+    }
+    return dmg;
+}
+s16 battle_034708(BattleUnit *t, s16 v, s16 item)
+{
+    float fv;
+    float mul;
+    s16 dmg;
+    int el;
+
+    fv = v;
+    mul = battle_034960(g_abidata[g_itemdata[item].abil].element, t->element) / 10.0f;
+    el = battle_03c370(t->element);
+    battle_03c2ec(el, t);
+    if (t->index != 0 && t->index != 3) {
+        if (mul == 1.5f) {
+            battle_03c2ec(5, t);
+        } else if (mul == 0.5f) {
+            battle_03c2ec(6, t);
+        }
+    }
+    dmg = fv * mul * 0.5019608f;
+    t->hit_se = 37;
+    dmg = battle_0348f0(dmg);
+    if (dmg < 1) {
+        dmg = 1;
+    }
+    if (dmg > 255) {
+        dmg = 255;
+    }
+    return dmg;
+}
 void battle_034840(void) { } /* STUB 0x8C034840 96 bytes */
 void battle_0348a0(void) { } /* STUB 0x8C0348A0 80 bytes */
 void battle_0348f0(void) { } /* STUB 0x8C0348F0 112 bytes */
