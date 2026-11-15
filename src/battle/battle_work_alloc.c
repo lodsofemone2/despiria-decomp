@@ -3,11 +3,26 @@
  * Workflow: docs/WORKFLOW.md. */
 
 #include "types.h"
+#include "task.h"
+#include "battle.h"
 
 /* from src/battle/battle_03264a.c */
 
+Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 
-s32 battle_work_alloc(void) { return 0; } /* STUB 0x8C02C1D4 92 bytes */
+extern BattleWork *g_battle_work;
+
+Task *battle_work_alloc(void)
+{
+    Task *task;
+
+    task = task_create(4, 0x320, 0, 0, 9, 0, 3, 0);
+    if (task == 0) {
+        return 0;
+    }
+    g_battle_work = task->work;
+    return task;
+}
 s32 battle_start(void) { return 0; } /* STUB 0x8C02C230 560 bytes */
 void battle_st_init(void * p0) { } /* STUB 0x8C02C460 92 bytes */
 void battle_st_fadeout(void * p0) { } /* STUB 0x8C02C4BC 122 bytes */
