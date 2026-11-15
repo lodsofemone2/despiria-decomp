@@ -102,6 +102,26 @@ typedef struct Rect {
 
 void draw_rect_4color(Rect *rect, float z, int c0, int c1, int c2, int c3);
 int util_0740d6(int i);
+int util_0741fc(int i);
+int util_0741d8(int i);
+char *util_0740ac(int i);
+int util_074190(int i);
+void sprite_create_child(int a, int b, float x, float y, float z, int color, float sx, float sy);
+
+typedef struct TextDesc {
+    float x, y, z;
+    int flags;               /* 0x0C */
+    int color;               /* 0x10 */
+    float scale;             /* 0x14 */
+} TextDesc;
+
+void print_text_desc(char *s, TextDesc *desc);
+void print_text_wrapped_desc(char *s, TextDesc *desc, int lines);
+int battle_target_scope_text(int scope, char *buf);
+int menu_0591bc(int item);
+int sprintf(char *buf, const char *fmt, ...);
+extern char menu_b_8C2EDFB0[];
+extern char D_8C07945C[];
 extern u32 menu_b_8C555CE8;
 void shop_04e99a(Task *task, TaskFunc next);
 void shop_04e9e4(Task *task);
@@ -463,9 +483,88 @@ void shop_04ece4(int k)
         draw_rect_4color(&rect, -40.0f, 0xC0020202, 0xC0020202, 0xC0020202, 0xC0020202);
     }
 }
-void shop_04f190(void) { } /* STUB 0x8C04F190 132 bytes */
-void shop_04f214(void) { } /* STUB 0x8C04F214 112 bytes */
-void shop_04f284(void) { } /* STUB 0x8C04F284 408 bytes */
+void shop_04f190(unsigned char *str, int x, int y)
+{
+    float z;
+    unsigned char c;
+    int color;
+
+    z = -20.0f;
+    color = 0xFF90F098;
+    for (; (c = *str) != 0; x += 16, str++) {
+        if (c != ' ') {
+            c += 0xE2;
+            sprite_create_child(31, c, x, y, z, color, 1.0f, 1.0f);
+        }
+    }
+}
+int shop_04f214(ShopItem *list)
+{
+    ShopItem *out;
+    int id;
+    int unused;
+    int n;
+
+    out = list;
+    n = 0;
+    for (;;) {
+        if ((id = list->id) == -1) {
+            break;
+        }
+        if (util_0741fc(id) & 4) {
+            *out++ = *list;
+            n++;
+        }
+        list++;
+    }
+    out->id = -1;
+    return n;
+}
+void shop_04f284(int k, int sel)
+{
+    char *p;
+    int x;
+    int y;
+    int z;
+    int unused1;
+    int type;
+    int price;
+    TextDesc desc;
+    char buf[16];
+    int unused2;
+
+    p = menu_b_8C2EDFB0;
+    shop_04eafc(k, &x, &y);
+    x += 20;
+    y += 28;
+    z = -20;
+    price = util_0741d8(sel);
+    shop_04ece4(k);
+    if (sel < 0) {
+        return;
+    }
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 1;
+    desc.color = -1;
+    desc.scale = 1.0f;
+    print_text_wrapped_desc(util_0740ac(sel), &desc, 8);
+    type = menu_0591bc(sel);
+    if (type == 16 || type == 17) {
+        desc.x = x + 100;
+        desc.y = y + 24;
+        desc.color = battle_target_scope_text(util_074190(sel), buf);
+        print_text_desc(buf, &desc);
+    }
+    if (B_8C2EF514->f8c0[0] == 1) {
+        price /= 2;
+    } else {
+        price = price * B_8C2EF514->f928 / 100;
+    }
+    sprintf(buf, D_8C07945C, price);
+    shop_04f190(buf, x + 76, y + 60);
+}
 void shop_04f41c(void) { } /* STUB 0x8C04F41C 240 bytes */
 void shop_04f50c(void) { } /* STUB 0x8C04F50C 264 bytes */
 void shop_04f614(void) { } /* STUB 0x8C04F614 104 bytes */
