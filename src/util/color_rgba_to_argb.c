@@ -20,8 +20,56 @@ void util_073024(Color *dst, float t, Color target)
     dst->c[1] = ((float)target.c[1] - (float)dst->c[1]) * t + dst->c[1];
     dst->c[0] = ((float)target.c[0] - (float)dst->c[0]) * t + dst->c[0];
 }
-void util_0730f0(void) { } /* STUB 0x8C0730F0 256 bytes */
-void util_0731f0(void) { } /* STUB 0x8C0731F0 60 bytes */
+/* util_0730f0 + util_07319e: byte-identical (checked with a by-address compare); util_07319e
+ * (0x8C07319E, 82 bytes) is missing from symbols.txt, so match.py counts util_0730f0 as NEAR
+ * and the link cannot pass it. See proposals/tu/util-batch1.md. */
+unsigned int util_0730f0(unsigned int a, unsigned int b, float t)
+{
+    float fb;
+    float fa;
+    float f;
+    unsigned int result;
+    int i;
+
+    result = 0;
+    for (i = 0; i < 4; i++) {
+        fa = (float)(a & 0xFF);
+        fb = (float)(b & 0xFF);
+        f = (fb - fa) * t + fa;
+        result |= (unsigned int)f << (i * 8);
+        a >>= 8;
+        b >>= 8;
+    }
+    return result;
+}
+extern int D_8C07B220[];
+
+int util_07319e(char *digits, int n)
+{
+    int i;
+    int j;
+    int sum;
+
+    sum = 0;
+    j = 0;
+    for (i = n - 1; i >= 0; i--) {
+        sum += D_8C07B220[i] * digits[j++];
+    }
+    return sum;
+}
+int util_0731f0(int n)
+{
+    int digits;
+    int p;
+
+    p = 10;
+    digits = 1;
+    while (p <= n) {
+        p *= 10;
+        digits++;
+    }
+    return digits;
+}
 void util_07322c(void) { } /* STUB 0x8C07322C 224 bytes */
 void util_07330c(void) { } /* STUB 0x8C07330C 212 bytes */
 void util_0733e0(void) { } /* STUB 0x8C0733E0 82 bytes */
