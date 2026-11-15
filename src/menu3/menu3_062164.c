@@ -53,6 +53,27 @@ typedef struct LvWork {
 
 extern int B_8C2EDFC4;
 
+/* LvText: argument of levelup_051594 (one line of the level-up stats) */
+typedef struct LvText {
+    char text[44];               /* 0x00 */
+    float x0;                    /* 0x2C */
+    float x1;                    /* 0x30 */
+    float y0;                    /* 0x34 */
+    float y1;                    /* 0x38 */
+    float y;                     /* 0x3C */
+    float z;                     /* 0x40 */
+    int f6c;                     /* 0x44 */
+    int f70;                     /* 0x48 */
+    int f74;                     /* 0x4C */
+    int f78;                     /* 0x50 */
+    int f7c;                     /* 0x54 */
+    u32 color;                   /* 0x58 */
+    float scale;                 /* 0x5C */
+} LvText;                        /* 0x60 */
+
+extern char *D_8C08B954[];
+extern char D_8C07A020[];
+
 extern M3Work *B_8C2EF540;
 extern M3Arrow D_8C08B914[];
 Task *sprite_create_c(int id, float x, float y, float z);
@@ -67,6 +88,14 @@ void bgm_volume_fade(int a, int b, int c);
 void menu3_062de0(Task *task);
 void menu3_062e10(Task *task);
 void menu3_062ed8(Task *task);
+void menu3_062fa0(Task *task);
+void bgm_play(int id, int a);
+void menu3_063204(Task *task);
+void gamedata_04ca10(short *stats);
+void gamedata_04b688(short *stats);
+int sprintf(char *buf, const char *fmt, ...);
+char *strcpy(char *dst, const char *src);
+Task *levelup_051594(LvText *desc);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -434,10 +463,65 @@ void menu3_062e10(Task *task)
         obj->fa4 = 4;
     }
 }
-void menu3_062ed8(Task *p0) { } /* STUB 0x8C062ED8 200 bytes */
-void menu3_062fa0(void) { } /* STUB 0x8C062FA0 412 bytes */
+void menu3_062ed8(Task *task)
+{
+    LvWork *work;
+    SpriteObj *obj;
+    float k;
+
+    work = task->work;
+    obj = task->obj;
+    ((SpriteObj *)task->obj)->alpha += 0.01f;
+    k = ((SpriteObj *)task->obj)->alpha / 0.4f;
+    if (k > 1.0f) {
+        k = 1.0f;
+    }
+    obj->scale = 16.0f - k * 12.0f;
+    obj->fa4 = 120.0f - k * 108.0f;
+    if (((SpriteObj *)task->obj)->alpha > 0.4f) {
+        task->update = menu3_062fa0;
+        bgm_play(21, 2);
+    }
+}
+void menu3_062fa0(Task *task)
+{
+    LvWork *work;
+    LvText desc;
+    int i;
+    short stats[10];
+    int v[4];
+
+    work = task->work;
+    battle_03a218(B_8C2EDFC4, g_alua_level, stats);
+    g_alua_level++;
+    gamedata_04ca10(stats);
+    gamedata_04b688(stats);
+    v[0] = stats[0];
+    v[1] = stats[1];
+    v[2] = stats[2];
+    v[3] = stats[3];
+    for (i = 0; i < 4; i++) {
+        sprintf(D_8C08B954[i] + 3, D_8C07A020, v[i]);
+        strcpy(desc.text, D_8C08B954[i]);
+        desc.x1 = 640.0f;
+        desc.y1 = 480.0f;
+        desc.y0 = desc.y = i * 48 + 128;
+        desc.z = -10.0f;
+        desc.x0 = 0.0f;
+        desc.f6c = i * 10 + 20;
+        desc.f70 = 20;
+        desc.f74 = 10;
+        desc.f78 = 3;
+        desc.f7c = 128;
+        desc.color = 0x90404040;
+        desc.scale = 1.0f;
+        work->text[i] = levelup_051594(&desc);
+    }
+    work->f14 = desc.f6c;
+    task->update = menu3_063204;
+}
 void menu3_06313c(void) { } /* STUB 0x8C06313C 200 bytes */
-void menu3_063204(void) { } /* STUB 0x8C063204 220 bytes */
+void menu3_063204(Task *p0) { } /* STUB 0x8C063204 220 bytes */
 void menu3_0632e0(void) { } /* STUB 0x8C0632E0 144 bytes */
 void menu3_063370(void) { } /* STUB 0x8C063370 20 bytes */
 void menu3_063384(void) { } /* STUB 0x8C063384 48 bytes */
