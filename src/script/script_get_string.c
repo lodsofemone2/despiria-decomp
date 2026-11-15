@@ -591,8 +591,8 @@ int sound_06e768(int id, int i);
 int sound_06e7bc(int i);
 int util_074382(int c, int grp);
 int sound_06e638(int id);
-int battle_ai_06e334(int b, AiCand *pos);
-void sound_06e542(int a, AiCand *pos);
+int battle_ai_06e334(int set, AiCand *dst);
+void sound_06e542(int mode, AiCand *list);
 void util_073b74(int a, int b, AiCand *pos);
 void sound_06e918(int kind);
 void sound_06e940(int tgt, int a);
@@ -3764,5 +3764,106 @@ void sc_ai_iter_next(Script *sc)
     B_8C452A34++;
 }
 
-int battle_ai_06e334(int b, AiCand *pos) { return 0; } /* STUB 0x8C06E334 526 bytes */
-void sound_06e542(int a, AiCand *pos) { } /* STUB 0x8C06E542 246 bytes */
+int battle_ai_06e334(int set, AiCand *dst)
+{
+    int i;
+    int n;
+
+    n = 1;
+    if (set == 100) {
+        dst->id = battle_b_8C2EB9D8;
+        dst++;
+    } else if (set == 101) {
+        dst->id = sound_06e65a(battle_b_8C2EB9D8);
+        dst++;
+    } else if (set == 105) {
+        dst->id = sound_06e682(battle_b_8C2EB9D8);
+        dst++;
+    } else if (set == 120) {
+        n = 0;
+        for (i = 0; ; ) {
+            if (battle_b_8C452950[i] == -1) {
+                break;
+            }
+            dst->id = battle_b_8C452950[i++];
+            dst++;
+            n++;
+        }
+    } else {
+        n = 0;
+        if (set == 102 || set == 104) {
+            for (i = 0; ; ) {
+                if (battle_b_8C45295C[i] == -1) {
+                    break;
+                }
+                dst->id = battle_b_8C45295C[i++];
+                dst++;
+                n++;
+            }
+        }
+        if (set == 103 || set == 104) {
+            for (i = 0; ; ) {
+                if (B_8C452968[i] == -1) {
+                    break;
+                }
+                dst->id = B_8C452968[i++];
+                dst++;
+                n++;
+            }
+        }
+        if (set == 106 || set == 108) {
+            for (i = 0; ; ) {
+                if (B_8C452962[i] == -1) {
+                    break;
+                }
+                dst->id = B_8C452962[i++];
+                dst++;
+                n++;
+            }
+        }
+        if (set == 107 || set == 108) {
+            for (i = 0; ; ) {
+                if (B_8C452976[i] == -1) {
+                    break;
+                }
+                dst->id = B_8C452976[i++];
+                dst++;
+                n++;
+            }
+        }
+    }
+    dst->id = -1;
+    return n;
+}
+
+void sound_06e542(int mode, AiCand *list)
+{
+    int unused0;
+    int id;
+    int unused1;
+    int unused2;
+    int unused3;
+
+    for (; (id = list->id) != -1; list++) {
+        switch (mode) {
+        case 0:
+            list->d = -sound_06e6a4(id);
+            break;
+        case 1:
+            list->d = sound_06e6a4(id);
+            break;
+        case 2:
+            list->d = -sound_06e6e0(id);
+            break;
+        case 3:
+            list->d = sound_06e6e0(id);
+            break;
+        case 4:
+            list->d = -sound_06e71c(id);
+            break;
+        case 6:
+            list->d = -util_074338(id);
+            break;
+        }
+    }
+}
