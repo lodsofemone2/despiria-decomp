@@ -672,14 +672,19 @@ s32 battle_menu_mind_or_space(void)
     if (battle_b_8C2EDBB0 > 0) {
         battle_b_8C2EDBB0--;
         if (battle_b_8C2EDBB0 < 0) battle_b_8C2EDBB0 = 0;
-    } else {
+        goto draw;
+    }
+    {
         battle_b_8C2EDBAF = 0;
         if (battle_b_8C2EDBB2 > 0) {
             battle_b_8C2EDBB2--;
             if (battle_b_8C2EDBB2 < 0) battle_b_8C2EDBB2 = 0;
-        } else {
+            goto draw;
+        }
+        {
             battle_b_8C2EDBB1 = 0;
-            if (battle_b_8C2EDBAD != 1) {
+            if (battle_b_8C2EDBAD == 1) goto step;
+            {
                 if (g_pad_work.cur->pressed & 4) {
                     if (!(g_battle_reserve_party[battle_b_8C2EDBAC].status & 0x20)
                         && g_battle_reserve_party[battle_b_8C2EDBAC].state != 17) {
@@ -692,14 +697,16 @@ s32 battle_menu_mind_or_space(void)
                         se_play(0x83);
                     }
                 }
-                if ((g_pad_work.cur->pressed & 2) && battle_b_8C2EDBAD == 0) {
-                    battle_b_8C2EDBAC = 0;
-                    battle_b_8C2EDBAF = 0;
-                    battle_b_8C2EDBB0 = 0;
-                    battle_b_8C2EDBB1 = 0;
-                    battle_b_8C2EDBB2 = 0;
-                    se_play(0x82);
-                    return 2;
+                if (g_pad_work.cur->pressed & 2) {
+                    if (battle_b_8C2EDBAD == 0) {
+                        battle_b_8C2EDBAC = 0;
+                        battle_b_8C2EDBAF = 0;
+                        battle_b_8C2EDBB0 = 0;
+                        battle_b_8C2EDBB1 = 0;
+                        battle_b_8C2EDBB2 = 0;
+                        se_play(0x82);
+                        return 2;
+                    }
                 }
                 if (analog) {
                     if ((g_pad_work.cur->held & 0x10) && battle_b_8C2EDBAD == 0) {
@@ -749,6 +756,7 @@ s32 battle_menu_mind_or_space(void)
                 if (battle_b_8C2EDBAC >= battle_b_8C2EDB58) battle_b_8C2EDBAC = 0;
                 if (battle_b_8C2EDBAC < 0) battle_b_8C2EDBAC = battle_b_8C2EDB58 - 1;
             }
+        step:
             switch (battle_b_8C2EDBAE) {
             case 0:
                 battle_b_8C2EDBAE++;
@@ -777,6 +785,7 @@ s32 battle_menu_mind_or_space(void)
             }
         }
     }
+draw:
     if (battle_b_8C2EDBAF == 0) {
         if (battle_b_8C2EDBB1 == 0) {
             print_text(D_8C08AEC8, 106, 312, 1);
@@ -1336,9 +1345,12 @@ s32 battle_menu_select_mind(void)
     if (battle_b_8C2EDBB0 > 0) {
         battle_b_8C2EDBB0--;
         if (battle_b_8C2EDBB0 < 0) battle_b_8C2EDBB0 = 0;
-    } else {
+        goto draw;
+    }
+    {
         battle_b_8C2EDBAF = 0;
-        if (battle_b_8C2EDD61 != 1) {
+        if (battle_b_8C2EDD61 == 1) goto step;
+        {
             if (g_pad_work.cur->pressed & 4) {
                 if (!(g_battle_reserve_party[battle_b_8C2EDD60].status & 1)
                     && !(g_battle_reserve_party[battle_b_8C2EDD60].status & 0x20)
@@ -1357,12 +1369,14 @@ s32 battle_menu_select_mind(void)
                     se_play(0x83);
                 }
             }
-            if ((g_pad_work.cur->pressed & 2) && battle_b_8C2EDD61 == 0) {
-                battle_b_8C2EDD60 = 0;
-                battle_b_8C2EDBAF = 0;
-                battle_b_8C2EDBB0 = 0;
-                se_play(0x82);
-                return 2;
+            if (g_pad_work.cur->pressed & 2) {
+                if (battle_b_8C2EDD61 == 0) {
+                    battle_b_8C2EDD60 = 0;
+                    battle_b_8C2EDBAF = 0;
+                    battle_b_8C2EDBB0 = 0;
+                    se_play(0x82);
+                    return 2;
+                }
             }
             if ((g_pad_work.cur->pressed & 0x200) && battle_b_8C2EDD61 == 0) {
                 B_8C2EDB78 ^= 1;
@@ -1408,6 +1422,7 @@ s32 battle_menu_select_mind(void)
             if (battle_b_8C2EDD60 >= battle_b_8C2EDB58) battle_b_8C2EDD60 = 0;
             if (battle_b_8C2EDD60 < 0) battle_b_8C2EDD60 = battle_b_8C2EDB58 - 1;
         }
+    step:
         switch (battle_b_8C2EDD62) {
         case 0:
             battle_b_8C2EDD62++;
@@ -1433,6 +1448,7 @@ s32 battle_menu_select_mind(void)
             break;
         }
     }
+draw:
     if (battle_b_8C2EDBAF == 0) {
         print_text(D_8C08AEED, 200, 312, 1);
     } else if (!(g_battle_reserve_party[battle_b_8C2EDD60].status & 1)) {
