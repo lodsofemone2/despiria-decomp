@@ -96,6 +96,7 @@ typedef struct ModelObj {
     f32   alpha;                 /* 0x4C */
     u8    unk_50[0xC];
     s32   visible;               /* 0x5C */
+    s32   f60;                   /* 0x60 */
 } ModelObj;
 
 /* {family, score} pair sorted by util_073b74 (synth_052160) */
@@ -155,6 +156,11 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+s32 gamedata_04b7c2(void);
+Task *sprite_create_child_a(s32 slot, s32 id, float x, float y, float z, u32 color);
+char *util_0749a2(s32 gene);
+s32 crt_074d10(s32 family);
+void menu_059384(Rect *r, float z, s32 style, s32 color, u32 color2);
 unsigned long strlen(const char *s);
 void menu_059518(Rect *r, s32 style, u32 color, float t);
 void print_text_desc(char *s, SynSprite *desc);
@@ -769,7 +775,135 @@ void synth_052efc(s32 rect)
         }
     }
 }
-void synth_053230(void) { } /* STUB 0x8C053230 1884 bytes */
+/* NEAR 12: register choice r3/r2 vs r2/r0 for y and sp*i in the first gene-value
+ * draw_ascii_string (the second one matches); tried lh + y, col = col - shift */
+void synth_053230(s32 rect)
+{
+    s32 i;
+    s32 cur;
+    s32 diff;
+    s32 v;
+    s32 lh;
+    s32 g;
+    s32 cap;
+    s32 total;
+    u32 col;
+    s32 shift;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 unused;
+    s32 sp;
+    float f;
+    char buf[32];
+    s16 *cells;
+    SynSprite desc;
+    float base;
+
+    menu_05861c(rect, &x, &y);
+    z = -20;
+    f = 1.0f;
+    lh = f * 24.0f;
+    cap = gamedata_04b7c2();
+    total = synth_051fca(g_synth_work->genes_edit);
+    sprite_create_child_a(26, 15, x, y, z + 4, -1);
+    sprite_create_child_a(26, 16, x + 80, y, z + 4, -1);
+    col = (u32)(njCos((float)(menu_b_8C555CE8 * 8) * 65536.0f / 360.0f) * 16.0f) + 16;
+    col = col << 16 | col << 8 | col;
+    col += 0xFFC01010;
+    ((ModelObj *)sprite_create_child_a(6, 1, x + 0xA8, y, z + 5, col)->obj)->f60 = 0x80;
+    if (synth_051fca(g_synth_work->genes_orig) == total && total != 0) {
+        col = 0xFFD0D060;
+    } else {
+        col = -1;
+    }
+    if (total == cap) {
+        col = 0xFFFF3333;
+    }
+    sprintf(buf, "%4d", cap - total);
+    draw_ascii_string(buf, x + 0x118, y + 64, z + 5, col);
+    cur = g_synth_work->cursor[2];
+    cells = g_synth_work->cells;
+    y += 16;
+    x += 16;
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.a = 1;
+    desc.b = -1;
+    g = g_synth_work->cursor[2] - 2;
+    sp = 60;
+    {
+        s32 d;
+
+        d = g_synth_work->cursor[2] - g_synth_work->cursor_target[2];
+        if (d > 1) {
+            d = -1;
+        } else if (d < -1) {
+            d = 1;
+        }
+        base = (1.0f - g_synth_work->ring_anim) * d;
+        base = base * sp + x;
+    }
+    for (i = 0; i < 5; i++, g++) {
+        Rect r;
+        s32 c;
+
+        v = fabs((float)(i * sp) - (float)(sp * 2 + x) + base);
+        if ((float)v > (float)sp * 0.9f) {
+            v *= 2.5f;
+        }
+        if (v > 255) {
+            v = 255;
+        }
+        shift = v << 24;
+        if (g < 0) {
+            g += 12;
+        } else if (g == 12) {
+            g = 0;
+        }
+        desc.x = (float)(i * sp) + base + 24.0f;
+        desc.b = -1 - shift;
+        print_text_desc(util_0749a2(g), &desc);
+        diff = g_synth_work->genes_edit[g] - g_synth_work->genes_orig[g];
+        v = g_synth_work->genes_edit[g];
+        sprintf(buf, "%3d", v);
+        if (v && v == g_synth_work->genes_orig[g]) {
+            col = 0xFFD0D060;
+        } else {
+            col = -1;
+        }
+        if (v == 99) {
+            col = 0xFFFF3333;
+        }
+        col -= shift;
+        draw_ascii_string(buf, (float)(i * sp) + base + 12.0f, y + lh, z, col);
+        sprintf(buf, "%3d", cells[g] - diff);
+        col = -1 - shift;
+        draw_ascii_string(buf, (float)(i * sp) + base + 12.0f, y + lh + 24, z, col);
+        col = -1 - shift;
+        c = crt_074d10(g / 3) - shift;
+        r.x = desc.x - 12.0f;
+        r.y = desc.y;
+        r.w = desc.x + 40.0f;
+        r.h = desc.y + 72.0f;
+        menu_059384(&r, z - 2, 1, c, col);
+    }
+    {
+        Task *t;
+        float a;
+
+        t = g_synth_work->obj_tasks[0];
+        a = (g_synth_work->cursor_target[2] - g_synth_work->cursor[2]) * 30;
+        if (a > 30.0f) {
+            a -= 360.0f;
+        } else if (a < -30.0f) {
+            a += 360.0f;
+        }
+        t->rot.y = (float)(-(g_synth_work->cursor[2] * 360) / 12) - a * (1.0f - g_synth_work->ring_anim);
+    }
+    synth_052864();
+}
 void synth_05398c(void) { } /* STUB 0x8C05398C 596 bytes */
 void synth_053be0(void) { } /* STUB 0x8C053BE0 504 bytes */
 void func_8c053dd8(void) { } /* STUB 0x8C053DD8 280 bytes */
