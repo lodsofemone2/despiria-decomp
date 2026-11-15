@@ -2934,18 +2934,20 @@ void battle_ai_update(Task *t)
     int mask;
 
     mask = t->user_int;
-    if (mask && file_load_done(mask) == 1) {
-        hdr = file_load_get_ptr(mask);
-        sc = t->work;
-        sc->file = hdr;
-        sc->pc = sc->f16e;
-        base = (char *)hdr;
-        sc->labels = (void *)(base + hdr->labels);
-        sc->code = (unsigned short *)(base + hdr->code);
-        sc->f014 = (void *)(base + hdr->f08);
-        sc->str_index = (unsigned short *)(base + hdr->str_index);
-        sc->str_data = (unsigned short *)(base + hdr->str_data);
-        t->update = 0;
+    if (mask) {
+        if (file_load_done(mask) == 1) {
+            hdr = file_load_get_ptr(mask);
+            sc = t->work;
+            sc->file = hdr;
+            sc->pc = sc->f16e;
+            base = (char *)hdr;
+            sc->labels = (void *)(base + hdr->labels);
+            sc->code = (unsigned short *)(base + hdr->code);
+            sc->f014 = (void *)(base + hdr->f08);
+            sc->str_index = (unsigned short *)(base + hdr->str_index);
+            sc->str_data = (unsigned short *)(base + hdr->str_data);
+            t->update = 0;
+        }
     }
 }
 
