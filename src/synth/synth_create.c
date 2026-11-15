@@ -4,6 +4,7 @@
 
 #include "types.h"
 #include "task.h"
+#include "gamedata.h"
 
 /* synth task work area (0xA78 bytes), task->work; include/menu.h SynthWork */
 typedef struct SynWork {
@@ -11,10 +12,7 @@ typedef struct SynWork {
     u8    unk_218[1704];         /* 0x218 */
     s32   cursor[8];             /* 0x8C0 */
     s32   cursor_target[8];      /* 0x8E0 */
-    u8    unk_900[4];            /* 0x900 */
-    s32   bank_count;            /* 0x904 */
-    u8    unk_908[20];           /* 0x908 */
-    s32   f_91C;                 /* 0x91C */
+    s32   cursor_aux[8];         /* 0x900: [7] = bank count (0x91C) */
     s32   load_handle;           /* 0x920 */
     s32   tex_handle;            /* 0x924: sprite texture load (AFS 8 entry 7) */
     s32   model_handle;          /* 0x928: terminal model loads, or-ed */
@@ -58,6 +56,7 @@ typedef struct ModelObj {
 } ModelObj;
 
 extern SynWork *g_synth_work;            /* 8C2EF51C */
+extern MindRecord g_minds[66];           /* 8C2EE086 */
 
 void *memset(void *dst, int c, unsigned long n);
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
@@ -79,6 +78,9 @@ s32 crt_074cf8(s32 i);
 void movie_072eb4(s32 m, float *x, float *y, float *z, float *w);
 void model_set_pos(void *obj, float x, float y, float z);
 void tex_slot_free(s32 slot);
+void pad_064f0c(void);
+float dennou_058264(void);
+float dennou_058270(void);
 void model_slot_free(s32 slot);
 
 Task *synth_create(s32 *done)
@@ -204,12 +206,67 @@ void synth_051da8(Task *task, TaskFunc next)
     task->update = synth_051df4;
     dennou_058230(1.0f, -1.0f / 6.0f);
 }
-void synth_051df4(Task *p0) { } /* STUB 0x8C051DF4 188 bytes */
-void synth_051eb0(void) { } /* STUB 0x8C051EB0 72 bytes */
-void synth_051ef8(void) { } /* STUB 0x8C051EF8 44 bytes */
-void synth_051f24(void) { } /* STUB 0x8C051F24 74 bytes */
-void synth_051f6e(void) { } /* STUB 0x8C051F6E 92 bytes */
-void synth_051fca(void) { } /* STUB 0x8C051FCA 72 bytes */
+void synth_051df4(Task *task)
+{
+    float t;
+
+    pad_064f0c();
+    if (dennou_058264() < 0.0f) {
+        t = dennou_058270();
+        if (g_synth_work->trans_fn[0]) {
+            g_synth_work->trans_fn[0](task);
+        }
+        if (t <= 0.0f) {
+            dennou_058230(0.0f, 1.0f / 12.0f);
+        }
+    } else {
+        if (g_synth_work->trans_fn[1]) {
+            g_synth_work->trans_fn[1](task);
+        }
+        if (dennou_058270() >= 1.0f) {
+            dennou_058230(1.0f, 0.0f);
+            task->update = g_synth_work->trans_fn[1];
+        }
+    }
+}
+void synth_051eb0(s32 n)
+{
+    g_synth_work->cursor[n] = 0;
+    g_synth_work->cursor_target[n] = 0;
+    g_synth_work->cursor_aux[n] = 0;
+}
+void synth_051ef8(s32 n, s32 v)
+{
+    g_synth_work->cursor[n] = g_synth_work->cursor_target[n] = v;
+}
+void synth_051f24(void)
+{
+    s32 i;
+
+    for (i = 0; i < 12; i++) {
+        g_synth_work->genes_edit[i] = 0;
+        g_synth_work->genes_orig[i] = 0;
+    }
+}
+void synth_051f6e(s32 slot)
+{
+    s32 i;
+
+    for (i = 0; i < 12; i++) {
+        g_synth_work->genes_edit[i] = g_synth_work->genes_orig[i] = g_minds[slot].genes[i];
+    }
+}
+s32 synth_051fca(s32 *genes)
+{
+    s32 i;
+    s32 sum;
+
+    sum = 0;
+    for (i = 0; i < 12; i++) {
+        sum += genes[i];
+    }
+    return sum;
+}
 void synth_052012(void) { } /* STUB 0x8C052012 334 bytes */
 void synth_052160(void) { } /* STUB 0x8C052160 420 bytes */
 void synth_052304(void) { } /* STUB 0x8C052304 144 bytes */
