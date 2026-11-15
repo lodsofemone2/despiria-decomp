@@ -73,3 +73,15 @@ MATCH in their (proposed) file context: battle_work_alloc..battle_02d9ec except 
 (NEAR 57, pool timing); battle_02e028..battle_02e388 (battle_02dbd0 NEAR 77); battle_02e3b4..
 battle_030020 (all 8). Linked: `/* link: battle_st_turn_start */` (10 functions). Not started:
 battle_load_party (0x8C030790) onward.
+
+## Part 2 (battle_load_party .. battle_035a28)
+
+* **Correction to split 3: battle_030020 is NOT a file end.** battle_load_party calls battle_030020
+  with `bsr`, so they share a file. With battle_load_party's real C following it, battle_030020
+  MATCHes in the file starting at battle_02e3b4 (its pool lands after its `rts` as in the ROM);
+  the earlier "file end" result came from battle_load_party being a stub. Experiment:
+  `match.py battle_030020 battle_load_party --src <file 02e3b4..battle_load_party>` -> both MATCH.
+* **BattleUnit 0x0A0 / 0x0A4 are arrays** (committed, "battle: BattleUnit 0xA0 arrays"):
+  `s16 mind_model[2]` (field Minds' model ids, from g_minds[g_field_minds[i]].id) and
+  `s16 roster_model[6]` (from g_memory_roster). battle_load_party matches only with
+  `unit->roster_model[i]` (member array: base+0xA4 then + i*2); `(&u->f_0A4)[i]` is NEAR 216.

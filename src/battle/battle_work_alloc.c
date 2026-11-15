@@ -2180,7 +2180,177 @@ void battle_030020(BattleUnit *u, s16 id, s16 slot, s16 kind)
     u->f_11E = 0;
     u->cheer = 0;
 }
-void battle_load_party(void) { } /* STUB 0x8C030790 1820 bytes */
+/* part 2 declarations (battle_load_party .. battle_035a28) */
+void gamedata_04d1be(GdStats *out);
+void gamedata_04d10a(s16 *out);
+void gamedata_04d31a(s16 *equip, GdStats *base, GdStats *out);
+char *strcpy(char *, const char *);
+void battle_03372c(BattleUnit *u);
+extern Vec3f D_8C08A738[6];                    /* default party/enemy positions */
+extern char D_8C078E98[];                      /* Alua's name */
+extern s16 g_alua_level;                       /* 8C2EDFB4 */
+extern s32 menu3_b_8C2EDFC4;                   /* 8C2EDFC4 exp */
+extern u32 B_8C2EDFB0;                         /* 8C2EDFB0 status flags */
+extern s16 gamedata_b_8C2EDFBE;                /* 8C2EDFBE hp */
+extern s16 B_8C2EDFCC;
+extern u16 g_memory_size;
+extern s16 g_memory_roster[6];
+extern s16 g_field_minds[2];
+extern MindRecord g_minds[66];
+extern s16 battle_b_8C2EDB58;                  /* party roster size in battle */
+
+void battle_load_party(void)
+{
+    s32 i;
+    s32 j;
+    BattleUnit *unit;
+    s16 equip[4];
+    GdStats base;
+    GdStats total;
+    s16 a;
+    s16 b;
+    s16 sum;
+
+    memcpy(g_battle_pos_rows, D_8C08A738, 72);
+    memcpy(battle_b_8C2EC6B0, D_8C08A738, 72);
+    battle_b_8C2EC6B0[0].y += 28.0f;
+    battle_b_8C2EC6B0[2].y += 28.0f;
+    gamedata_04d1be(&base);
+    gamedata_04d10a(equip);
+    gamedata_04d31a(equip, &base, &total);
+    unit = g_battle_units;
+    strcpy(unit->name, D_8C078E98);
+    unit->rank = g_alua_level;
+    unit->exp = menu3_b_8C2EDFC4;
+    unit->hp_max = total.hp;
+    unit->status = B_8C2EDFB0;
+    unit->hp = gamedata_b_8C2EDFBE;
+    unit->f_00C = base.atk;
+    unit->f_00E = base.def;
+    unit->f_010 = base.spd;
+    unit->f_018 = total.atk;
+    unit->f_01A = total.def;
+    unit->f_01C = total.spd;
+    unit->f_000 = 0;
+    unit->pending_kind = 0;
+    unit->f_09C = 0;
+    unit->f_0BA = 1;
+    unit->f_0C0 = 0;
+    unit->pos_slot = battle_party_slot_unit(0);
+    unit->index = 0;
+    unit->poison_dose = 0;
+    unit->f_094 = 0;
+    unit->f_085 = 0;
+    unit->f_086 = 0;
+    unit->f_087 = 0;
+    unit->f_0E8 = 1;
+    unit->f_100 = total.f0a;
+    unit->f_102 = total.f0c;
+    battle_b_8C2EDB58 = g_memory_size;
+    unit->sealed_ability = -1;
+    unit->f_11C = 0;
+    unit->f_11E = 0;
+    unit->element = -1;
+    unit->f_0BE = -1;
+    unit->no_guard = 0;
+    unit->f_190 = 0;
+    unit->action_id = B_8C2EDFCC;
+    if (unit->action_id == -1) {
+        unit->action_id = 0;
+    } else {
+        unit->action_id += 75;
+    }
+    if (equip[3] == 59) {
+        g_battle_units[0].f_11E = 1;
+    } else {
+        g_battle_units[0].f_11E = 0;
+    }
+    if (equip[3] == 57) {
+        g_battle_units[0].cheer = 1;
+    } else {
+        g_battle_units[0].cheer = 0;
+    }
+    unit->f_0F8 = -battle_03a340(unit->hp_max - unit->hp, unit->hp_max, 88) + 88.0f;
+    battle_03372c(unit);
+    for (i = 1; i < 3; i++) {
+        g_battle_units[i].f_0BA = 0;
+    }
+    for (i = 0; i < battle_b_8C2EDB58; i++) {
+        if (g_memory_roster[i] == -1) {
+            unit->roster_model[i] = -1;
+        } else {
+            unit->roster_model[i] = g_minds[g_memory_roster[i]].id;
+        }
+    }
+    for (; i < 6; i++) {
+        unit->roster_model[i] = -1;
+    }
+    for (i = 0; i < 2; i++) {
+        if (g_field_minds[i] == -1) {
+            unit->mind_model[i] = -1;
+        } else {
+            unit->mind_model[i] = g_minds[g_field_minds[i]].id;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (unit->mind_model[i] == -1) {
+            continue;
+        }
+        for (j = 0; j < 6; j++) {
+            if (unit->mind_model[i] == unit->roster_model[j]) {
+                unit->roster_model[j] = -1;
+                break;
+            }
+        }
+    }
+    for (i = 1; i < 3; i++) {
+        g_battle_units[i].f_190 = 0;
+    }
+    for (i = 0; i < 6; i++) {
+        g_battle_reserve_party[i].f_190 = 0;
+    }
+    for (i = 1, j = 0; j < 2; i++, j++) {
+        if (unit->mind_model[j] != -1) {
+            battle_030020(&g_battle_units[i], unit->mind_model[j], i, 0);
+            battle_03372c(&g_battle_units[i]);
+        } else {
+            g_battle_units[i].f_0BA = 0;
+            g_battle_units[i].f_0E8 = 0;
+        }
+    }
+    for (i = 0; i < battle_b_8C2EDB58; i++) {
+        g_battle_reserve_party[i].f_0BA = 0;
+    }
+    for (i = 0; i < 6; i++) {
+        if (unit->roster_model[i] != -1) {
+            battle_030020(&g_battle_reserve_party[i], unit->roster_model[i], i, 0);
+            battle_03372c(&g_battle_reserve_party[i]);
+        } else {
+            g_battle_reserve_party[i].f_0E8 = 0;
+        }
+    }
+    a = 0;
+    b = 0;
+    sum = 0;
+    if (g_battle_units[1].f_0BA == 1 && !(g_battle_units[1].status & 1)) {
+        a = 43;
+        b = (float)g_battle_units[1].def / 255.0f * 57.0f;
+        sum += (a + b) / 2 * 120 / 100;
+    }
+    if (g_battle_units[2].f_0BA == 1 && !(g_battle_units[2].status & 1)) {
+        a = 43;
+        b = (float)g_battle_units[2].def / 255.0f * 57.0f;
+        sum += (a + b) / 2 * 120 / 100;
+    }
+    if (sum > 120) {
+        sum = 120;
+    }
+    if (sum < 0) {
+        sum = 0;
+    }
+    unit->f_0FC = sum;
+    unit->f_10A = sum;
+}
 void battle_030eac(void) { } /* STUB 0x8C030EAC 3120 bytes */
 void battle_load_enemies(void) { } /* STUB 0x8C031ADC 2260 bytes */
 s16 battle_party_slot_unit(s16 slot) { return 0; } /* STUB 0x8C0323B0 104 bytes */
@@ -2220,7 +2390,7 @@ void battle_033604(void) { } /* STUB 0x8C033604 44 bytes */
 void battle_033630(void) { } /* STUB 0x8C033630 36 bytes */
 void battle_confused_msg(char *name) { } /* STUB 0x8C033654 88 bytes */
 void battle_0336ac(char *s, s16 x, s16 y, s16 w, s16 h) { } /* STUB 0x8C0336AC 128 bytes */
-void battle_03372c(void) { } /* STUB 0x8C03372C 1438 bytes */
+void battle_03372c(BattleUnit *u) { } /* STUB 0x8C03372C 1438 bytes */
 void battle_033cca(void) { } /* STUB 0x8C033CCA 108 bytes */
 void battle_033d36(void) { } /* STUB 0x8C033D36 158 bytes */
 void battle_033dd4(void) { } /* STUB 0x8C033DD4 44 bytes */
