@@ -46,6 +46,7 @@ void draw_sprite_uv(SprQuad *q, int tex, float z, int attr, int c0, int c1, int 
 extern int B_8C2EDF58;          /* fog colours (ARGB) */
 extern int B_8C2EDF5C;
 extern int B_8C2EDF60;
+extern int D_8C08B1F4;          /* frames per scroll step */
 
 /* 0x24-byte object record: table field_d_8C08A3CC[], also the head of the light work */
 typedef struct FieldObj {
@@ -408,8 +409,49 @@ Task *func_8c0471a0(int tex)
     ((FieldSprite *)t->obj)->visible = 1;
     return t;
 }
-void field_04723c(void) { } /* STUB 0x8C04723C 408 bytes */
-void func_8c0473d4(void) { } /* STUB 0x8C0473D4 144 bytes */
+void field_04723c(Task *task)
+{
+    BounceWork *w = task->work;
+    SprQuad q;
+    int color;
+    int unused[7];
+    int colors[3] = { 0xFFFFFFFF, 0x80FFFFFF, 0x40FFFFFF };
+
+    switch (w->step) {
+    case 0:
+        task->pos.x = -460.8f - task->user_int * 56;
+        task->pos.y = 19.200012f;
+        task->pos.z = -task->user_int - 5;
+        w->step = 1;
+    case 1:
+        task->pos.x += 640 / D_8C08B1F4;
+        if (task->pos.x >= 640.0f) {
+            task_kill(task);
+        }
+        break;
+    }
+    q.x0 = task->pos.x;
+    q.y0 = task->pos.y;
+    q.x1 = task->pos.x + 460.8f;
+    q.y1 = task->pos.y + 460.8f;
+    q.u0 = 0.75f;
+    q.v0 = 0.25f;
+    q.u1 = 1.0f;
+    q.v1 = 0.5f;
+    color = colors[task->user_int];
+    draw_sprite_uv(&q, 30, task->pos.z, 1, color, color, color, color);
+}
+void func_8c0473d4(void)
+{
+    Task *t;
+
+    t = task_create(2, sizeof(BounceWork), field_04723c, 0, 9, 0, 3, 0);
+    t->user_int = 0;
+    t = task_create(2, sizeof(BounceWork), field_04723c, 0, 9, 0, 3, 0);
+    t->user_int = 1;
+    t = task_create(2, sizeof(BounceWork), field_04723c, 0, 9, 0, 3, 0);
+    t->user_int = 2;
+}
 void field_047464(void) { } /* STUB 0x8C047464 318 bytes */
 void func_8c0475a2(void) { } /* STUB 0x8C0475A2 62 bytes */
 void func_8c0475e0(void) { } /* STUB 0x8C0475E0 64 bytes */
