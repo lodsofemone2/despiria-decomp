@@ -3,6 +3,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
+/* link: battle_menu_recover */
 
 #include "types.h"
 #include "task.h"
@@ -272,11 +273,8 @@ extern u8 battle_d_8C08AD3C[16];
 #define ARGB(n) (battle_d_8C08AD3C[(n) * 4] << 24 | battle_d_8C08AD3C[(n) * 4 + 1] << 16 \
                  | battle_d_8C08AD3C[(n) * 4 + 2] << 8 | battle_d_8C08AD3C[(n) * 4 + 3])            /* ability bars, 5 rows */
 extern u32 D_8C08AE78[];                 /* colour per element */
-extern u32 D_8C08AE88;
-extern u32 D_8C08AE8C;
-extern u32 D_8C08AE90;
-extern u32 D_8C08AE94;
-extern char *D_8C08AFD0;                 /* "HP" / "MP" / kind labels */
+extern u32 D_8C08AE88[];
+extern char *D_8C08AFD0[];
 extern char *D_8C08AFD4;
 extern char *D_8C08AFD8;
 extern char D_8C07913C[];                /* SJIS "-EMPTY-" */
@@ -945,9 +943,9 @@ s32 battle_menu_prompt_mind_space(void)
     }
     return 0;
 }
-/* NEAR 224: instructions match; the scratch registers differ from the first statement of the
- * outer else on (the original allocates r0,r1,r2,r3 ascending there, ours r0,r3,...), which then
- * shows as r2/r3 swaps through the rest of the function. Not moved by struct-member flags. */
+/* `!battle_b_8C2EDBAD` (not `== 0`) in the pad tests and the "HP"/"MP"/kind labels and the four
+ * list colours as tables (D_8C08AFD0[k], D_8C08AE88[k]: one pool word per constant index) decide
+ * the register rotation. */
 s32 battle_menu_mind_or_space(void)
 {
     BattleUnit *u;
@@ -994,19 +992,17 @@ s32 battle_menu_mind_or_space(void)
                         se_play(0x83);
                     }
                 }
-                if (g_pad_work.cur->pressed & 2) {
-                    if (battle_b_8C2EDBAD == 0) {
-                        battle_b_8C2EDBAC = 0;
-                        battle_b_8C2EDBAF = 0;
-                        battle_b_8C2EDBB0 = 0;
-                        battle_b_8C2EDBB1 = 0;
-                        battle_b_8C2EDBB2 = 0;
-                        se_play(0x82);
-                        return 2;
-                    }
+                if ((g_pad_work.cur->pressed & 2) && !battle_b_8C2EDBAD) {
+                    battle_b_8C2EDBAC = 0;
+                    battle_b_8C2EDBAF = 0;
+                    battle_b_8C2EDBB0 = 0;
+                    battle_b_8C2EDBB1 = 0;
+                    battle_b_8C2EDBB2 = 0;
+                    se_play(0x82);
+                    return 2;
                 }
                 if (analog) {
-                    if ((g_pad_work.cur->held & 0x10) && battle_b_8C2EDBAD == 0) {
+                    if ((g_pad_work.cur->held & 0x10) && !battle_b_8C2EDBAD) {
                         battle_b_8C2EDBAC--;
                         battle_b_8C2EDBAF = 0;
                         battle_b_8C2EDBB0 = 0;
@@ -1016,7 +1012,7 @@ s32 battle_menu_mind_or_space(void)
                             se_play(0x80);
                             played = 1;
                         }
-                    } else if ((g_pad_work.cur->held & 0x20) && battle_b_8C2EDBAD == 0) {
+                    } else if ((g_pad_work.cur->held & 0x20) && !battle_b_8C2EDBAD) {
                         battle_b_8C2EDBAC++;
                         battle_b_8C2EDBAF = 0;
                         battle_b_8C2EDBB0 = 0;
@@ -1028,7 +1024,7 @@ s32 battle_menu_mind_or_space(void)
                         }
                     }
                 } else {
-                    if ((g_pad_work.cur->repeat & 0x10) && battle_b_8C2EDBAD == 0) {
+                    if ((g_pad_work.cur->repeat & 0x10) && !battle_b_8C2EDBAD) {
                         battle_b_8C2EDBAC--;
                         battle_b_8C2EDBAF = 0;
                         battle_b_8C2EDBB0 = 0;
@@ -1038,7 +1034,7 @@ s32 battle_menu_mind_or_space(void)
                             se_play(0x80);
                             played = 1;
                         }
-                    } else if ((g_pad_work.cur->repeat & 0x20) && battle_b_8C2EDBAD == 0) {
+                    } else if ((g_pad_work.cur->repeat & 0x20) && !battle_b_8C2EDBAD) {
                         battle_b_8C2EDBAC++;
                         battle_b_8C2EDBAF = 0;
                         battle_b_8C2EDBB0 = 0;
@@ -1083,7 +1079,7 @@ s32 battle_menu_mind_or_space(void)
         }
     }
 draw:
-    if (battle_b_8C2EDBAF == 0) {
+    if (!battle_b_8C2EDBAF) {
         if (battle_b_8C2EDBB1 == 0) {
             print_text(D_8C08AEC8, 106, 312, 1);
         } else {
@@ -1099,21 +1095,21 @@ draw:
         if (battle_b_8C2EDBAC == i) {
             if (g_battle_units->roster[i] == -1) {
                 print_text_small((unsigned short *)D_8C07913C, battle_d_8C08AD70[0].x + 12,
-                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE90);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88[2]);
             } else if (!(g_battle_reserve_party[i].status & 1)
                        && !(g_battle_reserve_party[i].status & 0x20)
                        && g_battle_reserve_party[i].state != 17) {
                 elem = g_battle_reserve_party[i].element - 12;
                 print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
-                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE90);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88[2]);
             } else {
                 print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
-                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE8C);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88[1]);
             }
         } else {
             if (g_battle_units->roster[i] == -1) {
                 print_text_small((unsigned short *)D_8C07913C, battle_d_8C08AD70[0].x + 12,
-                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88[0]);
             } else if (!(g_battle_reserve_party[i].status & 1)
                        && !(g_battle_reserve_party[i].status & 0x20)
                        && g_battle_reserve_party[i].state != 17) {
@@ -1122,7 +1118,7 @@ draw:
                                  battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE78[elem]);
             } else {
                 print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD70[0].x + 12,
-                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE94);
+                                 battle_d_8C08AD70[0].y + i * 24 + 12, 1, D_8C08AE88[3]);
             }
         }
     }
@@ -1131,7 +1127,7 @@ draw:
                     0x80000000, 0x80000000, 0x08000000, 0x08000000);
     if (g_battle_units->roster[battle_b_8C2EDBAC] != -1) {
         memset(buf, 0, 32);
-        sprintf(buf, D_8C07914C, D_8C08AFD0);
+        sprintf(buf, D_8C07914C, D_8C08AFD0[0]);
         print_text(buf, battle_d_8C08AD7C[0].x - 12, battle_d_8C08AD7C[0].y + 132, 1);
         memset(buf, 0, 32);
         sprintf(buf, D_8C079150, g_battle_reserve_party[battle_b_8C2EDBAC].hp,
@@ -1139,7 +1135,7 @@ draw:
         draw_color_quad_f(buf, battle_d_8C08AD7C[0].x + 40, battle_d_8C08AD7C[0].y + 132,
                           0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
         memset(buf, 0, 32);
-        sprintf(buf, D_8C07914C, D_8C08AFD4);
+        sprintf(buf, D_8C07914C, D_8C08AFD0[1]);
         print_text(buf, battle_d_8C08AD7C[0].x - 12, battle_d_8C08AD7C[0].y + 156, 1);
         memset(buf, 0, 32);
         sprintf(buf, D_8C079150, g_battle_reserve_party[battle_b_8C2EDBAC].mp,
@@ -1147,7 +1143,7 @@ draw:
         draw_color_quad_f(buf, battle_d_8C08AD7C[0].x + 40, battle_d_8C08AD7C[0].y + 156,
                           0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
         memset(buf, 0, 32);
-        sprintf(buf, D_8C07914C, D_8C08AFD8);
+        sprintf(buf, D_8C07914C, D_8C08AFD0[2]);
         print_text(buf, battle_d_8C08AD7C[0].x - 12, battle_d_8C08AD7C[0].y + 180, 1);
         memset(buf, 0, 32);
         memset(kind, 0, 4);
@@ -1165,13 +1161,13 @@ draw:
         }
     } else {
         memset(buf, 0, 32);
-        sprintf(buf, D_8C079158, D_8C08AFD0);
+        sprintf(buf, D_8C079158, D_8C08AFD0[0]);
         print_text(buf, battle_d_8C08AD7C[0].x - 12, battle_d_8C08AD7C[0].y + 132, 1);
         memset(buf, 0, 32);
-        sprintf(buf, D_8C079158, D_8C08AFD4);
+        sprintf(buf, D_8C079158, D_8C08AFD0[1]);
         print_text(buf, battle_d_8C08AD7C[0].x - 12, battle_d_8C08AD7C[0].y + 156, 1);
         memset(buf, 0, 32);
-        sprintf(buf, D_8C079158, D_8C08AFD8);
+        sprintf(buf, D_8C079158, D_8C08AFD0[2]);
         print_text(buf, battle_d_8C08AD7C[0].x - 12, battle_d_8C08AD7C[0].y + 180, 1);
     }
     battle_03b29c(1, 0);
@@ -1762,21 +1758,21 @@ draw:
         if (battle_b_8C2EDD60 == i) {
             if (g_battle_units->roster[i] == -1) {
                 print_text_small((unsigned short *)D_8C07913C, battle_d_8C08AD88[0].x + 12,
-                                 battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE90);
+                                 battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88[2]);
             } else if (!(g_battle_reserve_party[i].status & 1)
                        && !(g_battle_reserve_party[i].status & 0x20)
                        && g_battle_reserve_party[i].state != 17) {
                 elem = g_battle_reserve_party[i].element - 12;
                 print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD88[0].x + 12,
-                                 battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE90);
+                                 battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88[2]);
             } else {
                 print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD88[0].x + 12,
-                                 battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE8C);
+                                 battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88[1]);
             }
         } else {
             if (g_battle_units->roster[i] == -1) {
                 print_text_small((unsigned short *)D_8C07913C, battle_d_8C08AD88[0].x + 12,
-                                 battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88);
+                                 battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88[0]);
             } else if (!(g_battle_reserve_party[i].status & 1)
                        && !(g_battle_reserve_party[i].status & 0x20)
                        && g_battle_reserve_party[i].state != 17) {
@@ -1785,7 +1781,7 @@ draw:
                                  battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE78[elem]);
             } else {
                 print_text_small(util_b_8C6F4884[u->roster[i]].name, battle_d_8C08AD88[0].x + 12,
-                                 battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE94);
+                                 battle_d_8C08AD88[0].y + i * 24 + 12, 1, D_8C08AE88[3]);
             }
         }
     }
