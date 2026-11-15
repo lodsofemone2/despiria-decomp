@@ -41,3 +41,12 @@
 
 * draw_window_frame_inset(Rect *rect, int style, float z, int col) -- float is the 3rd argument (sound_06fd9c evaluates it between r6 and r5); functions.h has (u32, s32*, s32, s32).
 * draw_rect_4color(Rect *rect, float z, int c0, int c1, int c2, int c3) (as in gfx obj_color_init.c); functions.h guess differs.
+
+## levelup/exp_popup_update (all 6 MATCH, linked)
+
+* exp_popup_show(s32 exp): "+N Exp." popup (task_create(0, 96, exp_popup_update, 0, 9, 0, 3, 0), sprintf "%3d", kind 1 plays se 23).
+* levelup_051488 -> popup with "%3d/%3d" of (s16)gamedata_b_8C2EDFBE and gamedata_04d200() (kind 0); levelup_051594(ExpPopup *src) -> clones a popup (struct copy), returns Task *.
+* levelup_051610 -> bouncing-letter task update; levelup_051780(Vec3f *pos, char *str, u32 color, int life) -> spawns one letter task per char (x + i*16, delay i*2).
+* draw_ascii_string_scaled(char *s, int x, int y, int z, float scale, u32 col): float is the 5th argument (evaluated between the stacked col and r7). functions.h has (u32, s8 *, ...).
+* draw_ascii_char1(int ch, int x, int y, int z, u32 col); menu_059338(Rect *, float z, int style, u32 col).
+* Letter work: the floats at 0x80..0x9C are an array (`float f[8]`): `w->f[2] -= w->f[0]` matches only as array elements (source offset loaded first), named fields give the dest-first order.
