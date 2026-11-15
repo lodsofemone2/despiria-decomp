@@ -217,6 +217,8 @@ extern char D_8C08AF5A[];
 extern s16 battle_b_8C2EC7AE;
 extern s16 B_8C2EC7AC;
 extern s16 battle_b_8C2EB9B0[];
+extern s16 battle_b_8C2EB9C0;
+extern s8 B_8C2EBA5C;
 extern s16 battle_b_8C2EBA50;
 extern s8 battle_b_8C2EBA5C[];
 extern s16 battle_b_8C2EC664;
@@ -363,10 +365,10 @@ s32 battle_menu_abilities(s32 idx, s8 sel);
 s32 battle_045b1e(void);
 s32 battle_045bd6(void);
 
-/* NEAR 260: register choice in the two 12-flag && chains (forms tried: scalars, struct members,
- * !x, nested ifs, || return, volatile; arrays for 8C2EB9B0/8C2EBA5C come closest) shifts the
- * rest by 4 bytes, which turns the loop's first bt into bt/bra (range). Prefix with the real
- * predecessor battle_03c452: worse (299), so the TU head stands. */
+/* NEAR: register rotation. The 12-flag chain's registers depend on which flags are read as
+ * array elements and which as scalars (the mix below reproduces chain 1 exactly); the statement
+ * after it (C664++) and the second chain are still one step off. Prefix with the real
+ * predecessor battle_03c452: worse, so the TU head stands. */
 s32 battle_03c480(void)
 {
     s32 i;
@@ -402,8 +404,8 @@ s32 battle_03c480(void)
     if (u->status & 1) {
         if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
             && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
-            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9B0[8] == 0
-            && battle_b_8C2EBA5C[0] == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
             battle_b_8C2EC664++;
             u->f_0CA = 0;
             battle_b_8C2EDB8B = 0;
@@ -420,8 +422,8 @@ s32 battle_03c480(void)
         u->f_000 = 0;
         if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
             && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
-            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9B0[8] == 0
-            && battle_b_8C2EBA5C[0] == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
             if (!(B_8C2EC1A8[0].status & 1)) battle_status_update(u, 1);
             u->f_0CA = 0;
             battle_b_8C2EDB8B = 0;
@@ -1669,8 +1671,8 @@ s32 battle_03fbbc(s32 idx)
     if (u->status & 1) {
         if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
             && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
-            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9B0[8] == 0
-            && battle_b_8C2EBA5C[0] == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
             battle_b_8C2EC664++;
             u->f_0CA = 1;
             battle_b_8C2EDD70 = 0;
@@ -1687,8 +1689,8 @@ s32 battle_03fbbc(s32 idx)
     if (u->status & 8) {
         if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
             && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
-            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9B0[8] == 0
-            && battle_b_8C2EBA5C[0] == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
             battle_b_8C2EC664++;
             battle_b_8C2EDD70 = 0;
             battle_033630();
@@ -1703,8 +1705,8 @@ s32 battle_03fbbc(s32 idx)
         u->f_000 = 0;
         if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
             && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
-            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9B0[8] == 0
-            && battle_b_8C2EBA5C[0] == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
             battle_b_8C2EC664++;
             u->f_0CA = 1;
             battle_b_8C2EDD70 = 0;
