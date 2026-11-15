@@ -548,11 +548,11 @@ extern s32 battle_b_8C2EB9E0;
 extern s16 battle_b_8C2EB9BC;
 extern s8 B_8C2EC768;
 
-/* NEAR 77 (as the first function of a file; 82+ after battle_02d9ec): (1) the ROM compiles
- * `obj->f4C += c` with obj = task->obj at the same offset 0x4C as `mov.l @(28),r3; mov #76,r0;
- * mov.l @(r0,r3),r2; mov #76,r0`, ours folds the shared 76 (`mov.l @(28),r0; mov #76,r2`), 4 bytes
- * shorter; (2) `f_087 |= 1` is `mov.b @(r0,r3),r0; or #1,r0; add r3,r1; mov.b r0,@r1` in the ROM
- * (looks like a char bitfield or u8 field; neither a cast to u8 nor a bitfield reproduced it). */
+/* NEAR 53 (file head): `if (!battle_b_8C2EB9BC)` fixed the f4C += (task->obj at 0x4C) fold. Left:
+ * `f_087 |= 1/2/4` is `mov.b @(r0,r3),r0; or #1,r0; mov.w #0x87,r1; add r3,r1; mov.b r0,@r1` in the
+ * ROM (value first, store address recomputed); ours keeps the address and ors through r2. Tried
+ * x = x | 1 (address first), casts, u8/char field (u8 also adds extu.b at `== 7`), char bitfields
+ * in a union (or #128, address once), (g_battle_units + 3)->f_087. */
 void battle_02dbd0(Task *task)
 {
     TaskObj *obj;
@@ -568,7 +568,7 @@ void battle_02dbd0(Task *task)
     w = task->work;
     i = 0;
     n = 0;
-    if (battle_b_8C2EB9BC == 0) {
+    if (!battle_b_8C2EB9BC) {
         ((TaskObj *)task->obj)->f4C += 1.0f / 10.0f;
         if (((TaskObj *)task->obj)->f4C > 1.0f) {
             ((TaskObj *)task->obj)->f4C = 1.0f;
