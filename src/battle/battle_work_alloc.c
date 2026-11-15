@@ -340,6 +340,9 @@ extern s16 battle_b_8C2EDB4E;                  /* enemy id (s16 copy) */
 s32 battle_ai_create(int kind, int id);
 int battle_rand_percent(int lo, int hi);
 void battle_030eac(BattleUnit *src);
+unsigned int strlen(const char *);
+int battle_032ae0(int n, char *buf);
+s16 battle_032a42(char c);
 
 void battle_load_party(void);
 void battle_load_enemies(void);
@@ -3049,9 +3052,81 @@ int battle_032944(BattleUnit *u)
         return -1;
     }
 }
-void battle_0329aa(void) { } /* STUB 0x8C0329AA 152 bytes */
-void battle_032a42(void) { } /* STUB 0x8C032A42 158 bytes */
-void battle_032ae0(void) { } /* STUB 0x8C032AE0 200 bytes */
+void battle_0329aa(int n, char *out)
+{
+    int i;
+    int j;
+    char buf[64];
+    s16 c;
+
+    battle_032ae0(n, buf);
+    i = j = 0;
+    while (buf[i] != 0) {
+        if (i >= 64) {
+            break;
+        }
+        c = battle_032a42(buf[i]);
+        out[j] = c;
+        out[j + 1] = (u16)c >> 8;
+        j += 2;
+        i++;
+    }
+}
+s16 battle_032a42(char c)
+{
+    switch (c) {
+    case '0':
+        return 0x4F82;
+    case '1':
+        return 0x5082;
+    case '2':
+        return 0x5182;
+    case '3':
+        return 0x5282;
+    case '4':
+        return 0x5382;
+    case '5':
+        return 0x5482;
+    case '6':
+        return 0x5582;
+    case '7':
+        return 0x5682;
+    case '8':
+        return 0x5782;
+    case '9':
+        return 0x5882;
+    default:
+        return -1;
+    }
+}
+int battle_032ae0(int n, char *buf)
+{
+    int i;
+    int len;
+    int tmp;
+
+    if (n < 0) {
+        return -1;
+    }
+    i = 0;
+    do {
+        buf[i++] = n % 10 + '0';
+        if (i >= 64) {
+            break;
+        }
+    } while ((n /= 10) > 0);
+    buf[i] = 0;
+    i = 0;
+    len = strlen(buf) - 1;
+    while (i < len) {
+        tmp = buf[i];
+        buf[i] = buf[len];
+        buf[len] = tmp;
+        i++;
+        len--;
+    }
+    return 0;
+}
 s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode) { return 0; } /* STUB 0x8C032BA8 876 bytes */
 s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode) { return 0; } /* STUB 0x8C032F14 876 bytes */
 s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode) { return 0; } /* STUB 0x8C033280 900 bytes */
