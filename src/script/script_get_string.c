@@ -4,7 +4,45 @@
 
 #include "types.h"
 
-/* from src/script/sc_choice_begin.c */
+/* the message-window descriptor (0x48 bytes), templates at D_8C08BE30 */
+typedef struct MsgWinDesc {
+    float x;                     /* 0x00 */
+    float y;                     /* 0x04 */
+    char pad08[0x34 - 0x08];
+    int vertical;                /* 0x34 */
+    char pad38[0x3C - 0x38];
+    void *text;                  /* 0x3C */
+    char pad40[0x48 - 0x40];
+} MsgWinDesc;
+
+/* message layouts (8 bytes), D_8C08BEC0 */
+typedef struct MsgLayout {
+    short x;                     /* 0x00 */
+    short y;                     /* 0x02 */
+    short style;                 /* 0x04: index into D_8C08BE30 */
+    short flags;                 /* 0x06: 1 = no wait, 2 = centred */
+} MsgLayout;
+
+/* the same templates as read by script_label_show (direction as a short) */
+typedef struct LabelDesc {
+    int pad00[13];
+    short vertical;              /* 0x34 */
+    short pad36;
+    int pad38[4];
+} LabelDesc;
+
+/* popup_text_create's argument */
+typedef struct PopupText {
+    char *text;                  /* 0x00 */
+    short win;                   /* 0x04 */
+    short vertical;              /* 0x06 */
+} PopupText;
+
+extern MsgWinDesc D_8C08BE30[];
+extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
+extern char D_8C08BFBC[];        /* its 4-byte replacement */
+extern MsgLayout D_8C08BEC0[];
+
 typedef struct Task {
     char pad00[0x40];
     void *work;                  /* 0x40 */
@@ -18,39 +56,211 @@ typedef struct ChoiceWork {
     short a, b, c;               /* 0x30 */
 } ChoiceWork;
 
+typedef struct MsgWin {
+    void *task;                  /* 0x00 */
+    int pad04;
+} MsgWin;
+
+/* script context (0x4CC bytes), include/script.h ScriptCtx */
 typedef struct Script {
-    char pad000[0x60];
-    int args[64];     /* 0x060 */
-    int argc;         /* 0x160 */
-    int flags;        /* 0x164 */
-    char pad168[0x3F0 - 0x168];
-    Task *choice;     /* 0x3F0 */
+    char pad000[0x18];
+    unsigned short *str_index;   /* 0x018 */
+    unsigned short *str_data;    /* 0x01C */
+    char pad020[0x60 - 0x20];
+    int args[64];                /* 0x060 */
+    int argc;                    /* 0x160 */
+    int flags;                   /* 0x164: bit0 wait, bit1 yield */
+    char pad168[0x374 - 0x168];
+    int cmd_step;                /* 0x374 */
+    int pad378;
+    int wait;                    /* 0x37C */
+    char pad380[0x3AC - 0x380];
+    MsgWin msgwin[8];            /* 0x3AC */
+    Task *choice;                /* 0x3F0 */
 } Script;
+
+typedef struct PadState {
+    int pad00;
+    int held;                    /* 0x04 */
+    int pad08;
+    int buttons;                 /* 0x0C: pressed this frame */
+} PadState;
+
+/* g_pad: a struct member (the original reloads its pool address at every access) */
+typedef struct PadGlobals {
+    PadState *cur;               /* 8C2EF608 g_pad */
+} PadGlobals;
+
+extern PadGlobals B_8C2EF608;
 
 void task_kill(Task *task);
 Task *task_create(int prio, int size, int a, int b, int c, int d, int e, int f);
-/* from src/script/sc_set_gvars.c */
-
 void gd_var_set(int var, int value);
-/* from src/script/sc_wait_button.c */
+void text_measure(void *text, int *w, int *h);
+void *msgwin_create(MsgWinDesc *desc);
+int msgwin_is_done(void *win);
+void script_06cbcc(MsgWin *win);
+void popup_text_create(PopupText *pt, int x, int y);
+void field_046334(int a, int b, int c, int d, int e, int f);
 
-typedef struct PadState {
-    int pad00[3];
-    int buttons;      /* 0x0C */
-} PadState;
+void *script_get_string(Script *sc, int i)
+{
+    return sc->str_data + sc->str_index[i];
+}
 
-extern PadState *B_8C2EF608;
+void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
+{
+    MsgWinDesc desc;
+    MsgLayout *lay;
+    int flags;
+    int w;
+    int h;
 
-s32 script_get_string(s32 p0, s32 p1) { return 0; } /* STUB 0x8C06810C 38 bytes */
-void script_msg_show(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C068132 710 bytes */
-void sc_msg(void * p0) { } /* STUB 0x8C0683F8 88 bytes */
-void sc_msg_at(void * p0) { } /* STUB 0x8C068450 84 bytes */
-void sc_nop41(void * p0) { } /* STUB 0x8C0684A4 10 bytes */
-void script_label_show(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C0684AE 394 bytes */
-void sc_label(void * p0) { } /* STUB 0x8C068638 46 bytes */
-void sc_label_at(void * p0) { } /* STUB 0x8C068666 58 bytes */
-void sc_label_box(void * p0) { } /* STUB 0x8C0686A0 112 bytes */
-void sc_nop42(void * p0) { } /* STUB 0x8C068710 10 bytes */
+    lay = &D_8C08BEC0[layout];
+    flags = lay->flags;
+    switch (sc->cmd_step) {
+    case 0:
+        desc = D_8C08BE30[lay->style];
+        desc.text = script_get_string(sc, str);
+        if (flags & 2) {
+            text_measure(desc.text, &w, &h);
+            if (desc.vertical == 1) {
+                h = w;
+                w = 1;
+            }
+            desc.x = lay->x - w * 24 / 2;
+            desc.y = lay->y - h * 24 / 2;
+        } else if (x != -1) {
+            desc.x = x;
+            desc.y = y;
+        } else {
+            desc.x = lay->x;
+            desc.y = lay->y;
+        }
+        if (sc->msgwin[win].task) {
+            script_06cbcc(&sc->msgwin[win]);
+        }
+        sc->msgwin[win].task = msgwin_create(&desc);
+        if (flags & 1) {
+            sc->flags = 2;
+        } else {
+            sc->flags = 3;
+            sc->cmd_step = 1;
+        }
+        break;
+    case 1:
+        if (msgwin_is_done(sc->msgwin[win].task) == 1) {
+            sc->cmd_step = 2;
+            sc->wait = 45;
+        }
+        sc->flags |= 2;
+        break;
+    case 2:
+        if (sc->wait > 0) {
+            sc->wait--;
+        }
+        if (B_8C2EF608.cur->buttons & 6) {
+            script_06cbcc(&sc->msgwin[win]);
+            sc->flags ^= 1;
+        } else if (sc->wait == 0 && (B_8C2EF608.cur->held & 2)) {
+            script_06cbcc(&sc->msgwin[win]);
+            sc->flags ^= 1;
+        }
+        sc->flags |= 2;
+    }
+}
+
+void sc_msg(Script *sc)
+{
+    int win;
+
+    if (sc->argc > 2) {
+        win = sc->args[2];
+    } else {
+        win = 0;
+    }
+    script_msg_show(sc, sc->args[0], sc->args[1], win, -1, -1);
+}
+
+void sc_msg_at(Script *sc)
+{
+    int win;
+
+    if (sc->argc > 4) {
+        win = sc->args[4];
+    } else {
+        win = 0;
+    }
+    script_msg_show(sc, sc->args[2], sc->args[3], win, sc->args[0], sc->args[1]);
+}
+
+void sc_nop41(Script *sc)
+{
+}
+
+void script_label_show(Script *sc, int str, int layout, int win, int x, int y)
+{
+    LabelDesc desc;
+    PopupText pt;
+    MsgLayout *lay;
+    int w;
+    int h;
+    int i;
+    char *p;
+
+    lay = &D_8C08BEC0[layout];
+    desc = ((LabelDesc *)D_8C08BE30)[lay->style];
+    lay = &D_8C08BEC0[layout];
+    pt.text = script_get_string(sc, str);
+    pt.win = win;
+    pt.vertical = desc.vertical;
+    if (x == -1) {
+        x = lay->x;
+        y = lay->y;
+    }
+    p = pt.text;
+    for (i = 0; i < 12; i++) {
+        if (*p++ != D_8C08BFB0[i]) {
+            break;
+        }
+    }
+    if (i == 12) {
+        p = pt.text;
+        for (i = 0; i < 4; i++) {
+            *p++ = D_8C08BFBC[i];
+        }
+    }
+    if (lay->flags & 2) {
+        text_measure(pt.text, &w, &h);
+        if (pt.vertical == 1) {
+            h = w;
+            w = 1;
+        }
+        x -= w * 24 / 2;
+        y -= h * 24 / 2;
+    }
+    popup_text_create(&pt, x, y);
+}
+
+void sc_label(Script *sc)
+{
+    script_label_show(sc, sc->args[0], sc->args[1], sc->args[2], -1, -1);
+}
+
+void sc_label_at(Script *sc)
+{
+    script_label_show(sc, sc->args[2], sc->args[3], sc->args[4], sc->args[0], sc->args[1]);
+}
+
+void sc_label_box(Script *sc)
+{
+    field_046334(sc->args[4], sc->args[5], sc->args[6], sc->args[7], sc->args[8], sc->args[9]);
+    script_label_show(sc, sc->args[2], sc->args[3], 8, sc->args[0], sc->args[1]);
+}
+
+void sc_nop42(Script *sc)
+{
+}
 void func_8c06871a(void) { } /* STUB 0x8C06871A 218 bytes */
 void script_item_message(s32 p0, s32 p1) { } /* STUB 0x8C0687F4 780 bytes */
 void sc_item_get_msg(void * p0) { } /* STUB 0x8C068B00 22 bytes */
@@ -65,7 +275,7 @@ void sc_nop5a(void * p0) { } /* STUB 0x8C068F36 12 bytes */
 void sc_goto_event(void * p0) { } /* STUB 0x8C068F42 40 bytes */
 void sc_wait_button(Script *sc)
 {
-    if (B_8C2EF608->buttons & 6) {
+    if (B_8C2EF608.cur->buttons & 6) {
         sc->flags ^= 1;
     } else {
         sc->flags |= 1;
@@ -186,7 +396,7 @@ void script_bg_update(void * p0) { } /* STUB 0x8C06C804 644 bytes */
 void script_06ca88(void) { } /* STUB 0x8C06CA88 142 bytes */
 void script_06cb16(void) { } /* STUB 0x8C06CB16 68 bytes */
 void script_06cb5a(void) { } /* STUB 0x8C06CB5A 114 bytes */
-void script_06cbcc(void) { } /* STUB 0x8C06CBCC 68 bytes */
+void script_06cbcc(MsgWin *p0) { } /* STUB 0x8C06CBCC 68 bytes */
 void script_06cc10(void) { } /* STUB 0x8C06CC10 44 bytes */
 void script_06cc3c(void) { } /* STUB 0x8C06CC3C 84 bytes */
 void script_06cc90(void) { } /* STUB 0x8C06CC90 58 bytes */
