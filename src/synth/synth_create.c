@@ -155,6 +155,8 @@ void synth_051da8(Task *task, TaskFunc next);
 void synth_054782(Task *task);
 void synth_0557cc(Task *task);
 void synth_055a68(Task *task);
+void synth_055e4c(Task *task);
+void synth_05616c(Task *task);
 void synth_056d0c(Task *task);
 void synth_057278(Task *task);
 void synth_055274(Task *task);
@@ -183,6 +185,10 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+s32 menu_058942(s32 *cur, s32 a, s32 lo, s32 hi, s32 se);
+void menu_058976(s32 *val, s32 a, s32 lo, s32 hi, s32 se);
+s32 gamedata_04be04(s32 id);
+s32 gamedata_04c25a(s32 fam);
 s32 gamedata_04c0a2(s32 slot);
 s32 gamedata_04c6f0(s32 slot);
 void draw_dialog_box(s32 page, s32 b);
@@ -1725,10 +1731,99 @@ void synth_0557cc(Task *task)
         }
     }
 }
-void synth_055a68(Task *p0) { } /* STUB 0x8C055A68 996 bytes */
-void synth_055e4c(void) { } /* STUB 0x8C055E4C 554 bytes */
+void synth_055a68(Task *task)
+{
+    s32 unused1;
+    s32 unused2;
+    s16 *cells;
+    s32 gi;
+    s32 orig;
+    s32 max;
+    s32 busy;
+    s32 cap;
+    s32 total;
+    s32 unused3;
+    s32 id;
+    s32 fam;
+    s32 new_id;
+
+    synth_0527a8();
+    draw_dialog_box(13, 0);
+    if (g_synth_work->ring_anim) {
+        busy = 1;
+        g_synth_work->ring_anim -= 1.0f / 6.0f;
+        if (g_synth_work->ring_anim <= 0.0f) {
+            g_synth_work->ring_anim = 0.0f;
+            g_synth_work->cursor[2] = g_synth_work->cursor_target[2];
+        }
+    } else {
+        busy = menu_058942(&g_synth_work->cursor_target[2], 5, 0, 11, 26);
+        if (busy) {
+            g_synth_work->ring_anim = 1.0f;
+        }
+    }
+    cells = g_synth_work->cells;
+    gi = g_synth_work->cursor[2];
+    orig = g_synth_work->genes_orig[gi];
+    max = cells[gi] + orig;
+    cap = gamedata_04b7c2();
+    total = synth_051fca(g_synth_work->genes_edit);
+    if (max > 99) {
+        max = 99;
+    }
+    if (cap == total) {
+        max = g_synth_work->genes_edit[gi];
+    }
+    if (!busy) {
+        menu_058976(&g_synth_work->genes_edit[gi], 8, orig, max, 5);
+    }
+    if (gamedata_04b7c2() < synth_051fca(g_synth_work->genes_edit)) {
+        g_synth_work->genes_edit[gi] -= synth_051fca(g_synth_work->genes_edit) - gamedata_04b7c2();
+    }
+    gi = g_synth_work->slot;
+    synth_053230(36);
+    menu_05ae08(37, g_minds[gi].abilities);
+    menu_draw_mind_card(35, &g_minds[gi], 0);
+    id = util_0745f8(g_synth_work->genes_edit);
+    if (id > util_074498(g_minds[gi].id)) {
+        new_id = synth_052160(g_synth_work->genes_edit);
+        fam = gamedata_04be04(new_id);
+        if (gamedata_04c25a(fam) == 1) {
+            g_synth_work->result_id = new_id;
+            g_synth_work->cost = synth_052394(new_id) - synth_052394(g_minds[gi].id);
+        } else {
+            g_synth_work->result_id = -1;
+        }
+    } else {
+        g_synth_work->result_id = -1;
+    }
+    total = synth_051fca(g_synth_work->genes_edit);
+    if (g_synth_work->result_id >= 0 && total != synth_051fca(g_synth_work->genes_orig)) {
+        synth_052624(2);
+    }
+    if (B_8C2EF608.cur->pressed & 2) {
+        se_play(0x82);
+        synth_051da8(task, synth_0557cc);
+        g_synth_work->sort_label_frames = 0;
+    } else if (B_8C2EF608.cur->pressed & 4) {
+        if (total != synth_051fca(g_synth_work->genes_orig)) {
+            se_play(0x81);
+            synth_051eb0(3);
+            if (g_synth_work->result_id >= 0) {
+                g_synth_work->cursor[3] = 1;
+                task->update = synth_055e4c;
+            } else {
+                task->update = synth_05616c;
+            }
+        } else {
+            sound_06ff2a(6);
+            se_play(0x83);
+        }
+    }
+}
+void synth_055e4c(Task *p0) { } /* STUB 0x8C055E4C 554 bytes */
 void synth_056076(void) { } /* STUB 0x8C056076 246 bytes */
-void synth_05616c(void) { } /* STUB 0x8C05616C 468 bytes */
+void synth_05616c(Task *p0) { } /* STUB 0x8C05616C 468 bytes */
 void synth_056340(void) { } /* STUB 0x8C056340 316 bytes */
 void synth_05647c(void) { } /* STUB 0x8C05647C 552 bytes */
 void synth_0566a4(void) { } /* STUB 0x8C0566A4 348 bytes */
