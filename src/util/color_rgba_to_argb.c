@@ -326,11 +326,51 @@ void util_0737c0(int mode, Pos16 *pos)
         break;
     }
 }
-void func_8c073a08(void) { } /* STUB 0x8C073A08 34 bytes */
-void util_073a2a(void) { } /* STUB 0x8C073A2A 18 bytes */
-void util_073a3c(void) { } /* STUB 0x8C073A3C 56 bytes */
-void util_073a74(void) { } /* STUB 0x8C073A74 200 bytes */
-void func_8c073b3c(void) { } /* STUB 0x8C073B3C 56 bytes */
+void func_8c073a08(float a, float b, float c, float d, float e)
+{
+}
+extern unsigned int syTmrGetCount(void);
+extern unsigned int syTmrDiffCount(unsigned int c1, unsigned int c2);
+extern unsigned int syTmrCountToMicro(unsigned int count);
+extern unsigned int B_8C6F383C;
+
+void util_073a2a(void)
+{
+    B_8C6F383C = syTmrGetCount();
+}
+unsigned int util_073a3c(void)
+{
+    return syTmrCountToMicro(syTmrDiffCount(B_8C6F383C, syTmrGetCount()));
+}
+typedef struct SortItem {
+    int id;
+    float key;
+} SortItem;
+
+void util_073a74(unsigned short lo, unsigned short hi, SortItem *a)
+{
+    SortItem tmp;
+    unsigned int i;
+    unsigned int j;
+    float key;
+
+    for (i = lo + 1; (int)i < hi; i++) {
+        tmp = a[i];
+        key = a[i].key;
+        for (j = i - 1; (int)j >= lo && a[j].key > key; j--) {
+            a[j + 1] = a[j];
+        }
+        a[j + 1] = tmp;
+    }
+}
+void func_8c073b3c(SortItem *a, SortItem *b)
+{
+    SortItem tmp;
+
+    tmp = *a;
+    *a = *b;
+    *b = tmp;
+}
 void util_073b74(void) { } /* STUB 0x8C073B74 580 bytes */
 void func_8c073db8(void) { } /* STUB 0x8C073DB8 180 bytes */
 /* link: util_073024 */
