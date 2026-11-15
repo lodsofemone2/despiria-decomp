@@ -20,6 +20,12 @@ functions`. Prefer small TUs and high/medium confidence. `python3 tools/tu.py in
 lists its functions, sizes and the joins where a C file may stop (`cut ok`).
 
     python3 tools/tu.py new <tu>      # writes src/<module>/<tu>.c: every function as a one-line STUB
+    python3 tools/tu.py sync <tu>     # after a map change: adds STUBs for functions the file lacks
+
+Every function, including ones hidden inside another's old extent (found by `tools/split.py`
+find_hidden, named `<module>_<hex>`), is in `symbols.txt` and `config/tu.csv`. If you still find
+code that the split does not list as a function, propose it (address + evidence) for
+`config/hidden_functions.csv` instead of working around it.
 
 ## Sources to read
 
@@ -48,7 +54,9 @@ lists its functions, sizes and the joins where a C file may stop (`cut ok`).
 
 Verdicts: **MATCH** (bytes identical), **EQUIV** (instructions identical, layout differs: usually a
 stub before it or a pool shared with a stubbed neighbour), **NEAR n** (n differing halfwords),
-**STUB**. `(after stub)`: an earlier function is still a stub, so register state and pools are not
+**STUB**. The linkable prefix is judged the way the link compiles it (file cut after the prefix),
+so a function that is EQUIV in the whole file but MATCHes as the end of the prefix is reported
+MATCH `(as the linked prefix ...)`. `(after stub)`: an earlier function is still a stub, so register state and pools are not
 the original's -- work **from the TU head forward**. One run takes ~0.7 s; 5 workers can run it in
 parallel (shared Wine prefix, tested 5 x 10 concurrent runs; the tool retries Wine server races).
 Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), `-d` (all diffs),
@@ -69,12 +77,18 @@ Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), 
 6. Return type: `extu.b/extu.w` before `rts` in the callee = it returns `int` from a u8/u16 value.
 7. `char` parameters/fields: signed; `mov #-96` for a colour byte means `char`, not `Uint8`.
 8. A function that only matches as the first function of a file starts a TU: propose the split.
+9. Before more tries on a NEAR function, check docs/compiler.md "Source forms that decide a match"
+   and "Open problems" (the `local != pointer-global` register order in the mem/task files is
+   known and unsolved: do not spend tries on it).
 
 ## Done
 
 * Every function of the TU MATCHes (`tools/match.py <tu>` ends `linkable: /* link: all */`), then
   add `/* link: all */` to the file. A finished prefix may be linked earlier with
-  `/* link: <last function> */` when that join is `cut ok`.
+  `/* link: <last function> */` when that join is `cut ok`. `make progress` lists, per TU file,
+  the first non-MATCH function and whether a longer directive is possible.
+* `const` tables and initialised local arrays (also arrays of pointers) are fine in C: the link
+  places them where their bytes are in the original data region.
 * `make` prints `build/1ST_READ.BIN: OK` (the link ASSERTs every function's address and the C
   extent; the sha1 proves the bytes). `make progress` counts matched (TU context) and linked.
 * Functions that stay NEAR after ~3 tries for small / ~8 for large: leave the best C in place,
@@ -88,6 +102,16 @@ Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), 
   tu_overrides.csv, symbol tables). Append proposed changes instead to
   `proposals/tu/<module>-<tu>.md` (one file per branch): header fixes (prototype, struct field
   type/name with the evidence), symbol names, TU splits/merges with the experiment that shows it.
+  Where these land: TU joins in `config/tu_overrides.csv` (experiment as evidence), hidden
+  functions in `config/hidden_functions.csv`, names in `config/name_aliases.csv` (aliases: C may
+  use them for references, definitions keep the primary name), prototypes in
+  `include/functions.h` via `tools/verified_protos.py` (from linked C only: lines marked
+  `verified`; the other lines are still Ghidra guesses).
+* TU experiments worth proposing: a head that only matches as the first function of a file (or
+  only after its real predecessor's C); a function whose final pool the combined file defers
+  into the next function (EQUIV) but that MATCHes when the file ends after it. Run them with
+  `match.py <fn> --src <file with exactly those functions>`; `tu_joins.csv` shows `endpool` where
+  the asm hints at the second case (a hint only: as common inside files as at file ends).
 * Only your own `src/<module>/<tu>.c` (+ the proposals file) should appear in your diff.
 
 ## How linking works (for reference)
