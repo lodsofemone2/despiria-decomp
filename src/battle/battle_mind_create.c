@@ -294,6 +294,9 @@ void battle_status_tick_b(BtlUnit *u);
 void model_set_motion(BtlModel *obj, s32 motion);
 void battle_execute_action(BtlUnit *u, s32 kind);
 s32 battle_msg_slot_any(void);
+void print_text(char *s, s32 x, s32 y, s32 a);
+extern char *battle_d_8C08AFAC[];
+extern s16 battle_b_8C2EB9BE;
 extern s16 B_8C2EB9D4;
 Task *battle_enemy_model_create(BtlUnit *u, s32 layer, s32 hidden, Vec3f pos);
 Task *battle_ai_create(s32 a, s32 b);
@@ -2724,13 +2727,102 @@ dead:
         }
         u->action_timer += u->action_step;
         break;
-    case 14: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
+    case 14:
+        battle_check_morale(u);
+        if (battle_status_message(u) == 1) {
+            break;
+        }
+        l8 = text_center_x(battle_d_8C08AFAC[0], 0, 640, 24);
+        print_text(battle_d_8C08AFAC[0], l8, 312, 1);
+        l32 = &g_battle_units[4];
+        if (l32->f_0BA == 1 && !(l32->status & 1)) {
+            l32->state = 14;
+        }
+        l32 = &g_battle_units[5];
+        if (l32->f_0BA == 1 && !(l32->status & 1)) {
+            l32->state = 14;
+        }
+        u->hud_alpha -= 6;
+        u->hud_t -= 0.02f;
+        battle_icons_fade_out(u);
+        if (u->hud_alpha <= 0) {
+            u->hud_alpha = 0;
+        }
+        if (u->hud_t < 0.0f) {
+            u->hud_t = 0.0f;
+        }
+        if (((BtlModel *)t->obj)->scale.x > 0.0f) {
+            ((BtlModel *)t->obj)->scale.x -= 0.02f;
+            ((BtlModel *)t->obj)->scale.y -= 0.02f;
+            ((BtlModel *)t->obj)->scale.z -= 0.02f;
+        } else {
+            ((BtlModel *)t->obj)->scale.x = 0.0f;
+            ((BtlModel *)t->obj)->scale.y = 0.0f;
+            ((BtlModel *)t->obj)->scale.z = 0.0f;
+            ((BtlModel *)t->obj)->alpha = 0.0f;
+            u->hud_alpha = 0;
+            u->hud_t = 0.0f;
+            battle_icons_hide(u);
+            u->state = 15;
+        }
         break;
-    case 15: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
+    case 15:
+        l8 = text_center_x(battle_d_8C08AFAC[0], 0, 640, 24);
+        print_text(battle_d_8C08AFAC[0], l8, 312, 1);
         break;
-    case 5: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
+    case 5:
+        ((BtlModel *)t->obj)->scale.x += 0.02f;
+        ((BtlModel *)t->obj)->scale.y += 0.02f;
+        ((BtlModel *)t->obj)->scale.z += 0.02f;
+        u->hud_alpha += 6;
+        u->hud_t += 0.02f;
+        battle_icons_fade_in(u);
+        if (u->hud_alpha > 255) {
+            u->hud_alpha = 255;
+        }
+        if (u->hud_t > 1.0f) {
+            u->hud_t = 1.0f;
+        }
+        if (((BtlModel *)t->obj)->scale.x >= 1.0f) {
+            u->state = 0;
+            u->phase = 0;
+            m = battle_03c370(u->element);
+            battle_03c35c(m, u);
+            battle_03c302(m, u);
+        }
         break;
-    case 4: /* FILL */ battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u); battle_status_tick_a(u);
+    case 4:
+        if (battle_b_8C2EB9BE) {
+            break;
+        }
+        u->hud_alpha -= 6;
+        u->hud_t -= 0.02f;
+        ((BtlModel *)t->obj)->alpha -= 0.02f;
+        battle_icons_fade_out(u);
+        if (u->hud_alpha <= 0) {
+            u->hud_alpha = 0;
+        }
+        if (u->hud_t < 0.0f) {
+            u->hud_t = 0.0f;
+        }
+        if (((BtlModel *)t->obj)->alpha < 0.0f) {
+            ((BtlModel *)t->obj)->alpha = 0.0f;
+        }
+        if (((BtlModel *)t->obj)->scale.x > 0.0f) {
+            ((BtlModel *)t->obj)->scale.x -= 0.02f;
+            ((BtlModel *)t->obj)->scale.y -= 0.02f;
+            ((BtlModel *)t->obj)->scale.z -= 0.02f;
+        } else {
+            ((BtlModel *)t->obj)->scale.x = 0.0f;
+            ((BtlModel *)t->obj)->scale.y = 0.0f;
+            ((BtlModel *)t->obj)->scale.z = 0.0f;
+            ((BtlModel *)t->obj)->alpha = 0.0f;
+            u->hud_alpha = 0;
+            u->hud_t = 0.0f;
+            battle_icons_hide(u);
+            u->state = 22;
+            u->status &= 1;
+        }
         break;
     case 22:
         return;
