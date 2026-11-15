@@ -307,6 +307,40 @@ void tex_slots_free_dynamic(void);
 int movie_0724f0(int a);
 void movie_07271c(int a, int b);
 void tex_slot_free(int slot);
+/* enemy definition record (92 bytes), battle_b_8C6F4880[] (despiria-viewer battle.rs EnemyDef) */
+typedef struct EnemyDef {
+    s16   id;                    /* 0x00 */
+    char  name[18];              /* 0x02 */
+    s16   atk;                   /* 0x14 */
+    s16   def;                   /* 0x16 */
+    s16   spd;                   /* 0x18 */
+    s16   hp;                    /* 0x1A */
+    s16   resist[2];             /* 0x1C */
+    s16   n_parts;               /* 0x20 */
+    s16   parts[6];              /* 0x22 */
+    s16   f_2E[2];               /* 0x2E */
+    s16   pool[8];               /* 0x32 */
+    u16   exp;                   /* 0x42 */
+    s32   money;                 /* 0x44 */
+    u8    unk_48[2];
+    s16   drops[3];              /* 0x4A */
+    s8    f_50;                  /* 0x50 */
+    u8    unk_51;
+    s8    attack0;               /* 0x52 */
+    s8    attack1;
+    s8    attack2;
+    s8    bgm;                   /* 0x55 */
+    s8    rank;                  /* 0x56 */
+    u8    unk_57;
+    s16   death_se;              /* 0x58 */
+    s16   death_se2;             /* 0x5A */
+} EnemyDef;
+extern EnemyDef *battle_b_8C6F4880;
+extern s16 battle_b_8C2EDB4E;                  /* enemy id (s16 copy) */
+s32 battle_ai_create(int kind, int id);
+int battle_rand_percent(int lo, int hi);
+void battle_030eac(BattleUnit *src);
+
 void battle_load_party(void);
 void battle_load_enemies(void);
 Task *battle_02e2ae(f32 *blend);
@@ -2351,8 +2385,382 @@ void battle_load_party(void)
     unit->f_0FC = sum;
     unit->f_10A = sum;
 }
-void battle_030eac(void) { } /* STUB 0x8C030EAC 3120 bytes */
-void battle_load_enemies(void) { } /* STUB 0x8C031ADC 2260 bytes */
+void battle_030eac(BattleUnit *src)
+{
+    s32 i;
+    s32 j;
+    BattleUnit *u;
+    s16 a;
+    s16 b;
+    s16 sum;
+
+    u = &g_battle_units[3];
+    memcpy(u->name, battle_b_8C6F4880[battle_b_8C2EB9E0].name, 18);
+    u->rank = battle_b_8C6F4880[battle_b_8C2EB9E0].rank;
+    u->death_se[0] = battle_b_8C6F4880[battle_b_8C2EB9E0].death_se;
+    u->death_se[1] = battle_b_8C6F4880[battle_b_8C2EB9E0].death_se2;
+    u->hp_max = src->hp_max + battle_b_8C6F4880[battle_b_8C2EB9E0].hp;
+    if (u->hp_max > 999) {
+        u->hp_max = 999;
+    }
+    u->hp = u->hp_max;
+    u->f_018 = src->f_00C + battle_b_8C6F4880[battle_b_8C2EB9E0].atk;
+    u->f_01A = src->f_00E + battle_b_8C6F4880[battle_b_8C2EB9E0].def;
+    u->f_01C = src->f_010 + battle_b_8C6F4880[battle_b_8C2EB9E0].spd;
+    if (u->f_018 > 255) {
+        u->f_018 = 255;
+    }
+    if (u->f_01A > 255) {
+        u->f_01A = 255;
+    }
+    if (u->f_01C > 255) {
+        u->f_01C = 255;
+    }
+    u->atk = src->atk + battle_b_8C6F4880[battle_b_8C2EB9E0].atk;
+    u->def = src->def + battle_b_8C6F4880[battle_b_8C2EB9E0].def;
+    u->spd = src->spd + battle_b_8C6F4880[battle_b_8C2EB9E0].spd;
+    if (u->atk > 255) {
+        u->atk = 255;
+    }
+    if (u->def > 255) {
+        u->def = 255;
+    }
+    if (u->spd > 255) {
+        u->spd = 255;
+    }
+    u->f_100 = src->f_100 + battle_b_8C6F4880[battle_b_8C2EB9E0].resist[0];
+    u->f_102 = src->f_102 + battle_b_8C6F4880[battle_b_8C2EB9E0].resist[1];
+    u->f_104 = src->f_100 + battle_b_8C6F4880[battle_b_8C2EB9E0].resist[0];
+    u->stat_resist = src->f_102 + battle_b_8C6F4880[battle_b_8C2EB9E0].resist[1];
+    if (u->f_100 > 99) {
+        u->f_100 = 99;
+    }
+    if (u->f_102 > 99) {
+        u->f_102 = 99;
+    }
+    if (u->f_104 > 99) {
+        u->f_104 = 99;
+    }
+    if (u->stat_resist > 99) {
+        u->stat_resist = 99;
+    }
+    for (i = 0; i < 2; i++) {
+        u->mind_model[i] = src->mind_model[i];
+    }
+    for (i = 0; i < 6; i++) {
+        u->roster_model[i] = src->roster_model[i];
+    }
+    for (i = 4; i < 6; i++) {
+        g_battle_units[i].f_190 = 0;
+    }
+    for (i = 0; i < 6; i++) {
+        g_battle_reserve_enemy[i].f_190 = 0;
+    }
+    u->f_088 = -1;
+    for (i = 4, j = 0; j < 2; i++, j++) {
+        u = &g_battle_units[i];
+        if (g_battle_units[3].mind_model[j] != -1) {
+            battle_030020(u, g_battle_units[3].mind_model[j], i, 1);
+            u->hp_max = g_battle_units[i - 3].hp_max;
+            u->mp_max = g_battle_units[i - 3].mp_max;
+            u->abilities[0] = g_battle_units[i - 3].abilities[0];
+            u->abilities[1] = g_battle_units[i - 3].abilities[1];
+            u->abilities[2] = g_battle_units[i - 3].abilities[2];
+            u->abilities[3] = g_battle_units[i - 3].abilities[3];
+            u->abilities[4] = g_battle_units[i - 3].abilities[4];
+            u->f_100 = g_battle_units[i - 3].f_100;
+            u->f_102 = g_battle_units[i - 3].f_102;
+            u->f_104 = g_battle_units[i - 3].f_104;
+            u->stat_resist = g_battle_units[i - 3].stat_resist;
+            u->f_00C = g_battle_units[i - 3].f_00C;
+            u->f_00E = g_battle_units[i - 3].f_00E;
+            u->f_010 = g_battle_units[i - 3].f_010;
+            u->f_012 = g_battle_units[i - 3].f_012;
+            u->f_014 = g_battle_units[i - 3].f_014;
+            u->f_016 = g_battle_units[i - 3].f_016;
+            u->f_018 = g_battle_units[i - 3].f_018;
+            u->f_01A = g_battle_units[i - 3].f_01A;
+            u->f_01C = g_battle_units[i - 3].f_01C;
+            u->atk = g_battle_units[i - 3].atk;
+            u->def = g_battle_units[i - 3].def;
+            u->spd = g_battle_units[i - 3].spd;
+            u->hp = u->hp_max;
+            u->mp = u->mp_max;
+            u->status = 0;
+            u->f_190 = battle_ai_create(1, g_battle_units[3].mind_model[j]);
+        } else {
+            u->hp = 0;
+            u->mp = 0;
+            u->hp_max = 0;
+            u->mp_max = 0;
+            u->f_0BA = 0;
+            u->f_0E8 = 0;
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        u = &g_battle_reserve_enemy[i];
+        if (g_battle_units[3].roster_model[i] != -1) {
+            battle_030020(u, g_battle_units[3].roster_model[i], -1, 1);
+            u->hp_max = g_battle_reserve_party[i].hp_max;
+            u->mp_max = g_battle_reserve_party[i].mp_max;
+            u->abilities[0] = g_battle_reserve_party[i].abilities[0];
+            u->abilities[1] = g_battle_reserve_party[i].abilities[1];
+            u->abilities[2] = g_battle_reserve_party[i].abilities[2];
+            u->abilities[3] = g_battle_reserve_party[i].abilities[3];
+            u->abilities[4] = g_battle_reserve_party[i].abilities[4];
+            u->f_100 = g_battle_reserve_party[i].f_100;
+            u->f_102 = g_battle_reserve_party[i].f_102;
+            u->f_104 = g_battle_reserve_party[i].f_104;
+            u->stat_resist = g_battle_reserve_party[i].stat_resist;
+            u->f_00C = g_battle_reserve_party[i].f_00C;
+            u->f_00E = g_battle_reserve_party[i].f_00E;
+            u->f_010 = g_battle_reserve_party[i].f_010;
+            u->f_012 = g_battle_reserve_party[i].f_012;
+            u->f_014 = g_battle_reserve_party[i].f_014;
+            u->f_016 = g_battle_reserve_party[i].f_016;
+            u->f_018 = g_battle_reserve_party[i].f_018;
+            u->f_01A = g_battle_reserve_party[i].f_01A;
+            u->f_01C = g_battle_reserve_party[i].f_01C;
+            u->atk = g_battle_reserve_party[i].atk;
+            u->def = g_battle_reserve_party[i].def;
+            u->spd = g_battle_reserve_party[i].spd;
+            u->hp = u->hp_max;
+            u->mp = u->mp_max;
+            u->status = 0;
+        } else {
+            u->hp = 0;
+            u->mp = 0;
+            u->hp_max = 0;
+            u->mp_max = 0;
+            u->f_0E8 = 0;
+        }
+        g_battle_reserve_enemy[i].f_0BA = 0;
+    }
+    u = &g_battle_units[3];
+    a = 0;
+    b = 0;
+    sum = 0;
+    if (g_battle_units[4].f_0BA == 1 && !(g_battle_units[4].status & 1)) {
+        a = 43;
+        b = (float)g_battle_units[4].def / 255.0f * 57.0f;
+        sum += (a + b) / 2 * 120 / 100;
+    }
+    if (g_battle_units[5].f_0BA == 1 && !(g_battle_units[5].status & 1)) {
+        a = 43;
+        b = (float)g_battle_units[5].def / 255.0f * 57.0f;
+        sum += (a + b) / 2 * 120 / 100;
+    }
+    if (sum > 120) {
+        sum = 120;
+    }
+    if (sum < 0) {
+        sum = 0;
+    }
+    u->f_0FC = sum;
+    u->f_10A = sum;
+    u->pending_kind = 0;
+    u->f_000 = 0;
+    u->status = 0;
+    u->f_09C = 0;
+    u->f_0BA = 1;
+    u->f_0C0 = 0;
+    u->pos_slot = battle_party_slot_unit(3);
+    u->index = 3;
+    u->poison_dose = 0;
+    u->exp = battle_b_8C6F4880[battle_b_8C2EB9E0].exp;
+    u->money = (u16)battle_b_8C6F4880[battle_b_8C2EB9E0].money;
+    u->f_190 = battle_ai_create(0, battle_b_8C2EDB4E);
+    u->f_094 = 0;
+    u->f_085 = 0;
+    u->f_086 = 0;
+    u->f_087 = 0;
+    u->f_0E8 = 1;
+    u->sealed_ability = -1;
+    u->f_11C = 0;
+    u->f_11E = 0;
+    u->cheer = 0;
+    u->element = -1;
+    u->f_0BE = -1;
+    u->no_guard = 0;
+    u->f_122 = battle_b_8C6F4880[battle_b_8C2EB9E0].f_50;
+    u->abilities[0] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack0;
+    u->abilities[1] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack1;
+    u->abilities[2] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack2;
+    u->hud_alpha = 0;
+    u->hud_t = 0.0f;
+}
+void battle_load_enemies(void)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 need;
+    s32 have;
+    s32 r;
+    s16 pool[8];
+    BattleUnit *u;
+    s16 a;
+    s16 b;
+    s16 sum;
+
+    battle_b_8C2EDB4E = battle_b_8C2EB9E0;
+    if (battle_b_8C2EDB4E == 83) {
+        battle_030eac(g_battle_units);
+    } else {
+        u = &g_battle_units[3];
+        memcpy(u->name, battle_b_8C6F4880[battle_b_8C2EB9E0].name, 18);
+        u->rank = battle_b_8C6F4880[battle_b_8C2EB9E0].rank;
+        u->hp_max = battle_b_8C6F4880[battle_b_8C2EB9E0].hp;
+        u->hp = battle_b_8C6F4880[battle_b_8C2EB9E0].hp;
+        u->f_018 = battle_b_8C6F4880[battle_b_8C2EB9E0].atk;
+        u->f_01A = battle_b_8C6F4880[battle_b_8C2EB9E0].def;
+        u->f_01C = battle_b_8C6F4880[battle_b_8C2EB9E0].spd;
+        u->pending_kind = 0;
+        u->f_000 = 0;
+        u->status = 0;
+        u->f_09C = 0;
+        u->f_0BA = 1;
+        u->f_0C0 = 0;
+        u->pos_slot = battle_party_slot_unit(3);
+        u->index = 3;
+        u->poison_dose = 0;
+        u->exp = battle_b_8C6F4880[battle_b_8C2EB9E0].exp;
+        u->money = battle_b_8C6F4880[battle_b_8C2EB9E0].money;
+        u->f_190 = battle_ai_create(0, battle_b_8C2EDB4E);
+        u->f_094 = 0;
+        u->f_085 = 0;
+        u->f_086 = 0;
+        u->f_087 = 0;
+        u->f_0E8 = 1;
+        u->sealed_ability = -1;
+        u->f_11C = 0;
+        u->f_11E = 0;
+        u->cheer = 0;
+        u->element = -1;
+        u->f_0BE = -1;
+        u->no_guard = 0;
+        u->f_100 = battle_b_8C6F4880[battle_b_8C2EB9E0].resist[0];
+        u->f_102 = battle_b_8C6F4880[battle_b_8C2EB9E0].resist[1];
+        u->f_104 = u->f_100;
+        u->stat_resist = u->f_102;
+        u->f_122 = battle_b_8C6F4880[battle_b_8C2EB9E0].f_50;
+        u->abilities[0] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack0;
+        u->abilities[1] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack1;
+        u->abilities[2] = battle_b_8C6F4880[battle_b_8C2EB9E0].attack2;
+        u->f_00C = u->f_018;
+        u->f_00E = u->f_01A;
+        u->f_010 = u->f_01C;
+        u->atk = u->f_018;
+        u->def = u->f_01A;
+        u->spd = u->f_01C;
+        u->hud_alpha = 0;
+        u->hud_t = 0.0f;
+        u->death_se[0] = battle_b_8C6F4880[battle_b_8C2EB9E0].death_se;
+        u->death_se[1] = battle_b_8C6F4880[battle_b_8C2EB9E0].death_se2;
+        battle_03372c(u);
+        for (i = 0; i < 2; i++) {
+            u->mind_model[i] = -1;
+        }
+        need = 0;
+        for (i = 0; i < 6; i++) {
+            u->roster_model[i] = battle_b_8C6F4880[battle_b_8C2EB9E0].parts[i];
+            if (u->roster_model[i] != -1) {
+                need++;
+            }
+        }
+        if (need < battle_b_8C6F4880[battle_b_8C2EB9E0].n_parts) {
+            have = 0;
+            for (i = 0; i < 8; i++) {
+                if (battle_b_8C6F4880[battle_b_8C2EB9E0].pool[i] != -1) {
+                    have++;
+                }
+            }
+            need = battle_b_8C6F4880[battle_b_8C2EB9E0].n_parts - need;
+            memcpy(pool, battle_b_8C6F4880[battle_b_8C2EB9E0].pool, 16);
+            for (i = 0; i < need; i++) {
+                for (j = 0; j < 6; j++) {
+                    if (u->roster_model[j] == -1) {
+                        r = battle_rand_percent(0, have);
+                        u->roster_model[j] = pool[r];
+                        for (k = r; k < 7; k++) {
+                            pool[k] = pool[k + 1];
+                        }
+                        have--;
+                        break;
+                    }
+                }
+            }
+        }
+        for (i = 0; i < 2; i++) {
+            u->mind_model[i] = u->roster_model[i];
+            u->roster_model[i] = -1;
+        }
+        for (i = 4; i < 6; i++) {
+            g_battle_units[i].f_190 = 0;
+        }
+        for (i = 0; i < 6; i++) {
+            g_battle_reserve_enemy[i].f_190 = 0;
+        }
+        u->f_088 = -1;
+        for (i = 4, j = 0; j < 2; i++, j++) {
+            u = &g_battle_units[i];
+            if (g_battle_units[3].mind_model[j] != -1) {
+                battle_030020(u, g_battle_units[3].mind_model[j], i, 1);
+                battle_03372c(u);
+                u->f_190 = battle_ai_create(1, g_battle_units[3].mind_model[j]);
+            } else {
+                u->hp = 0;
+                u->mp = 0;
+                u->hp_max = 0;
+                u->mp_max = 0;
+                u->f_0BA = 0;
+                u->f_0E8 = 0;
+            }
+        }
+        for (i = 0; i < 6; i++) {
+            u = &g_battle_reserve_enemy[i];
+            if (g_battle_units[3].roster_model[i] != -1) {
+                battle_030020(u, g_battle_units[3].roster_model[i], -1, 1);
+                battle_03372c(u);
+            } else {
+                u->hp = 0;
+                u->mp = 0;
+                u->hp_max = 0;
+                u->mp_max = 0;
+                u->f_0E8 = 0;
+            }
+            g_battle_reserve_enemy[i].f_0BA = 0;
+        }
+        u = &g_battle_units[3];
+        a = 0;
+        b = 0;
+        sum = 0;
+        if (g_battle_units[4].f_0BA == 1 && !(g_battle_units[4].status & 1)) {
+            a = 43;
+            b = (float)g_battle_units[4].def / 255.0f * 57.0f;
+            sum += (a + b) / 2 * 120 / 100;
+        }
+        if (g_battle_units[5].f_0BA == 1 && !(g_battle_units[5].status & 1)) {
+            a = 43;
+            b = (float)g_battle_units[5].def / 255.0f * 57.0f;
+            sum += (a + b) / 2 * 120 / 100;
+        }
+        if (sum > 120) {
+            sum = 120;
+        }
+        if (sum < 0) {
+            sum = 0;
+        }
+        u->f_0FC = sum;
+        u->f_10A = sum;
+        if (battle_b_8C2EDB4E == 24) {
+            u->f_162 = 1;
+        }
+        if (battle_b_8C2EDB4E == 31) {
+            u->f_162 = 1;
+        }
+    }
+}
 s16 battle_party_slot_unit(s16 slot) { return 0; } /* STUB 0x8C0323B0 104 bytes */
 s16 battle_032418(s16 cur) { return 0; } /* STUB 0x8C032418 104 bytes */
 void battle_032480(void) { } /* STUB 0x8C032480 306 bytes */
