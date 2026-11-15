@@ -2276,9 +2276,27 @@ void battle_03bbd0(BattleUnit *t, s16 category, s16 kind);
 void battle_0373b4(BattleUnit *t, BattleUnit *caster, AbilDef *ab);
 s32 battle_rand_percent(s32 lo, s32 hi);
 void battle_gauge_anim(f32 *g, s16 v, s16 max, int a, int b);
+
 s16 battle_0348a0(BattleUnit *u);
 void battle_0387a8(BattleUnit *u);
-
+char *strcpy(char *, const char *);
+extern char D_8C078EE0[];
+extern char D_8C078EE4[];
+extern char D_8C078EE8[];
+extern char D_8C078EEC[];
+extern char D_8C078EF0[];
+extern char D_8C078EF4[];
+extern char D_8C078EF8[];
+extern char D_8C078EFC[];
+extern char D_8C078F00[];
+extern char D_8C078F04[];
+extern char D_8C078F08[];
+extern char D_8C078F0C[];
+extern char D_8C078F10[];
+extern char D_8C078F14[];
+extern char D_8C078F18[];
+extern char D_8C078F1C[];
+extern char D_8C078F20[];
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -2771,7 +2789,62 @@ void battle_0373b4(BattleUnit *t, BattleUnit *caster, AbilDef *ab)
         break;
     }
 }
-void battle_037742(void) { } /* STUB 0x8C037742 394 bytes */
+void battle_037742(s16 id, char *buf)
+{
+    switch (id) {
+    case 0:
+        strcpy(buf, D_8C078EE0);
+        break;
+    case 1:
+        strcpy(buf, D_8C078EE4);
+        break;
+    case 2:
+        strcpy(buf, D_8C078EE8);
+        break;
+    case 3:
+        strcpy(buf, D_8C078EEC);
+        break;
+    case 4:
+        strcpy(buf, D_8C078EF0);
+        break;
+    case 5:
+        strcpy(buf, D_8C078EF4);
+        break;
+    case 6:
+        strcpy(buf, D_8C078EF8);
+        break;
+    case 7:
+        strcpy(buf, D_8C078EFC);
+        break;
+    case 8:
+        strcpy(buf, D_8C078F00);
+        break;
+    case 9:
+        strcpy(buf, D_8C078F04);
+        break;
+    case 10:
+        strcpy(buf, D_8C078F08);
+        break;
+    case 11:
+        strcpy(buf, D_8C078F0C);
+        break;
+    case 12:
+        strcpy(buf, D_8C078F10);
+        break;
+    case 13:
+        strcpy(buf, D_8C078F14);
+        break;
+    case 14:
+        strcpy(buf, D_8C078F18);
+        break;
+    case 15:
+        strcpy(buf, D_8C078F1C);
+        break;
+    default:
+        strcpy(buf, D_8C078F20);
+        break;
+    }
+}
 void battle_status_effects_update(BattleUnit *u) { } /* STUB 0x8C0378CC 3804 bytes */
 void battle_0387a8(BattleUnit *u) { } /* STUB 0x8C0387A8 140 bytes */
 void battle_038834(void) { } /* STUB 0x8C038834 280 bytes */
