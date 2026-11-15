@@ -777,6 +777,9 @@ void save_overwrite_prompt(Task *task)
         break;
     }
 }
+/* NEAR: the original has an empty pool-dump point (`bra next; nop`) right before the switch and
+ * keeps r0 = &B_8C2EF534 across it; ours has none, so the pool lands later and the switch
+ * registers rotate. Tried: default first/last, do-while(0), goto label. */
 void saveload_06004c(Task *task)
 {
     int x;
