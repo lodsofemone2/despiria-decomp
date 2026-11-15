@@ -3032,7 +3032,7 @@ s32 battle_043960(s32 idx)
         if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
             && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
             && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
-            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && !battle_b_8C2EBA5C[2]) {
             battle_b_8C2EC664++;
             battle_033630();
             u->f_0C0 = 0;
@@ -3045,7 +3045,7 @@ s32 battle_043960(s32 idx)
         if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
             && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
             && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
-            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && !battle_b_8C2EBA5C[2]) {
             battle_b_8C2EC664++;
             battle_033630();
             u->f_0C0 = 0;
@@ -3061,10 +3061,10 @@ s32 battle_043960(s32 idx)
         u->f_0CA = 1;
     } else if (u->phase == 3 || u->state == 27) {
         u->f_000 = 0;
-        if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
+        if (!battle_b_8C2EC7AE && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
             && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
-            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
-            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            && battle_b_8C2EBA50 && battle_b_8C2EB9B0[7] == 0 && !battle_b_8C2EB9C0
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && !battle_b_8C2EBA5C[2]) {
             battle_b_8C2EC664++;
             battle_033630();
             u->f_0C0 = 0;
