@@ -17,7 +17,10 @@ typedef struct Rect {
 typedef struct SynGameData {
     u8    unk_00[0x18];
     s32   money;                 /* 0x18 */
-    u8    unk_1c[0xBA];
+    u8    unk_1c[0x12];
+    u16   count;                 /* 0x2E: Memory size */
+    s16   party[6];              /* 0x30: Memory roster */
+    u8    unk_3c[0x9A];
     MindRecord minds[66];        /* 0xD6 */
 } SynGameData;
 
@@ -175,6 +178,8 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+char *util_0743ca(s32 id);
+void text_render_desc(char *s, SynSprite *desc, float scale);
 s32 gamedata_04c3cc(void);
 void sound_06ff2a(s32 id);
 void gamedata_04caa2(s16 *cells);
@@ -201,7 +206,7 @@ s32 gamedata_04b7c2(void);
 Task *sprite_create_child_a(s32 slot, s32 id, float x, float y, float z, u32 color);
 char *util_0749a2(s32 gene);
 s32 crt_074d10(s32 family);
-void menu_059384(Rect *r, float z, s32 style, s32 color, u32 color2);
+void menu_059384(s32 *r, float z, s32 style, s32 color, u32 color2);
 unsigned long strlen(const char *s);
 void menu_059518(Rect *r, s32 style, u32 color, float t);
 void print_text_desc(char *s, SynSprite *desc);
@@ -928,7 +933,7 @@ void synth_053230(s32 rect)
         r.y = desc.y;
         r.w = desc.x + 40.0f;
         r.h = desc.y + 72.0f;
-        menu_059384(&r, z - 2, 1, c, col);
+        menu_059384(&r.x, z - 2, 1, c, col);
     }
     {
         Task *t;
@@ -1376,7 +1381,76 @@ void synth_054782(Task *task)
         synth_051da8(task, synth_051ce8);
     }
 }
-void synth_054b10(void) { } /* STUB 0x8C054B10 788 bytes */
+void synth_054b10(s32 rect)
+{
+    SynGameData *gd;
+    s32 r[4];
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 slot;
+    s32 i;
+    u32 col;
+    s32 unused;
+    u32 frame_col;
+    float scale;
+    s32 lh;
+    SynSprite desc;
+    u32 c1;
+    u32 c0;
+
+    gd = &menu_b_8C2EDFB0;
+    lh = 20;
+    menu_d_8C08B4E4[rect].y = 0x88;
+    menu_d_8C08B4E4[rect].h = lh * (gd->count + 1);
+    scale = (float)lh / 24.0f;
+    if (g_synth_work->cursor[5] == 0) {
+        z = -30;
+        col = -1;
+    } else {
+        z = -50;
+        col = 0xFFA0A0A0;
+    }
+    menu_05861c(rect, &x, &y);
+    x -= (0.5f - fabs(g_synth_work->side_anim - 0.5f)) * 56.0f;
+    c1 = c0 = 0xC0020202;
+    r[0] = x;
+    r[1] = y;
+    r[2] = menu_d_8C08B4E4[rect].w + x;
+    r[3] = menu_d_8C08B4E4[rect].h + y;
+    frame_col = 0xFFC07010;
+    if (col == -1) {
+    } else {
+        frame_col = 0xFF804000;
+    }
+    menu_059384(r, z, 6, c1, frame_col);
+    sprite_create_child_a(6, 35, x, y - 20, z + 5, frame_col);
+    x += 12;
+    y += 12;
+    if (g_synth_work->cursor[5] == 0) {
+        menu_058c26(x, g_synth_work->cursor[6] * lh + y, z + 2.5f, lh * 7, lh);
+    }
+    desc.x = x;
+    desc.y = y;
+    desc.z = z + 5.0f;
+    desc.a = 1;
+    desc.b = col;
+    for (i = 0; i < gd->count; i++) {
+        slot = gd->party[i];
+        desc.y = lh * i + y;
+        if (slot < 0) {
+            desc.b = col;
+            text_render_desc("\x81\x7c\x81\x7c\x81\x7c\x81\x7c\x81\x7c\x81\x7c\x81\x7c", &desc, scale);
+        } else {
+            if (gd->minds[slot].dead != 0) {
+                desc.b = 0xFFFF3333;
+            } else {
+                desc.b = col;
+            }
+            text_render_desc(util_0743ca(gd->minds[slot].id), &desc, scale);
+        }
+    }
+}
 void synth_054e24(void) { } /* STUB 0x8C054E24 1104 bytes */
 void synth_055274(Task *p0) { } /* STUB 0x8C055274 1368 bytes */
 void synth_0557cc(Task *p0) { } /* STUB 0x8C0557CC 668 bytes */
