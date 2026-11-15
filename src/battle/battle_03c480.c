@@ -250,6 +250,7 @@ extern s8 B_8C2EDB5A;
 extern s8 B_8C2EDD55;
 extern s8 B_8C2EDD57;
 extern s8 B_8C2EDD63;
+extern s16 battle_b_8C2EDB68[];             /* ability usable flags */
 extern s8 battle_b_8C2EDD70;
 extern s8 B_8C2EDD71;
 extern s8 B_8C2EDD72;
@@ -360,7 +361,7 @@ s32 battle_faint_check(BattleUnit *u);
 void battle_045928(BattleUnit *u);
 void battle_0453d8(BattleUnit *u);
 void battle_04570c(BattleUnit *u, s32 idx);
-s8 battle_0402d6(s32 idx);
+s16 battle_0402d6(s16 idx);
 s32 battle_menu_abilities(s32 idx, s8 sel);
 s32 battle_045b1e(void);
 s32 battle_045bd6(void);
@@ -1753,7 +1754,40 @@ s32 battle_03fbbc(s32 idx)
     }
     return 0;
 }
-s8 battle_0402d6(s32 idx) { return 0; } /* STUB 0x8C0402D6 486 bytes */
+/* NEAR 24: register rotation in the three `status & 0x11E` tests of case 12. */
+s16 battle_0402d6(s16 idx)
+{
+    s16 i;
+    BattleUnit *u;
+
+    i = 0;
+    u = &g_battle_units[idx];
+    for (; i < 5; i++) {
+        if (u->abilities[i] == -1) break;
+        battle_b_8C2EDB68[i] = 0;
+        switch (g_abidata[u->abilities[i]].f_16) {
+        case 14:
+            if ((g_battle_units[1].status & 1) && g_battle_units[1].f_0BA) battle_b_8C2EDB68[i] = 1;
+            if ((g_battle_units[2].status & 1) && g_battle_units[2].f_0BA) battle_b_8C2EDB68[i] = 1;
+            break;
+        case 12:
+            if (!(g_battle_units[0].status & 1) && g_battle_units[0].f_0BA
+                && (g_battle_units[0].status & 0x11E)) battle_b_8C2EDB68[i] = 1;
+            if (!(g_battle_units[1].status & 1) && g_battle_units[1].f_0BA
+                && (g_battle_units[1].status & 0x11E)) battle_b_8C2EDB68[i] = 1;
+            if (!(g_battle_units[2].status & 1) && g_battle_units[2].f_0BA
+                && (g_battle_units[2].status & 0x11E)) battle_b_8C2EDB68[i] = 1;
+            break;
+        default:
+            battle_b_8C2EDB68[i] = 1;
+            break;
+        }
+    }
+    if (u->sealed_ability != -1 && u->sealed_ability >= 0 && u->sealed_ability < 5)
+        battle_b_8C2EDB68[u->sealed_ability] = 0;
+    if (i >= 5) i = 5;
+    return i;
+}
 s32 battle_menu_abilities(s32 idx, s8 sel) { return 0; } /* STUB 0x8C0404BC 4328 bytes */
 s32 battle_menu_item_target(s32 p0, s8 p1, s8 p2, s8 p3) { return 0; } /* STUB 0x8C0415A4 1038 bytes */
 void battle_0419b2(Task *t) { } /* STUB 0x8C0419B2 786 bytes */
