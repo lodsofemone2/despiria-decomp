@@ -267,6 +267,15 @@ extern s8 B_8C2EDD72;
 extern s8 battle_b_8C2EDD88;
 extern s8 battle_b_8C2EDD89;
 extern s8 B_8C2EDD8A;
+extern s8 battle_b_8C2EDD8B;
+extern char B_8C2EDD8C[64];              /* target prompt text */
+extern s16 battle_b_8C2EDDCC;
+extern s16 B_8C2EDDCE;
+extern s16 battle_b_8C2EDDD0;
+extern s16 B_8C2EDDD2;
+extern s16 B_8C2EDDD4;
+extern char D_8C08AF30[];
+extern char D_8C079164[];
 extern s8 battle_b_8C2EDB5B;
 extern char D_8C08AF04[];
 extern char D_8C079160[];
@@ -385,7 +394,9 @@ s32 battle_045b1e(void);
 s32 battle_045bd6(void);
 s32 battle_045c5a(void);
 s32 battle_045ce2(void);
-s32 battle_menu_item_target(s32 idx, s32 cur, s32 sel, s32 confirm);
+s32 battle_menu_item_target(s32 idx, s8 cur, s8 sel, s8 confirm);
+s16 battle_0325b2(s32 idx);
+s16 battle_0442d8(s32 kind, s32 idx);
 void battle_032ae0(s32 kind, char *out);
 void battle_03bf78(char *s, float x, float y, float z, float c0, float c1, float c2, float c3, int flag);
 unsigned short *util_07427a(s32 ability);
@@ -2040,7 +2051,88 @@ draw:
     battle_03b29c(6, sel + 1);
     return 0;
 }
-s32 battle_menu_item_target(s32 idx, s32 cur, s32 sel, s32 confirm) { return 0; } /* STUB 0x8C0415A4 1038 bytes */
+/* NEAR: instructions match; battle_0442d8 is a bsr while stubs sit between (pool shift). */
+s32 battle_menu_item_target(s32 idx, s8 cur, s8 sel, s8 confirm)
+{
+    s32 r;
+    s32 j;
+    BattleUnit *u;
+
+    u = &g_battle_units[idx];
+    if (confirm != 1) return 0;
+    if (cur == sel) return 3;
+    if (cur == sel + 1) {
+        for (j = 0; j < battle_b_8C2EDB58; j++) {
+            if (g_battle_units->roster[j] == -1) break;
+        }
+        u->action_param[0] = idx;
+        u->action_param[1] = j;
+        u->f_094 = battle_0325b2(idx);
+        return 4;
+    }
+    switch (battle_b_8C2EDD8B) {
+    case 0:
+        battle_b_8C2EDDCC = text_center_x((char *)util_07427a(u->abilities[cur]), 11, 640, 24);
+        memset(B_8C2EDD8C, 0, 64);
+        sprintf(B_8C2EDD8C, D_8C079164, util_07427a(u->abilities[cur]), D_8C08AF30);
+        B_8C2EDDCE = battle_b_8C2EDB5B;
+        battle_b_8C2EDDD0 = 640;
+        B_8C2EDDD2 = (battle_b_8C2EDDD0 - battle_b_8C2EDDCC) / 10;
+        battle_b_8C2EDD8B++;
+        break;
+    case 1:
+        battle_b_8C2EDB72 = 1;
+        if (battle_b_8C2EDDD0 > battle_b_8C2EDDCC) {
+            battle_b_8C2EDDD0 -= B_8C2EDDD2;
+        } else {
+            battle_b_8C2EDD8B++;
+        }
+        if (battle_b_8C2EDDD0 < battle_b_8C2EDDCC) battle_b_8C2EDDD0 = battle_b_8C2EDDCC;
+        print_text(B_8C2EDD8C, battle_b_8C2EDDD0, 312, 1);
+        break;
+    case 2:
+        battle_b_8C2EDB5B = 0;
+        r = battle_0442d8(g_abidata[u->abilities[cur]].f_3A, idx);
+        if (r == 1) {
+            B_8C2EDDD4 = battle_b_8C2EDDCC * 2 - battle_b_8C2EDDCC - 640;
+            battle_b_8C2EDDD0 = battle_b_8C2EDDCC;
+            B_8C2EDDD2 = -(B_8C2EDDD4 / 10);
+            battle_b_8C2EDD8B++;
+            return 0;
+        } else if (r == 2) {
+            battle_b_8C2EDB72 = 0;
+            battle_b_8C2EDD8B = 0;
+            battle_b_8C2EDB5B = B_8C2EDDCE;
+            return 2;
+        }
+        print_text(B_8C2EDD8C, battle_b_8C2EDDCC, 312, 1);
+        break;
+    case 3:
+        battle_b_8C2EDB72 = 1;
+        if (B_8C2EDDD4 < battle_b_8C2EDDD0) {
+            battle_b_8C2EDDD0 -= B_8C2EDDD2;
+            print_text(B_8C2EDD8C, battle_b_8C2EDDD0, 312, 1);
+        } else {
+            battle_b_8C2EDD8B++;
+        }
+        break;
+    case 4:
+        battle_b_8C2EDB72 = 1;
+        if (u->status & 2) {
+            j = u->abilities[battle_rand_percent(0, sel)];
+            if (u->mp >= g_abidata[j].f_3E) {
+                u->action_id = j;
+            } else {
+                return 3;
+            }
+        } else {
+            u->action_id = u->abilities[cur];
+        }
+        battle_b_8C2EDD8B = 0;
+        return 1;
+    }
+    return 0;
+}
 void battle_0419b2(Task *t) { } /* STUB 0x8C0419B2 786 bytes */
 void battle_st_escape(Task * p0) { } /* STUB 0x8C041CC4 840 bytes */
 void battle_st_victory(Task * p0) { } /* STUB 0x8C04200C 1364 bytes */
@@ -2062,7 +2154,7 @@ void battle_043e98(void) { } /* STUB 0x8C043E98 448 bytes */
 s32 battle_044058(BattleUnit *p0, s32 p1) { return 0; } /* STUB 0x8C044058 80 bytes */
 void battle_0440a8(void) { } /* STUB 0x8C0440A8 144 bytes */
 s16 battle_044138(s32 a, s32 b, s32 c) { return 0; } /* STUB 0x8C044138 416 bytes */
-void battle_0442d8(void) { } /* STUB 0x8C0442D8 300 bytes */
+s16 battle_0442d8(s32 kind, s32 idx) { return 0; } /* STUB 0x8C0442D8 300 bytes */
 void battle_044404(void) { } /* STUB 0x8C044404 348 bytes */
 void battle_044560(void) { } /* STUB 0x8C044560 180 bytes */
 void battle_044614(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C044614 1144 bytes */
