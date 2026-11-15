@@ -2741,13 +2741,84 @@ void draw_window_frame(Rect *r, int style, float z, int col)
     q.v1 = v1;
     draw_sprite_uv_c(&q, tex, z, col);
 }
-void draw_window_frame_inset(u32 p0, s32 * p1, s32 p2, s32 p3) { } /* STUB 0x8C017B94 70 bytes */
-void sprite_anim_update2(s32 p0) { } /* STUB 0x8C017BDA 106 bytes */
-void draw_ascii_char(u32 p0, s8 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C017C44 266 bytes */
-void draw_ascii_char1(s8 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C017D4E 46 bytes */
-void draw_ascii_string(char *s, int x, int y, int z, int col) { } /* STUB 0x8C017D7C 70 bytes */
-void draw_ascii_string_desc(s32 p0, f32 * p1) { } /* STUB 0x8C017DC2 58 bytes */
-void draw_ascii_string_scaled(u32 p0, s8 * p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C017DFC 98 bytes */
+void draw_window_frame_inset(Rect *r, int style, float z, int col)
+{
+    r->x0 += 8;
+    r->y0 += 8;
+    r->x1 -= 8;
+    r->y1 -= 8;
+    draw_window_frame(r, style, z, col);
+}
+
+extern float D_8C0898F8;
+
+void sprite_anim_update2(Task *t)
+{
+    int n;
+    SprDrawObj *o;
+
+    o = t->obj;
+    o->frame += D_8C0898F8;
+    n = anim_frame_count(((SprDrawObj *)t->obj)->slot, o->anim) - 1;
+    if (o->frame >= n) {
+        o->frame -= n;
+    }
+}
+
+/* one character of the 16x24 ASCII font in texture 5 (16 per row, from ' ') */
+void draw_ascii_char(char c, int x, int y, int z, float scale, int col)
+{
+    SprQuad q;
+    int tex;
+    float u;
+    float v;
+
+    tex = 5;
+    c -= 32;
+    u = c % 16 * 16 * (1.0f / 256.0f);
+    v = c / 16 * 24 * (1.0f / 256.0f);
+    q.x0 = x;
+    q.y0 = y;
+    q.x1 = x + 16.0f * scale;
+    q.y1 = y + 24.0f * scale;
+    q.u0 = u;
+    q.v0 = v;
+    q.u1 = u + 0.0625f;
+    q.v1 = v + 0.09375f;
+    draw_sprite_uv_c(&q, tex, z, col);
+}
+
+void draw_ascii_char1(char c, int x, int y, int z, int col)
+{
+    draw_ascii_char(c, x, y, z, 1.0f, col);
+}
+
+void draw_ascii_string(char *s, int x, int y, int z, int col)
+{
+    int step;
+
+    step = 16;
+    while (*s != 0) {
+        draw_ascii_char1(*s++, x, y, z, col);
+        x += step;
+    }
+}
+
+void draw_ascii_string_desc(char *s, DigitPos *p)
+{
+    draw_ascii_string(s, p->x, p->y, p->z, p->attr);
+}
+
+void draw_ascii_string_scaled(char *s, int x, int y, int z, float scale, int col)
+{
+    int step;
+
+    step = scale * 16.0f;
+    while (*s != 0) {
+        draw_ascii_char(*s++, x, y, z, scale, col);
+        x += step;
+    }
+}
 void draw_gauge(s32 p0, s32 * p1) { } /* STUB 0x8C017E5E 502 bytes */
 void func_8c018054(void) { } /* STUB 0x8C018054 528 bytes */
 void sprite_set_frame(s32 p0, s32 p1) { } /* STUB 0x8C018264 34 bytes */
