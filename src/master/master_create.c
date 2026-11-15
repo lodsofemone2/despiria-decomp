@@ -4,7 +4,7 @@
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
 
-/* link: master_st_field_init */
+/* link: master_047fac */
 
 #include "types.h"
 #include "globals.h"
@@ -16,10 +16,19 @@ typedef struct MasterWork {
     Task *battle;               /* 0x08: battle_start() */
 } MasterWork;                   /* 0x0C */
 
-extern int B_8C2EDF70;
-extern int B_8C2EDF7C;
-extern int B_8C2EDF80;
-extern int B_8C2EDF8C;
+typedef struct MasterGlobals {
+    int state;                  /* 0x00 8C2EDF68 B_8C2EDF68.state */
+    Task *field_task;           /* 0x04 B_8C2EDF68.field_task */
+    Task *battle_task;          /* 0x08 */
+    unsigned int movie_flags;   /* 0x0C g_movie_flags */
+    int f10;
+    int f14;                    /* 0x14 8C2EDF7C */
+    int f18;                    /* 0x18 8C2EDF80 */
+    int f1C;
+    int f20;
+    int load_mask;              /* 0x24 8C2EDF8C */
+} MasterGlobals;
+extern MasterGlobals B_8C2EDF68;
 extern unsigned int B_8C2EDF90;   /* ARGB colours */
 extern unsigned int B_8C2EDF94;
 extern char B_8C2EDF98;
@@ -47,8 +56,7 @@ typedef struct FieldState {
     float view_w;               /* 0x44 */
     int f48;                    /* 0x48 */
     int f4C;                    /* 0x4C */
-    short f50;                  /* 0x50 */
-    short f52[3];               /* 0x52 */
+    short f50[4];               /* 0x50: -1 = none */
     short f58;                  /* 0x58 */
     short f5A[3];               /* 0x5A */
     int f60;                    /* 0x60 */
@@ -58,16 +66,23 @@ typedef struct FieldState {
 } FieldState;
 
 typedef struct FieldObj {
-    char pad00[0x5C];
+    char pad00[0x4C];
+    float f4C;                  /* 0x4C */
+    char pad50[0x0C];
     int f5C;                    /* 0x5C */
 } FieldObj;
 
 extern int B_8C2EDFA8;
+extern int D_8C08B1FC;          /* fade-in frame count */
 extern char D_8C079324[];
 extern char **B_8C2F0428[];
 extern int B_8C2F049C[];
 
-extern volatile unsigned int B_8C2EF3E8;   /* g_play_time: compared unsigned */
+typedef struct GameState {
+    unsigned int mode_bits;     /* 0x00 8C2EF3E4 g_mode_bits */
+    unsigned int play_time;     /* 0x04 8C2EF3E8 g_play_time, frames */
+} GameState;
+extern GameState B_8C2EF3E4;
 extern int B_8C2EBA24;
 extern int B_8C2EBA28;
 extern int B_8C2EBA30;
@@ -117,6 +132,13 @@ void util_07354e(char *s, char *ext);
 int script_06754e(void);
 void script_067498(void);
 void field_st_fade_in_setup(Task *task);
+void field_st_fade_in(Task *task);
+void field_st_main(Task *task);
+void field_st_zoom(Task *task);
+void task_kill(Task *task);
+void overlay_hide(void);
+void objdraw_04e0f4(unsigned int c);
+void field_hotspot_test(void *pos, float *q, int n);
 void master_st_boot(Task *task);
 void master_st_field_init(Task *task);
 void master_st_field_load(Task *task);
@@ -136,21 +158,21 @@ Task *master_create(void)
     task->layer = 999;
     work = task->work;
     work->active = 1;
-    memset(&g_master_state, 0, 40);
-    g_master_state = 0;
-    g_field_task = 0;
-    B_8C2EDF70 = 0;
+    memset(&B_8C2EDF68, 0, sizeof(MasterGlobals));
+    B_8C2EDF68.state = 0;
+    B_8C2EDF68.field_task = 0;
+    B_8C2EDF68.battle_task = 0;
     task->user_int = 0;
-    B_8C2EDF8C = tex_slot_load_afs(8, 17, 1);
-    B_8C2EDF8C |= tex_slot_load_afs(8, 18, 4);
-    B_8C2EDF8C |= tex_slot_load_afs(8, 22, 7);
-    B_8C2EDF8C |= tex_slot_load_afs(8, 21, 5);
+    B_8C2EDF68.load_mask = tex_slot_load_afs(8, 17, 1);
+    B_8C2EDF68.load_mask |= tex_slot_load_afs(8, 18, 4);
+    B_8C2EDF68.load_mask |= tex_slot_load_afs(8, 22, 7);
+    B_8C2EDF68.load_mask |= tex_slot_load_afs(8, 21, 5);
     return task;
 }
 
 void master_st_boot(Task *task)
 {
-    if (file_load_done(B_8C2EDF8C) == 1) {
+    if (file_load_done(B_8C2EDF68.load_mask) == 1) {
         task->update = master_st_field_init;
         sys_066000();
         nop_13ecc();
@@ -176,27 +198,25 @@ void master_st_field_init(Task *task)
     work->battle = 0;
 }
 
-/* NEAR 2: case 5 loads &B_8C2EDF8C into r0 in the original, r2 here. Tried: default before
- * case 5, early break, unsigned mask. */
 void master_st_field_load(Task *task)
 {
-    switch (g_master_state) {
+    switch (B_8C2EDF68.state) {
     case 4:
-        B_8C2EDF8C = tex_slot_load_afs(8, 16, 0);
-        B_8C2EDF8C |= tex_slot_load_afs(8, 19, 2);
-        B_8C2EDF8C |= tex_slot_load_afs(8, 20, 3);
-        B_8C2EDF8C |= tex_slot_load_afs(8, 23, 6);
-        B_8C2EDF8C |= tex_slot_load_afs(8, 24, 21);
-        g_master_state = 5;
+        B_8C2EDF68.load_mask = tex_slot_load_afs(8, 16, 0);
+        B_8C2EDF68.load_mask |= tex_slot_load_afs(8, 19, 2);
+        B_8C2EDF68.load_mask |= tex_slot_load_afs(8, 20, 3);
+        B_8C2EDF68.load_mask |= tex_slot_load_afs(8, 23, 6);
+        B_8C2EDF68.load_mask |= tex_slot_load_afs(8, 24, 21);
+        B_8C2EDF68.state = 5;
         break;
     case 5:
-        if (file_load_done(B_8C2EDF8C) == 1) {
+        if (file_load_done(B_8C2EDF68.load_mask) == 1) {
             tex_slot_set_flag(6, 1);
             tex_slot_set_flag(21, 1);
             sprite_anim_bind(D_8C07930C, D_8C079314, 6);
             sprite_anims_bind_a(6);
             task->update = master_st_field;
-            g_master_state = 0;
+            B_8C2EDF68.state = 0;
         }
         break;
     }
@@ -205,19 +225,18 @@ void master_st_field_load(Task *task)
 
 void master_047f9c(int state)
 {
-    g_master_state = state;
+    B_8C2EDF68.state = state;
 }
 
 int master_047fac(void)
 {
-    return g_master_state;
+    return B_8C2EDF68.state;
 }
 
-/* NEAR 59: two diffs. (1) at 0x8C048078 the original reloads &g_master_state from a new pool
- * word for the `== 3` test, ours keeps it in r0 (shifts registers in the rest of the chain);
- * (2) the closing switch's default goes straight to the epilogue in the original, but the
- * dead `bra` over the pool (0x8C04813E) only appears with an explicit default here. Tried:
- * ++ / += 1 / = +1, cast vs unsigned alias, volatile master state, default ;, trailing return. */
+/* NEAR 1: the closing switch. The original's default goes straight to the epilogue, and a dead
+ * `bra` over the pool follows case 1 (0x8C04813E); here the dead bra only appears with an explicit
+ * `default: break;`, whose dispatch then targets that bra. Tried: no default, `default: ;`,
+ * `case 1: default:`, `default: case 1:`, trailing `;` / `return;`. */
 void master_st_field(Task *task)
 {
     MasterWork *work;
@@ -225,23 +244,23 @@ void master_st_field(Task *task)
     int j;
 
     work = task->work;
-    B_8C2EF3E8++;
-    if (B_8C2EF3E8 >= 10800000) {
-        B_8C2EF3E8 = 10799999;
+    B_8C2EF3E4.play_time++;
+    if (B_8C2EF3E4.play_time >= 10800000) {
+        B_8C2EF3E4.play_time = 10799999;
     }
-    if (g_master_state == 0) {
-        if ((g_mode_bits & 5) == 0 && movie_0724f0(0) == 1 && movie_072550(0) == 0
+    if (B_8C2EDF68.state == 0) {
+        if ((B_8C2EF3E4.mode_bits & 5) == 0 && movie_0724f0(0) == 1 && movie_072550(0) == 0
             && encounter_check() == 1) {
             B_8C2EBA28 = 0;
-            g_master_state = 1;
+            B_8C2EDF68.state = 1;
             B_8C2EBA30 = 0;
             B_8C2EB9E0 = encounter_pick(B_8C2EBA24);
             B_8C2EBA34 = 1;
         }
-    } else if (g_master_state == 3) {
+    } else if (B_8C2EDF68.state == 3) {
         script_0674b0();
         work->battle = 0;
-        g_master_state = 0;
+        B_8C2EDF68.state = 0;
         bgm_stop(2);
         if (B_8C2EDFA0 >= 0) {
             sound_06f22c(0);
@@ -249,9 +268,9 @@ void master_st_field(Task *task)
         if (B_8C2EDFA4 >= 0) {
             sound_06f22c(1);
         }
-    } else if (g_master_state == 1) {
+    } else if (B_8C2EDF68.state == 1) {
         script_068040();
-        g_master_state = 2;
+        B_8C2EDF68.state = 2;
         work->battle = battle_start();
         if (B_8C2EBA34 == 1) {
             se_play(0x85);
@@ -277,22 +296,22 @@ void master_st_field(Task *task)
 }
 void master_04817e(int v)
 {
-    B_8C2EDF7C = v;
+    B_8C2EDF68.f14 = v;
 }
 
 void master_048194(int v)
 {
-    B_8C2EDF80 = v;
+    B_8C2EDF68.f18 = v;
 }
 
 int master_0481a4(void)
 {
-    return B_8C2EDF7C;
+    return B_8C2EDF68.f14;
 }
 
 int master_0481b8(void)
 {
-    return B_8C2EDF80;
+    return B_8C2EDF68.f18;
 }
 
 int field_set_view_range(Task *task, int w, int h)
@@ -309,7 +328,7 @@ Task *field_create(void)
     Task *task;
     FieldState *work;
 
-    g_field_task = task = task_create(0, 108, field_st_load_panorama, field_destroy, 4, 0, 3, 0);
+    B_8C2EDF68.field_task = task = task_create(0, 108, field_st_load_panorama, field_destroy, 4, 0, 3, 0);
     if (task == 0) {
         return 0;
     }
@@ -327,7 +346,7 @@ void field_destroy(Task *task)
     FieldState *work;
 
     work = task->work;
-    g_field_task = 0;
+    B_8C2EDF68.field_task = 0;
     if (work->pos_data != 0) {
         sys_free(work->pos_data);
     }
@@ -402,9 +421,90 @@ void field_st_load_panorama(Task *task)
     ((FieldObj *)task->obj)->f5C = 0;
     task->update = field_st_fade_in_setup;
 }
-void field_st_fade_in_setup(Task * p0) { } /* STUB 0x8C04855C 312 bytes */
-void field_st_fade_in(Task * p0) { } /* STUB 0x8C048694 168 bytes */
-void field_find_hotspot(s32 p0) { } /* STUB 0x8C04873C 220 bytes */
+void field_st_fade_in_setup(Task *task)
+{
+    int i;
+    FieldState *work;
+
+    work = task->work;
+    if ((work->f68 & 1) == 0 && file_load_done(B_8C2EDFA8) == 0) {
+        return;
+    }
+    if (work->f30 == 0) {
+        field_set_view_range(task, 0, 1344);
+    } else {
+        field_set_view_range(task, 142, 306);
+    }
+    work->f0C = 0.0f;
+    work->f14 = 0;
+    work->f10 = 0;
+    work->f48 = 1;
+    work->f4C = -1;
+    for (i = 0; i < 4; i++) {
+        work->f50[i] = -1;
+    }
+    if (B_8C2EDF68.battle_task != 0) {
+        ((FieldObj *)B_8C2EDF68.battle_task->obj)->f5C = 0;
+        task_kill(B_8C2EDF68.battle_task);
+        B_8C2EDF68.battle_task = 0;
+        overlay_hide();
+    }
+    if (work->f68 & 1) {
+        task->update = field_st_fade_in;
+        work->f04 = 0.0f;
+    } else {
+        script_0674b0();
+        ((FieldObj *)task->obj)->f5C = 1;
+        work->state = 4;
+        task->update = field_st_main;
+    }
+    work->f68 = 0;
+}
+void field_st_fade_in(Task *task)
+{
+    unsigned int c;
+    FieldState *work;
+
+    work = task->work;
+    work->f04 += 1.0f / D_8C08B1FC;
+    ((FieldObj *)task->obj)->f5C = 1;
+    if (work->f04 >= 1.0f) {
+        work->f04 = 1.0f;
+        script_0674b0();
+        work->state = 4;
+        task->update = field_st_main;
+    }
+    c = (unsigned int)(work->f04 * 255.0f) << 24 | 0xFFFFFF;
+    objdraw_04e0f4(c);
+}
+void field_find_hotspot(Task *task)
+{
+    FieldState *work;
+    int prev;
+
+    work = task->work;
+    prev = work->f16;
+    work->f0C = task->rot.y * 1344.0f / 1680.0f - 160.0f;
+    work->f10 = 0;
+    work->f14 = 0;
+    work->f16 = 0;
+    work->f18 = 0;
+    work->f1A = 0;
+    field_hotspot_test(work->pos_data, &work->f0C, work->f4C);
+    if (work->f10 == 0) {
+        return;
+    }
+    if (work->f48 == 1) {
+        work->f16 = work->f18;
+        work->f48 = 0;
+    } else {
+        work->f16 = prev;
+    }
+    work->f1C = work->f16;
+    se_play(7);
+    task->update = field_st_zoom;
+    ((FieldObj *)task->obj)->f4C = 0.0f;
+}
 void field_draw_hotspot(Task * p0) { } /* STUB 0x8C048818 808 bytes */
 void field_st_turning(Task * p0) { } /* STUB 0x8C048B40 152 bytes */
 void field_draw_cursor(u32 p0, s32 p1) { } /* STUB 0x8C048BD8 568 bytes */
@@ -412,7 +512,7 @@ void field_st_zoom(Task * p0) { } /* STUB 0x8C048E10 402 bytes */
 void field_st_idle(Task * p0) { } /* STUB 0x8C048FA2 870 bytes */
 void field_st_main(Task * p0) { } /* STUB 0x8C049308 1308 bytes */
 void field_draw(u32 p0, u8 p1, f32 p2, f32 p3, s32 p4, f32 p5, f32 p6) { } /* STUB 0x8C049824 1356 bytes */
-void field_hotspot_test(u16 * p0, f32 * p1, u32 p2) { } /* STUB 0x8C049D70 294 bytes */
+void field_hotspot_test(void *p0, float *p1, int p2) { } /* STUB 0x8C049D70 294 bytes */
 void field_049e96(void) { } /* STUB 0x8C049E96 48 bytes */
 void field_049ec6(void) { } /* STUB 0x8C049EC6 70 bytes */
 void field_049f0c(void) { } /* STUB 0x8C049F0C 44 bytes */
