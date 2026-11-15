@@ -4651,6 +4651,10 @@ void battle_status_tick_c(BtlUnit *u)
 void battle_status_update(BtlUnit *p0, s32 p1) { } /* STUB 0x8C027DE2 1040 bytes */
 void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
 /* part 3 declarations */
+extern s16 battle_b_8C2EBCDC;              /* morale message: centred x */
+extern s16 battle_b_8C2EBCDE;              /* morale message: current x */
+extern s16 B_8C2EBCE0;                     /* morale message: scroll-out x */
+void battle_033630(void);
 extern char battle_b_8C2EBC5A[];          /* 50-byte message line */
 extern char D_8C08A55D[];
 int abs(int);
@@ -5166,7 +5170,66 @@ s32 battle_check_morale(BtlUnit *u)
     }
     return 0;
 }
-s32 battle_status_message(BtlUnit *p0) { return 0; } /* STUB 0x8C02BBCE 502 bytes */
+s32 battle_status_message(BtlUnit *u)
+{
+    s32 ret;
+
+    ret = 0;
+    switch (u->morale_mark) {
+    case 10000:
+        u->morale_mark = 20000;
+        battle_b_8C2EBCDC = text_center_x(battle_b_8C2EBC5A, 0, 640, 24);
+        battle_b_8C2EBCDE = 640;
+        B_8C2EBCE0 = battle_b_8C2EBCDC * 2 - battle_b_8C2EBCDC - 640;
+        ret = 1;
+        break;
+    case 20000:
+        if (battle_b_8C2EBCDC < battle_b_8C2EBCDE) {
+            battle_b_8C2EBCDE -= 48;
+        }
+        if (battle_b_8C2EBCDC >= battle_b_8C2EBCDE) {
+            u->morale_mark = 21000;
+            battle_b_8C2EBCDE = battle_b_8C2EBCDC;
+        }
+        print_text_ex(battle_b_8C2EBC5A, battle_b_8C2EBCDE, 312, -2, 1, -1);
+        u->phase = 2;
+        ret = 1;
+        break;
+    case 21000:
+        print_text_ex(battle_b_8C2EBC5A, battle_b_8C2EBCDC, 312, -2, 1, -1);
+        if (g_pad_work.cur->pressed & PAD_A) {
+            u->morale_mark = 22000;
+        }
+        ret = 1;
+        break;
+    case 22000:
+        if (B_8C2EBCE0 < battle_b_8C2EBCDE) {
+            battle_b_8C2EBCDE -= 96;
+        }
+        if (B_8C2EBCE0 >= battle_b_8C2EBCDE) {
+            u->morale_mark = 23000;
+            battle_b_8C2EBCDE = B_8C2EBCE0;
+        }
+        print_text_ex(battle_b_8C2EBC5A, battle_b_8C2EBCDE, 312, -2, 1, -1);
+        u->phase = 2;
+        ret = 1;
+        break;
+    case 23000:
+        u->morale_mark = 0;
+        u->state = 27;
+        u->phase = 3;
+        u->action_timer = 0.0f;
+        u->action_step = 0.0f;
+        ret = 1;
+        break;
+    default:
+        break;
+    }
+    if (ret == 1) {
+        battle_033630();
+    }
+    return ret;
+}
 void battle_model_set_pos(BtlModel *obj, BtlUnit *u)
 {
     model_set_pos(obj, u->tint[0], u->tint[1], u->tint[2]);
