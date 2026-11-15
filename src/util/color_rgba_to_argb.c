@@ -371,6 +371,86 @@ void func_8c073b3c(SortItem *a, SortItem *b)
     *a = *b;
     *b = tmp;
 }
-void util_073b74(void) { } /* STUB 0x8C073B74 580 bytes */
-void func_8c073db8(void) { } /* STUB 0x8C073DB8 180 bytes */
+void util_073b74(short lo, short n, SortItem *a)
+{
+    unsigned int i;
+    unsigned int j;
+    int sp;
+    short stk_hi[32];
+    short stk_lo[32];
+    SortItem tmp;
+    float pivot;
+    short r;
+    short l;
+
+    l = lo;
+    r = l + n - 1;
+    sp = 0;
+    for (;;) {
+        if (r - l <= 10) {
+            if (sp == 0) {
+                break;
+            }
+            sp--;
+            l = stk_lo[sp];
+            r = stk_hi[sp];
+        }
+        pivot = a[(l + r) / 2].key;
+        i = l - 1;
+        j = r + 1;
+        for (;;) {
+            while (a[++i].key > pivot);
+            while (a[--j].key < pivot);
+            if (i >= j) {
+                break;
+            }
+            tmp = a[i];
+            a[i] = a[j];
+            a[j] = tmp;
+        }
+        if (i - l > r - j) {
+            if (i - l > 10) {
+                stk_lo[sp] = l;
+                stk_hi[sp] = i - 1;
+                sp++;
+            }
+            l = j + 1;
+        } else {
+            if (r - j > 10) {
+                stk_lo[sp] = j + 1;
+                stk_hi[sp] = r;
+                sp++;
+            }
+            r = i - 1;
+        }
+    }
+    util_073a74(lo, n, a);
+}
+/* func_8c073db8 + util_073dfe: byte-identical; util_073dfe (0x8C073DFE, 110 bytes) is missing
+ * from symbols.txt, so match.py counts func_8c073db8 as NEAR. */
+int func_8c073db8(int a, int b, float scale)
+{
+    int c;
+
+    c = a + b / 2;
+    b *= scale;
+    return c - b / 2;
+}
+void util_073dfe(int *list, int n)
+{
+    int i;
+    int k;
+    int *v;
+
+    v = list;
+    k = 0;
+    for (i = 0; i < n; i++) {
+        if (list[i] >= 0) {
+            v[k++] = list[i];
+        }
+    }
+    for (i = k; i < n; i++) {
+        v[i] = -1;
+    }
+}
 /* link: util_073024 */
