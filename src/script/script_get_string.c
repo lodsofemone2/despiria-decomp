@@ -137,7 +137,7 @@ extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
 
 typedef struct Rgba8 {
-    char r, g, b, a;
+    unsigned char r, g, b, a;
 } Rgba8;
 
 /* a model object (Task.obj) */
@@ -206,7 +206,7 @@ typedef struct Script {
     MsgWin msgwin[8];            /* 0x3AC */
     void *f3ec;                  /* 0x3EC */
     Task *choice;                /* 0x3F0 */
-    int f3f4;                    /* 0x3F4 */
+    Task *fade;                  /* 0x3F4: screen fade task */
     int f3f8;                    /* 0x3F8 */
     struct { short x, y; } slot_pos[50]; /* 0x3FC: 1/256 of the map */
     int ctx_param;               /* 0x4C4 */
@@ -293,6 +293,8 @@ int encounter_050f84(int id);
 int script_06cd1e(int area);
 void field_turn_to(Task *t, float angle, int speed);
 int field_049e96(void);
+void fade_set_rect(Task *t, float *rect);
+void fade_retarget(Task *t, int frames, int r, int g, int b, int a);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -1571,8 +1573,49 @@ void sc_field_cmd(Script *sc)
     sc->flags |= 2;
 }
 
-void sc_screen_rect(void * p0) { } /* STUB 0x8C06ADD0 92 bytes */
-void sc_screen_tint(void * p0) { } /* STUB 0x8C06AE2C 242 bytes */
+void sc_screen_rect(Script *sc)
+{
+    int unused;
+    float rect[4];
+
+    rect[0] = sc->args[0];
+    rect[1] = sc->args[1];
+    rect[2] = sc->args[2];
+    rect[3] = sc->args[3];
+    fade_set_rect(sc->fade, rect);
+}
+
+void sc_screen_tint(Script *sc)
+{
+    Rgba8 col;
+    int frames;
+    int z;
+
+    movie_072e7e(sc->args[1], &col);
+    frames = sc->args[0];
+    if (frames >= 1000) {
+        frames -= 1000;
+    } else {
+        sc->f370 = frames + 1;
+    }
+    fade_retarget(sc->fade, frames, col.r, col.g, col.b, col.a);
+    if (sc->argc >= 3) {
+        z = sc->args[2];
+        if (z == 6) {
+            z = script_06cd48(8);
+        } else if (z == 10) {
+            z = script_06cd48(1) - 9;
+        } else {
+            z = script_06cd48(z);
+        }
+    } else {
+        z = -60;
+    }
+    z += 10;
+    sc->fade->pos.z = z;
+    sc->flags |= 2;
+}
+
 void sc_bg_load_show(void * p0) { } /* STUB 0x8C06AF1E 442 bytes */
 void sc_bg_fade(void * p0) { } /* STUB 0x8C06B0D8 356 bytes */
 void sc_portrait_fx(void * p0) { } /* STUB 0x8C06B23C 860 bytes */
