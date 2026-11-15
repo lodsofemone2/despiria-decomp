@@ -16,6 +16,24 @@ typedef struct MsgWinDesc {
     char pad40[0x48 - 0x40];
 } MsgWinDesc;
 
+/* one glyph quad for a typed-text object (32 bytes) */
+typedef struct Glyph {
+    float x0;                    /* 0x00 */
+    float y0;                    /* 0x04 */
+    float x1;                    /* 0x08 */
+    float y1;                    /* 0x0C */
+    float uv[4];                 /* 0x10: font_glyph_uv */
+} Glyph;
+
+typedef struct GlyphObj {
+    char pad00[0x64];
+    Glyph g;                     /* 0x64 */
+} GlyphObj;
+
+typedef struct Rect {
+    int x, y, w, h;
+} Rect;
+
 /* message layouts (8 bytes), D_8C08BEC0 */
 typedef struct MsgLayout {
     short x;                     /* 0x00 */
@@ -138,6 +156,12 @@ void menu_0593d4(int *rect, int a, u32 c0, u32 c1, u32 c2, u32 c3);
 void script_067ffc(Script *sc);
 void sys_071a00(int a);
 void field_0478b4(Task *t);
+unsigned int color_rgba_to_argb(unsigned int c);
+int print_text_wrapped_center(void *s, int x, int y, int a, int b, unsigned int col, int width);
+void menu_059338(Rect *rect, float z, int style, unsigned int col);
+int font_glyph_uv(int font, char *p, Glyph *g);
+void field_04785c(Task *t);
+void sc_wait_button(Script *sc);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -466,8 +490,75 @@ void sc_nop48(Script *sc)
 
     a = sc->args[0];
 }
-void sc_msg_typed(void * p0) { } /* STUB 0x8C068CAE 358 bytes */
-void sc_text_draw(void * p0) { } /* STUB 0x8C068E14 290 bytes */
+void sc_msg_typed(Script *sc)
+{
+    int zero;
+    int width;
+    unsigned int col;
+    int lines;
+    Rect rect;
+    void *text;
+    struct { short x, y; } pos;
+    int unused;
+
+    zero = 0;
+    text = script_get_string(sc, sc->args[0]);
+    width = sc->args[1];
+    col = color_rgba_to_argb(sc->args[2]);
+    switch (sc->cmd_step) {
+    case 0:
+        sc->flags = 1;
+        lines = (script_06ccca(text) - 1) / width + 1;
+        script_06cc3c(width, lines, &pos.x);
+        sc->f380 = lines;
+        sc->f384 = pos.x;
+        sc->f388 = pos.y;
+        sc->cmd_step = 1;
+        break;
+    case 1:
+        sc_wait_button(sc);
+    }
+    print_text_wrapped_center(text, sc->f384, sc->f388, 0, zero, col, width);
+    sc->flags |= 2;
+    rect.x = sc->f384 - 8;
+    rect.y = sc->f388 - 8;
+    rect.w = sc->f384 + width * 24 + 8;
+    rect.h = sc->f388 + sc->f380 * 24 + 8;
+    col = 0xC0020202;
+    menu_059338(&rect, -5.0f, 1, col);
+}
+
+void sc_text_draw(Script *sc)
+{
+    Task *t;
+    Glyph g;
+    GlyphObj *obj;
+    int size;
+    int font;
+    int delay;
+    char *p;
+
+    p = script_get_string(sc, sc->args[2]);
+    size = 36;
+    font = sc->args[3];
+    g.x0 = sc->args[0];
+    g.y0 = sc->args[1];
+    g.y1 = g.y0 + size;
+    for (delay = 0; *p; p += 2) {
+        if (font_glyph_uv(font, p, &g) == 1) {
+            g.x1 = g.x0 + size;
+            t = task_create(0, 0, (int)field_04785c, 0, 8, 30, 3, 0);
+            obj = t->obj;
+            obj->g = g;
+            t->user_int = delay;
+            t->pos.z = -9.0f;
+        }
+        delay += sc->args[4];
+        g.x0 += size;
+    }
+    sc->f370 = delay;
+    sc->flags |= 2;
+}
 void sc_nop5a(void * p0) { } /* STUB 0x8C068F36 12 bytes */
 void sc_goto_event(void * p0) { } /* STUB 0x8C068F42 40 bytes */
 void sc_wait_button(Script *sc)
