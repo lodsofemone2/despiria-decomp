@@ -7,6 +7,16 @@
 #include "gamedata.h"
 #include "pad.h"
 
+typedef struct Rect {
+    s32   x, y, w, h;
+} Rect;
+
+/* game data block (menu_b_8C2EDFB0), only what this file touches */
+typedef struct SynGameData {
+    u8    unk_00[0x18];
+    s32   money;                 /* 0x18 */
+} SynGameData;
+
 /* bank list entry */
 typedef struct SynBank {
     s32   slot;
@@ -73,6 +83,9 @@ typedef struct SynRank {
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
 extern s32 D_8C08B3B0[];
+extern SynGameData menu_b_8C2EDFB0;      /* 8C2EDFB0 */
+extern u32 menu_b_8C555CE8;              /* frame counter */
+extern char *D_8C08B404[];               /* top-menu item labels */
 extern s32 D_8C08B3C0[];                 /* movie frame counts (synth_052304) */
 extern s32 D_8C08B3D0[];                 /* synth_052394 */
 extern u32 g_movie_flags;                /* 8C2EDF74 */
@@ -115,6 +128,13 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+int sprintf(char *buf, const char *fmt, ...);
+void menu_05861c(int item, int *x, int *y);
+void sprite_create_a(s32 slot, s32 id, float x, float y, float z);
+float dennou_05824e(void);
+void menu_059414(Rect *r, float z, s32 style, u32 color, float t);
+void draw_ascii_string(char *s, int x, int y, int z, int color);
+void print_text_c(char *text, int x, int y, int flags, int color);
 s32 menu_05890c(s32 *cur, s32 a, s32 lo, s32 hi);
 s32 menu_0589e4(s32 *cur, s32 *target, s32 a, s32 b, s32 c, s32 d, s32 lo, s32 hi);
 float dennou_058270(void);
@@ -437,9 +457,98 @@ s32 synth_0523d8(void)
     }
     return g_synth_work->bank[g_synth_work->cursor_target[7]].slot;
 }
-void synth_052624(void) { } /* STUB 0x8C052624 200 bytes */
-void synth_0526ec(void) { } /* STUB 0x8C0526EC 188 bytes */
-void synth_0527a8(void) { } /* STUB 0x8C0527A8 188 bytes */
+/* NEAR 9: register rotation off by one in the case bodies and after the switch (r3/r2 swapped);
+ * tried if-chain, swapped variables, x = x + 96 */
+void synth_052624(s32 kind)
+{
+    Rect r;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 w;
+    s32 h;
+    s32 spr;
+    s32 spr_blink;
+
+    z = -50;
+    menu_05861c(35, &x, &y);
+    x += 96;
+    y += 0xD0;
+    switch (kind) {
+    case 0:
+        spr = 9;
+        spr_blink = 12;
+        break;
+    case 1:
+        spr = 10;
+        spr_blink = 13;
+        break;
+    case 2:
+        spr = 11;
+        spr_blink = 14;
+        break;
+    }
+    sprite_create_a(26, spr, x, y, z - 2);
+    if ((menu_b_8C555CE8 & 31) > 15) {
+        sprite_create_a(26, spr_blink, x, y, z);
+    }
+}
+void synth_0526ec(s32 unused)
+{
+    SynGameData *gd;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 w;
+    char buf[16];
+    Rect r;
+    float t;
+
+    gd = &menu_b_8C2EDFB0;
+    w = 0x90;
+    x = 0x140 - w / 2;
+    y = 0x130;
+    z = -20;
+    t = dennou_05824e();
+    r.x = x;
+    r.y = y;
+    r.w = w;
+    r.h = 24;
+    menu_059414(&r, z - 2, 1, 0xC0020202, t);
+    if (t == 1.0f) {
+        sprintf(buf, "$%7d", gd->money);
+        draw_ascii_string(buf, x + 8, y, z, -1);
+    }
+}
+void synth_0527a8(void)
+{
+    char *str;
+    Rect r;
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    float z;
+    float t;
+    s32 item;
+
+    x = 0x80;
+    y = 40;
+    w = 0x9C;
+    h = 36;
+    z = -20.0f;
+    item = g_synth_work->cursor[0];
+    t = dennou_05824e();
+    r.x = x;
+    r.y = y;
+    r.w = w;
+    r.h = h;
+    menu_059414(&r, z - 2.0f, 4, 0xC0020202, t);
+    if (t == 1.0f) {
+        str = D_8C08B404[item];
+        print_text_c(str, x + 6, y + 6, 0, -1);
+    }
+}
 void synth_052864(void) { } /* STUB 0x8C052864 1024 bytes */
 void synth_052c64(void) { } /* STUB 0x8C052C64 664 bytes */
 void synth_052efc(void) { } /* STUB 0x8C052EFC 820 bytes */
