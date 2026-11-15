@@ -2372,6 +2372,15 @@ typedef struct BarColors {
 extern BarColors battle_d_8C08A85C[2];         /* [0] frame, [1] fill */
 extern BattleBar battle_d_8C08AA7C[];
 extern BattleBar battle_b_8C2EBA70[2];
+void draw_window_frame_inset(Rect *r, int a, float z, int c);
+void print_text_c(char *s, int x, int y, int a, int c);
+char *strcat(char *, const char *);
+int battle_032700(char *s, int n);
+extern u32 D_8C08AC38[2];                      /* reward text colours */
+typedef struct Rgb8 {
+    u8    r, g, b;
+} Rgb8;
+extern Rgb8 D_8C08AC40[];                      /* colour per ability category */
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -4157,10 +4166,76 @@ void battle_03b29c(s16 kind, s16 n)
         break;
     }
 }
-void battle_03b6f4(void) { } /* STUB 0x8C03B6F4 260 bytes */
-void battle_03b7f8(void) { } /* STUB 0x8C03B7F8 324 bytes */
-void battle_03b93c(void) { } /* STUB 0x8C03B93C 356 bytes */
-void battle_03baa0(void) { } /* STUB 0x8C03BAA0 116 bytes */
+s16 battle_03b6f4(s16 x, s16 y, s16 w, s16 h, s16 z, char *s)
+{
+    Rect r;
+    s16 cx;
+    char buf[66];
+
+    r.x0 = x;
+    r.y0 = y;
+    r.x1 = x + w;
+    r.y1 = y + h;
+    draw_rect_4color(&r, z, 0x90404040, 0x90404040, 0x90404040, 0x90404040);
+    draw_window_frame_inset(&r, 1, z + 1, -1);
+    memset(buf, 0, 64);
+    strcpy(buf, s);
+    cx = text_center_x(buf, 0, w, 24);
+    print_text(s, x + cx, y + 4, 1);
+    return x + cx;
+}
+s16 battle_03b7f8(s16 x, s16 y, s16 w, s16 h, s16 z, char *s, char *prefix)
+{
+    Rect r;
+    char buf[64];
+    s16 cx;
+
+    r.x0 = x;
+    r.y0 = y;
+    r.x1 = x + w;
+    r.y1 = y + h;
+    draw_rect_4color(&r, z, 0x90404040, 0x90404040, 0x90404040, 0x90404040);
+    draw_window_frame_inset(&r, 1, z + 1, -1);
+    memset(buf, 0, 64);
+    strcpy(buf, prefix);
+    strcat(buf, s);
+    cx = text_center_x(buf, 0, w, 24);
+    print_text_c(prefix, x + cx, y + 4, 1, D_8C08AC38[0]);
+    print_text(s, x + cx + 24, y + 4, 1);
+    return x + cx;
+}
+/* NEAR 15: print_text_c x argument -- ROM evaluates (x + cx) before n * 24, ours n * 24 first; tried 24 * n, casts, parens */
+s16 battle_03b93c(s16 x, s16 y, s16 w, s16 h, s16 z, char *s, char *suffix)
+{
+    Rect r;
+    char buf[64];
+    s16 cx;
+    s32 n;
+
+    r.x0 = x;
+    r.y0 = y;
+    r.x1 = x + w;
+    r.y1 = y + h;
+    draw_rect_4color(&r, z, 0x90404040, 0x90404040, 0x90404040, 0x90404040);
+    draw_window_frame_inset(&r, 1, z + 1, -1);
+    memset(buf, 0, 64);
+    strcpy(buf, s);
+    strcat(buf, suffix);
+    cx = text_center_x(buf, 0, w, 24);
+    n = battle_032700(s, 2);
+    print_text(s, x + cx, y + 4, 1);
+    print_text_c(suffix, x + cx + n * 24, y + 4, 1, D_8C08AC38[1]);
+    return x + cx;
+}
+u32 battle_03baa0(s16 id)
+{
+    u32 col;
+    s16 cat;
+
+    cat = g_abidata[id].category;
+    col = D_8C08AC40[cat].r << 16 | D_8C08AC40[cat].g << 8 | D_8C08AC40[cat].b | 0xFF000000;
+    return col;
+}
 void battle_03bb14(s16 x, s16 y, s16 who) { } /* STUB 0x8C03BB14 188 bytes */
 void battle_03bbd0(BattleUnit *t, s16 category, s16 kind) { } /* STUB 0x8C03BBD0 776 bytes */
 void battle_03bed8(void) { } /* STUB 0x8C03BED8 40 bytes */
