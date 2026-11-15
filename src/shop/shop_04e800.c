@@ -1,7 +1,7 @@
 /* shop_04e800.c -- translation unit shop_04e800 (shop), 0x8C04E800-0x8C050EC4, 33 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: shop_0505d0 */
+/* link: all */
 
 #include "types.h"
 #include "task.h"
@@ -19,7 +19,7 @@ typedef struct ShopItem {
 typedef struct ShopState {
     ShopItem list[280];      /* 0x000 */
     int f8c0[6];             /* 0x8C0 */
-    int pos[2];              /* 0x8D8: [1] = selected list row */
+    s32 pos[2];              /* 0x8D8: [1] = selected list row; long: pos[1] + 1 is not folded (shop_0507a0) */
     u8 pad8e0[0x14];
     int f8f4;                /* 0x8F4 */
     u8 pad8f8[0x10];
@@ -1004,9 +1004,6 @@ void shop_0505d0(Task *task)
         return;
     }
 }
-/* NEAR 6: list[pos[1] + 1]: the original adds 1 to the index (add #1, @r0) where SHC folds it
- * into the displacement (@(8,r0)); tried (int)(i + 1) (unfolds but then reloads g_shop_work),
- * 1 + i, + 1U. */
 void shop_0507a0(Task *task)
 {
     int id;
@@ -1042,8 +1039,10 @@ void shop_0507a0(Task *task)
         gd_item_add(id, -qty);
         gamedata_04d28c();
         gd_money_add(price * qty);
-        if (gd_item_get(id) == 0 && B_8C2EF514->list[1 + B_8C2EF514->pos[1]].id == -1) {
-            menu_05873c(&B_8C2EF514->f8c0[1], &B_8C2EF514->pos[1]);
+        if (gd_item_get(id) == 0) {
+            if (B_8C2EF514->list[B_8C2EF514->pos[1] + 1].id == -1) {
+                menu_05873c(&B_8C2EF514->f8c0[1], &B_8C2EF514->pos[1]);
+            }
         }
         if (B_8C2EF514->f8c0[4] == 0) {
             t = 16;
