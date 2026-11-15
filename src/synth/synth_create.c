@@ -110,7 +110,7 @@ typedef struct SynRank {
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
 extern s32 D_8C08B3B0[];
-extern char *D_8C08B39C;                 /* ability list title */
+extern char *D_8C08B39C[];                /* ability list title */
 extern char *D_8C08B428[];               /* top-menu description, two lines per item */
 extern MenuRect menu_d_8C08B4E4[];       /* panel rects */
 extern float D_8C08B414;                 /* gene orb ring radius */
@@ -1032,7 +1032,7 @@ void func_8c053dd8(s32 unused0)
     x = 0x168;
     y = 0x118;
     lh = 24;
-    print_text_c(D_8C08B39C, x, y, 0, -1);
+    print_text_c(D_8C08B39C[0], x, y, 0, -1);
     y += lh;
     id = g_synth_work->bank[g_synth_work->cursor_target[1]].slot;
     m = &gd->minds[id];
