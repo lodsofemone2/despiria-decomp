@@ -624,11 +624,9 @@ void *script_get_string(Script *sc, int i)
     return sc->str_data + sc->str_index[i];
 }
 
-/* NEAR 7: case 2 `sc->work[0]--`: the original loads sc into r0 once (offset in r2, value in r3)
- * and stores through `add r0,r1`; ours puts sc in r3 and the offset in r0. ~35 forms tried
- * (fix/pool-placement list + fix2/script: (&x[0])[0]--, (*sc).work[0]--, work[(int)0], (void)x--,
- * -= 1U, -= (char)1, x = (int)(x - 1U) and other casts (all NEAR 34), x = -1 + x, volatile work[],
- * braced case 2, empty else / inverted if). Same family as battle_02dbd0's `f_085[2] |= 1`. */
+/* Case 1's body is braced (with its break): that block ends register tracking before `case 2:`,
+ * so case 2's `sc->work[0]--` loads sc into r0 as in the ROM (found by tools/permute.py; ~35
+ * hand-written forms of the decrement itself had failed). */
 void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
 {
     MsgWinDesc desc;
@@ -669,13 +667,14 @@ void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
             sc->cmd_step = 1;
         }
         break;
-    case 1:
+    case 1: {
         if (msgwin_is_done(sc->msgwin[win].task) == 1) {
             sc->cmd_step = 2;
             sc->work[0] = 45;
         }
         sc->flags |= 2;
         break;
+    }
     case 2:
         if (sc->work[0] > 0) {
             sc->work[0]--;
