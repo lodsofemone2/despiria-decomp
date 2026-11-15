@@ -361,6 +361,9 @@ int battle_03c1bc();                           /* other worker's range */
 void battle_034acc(s16 kind, s16 target);
 void battle_035a28(s16 kind, s16 side, s16 abil);
 extern s16 B_8C2EC83E;
+extern s16 battle_d_8C08AC08[][3];             /* target rows */
+int battle_03c0fe();                           /* (int, s16 abil), other worker's range */
+void battle_039ce6();                          /* (int) */
 extern BattleUnit *battle_b_8C2EC790[];      /* target units, 0-ended */
 void battle_0387a8();                          /* (BattleUnit *), other worker's range */
 int battle_03bf4e();                           /* (s16 se) */
@@ -368,7 +371,8 @@ s16 battle_034840(s16 v);
 s16 battle_034708(BattleUnit *t, s16 v, s16 item);
 /* ability definition record (only what this file touches) */
 typedef struct BtlAbility {
-    u8    unk_00[0x16];
+    u8    unk_00[0x14];
+    s16   f_14;                  /* 0x14 */
     s16   effect;                /* 0x16 */
     u8    unk_18[0x22];
     s16   f_3A;                  /* 0x3A */
@@ -4481,7 +4485,130 @@ void battle_035990(BattleUnit *u, s16 abil, s16 side)
     }
     battle_035a28(g_abidata[abil].f_3A, side, abil);
 }
-void battle_035a28(s16 kind, s16 side, s16 abil) { } /* STUB 0x8C035A28 1584 bytes */
+/* NEAR 17: around the two battle_039ce6 calls the ROM keeps &B_8C2EC83E in r3 and takes r2 for
+ * the call (ours r3), and the final loop has battle_034acc's r2/r3 store order. Same pool-address
+ * reuse as battle_load_enemies (defining the global in this file does not change it). */
+void battle_035a28(s16 kind, s16 side, s16 abil)
+{
+    s32 k;
+    s32 n;
+    s32 idx;
+    s16 row;
+
+    k = n = 0;
+    if (side == 0) {
+        switch (kind) {
+        case 3:
+            row = (u8)battle_03c0fe(1, abil);
+            for (k = 0; k < 3; k++) {
+                if (g_battle_units[battle_d_8C08AC08[row][k]].f_0BA == 1 && !(g_battle_units[battle_d_8C08AC08[row][k]].status & 1)) {
+                    g_battle_targets[n++] = battle_d_8C08AC08[row][k];
+                }
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 2:
+            idx = 1;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 13:
+            row = (u8)battle_03c0fe(1, abil);
+            row += 4;
+            for (k = 0; k < 3; k++) {
+                if (g_battle_units[battle_d_8C08AC08[row][k]].f_0BA == 1 && !(g_battle_units[battle_d_8C08AC08[row][k]].status & 1)) {
+                    g_battle_targets[n++] = battle_d_8C08AC08[row][k];
+                }
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 12:
+            idx = 4;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 21:
+            break;
+        default:
+            if (g_abidata[abil].f_14 == 0 && B_8C2EC83E == side) {
+                battle_039ce6(k);
+            }
+            break;
+        }
+    } else {
+        switch (kind) {
+        case 3:
+            row = (u8)battle_03c0fe(1, abil);
+            row += 4;
+            for (k = 0; k < 3; k++) {
+                if (g_battle_units[battle_d_8C08AC08[row][k]].f_0BA == 1 && !(g_battle_units[battle_d_8C08AC08[row][k]].status & 1)) {
+                    g_battle_targets[n++] = battle_d_8C08AC08[row][k];
+                }
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 2:
+            idx = 4;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 13:
+            row = (u8)battle_03c0fe(1, abil);
+            for (k = 0; k < 3; k++) {
+                if (g_battle_units[battle_d_8C08AC08[row][k]].f_0BA == 1 && !(g_battle_units[battle_d_8C08AC08[row][k]].status & 1)) {
+                    g_battle_targets[n++] = battle_d_8C08AC08[row][k];
+                }
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 12:
+            idx = 1;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 21:
+            break;
+        default:
+            if (g_abidata[abil].f_14 == 0 && B_8C2EC83E == side) {
+                battle_039ce6(k);
+            }
+            break;
+        }
+    }
+    k = 0;
+    while (g_battle_targets[k] != -1) {
+        if (g_battle_targets[k] < 0) {
+            k++;
+        } else if (g_battle_targets[k] > 5) {
+            k++;
+        } else {
+            battle_b_8C2EC790[k] = &g_battle_units[g_battle_targets[k]];
+            battle_b_8C2EC790[k]->f_046 = battle_party_slot_unit(g_battle_targets[k]);
+            k++;
+        }
+    }
+    battle_b_8C2EC790[k] = 0;
+}
 void battle_036058(void) { } /* STUB 0x8C036058 4956 bytes */
 void battle_0373b4(void) { } /* STUB 0x8C0373B4 910 bytes */
 void battle_037742(void) { } /* STUB 0x8C037742 394 bytes */
