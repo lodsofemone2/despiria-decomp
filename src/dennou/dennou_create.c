@@ -96,6 +96,14 @@ typedef struct SpriteUV {
     float u0, v0, u1, v1;
 } SpriteUV;
 
+/* VMU file info (buGetFileInfo): 20 bytes */
+typedef struct VmuFileInfo {
+    int f_00;
+    unsigned short blocks;   /* 0x04 */
+    short f_06;
+    char f_08[12];
+} VmuFileInfo;
+
 typedef struct MBox {
     int x, y, w, h;
 } MBox;
@@ -243,6 +251,11 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int buFindFirstFile(int drive, char *name);
+int buFindNextFile(int drive, char *name);
+int buGetFileInfo(int drive, char *name, VmuFileInfo *info);
+void njPrint(int loc, const char *fmt, ...);
+void menu2_060750(s32 *result);
 int menu_059d4c(void);
 void menu_05a150(int item);
 void menu_059e40(int item);
@@ -2918,9 +2931,71 @@ void menu_05dff0(Task *task)
     }
 }
 
-void func_8c05e288(void) { } /* STUB 0x8C05E288 242 bytes */
-void func_8c05e37a(void) { } /* STUB 0x8C05E37A 30 bytes */
-void menu_05e398(Task *task) { } /* STUB 0x8C05E398 108 bytes */
-void menu_05e404(Task *task) { } /* STUB 0x8C05E404 72 bytes */
+void func_8c05e288(void)
+{
+    int unused;
+    int i;
+    char name[16];
+    int ret;
+    int drive;
+    VmuFileInfo info;
+    int blocks;
+
+    drive = g_menu_work->cursor[12] * 2 + g_menu_work->cursor[13];
+    if ((ret = buFindFirstFile(drive, name)) < 0) {
+        return;
+    }
+    if (buGetFileInfo(drive, name, &info) < 0) {
+        return;
+    }
+    blocks = info.blocks;
+    i = 1;
+    do {
+        njPrint((4 << 16) | (i + 6), "%2d %12s (%3d blks)", i, name, blocks);
+        if ((ret = buFindNextFile(drive, name)) < 0) {
+            return;
+        }
+        if (buGetFileInfo(drive, name, &info) < 0) {
+            return;
+        }
+        blocks = info.blocks;
+        i++;
+    } while (i < 32);
+}
+
+void func_8c05e37a(Task *task)
+{
+    int unused;
+
+    if (task->user_int) {
+        task->update = menu_05d35c;
+    }
+}
+
+void menu_05e398(Task *task)
+{
+    int unused;
+
+    if (task->user_int == -1) {
+        menu2_060750(&task->user_int);
+        task->user_int = 0;
+    } else if (task->user_int == 1) {
+        menu_05d238(task, menu_05d35c);
+        dennou_058230(0.0f, 1.0f / 9.0f);
+        task->user_int = 0;
+    }
+}
+
+void menu_05e404(Task *task)
+{
+    int unused;
+
+    if (task->user_int == 1) {
+        menu_05d238(task, menu_05d35c);
+        dennou_058230(0.0f, 1.0f / 9.0f);
+        task->user_int = 0;
+    }
+}
+
 void menu_05e44c(Task *task) { } /* STUB 0x8C05E44C 388 bytes */
 int party_get_member(MenuSlot *list, int kind) { return 0; } /* STUB 0x8C05E5D0 688 bytes */
