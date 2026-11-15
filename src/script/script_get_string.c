@@ -34,6 +34,30 @@ typedef struct Rect {
     int x, y, w, h;
 } Rect;
 
+/* the field task's work (g_field_task->work) */
+typedef struct FieldWork {
+    int state;                   /* 0x00 */
+    char pad04[0x24 - 0x04];
+    char *map_name;              /* 0x24 */
+    int map_file;                /* 0x28 */
+    int map_entry;               /* 0x2C */
+    int f30;                     /* 0x30 */
+    char pad34[0x48 - 0x34];
+    int nav_set;                 /* 0x48 */
+    unsigned int nav_mask;       /* 0x4C */
+    short link_a[4];             /* 0x50 */
+    short link_b[4];             /* 0x58 */
+    char pad60[0x68 - 0x60];
+    unsigned int f68;            /* 0x68 */
+} FieldWork;
+
+typedef struct MasterGlobals {
+    int state;                   /* 0x00 8C2EDF68 g_master_state */
+    Task *field_task;            /* 0x04 g_field_task */
+} MasterGlobals;
+
+extern MasterGlobals B_8C2EDF68;
+
 /* message layouts (8 bytes), D_8C08BEC0 */
 typedef struct MsgLayout {
     short x;                     /* 0x00 */
@@ -72,6 +96,11 @@ extern int B_8C2EF3EC;           /* save slot */
 extern int B_8C386578;           /* save menu result */
 extern int B_8C38657C;           /* load menu result */
 extern Rect B_8C386580;          /* choice box */
+extern char *B_8C386590;         /* saved field position */
+extern int B_8C386594;
+extern float B_8C386598;
+extern int B_8C38659C;
+extern char B_8C3865A0[];        /* position file buffer */
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -136,7 +165,8 @@ typedef struct Script {
     char pad168[0x370 - 0x168];
     int f370;                    /* 0x370 */
     unsigned int cmd_step;       /* 0x374 */
-    int pad378;
+    unsigned short area;         /* 0x378 */
+    short pad37a;
     int wait;                    /* 0x37C */
     int f380;                    /* 0x380 */
     int f384;                    /* 0x384 */
@@ -145,6 +175,11 @@ typedef struct Script {
     MsgWin msgwin[8];            /* 0x3AC */
     void *f3ec;                  /* 0x3EC */
     Task *choice;                /* 0x3F0 */
+    int f3f4;                    /* 0x3F4 */
+    int f3f8;                    /* 0x3F8 */
+    struct { short x, y; } slot_pos[50]; /* 0x3FC: 1/256 of the map */
+    int ctx_param;               /* 0x4C4 */
+    int f4c8;                    /* 0x4C8 */
 } Script;
 
 typedef struct PadState {
@@ -194,6 +229,9 @@ unsigned long strlen(const char *s);
 int script_06cc90(void *s);
 void menu_059414(int *rect, float z, int style, u32 col, float scale);
 void print_text_desc(void *s, TextDesc *desc);
+int random_range(int lo, int hi);
+void field_049ec6(void);
+void tex_upload_from_file(char *buf, int type, int slot, int b);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -835,16 +873,139 @@ void sc_choice_run(Script *sc)
         sc->flags |= 2;
     }
 }
-void sc_set_area(void * p0) { } /* STUB 0x8C0696F8 70 bytes */
-void sc_random(void * p0) { } /* STUB 0x8C06973E 114 bytes */
-void sc_push_field_pos(void * p0) { } /* STUB 0x8C0697B0 80 bytes */
-void sc_pop_field_pos(void * p0) { } /* STUB 0x8C069800 108 bytes */
-void sc_nav_mask_dirs(void * p0) { } /* STUB 0x8C06986C 98 bytes */
-void sc_nav_set_links(void * p0) { } /* STUB 0x8C0698CE 120 bytes */
-void sc_set_slot_pos(void * p0) { } /* STUB 0x8C069946 144 bytes */
-void sc_set_ctx_param(void * p0) { } /* STUB 0x8C0699D6 24 bytes */
-void sc_wait_field_ready(void * p0) { } /* STUB 0x8C0699EE 58 bytes */
-void sc_apply_pos(void * p0) { } /* STUB 0x8C069A28 112 bytes */
+void sc_set_area(Script *sc)
+{
+    if (sc->args[0] < 0) {
+        sc->var[9] = (sc->area - 1) / 2;
+    } else {
+        sc->area = sc->args[0] * 2 + 1;
+    }
+}
+
+void sc_random(Script *sc)
+{
+    int lo;
+    int hi;
+
+    switch (sc->argc) {
+    case 1:
+        lo = 0;
+        hi = sc->args[0];
+        break;
+    case 2:
+        lo = sc->args[0];
+        hi = sc->args[1];
+        break;
+    default:
+        lo = -32768;
+        hi = 32767;
+    }
+    sc->var[9] = random_range(lo, hi);
+}
+
+void sc_push_field_pos(Script *sc)
+{
+    Task *t;
+    FieldWork *w;
+
+    t = B_8C2EDF68.field_task;
+    w = t->work;
+    B_8C386590 = w->map_name;
+    B_8C38659C = w->f30;
+    B_8C386594 = w->map_file;
+    B_8C386598 = t->rot.y;
+}
+
+void sc_pop_field_pos(Script *sc)
+{
+    Task *t;
+    FieldWork *w;
+
+    t = B_8C2EDF68.field_task;
+    w = t->work;
+    w->f30 = B_8C38659C;
+    w->map_name = B_8C386590;
+    w->map_file = B_8C386594;
+    t->rot.y = B_8C386598;
+    field_049ec6();
+    sc->flags |= 2;
+}
+
+void sc_nav_mask_dirs(Script *sc)
+{
+    FieldWork *w;
+    unsigned int mask;
+    int i;
+
+    w = B_8C2EDF68.field_task->work;
+    mask = 0;
+    for (i = 0; i < sc->argc; i++) {
+        mask |= 1 << sc->args[i];
+    }
+    w->nav_mask = ~mask;
+    w->nav_set = 1;
+}
+
+void sc_nav_set_links(Script *sc)
+{
+    int i;
+    int unused;
+    FieldWork *w;
+
+    w = B_8C2EDF68.field_task->work;
+    for (i = 0; i < sc->argc / 2; i++) {
+        w->link_a[i] = sc->args[i * 2];
+        w->link_b[i] = sc->args[(int)(i * 2 + 1)];
+    }
+}
+
+void sc_set_slot_pos(Script *sc)
+{
+    int i;
+    int slot;
+    int unused0;
+    int unused1;
+    int z;
+
+    for (i = 0; i < sc->argc; ) {
+        slot = sc->args[i++];
+        sc->slot_pos[slot].x = sc->args[i++];
+        sc->slot_pos[slot].y = sc->args[i++];
+        z = sc->args[i++];
+    }
+}
+
+void sc_set_ctx_param(Script *sc)
+{
+    sc->ctx_param = sc->args[0];
+}
+
+void sc_wait_field_ready(Script *sc)
+{
+    FieldWork *w;
+
+    w = B_8C2EDF68.field_task->work;
+    if (w->state == 4) {
+        sc->flags = 2;
+    } else {
+        sc->flags = 3;
+    }
+}
+
+void sc_apply_pos(Script *sc)
+{
+    Task *t;
+    FieldWork *w;
+
+    tex_upload_from_file(B_8C3865A0, 5, 22, 0);
+    t = B_8C2EDF68.field_task;
+    t->rot.y = sc->args[0] * 1.25f;
+    field_049ec6();
+    w = t->work;
+    w->f68 |= 1;
+    sc->flags = 2;
+}
+
 void sc_wait_load(void * p0) { } /* STUB 0x8C069A98 72 bytes */
 void sc_load_pos(void * p0) { } /* STUB 0x8C069AE0 248 bytes */
 void script_069bd8(void) { } /* STUB 0x8C069BD8 136 bytes */
