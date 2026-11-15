@@ -40,7 +40,9 @@
   functions (Ghidra: shop_create, shop_load, shop_050154 ... shop_050d0c).
 * A file that starts at objdraw_04e800 (objdraw_04e0b0..objdraw_04e104 removed) gives
   objdraw_04e800, shop_create, shop_04e99a, shop_04e9e4 all MATCH; with the
-  objdraw_04e104 stub in front, objdraw_04e800 is NEAR 13 (register choice).
+  objdraw_04e104 stub in front, objdraw_04e800 is NEAR 13 (register choice), but with the real
+  (NEAR) objdraw_04e104 C in front it MATCHes as well, so the bytes do not decide the boundary;
+  the evidence is the call graph (only shop functions call it) and the g_shop_work access.
 * Proposal: TU `objdraw_04e0b0` (or rather objdraw from func_8c04e050) ends after
   objdraw_04e104 (join 0x8C04E800 is `cut ok`); new TU `shop` from 0x8C04E800 to 0x8C050EC4;
   objdraw_04e800 could be renamed shop_04e800.

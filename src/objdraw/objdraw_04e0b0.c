@@ -4,6 +4,7 @@
 
 #include "types.h"
 #include "task.h"
+#include <ninja.h>
 
 /* from src/shop/shop_04fa8c.c */
 void shop_04f994(int arg);
@@ -53,7 +54,28 @@ typedef struct ObjDrawWork {
     int f70;                 /* 0x70 */
 } ObjDrawWork;
 
+typedef struct ObjDraw {
+    u8 pad00[0x40];
+    float r, g, b, a;        /* 0x40 */
+    u8 pad50[4];
+    int tex;                 /* 0x54: first texture number */
+} ObjDraw;
+
+typedef struct TexSlot {
+    short used;              /* 0x00 */
+    u8 pad02[38];
+} TexSlot;                   /* 0x28 */
+
+extern float D_8C08B264, D_8C08B268, D_8C08B26C, D_8C08B270, D_8C08B274, D_8C08B278;
 extern int D_8C08B27C;
+extern float D_8C08B280;
+extern int D_8C08B284;
+extern int D_8C08B288;
+extern float D_8C08B290, D_8C08B294, D_8C08B298, D_8C08B29C, D_8C08B2A0;
+extern u32 g_movie_flags;
+extern NJS_CAMERA movie_b_8C555CA0;
+extern NJS_TEXLIST sprite_d_8C0810A4;
+extern TexSlot B_8C17A624[];
 extern ShopDef *B_8C2EF510;
 extern ShopRect shop_d_8C08B2A4[];
 
@@ -103,7 +125,119 @@ void objdraw_04e0f4(int v)
 {
     D_8C08B27C = v;
 }
-void objdraw_04e104(void) { } /* STUB 0x8C04E104 1788 bytes */
+/* NEAR 119 (mostly an 8-byte layout shift): (1) scl.y/scl.z *= use fr2/fr1, fr1/fr0 where the
+ * original restarts at fr3/fr2 for each statement; (2) in the sqrt term the original loads fx and
+ * fy twice ((fx*fx)*D290 via fmac with D290 loaded last), ours reuses the register. Tried compound
+ * vs plain scale, 6 orders/groupings of the sqrt term. */
+void objdraw_04e104(ObjDraw *obj, float t, NJS_POINT3 pos, NJS_POINT3 scl)
+{
+    int off;
+    int k;
+    NJS_POINT3 pt[100];
+    NJS_COLOR cols[100];
+    NJS_COLOR tex[100];
+    NJS_POINT3COL p3c;
+    NJS_MATRIX m;
+    int x;
+    int y;
+    int unused2;
+    int n;
+    int u;
+    int tn;
+    float fx;
+    float fy;
+    Uint32 attr;
+    int unused3;
+    NJS_COLOR col;
+
+    if (g_movie_flags & 1) {
+        return;
+    }
+    col.argb.a = (Uint32)(obj->a * 255.0f) & 0xFF;
+    col.argb.r = (Uint32)(obj->r * 255.0f) & 0xFF;
+    col.argb.g = (Uint32)(obj->g * 255.0f) & 0xFF;
+    col.argb.b = (Uint32)(obj->b * 255.0f) & 0xFF;
+    col.color = D_8C08B27C;
+    if (col.argb.a != 255) {
+        attr = 0x80000060;
+    } else {
+        attr = 0x80000020;
+    }
+    p3c.p = pt;
+    p3c.col = cols;
+    p3c.tex = tex;
+    off = t;
+    if (off < 0) {
+        off += 0x690;
+    }
+    off %= 0x690;
+    njPushMatrix(NULL);
+    njUnitMatrix(&m);
+    scl.x *= D_8C08B264;
+    scl.y *= D_8C08B268;
+    scl.z *= D_8C08B26C;
+    njScale(&m, scl.x, scl.y, scl.z);
+    m[12] = D_8C08B270 + pos.x;
+    m[13] = D_8C08B274 + pos.y + D_8C08B298;
+    m[14] = D_8C08B278 + pos.z + D_8C08B29C + -170.0f;
+    njInitCamera(&movie_b_8C555CA0);
+    njTranslateCameraPosition(&movie_b_8C555CA0, 0.0f, 0.0f, 100.0f);
+    njSetCameraAngle(&movie_b_8C555CA0, NJM_DEG_ANG(D_8C08B288));
+    njSetCamera(&movie_b_8C555CA0);
+    njMultiMatrix(NULL, &m);
+    njSetTexture(&sprite_d_8C0810A4);
+    njTextureFilterMode(1);
+    for (k = -1; k < 4; k++) {
+        if (k == 3) {
+            tn = obj->tex + 22;
+            if (B_8C17A624[tn].used == 0) {
+                continue;
+            }
+            njSetTextureNum(tn);
+        } else if (k == -1) {
+            tn = obj->tex + 24;
+            if (B_8C17A624[tn].used == 0) {
+                continue;
+            }
+            njSetTextureNum(tn);
+        } else {
+            tn = obj->tex + k + 22;
+            if (B_8C17A624[tn].used == 0) {
+                continue;
+            }
+            njSetTextureNum(tn);
+        }
+        for (x = 0; x < 0x230; x += 28) {
+            n = 0;
+            u = x;
+            for (y = 0; y <= 480; y += 480, n++) {
+                p3c.p[n].x = (k * 559 - off + u) * D_8C08B2A0;
+                p3c.p[n].y = 240 - y;
+                fx = p3c.p[n].x;
+                fy = p3c.p[n].y;
+                p3c.p[n].z = pos.z - njCos(njAbs(njSqrt(fx * fx * D_8C08B290 + fy * fy * D_8C08B294) * 16384.0f) / D_8C08B280) * D_8C08B284;
+                p3c.tex[n].tex.u = (u << 9) / 1280;
+                p3c.tex[n].tex.v = (y << 8) / 480;
+                p3c.col[n].color = col.color;
+            }
+            u += 28;
+            for (y = 480; y >= 0; y -= 480, n++) {
+                p3c.p[n].x = (k * 559 - off + u) * D_8C08B2A0;
+                p3c.p[n].y = 240 - y;
+                fx = p3c.p[n].x;
+                fy = p3c.p[n].y;
+                p3c.p[n].z = pos.z - njCos(njAbs(njSqrt(fx * fx * D_8C08B290 + fy * fy * D_8C08B294) * 16384.0f) / D_8C08B280) * D_8C08B284;
+                p3c.tex[n].tex.u = (u << 9) / 1280;
+                p3c.tex[n].tex.v = (y << 8) / 480;
+                p3c.col[n].color = col.color;
+            }
+            p3c.num = n;
+            njDrawPolygon3D(&p3c, n, attr);
+        }
+    }
+    njSetConstantAttr(0, 0x18000);
+    njPopMatrix(1);
+}
 void objdraw_04e800(int a, int b, int c, int d)
 {
     B_8C2EF514->f90c = a;
