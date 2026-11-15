@@ -54,3 +54,37 @@ overlay_draw: the same at the end of `case 1:` (after sprite_draw_3d), `default:
 `if (1)` is not natural C; it may stand for a constant-folded debug test or macro in the original.
 Nothing more natural was found that binds a label there (no default, `default: ;`, double break,
 bare blocks, `goto`/label after the switch: all tried).
+
+## Second mechanism: the forced (bra-over) dump point moves with source nesting
+
+When the pool distance budget runs out, SHC inserts `bra over; pool` mid-statement. The point
+where that happens moves by a few instructions with **zero-byte source structure**: extra nesting
+(nested `if`s, i.e. more internal labels) makes the forced dump come EARLIER; flattening into
+`&&` makes it LATER. Instructions are identical either way, so only the pool position tells.
+
+* menu2_06185c NEAR 43 -> MATCH: ROM dumps 2 instructions later than ours, so flatten:
+  `if (a) { if (b) { if (c) ... } }` -> `if (a && b) { if (c) ... }` (gamedata_04df68/04dfc2).
+  Fully flat `a && b && c` and `if (a) { if (b && c) }` do not match. File menu2_060750 linked all.
+* pad_064800 NEAR 44 -> MATCH: ROM dumps 3 instructions earlier, so nest:
+  `if (id >= 0 && g_minds[id].dead == 1)` -> `if (id >= 0) { if (g_minds[id].dead == 1) }`.
+  (Same as the battle worker's battle_st_main.)
+* Heuristic: ROM dump later than ours -> look for a nested `if` before it to merge with `&&`;
+  earlier -> split an `&&` before it. Try the conditions nearest above the dump first.
+
+## Third: the ROM skips a free dump point and dumps behind a `bra` to the next instruction
+
+file_load_service NEAR 48 -> MATCH: the ROM's two extra dumps sit behind a `bra next`, and with
+those bras in the source our SHC also stops using the earlier free point after the AFS
+`return` (so SHC picks free dump points knowing later ones exist). Forms that emit `bra next`:
+`goto l; l:`, `while (0) { }`, `if (1) { } else { }` (all bind a label: register tracking ends
+there). saveload_06004c (open problem 2) NEAR 102 -> 2 the same way (+ braced case 2/1 bodies);
+its last 2 halfwords are r0 kept across the ROM's bra, which no label-binding form allows,
+so its ROM `bra next; nop` may be an SHC-internal empty dump after all.
+
+## Not solved here
+* script_msg_show NEAR 7 (`sc->work[0]--`, sc in r0): `--x`, `-= 1`, `+= -1`, `x = x - 1`
+  (loads sc twice, NEAR 34), `*sc->work -= 1`, `(*sc->work)--`, long / unsigned element,
+  unsigned lvalue cast, `[0u]`, `0 < x` in the test, a union named field (NEAR 33). It cannot
+  release the script file anyway: the next function, sc_msg_close, is open problem 1.
+* movie_072ac0 NEAR 218: entry register r2 vs r3 is not a pool issue; flattening/nesting the
+  ry wrap and a trailing return in movie_072ab4 did not move it.
