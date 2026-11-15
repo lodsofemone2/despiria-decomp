@@ -109,7 +109,7 @@ extern Sint32 B_8C71F388;
 
 /* VMU drive state (8 drives, 0x5C each) */
 typedef struct VmuDrive {
-    short ready;                /* 0x00: mounted and readable */
+    unsigned short ready;       /* 0x00: mounted and readable */
     short formatted;            /* 0x02: buGetDiskInfo succeeded */
     int stat;                   /* 0x04 */
     int count;                  /* 0x08: progress */
@@ -124,6 +124,8 @@ typedef struct VmuDrive {
 
 extern VmuDrive B_8C386228[8];
 void sys_066718(void);
+extern int B_8C386538;
+extern int B_8C38653C;
 VmuDrive *sys_066500(int drive);
 extern int D_8C08BAF0;
 extern int D_8C08BAF4;
@@ -1158,11 +1160,27 @@ int save_vmu_info(int drive)
     }
     return 0x1002;
 }
-void sys_0670e8(void) { } /* STUB 0x8C0670E8 34 bytes */
-void sys_06710a(void) { } /* STUB 0x8C06710A 62 bytes */
-void sys_067128(void) { } /* STUB 0x8C067128 32 bytes */
-void sys_067148(void) { } /* STUB 0x8C067148 32 bytes */
-void sys_067168(void) { } /* STUB 0x8C067168 24 bytes */
+int sys_0670e8(int drive)
+{
+    return sys_066500(drive)->connected;
+}
+int sys_06710a(int drive)
+{
+    return sys_066500(drive)->op;
+}
+int sys_067128(int drive)
+{
+    return sys_066500(drive)->ready;
+}
+void sys_067148(int drive, int op)
+{
+    B_8C386228[drive].op = op;
+}
+void sys_067168(int a, int b)
+{
+    B_8C386538 = a;
+    B_8C38653C = b;
+}
 void script_system_create(void) { } /* STUB 0x8C067180 244 bytes */
 void func_8c067274(void) { } /* STUB 0x8C067274 18 bytes */
 void func_8c067286(void) { } /* STUB 0x8C067286 194 bytes */

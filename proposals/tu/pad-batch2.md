@@ -15,8 +15,12 @@ into 33..57, 58..87 only into 58..87; no edge crosses 32|33 or 57|58.
   So pad_065208 ends at sys_066494 (file loader: pad input reset, file ring, AFS partitions,
   directory list, texture upload) and a new TU (VMU / backup: buInit, buLoadFile, buSaveFile,
   buMountDisk ...) starts at sys_0664b4.
-- **Split before script_system_create (0x8C067180)** (proposed from the bsr graph only; not yet
-  tested by experiment): 58..87 are the script VM (script_system_create .. script_06806c).
+- **Script VM file**: 58..87 (script_system_create .. script_06806c) never call 33..57, but
+  sys_067168's literal pool (B_8C386538, B_8C38653C) sits inside script_system_create
+  (0x8C0671B8), so sys_067168 and script_system_create share a file: the boundary is before
+  sys_067168 (it writes script globals next to B_8C386520/534), not before
+  script_system_create. Not yet confirmed by a MATCH experiment (the VMU file still has NEAR
+  functions that shift the pools).
 
 ## Prototypes (from matched C)
 - `int file_load_name(int afs, char *name, void *dest, int size, int param)`, `int file_load_afs(int afs, int entry, void *dest, int size, int param)`, `int file_open(int afs, char *name, void *dest, int size)`: return the request bit `1 << ring index`.
