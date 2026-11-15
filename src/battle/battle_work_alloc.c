@@ -2397,6 +2397,12 @@ extern char D_8C078FA4[];
 void battle_03bf78(char *s, f32 x, f32 y, f32 sc, f32 r, f32 g, f32 b, f32 a, s16 shadow);
 void draw_color_quad_f(char *s, f32 x, f32 y, f32 sc, f32 r, f32 g, f32 b, f32 a);
 extern s16 D_8C08AC4A[][3];
+extern Vec3f D_8C08AC7C[];                     /* Mind tint colours by class */
+extern Vec3f D_8C08ACDC[];                     /* enemy tint colours by class */
+extern s16 B_8C2EC7F2;                         /* turn-wait flags (battle_03c3f4) */
+extern s16 B_8C2EC7F4;
+extern s16 B_8C2EC7F6;
+extern s16 B_8C2EC7F8;
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -4464,11 +4470,76 @@ s16 battle_03c1bc(void)
     }
     return r;
 }
-void battle_03c292(void) { } /* STUB 0x8C03C292 90 bytes */
-void battle_03c2ec(int cls, BattleUnit *u) { } /* STUB 0x8C03C2EC 22 bytes */
-void battle_03c302(void) { } /* STUB 0x8C03C302 90 bytes */
-void battle_03c35c(void) { } /* STUB 0x8C03C35C 20 bytes */
-int battle_03c370(int elem) { return 0; } /* STUB 0x8C03C370 50 bytes */
-void battle_03c3a2(void) { } /* STUB 0x8C03C3A2 82 bytes */
-void battle_03c3f4(int a) { } /* STUB 0x8C03C3F4 94 bytes */
-void battle_03c452(void) { } /* STUB 0x8C03C452 46 bytes */
+void battle_03c292(int cls, BattleUnit *u)
+{
+    u->tint[0] = D_8C08AC7C[cls].x;
+    u->tint[1] = D_8C08AC7C[cls].y;
+    u->tint[2] = D_8C08AC7C[cls].z;
+}
+void battle_03c2ec(int cls, BattleUnit *u)
+{
+    u->tint_class = cls;
+}
+void battle_03c302(int cls, BattleUnit *u)
+{
+    u->tint[0] = D_8C08ACDC[cls].x;
+    u->tint[1] = D_8C08ACDC[cls].y;
+    u->tint[2] = D_8C08ACDC[cls].z;
+}
+void battle_03c35c(int cls, BattleUnit *u)
+{
+    u->tint_class = cls;
+}
+int battle_03c370(int elem)
+{
+    int cls;
+
+    if (elem >= 12 && elem <= 15) {
+        cls = elem - 12;
+    } else {
+        cls = 4;
+    }
+    return cls;
+}
+int battle_03c3a2(void)
+{
+    if (B_8C2EC7F2) {
+        return 1;
+    }
+    if (B_8C2EC7F4) {
+        return 1;
+    }
+    if (B_8C2EC7F6) {
+        return 1;
+    }
+    if (B_8C2EC7F8) {
+        return 1;
+    }
+    return 0;
+}
+void battle_03c3f4(int k)
+{
+    switch (k) {
+    case 0:
+        B_8C2EC7F2 = 1;
+        break;
+    case 1:
+        B_8C2EC7F4 = 1;
+        break;
+    case 2:
+        B_8C2EC7F6 = 1;
+        break;
+    case 3:
+        B_8C2EC7F8 = 1;
+        break;
+    default:
+        break;
+    }
+}
+void battle_03c452(void)
+{
+    B_8C2EC7F2 = 0;
+    B_8C2EC7F4 = 0;
+    B_8C2EC7F6 = 0;
+    B_8C2EC7F8 = 0;
+}
