@@ -4261,7 +4261,7 @@ void battle_damage_popup_update(Task *t)
                 memset(line, 0, 50);
                 switch (kind) {
                 case 6:
-                    if (w->f20 == 0) {
+                    if (!w->f20) {
                         if (g_battle_units[w->idx].f_104 >= 60) {
                             strcpy(line, D_8C08A4E0[16]);
                         } else if (g_battle_units[w->idx].f_104 >= 30) {
@@ -4280,7 +4280,7 @@ void battle_damage_popup_update(Task *t)
                     }
                     break;
                 case 8:
-                    if (w->f20 == 0) {
+                    if (!w->f20) {
                         if (g_battle_units[w->idx].stat_resist >= 60) {
                             strcpy(line, D_8C08A4E0[22]);
                         } else if (g_battle_units[w->idx].stat_resist >= 30) {
@@ -4340,7 +4340,7 @@ void battle_damage_popup_update(Task *t)
                 POPUP_DRAW(num)
             } else {
                 if (kind > -1) {
-                    if (w->f20 == 0) {
+                    if (!w->f20) {
                         num[0] = '}';
                     } else {
                         num[0] = '{';
