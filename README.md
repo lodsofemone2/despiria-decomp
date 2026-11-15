@@ -56,7 +56,9 @@ build stays byte-identical.
 ## Phases
 
 1. **Baseline** (done): relinkable split asm, byte-identical build.
-2. **SHC identification**: find the Hitachi SHC version + flags (and SDK library versions) that produced the code.
+2. **SHC identification** (done): Hitachi SHC 5.1 (Katana SDK R10.1) at `-optimize=0 -size`; see
+   `docs/compiler.md` and `docs/sample-20.md`. `make match` (needs the SDK and Wine, see
+   `tools/shc/hitachi`) compiles `src/**/*.c` and compares each function with the original.
 3. **objdiff loop**: per-function objects, objdiff config, progress report.
 4. **Headers**: structs, globals and prototypes from the analysis.
 5. **Game functions**: replace asm functions with C one at a time, keeping the build matching.

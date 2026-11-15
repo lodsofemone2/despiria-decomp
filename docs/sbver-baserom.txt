@@ -1,0 +1,46 @@
+syStart     Ver 1.17            Build:Dec 01 1999 12:17:57
+ADXT        Ver.5.88            Build:Jun 23 2000 11:59:25
+mwSfd       Ver.2.28            Build:Feb 25 2000 10:52:13
+mwMng       Ver.2.05            Build:May 30 2000 12:04:31
+mwPly       Ver.2.05            Build:May 30 2000 12:04:31
+Shinobi     Ver 1.70            Build:Jun 26 2000 10:53:18
+ov          Ver.1.00            Build:Apr 23 1999 22:13:01
+gdFs        Ver 1.10            Build:Jun 26 2000 10:49:30
+pd          Ver 1.50            Build:Jul 30 1999 15:01:33
+syCache     Ver 2.01            Build:Mar 01 2000 22:08:51
+syMalloc    Ver 2.01            Build:Apr 27 2000 09:52:59
+syRtc       Ver 1.02            Build:May 31 1999 09:05:20
+syHw        Ver 1.07            Build:Apr 26 1999 16:55:31
+syTmr       Ver 1.04            Build:Apr 26 1999 14:43:51
+bu          Ver 1.47            Build:May 25 1999 17:27:29
+syCfg       Ver 1.15            Build:Apr 26 1999 14:38:59
+syBt        Ver 1.07            Build:Jun 22 2000 16:16:08
+Ninja       Ver 01100113        Build:Jun 07 2000 10:34:58
+ADXF        Ver.5.77            Build:Jun 20 2000 09:59:33
+CRI LSC     Ver 1.03            Build:Apr 17 2000 19:25:20
+CRI SFD     Ver.1.31            Build:Nov 26 1999 20:51:41
+mwLib       Ver.2.41            Build:May 30 2000 12:04:32
+mwRnv2      Ver.2.41            Build:May 30 2000 21:02:32
+mwRna       Ver.1.33            Build:Mar 06 2000 17:12:29
+SJ          Ver.5.53            Build:Feb 25 2000 10:11:30
+sd for DC   Ver 2.02.07         Build:May 29 2000 14:18:49
+syChain     Ver 1.50            Build:May 31 1999 16:35:21
+syInt       Ver 1.50            Build:May 31 1999 16:38:10
+sySq        Ver 1.50            Build:May 31 1999 16:26:00
+kd          Ver 1.48            Build:Jul 30 1999 14:59:52
+pdLcd       Ver 1.04            Build:Apr 26 1999 16:55:25
+syCbl       Ver 1.10            Build:Apr 27 1999 13:54:09
+syBtCfg     Ver 1.03            Build:Apr 26 1999 14:36:52
+syFbr       Ver 1.13            Build:Jun 11 1999 21:40:19
+KAMUI       Ver 1.11.0.0        Build:Jul 26 1999 19:23:10
+KMUTIL      Ver 1.0.0.0         Build:Jul 26 1999 19:23:26
+SFA         Ver.5.88            Build:Jun 23 2000 11:59:29
+mwSb        Ver.1.33            Build:Mar 06 2000 20:10:20
+gdCi        Ver.1.02            Build:Apr 12 2000 20:52:35
+cvFs        Ver.1.02            Build:Apr 12 2000 20:52:34
+syMmu       Ver 1.50            Build:May 31 1999 16:25:13
+syG2        Ver 1.02.00         Build:Apr 03 2000 21:19:20
+fmMng       Ver 1.04            Build:Apr 26 1999 14:34:41
+ADXENC      Ver.1.00            Build:Jun 23 2000 11:59:33
+CRI SFH     Ver.1.06            Build:Oct 08 1999 19:24:14
+CRI DCT     Ver.1.18            Build:Oct 08 1999 18:12:51

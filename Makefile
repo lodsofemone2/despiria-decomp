@@ -1,6 +1,7 @@
 # deSPIRIA (Dreamcast, Japan) -- 1ST_READ.BIN matching decompilation.
 # make split   regenerate asm/, linkers/1ST_READ.ld and symbols.txt from $(BASEROM)
 # make         assemble + link build/1ST_READ.BIN and compare its sha1 with the original
+# make match   compile every src/**/*.c function with SHC (Wine) and compare it with the original
 
 BASEROM    ?= baserom/1ST_READ.BIN
 TARGET_SHA := 87820e867f693ed27ac325431f05715c499a8616
@@ -21,7 +22,7 @@ OBJS       := $(UNITS:%=$(BUILD)/asm/%.o)
 ELF        := $(BUILD)/1ST_READ.elf
 OUT        := $(BUILD)/1ST_READ.BIN
 
-.PHONY: all check split clean distclean baserom-check
+.PHONY: all check split clean distclean baserom-check match
 
 all: check
 
@@ -45,6 +46,9 @@ baserom-check:
 split: baserom-check
 	rm -rf asm
 	$(PY) tools/split.py $(BASEROM) --asm $(AS) --ld $(LD) --objdump $(OBJDUMP) --objcopy $(OBJCOPY)
+
+match:
+	$(PY) tools/match.py --all
 
 clean:
 	rm -rf $(BUILD)

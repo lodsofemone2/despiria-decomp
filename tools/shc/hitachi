@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Run a Hitachi SH tool from the Katana SDK under Wine.
+#   tools/shc/hitachi <tool> [args...]     e.g.  hitachi shc -cpu=sh4 foo.c
+# Linux paths in arguments are translated to Wine paths (Z:\...): bare arguments that
+# name an existing file/dir (or whose parent dir exists), and the values of the
+# -object= -list= -include= -preinclude= -subcommand= -output= options.
+# Environment:
+#   KATANA_SDK   SDK root (the dir holding Utl/, Include/, Lib/); mapped as drive K:
+#   WINE         wine binary            (default: Proton Experimental's)
+#   WINEPREFIX   prefix used for the tools (default: /mnt/tforce/despiria/wineprefix-shc)
+set -euo pipefail
+
+KATANA_SDK="${KATANA_SDK:-/mnt/tforce/despiria/downloads/katana-sdk-r10.1/repo/SDK/EXES/INSTALL KATANA SDK/INPUT/R10.1_000518}"
+WINE="${WINE:-$HOME/.local/share/Steam/steamapps/common/Proton - Experimental/files/bin/wine}"
+export WINEPREFIX="${WINEPREFIX:-/mnt/tforce/despiria/wineprefix-shc}"
+export WINEDEBUG=-all
+unset DISPLAY WAYLAND_DISPLAY
+
+[ $# -ge 1 ] || { echo "usage: $0 <tool> [args...]" >&2; exit 2; }
+tool="$1"; shift
+[ -d "$KATANA_SDK/Utl/Dev/Hitachi" ] || { echo "KATANA_SDK not found: $KATANA_SDK" >&2; exit 2; }
+[ -x "$WINE" ] || { echo "wine not found: $WINE" >&2; exit 2; }
+
+# First use creates the prefix; afterwards keep drive K: pointing at the SDK.
+if [ ! -d "$WINEPREFIX/dosdevices" ]; then
+    mkdir -p "$WINEPREFIX"
+    "$WINE" wineboot -i >/dev/null 2>&1 || true
+fi
+ln -sfn "$KATANA_SDK" "$WINEPREFIX/dosdevices/k:"
+
+# SHC rejects a '-' anywhere in a path argument ("Invalid command parameter"), so every
+# directory an argument lives in is reached through a hyphen-free symlink in a per-call dir.
+LINKDIR="$(mktemp -d /tmp/shcwrapXXXXXX)"
+trap 'rm -rf "$LINKDIR"' EXIT
+winpath() {  # Linux path -> Z:\tmp\shcwrapX\dN\name
+    local p="$1" d b
+    case "$p" in /*) ;; *) p="$PWD/$p" ;; esac
+    if [ -d "$p" ]; then d="$p"; b=""; else d="$(dirname -- "$p")"; b="$(basename -- "$p")"; fi
+    d="$(readlink -f -- "$d")"
+    case "$b" in *-*) echo "hitachi: file names must not contain '-': $b" >&2; exit 2 ;; esac
+    local k="d$(printf %s "$d" | md5sum | cut -c1-8)"   # runs in a subshell: no shared state
+    ln -sfn "$d" "$LINKDIR/$k"
+    local w="$LINKDIR/$k${b:+/$b}"
+    printf 'Z:%s' "${w//\//\\}"
+}
+is_path() { [ -e "$1" ] || { [[ "$1" == */* || "$1" == *.* ]] && [ -d "$(dirname -- "$1")" ]; }; }
+
+args=()
+for a in "$@"; do
+    case "$a" in
+        -object=*|-list=*|-preinclude=*|-subcommand=*|-output=*)
+            args+=("${a%%=*}=$(winpath "${a#*=}")") ;;
+        -include=*)
+            IFS=, read -ra dirs <<<"${a#*=}"; out=()
+            for d in "${dirs[@]}"; do out+=("$(winpath "$d")"); done
+            args+=("-include=$(IFS=,; echo "${out[*]}")") ;;
+        -*) args+=("$a") ;;
+        *) if is_path "$a"; then args+=("$(winpath "$a")"); else args+=("$a"); fi ;;
+    esac
+done
+
+export SHC_LIB='K:\Utl\Dev\Hitachi'
+export SHC_INC='K:\Include\SHC'
+export SHCPP_LIB="$SHC_LIB" SHCPP_INC="$SHC_INC"
+export SHC_TMP="$(winpath "$LINKDIR")"
+export SHCPP_TMP="$SHC_TMP"
+
+set +e
+"$WINE" "K:\\Utl\\Dev\\Hitachi\\$tool.exe" "${args[@]}" 2> >(grep -v '^wineserver: using server-side' >&2) | tr -d '\r'
+rc=${PIPESTATUS[0]}
+wait
+exit $rc
