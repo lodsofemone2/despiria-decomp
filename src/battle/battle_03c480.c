@@ -1933,10 +1933,8 @@ s32 battle_03fbbc(s32 idx)
     }
     return 0;
 }
-/* NEAR 24: register rotation in the three `status & 0x11E` tests of case 12 (ROM: address r1,
- * mask r3, value r2; ours r3/r2/r1) and the store after each. fix2/battle, no effect: `a && (b &&
- * c)`, `if (a) { if (b && c) }`, `if (a && b) { if (c) }`, `f_0BA != 0`, `(s & 0x11E) != 0`,
- * `0x11E & s`, `0x11EU`, `(s & 1) == 0`, case 14 braced / double break. */
+/* Case 12 needs both `f_0BA != 0` and the nested `if (status & 0x11E)` (found by tools/permute.py);
+ * either alone stays NEAR 24 (register rotation in the 0x11E tests). */
 s16 battle_0402d6(s16 idx)
 {
     s16 i;
@@ -1953,12 +1951,15 @@ s16 battle_0402d6(s16 idx)
             if ((g_battle_units[2].status & 1) && g_battle_units[2].f_0BA) battle_b_8C2EDB68[i] = 1;
             break;
         case 12:
-            if (!(g_battle_units[0].status & 1) && g_battle_units[0].f_0BA
-                && (g_battle_units[0].status & 0x11E)) battle_b_8C2EDB68[i] = 1;
-            if (!(g_battle_units[1].status & 1) && g_battle_units[1].f_0BA
-                && (g_battle_units[1].status & 0x11E)) battle_b_8C2EDB68[i] = 1;
-            if (!(g_battle_units[2].status & 1) && g_battle_units[2].f_0BA
-                && (g_battle_units[2].status & 0x11E)) battle_b_8C2EDB68[i] = 1;
+            if (!(g_battle_units[0].status & 1) && g_battle_units[0].f_0BA != 0) {
+                if (g_battle_units[0].status & 0x11E) battle_b_8C2EDB68[i] = 1;
+            }
+            if (!(g_battle_units[1].status & 1) && g_battle_units[1].f_0BA != 0) {
+                if (g_battle_units[1].status & 0x11E) battle_b_8C2EDB68[i] = 1;
+            }
+            if (!(g_battle_units[2].status & 1) && g_battle_units[2].f_0BA != 0) {
+                if (g_battle_units[2].status & 0x11E) battle_b_8C2EDB68[i] = 1;
+            }
             break;
         default:
             battle_b_8C2EDB68[i] = 1;
