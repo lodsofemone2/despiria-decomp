@@ -533,7 +533,9 @@ void gd_item_add(int id, int n);
 s32 file_065d5c(void);
 void task_kill(Task *t);
 void gamedata_04b61a(s32 hp, u32 status, s32 exp);
-void battle_044404(BattleUnit *a, BattleUnit *b, s32 slot, s32 reserve);
+void battle_044404(BattleUnit *a, BattleUnit *b, s16 slot, s16 reserve);
+void gamedata_04c710(s32 id, s32 hp, s32 mp);
+void gamedata_04c6ca(s32 id, u32 status);
 u32 battle_044560(BattleUnit *u);
 s32 battle_rand_percent(s32 lo, s32 hi);
 s32 sprite_create(s32 id, s32 frame, f32 x, f32 y, f32 z);
@@ -3150,8 +3152,54 @@ s16 battle_0442d8(s16 kind, s16 idx)
     battle_b_8C2EDB72 = 1;
     return r;
 }
-void battle_044404(BattleUnit *a, BattleUnit *b, s32 slot, s32 reserve) { } /* STUB 0x8C044404 348 bytes */
-u32 battle_044560(BattleUnit *u) { return 0; } /* STUB 0x8C044560 180 bytes */
+void battle_044404(BattleUnit *a, BattleUnit *b, s16 slot, s16 reserve)
+{
+    s16 idx;
+
+    if (reserve == 0) {
+        if (a->active[slot] != -1) {
+            b->status = battle_044560(b);
+            idx = battle_0440a8(a->active[slot], 0);
+            gamedata_04c710(menu_b_8C2EDFB0.roster[idx], b->hp, b->mp);
+            gamedata_04c6ca(menu_b_8C2EDFB0.roster[idx], b->status);
+            idx = battle_0440a8(a->active[slot], 1);
+            menu_b_8C2EDFB0.field_minds[slot] = idx;
+        } else {
+            menu_b_8C2EDFB0.field_minds[slot] = -1;
+        }
+    } else {
+        if (a->roster[slot] != -1) {
+            b->status = battle_044560(b);
+            idx = battle_0440a8(a->roster[slot], 0);
+            gamedata_04c710(menu_b_8C2EDFB0.roster[idx], b->hp, b->mp);
+            gamedata_04c6ca(menu_b_8C2EDFB0.roster[idx], b->status);
+        }
+    }
+}
+u32 battle_044560(BattleUnit *u)
+{
+    u32 r;
+
+    r = 0;
+    if (u->status & 0x200) {
+        r = 0x200;
+    } else if (u->status & 0x400) {
+        r = 0x400;
+    } else if (u->status & 0x800) {
+        r = 0x200;
+    } else if (u->status & 0x1000) {
+        r = 0x400;
+    } else if (u->status & 0x2000) {
+        r = 0x200;
+    } else if (u->status & 0x4000) {
+        r = 0x400;
+    } else if (u->status & 1) {
+        r = 1;
+    } else {
+        r = 0;
+    }
+    return r;
+}
 void battle_044614(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C044614 1144 bytes */
 s16 battle_044a8c(s32 item) { return 0; } /* STUB 0x8C044A8C 640 bytes */
 void battle_044d0c(s32 kind) { } /* STUB 0x8C044D0C 232 bytes */
