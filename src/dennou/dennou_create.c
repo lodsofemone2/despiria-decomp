@@ -87,6 +87,38 @@ typedef struct GaugeDesc {
     int f_24;
 } GaugeDesc;
 
+/* owned Mind record: 0x3E bytes, 66 at 8C2EE086 (gamedata.h MindRecord, but rank is signed char) */
+typedef struct Mind {
+    short id;                /* 0x00 */
+    short atk;               /* 0x02 */
+    short def;               /* 0x04 */
+    short spd;               /* 0x06 */
+    short hp_max;            /* 0x08 */
+    short hp;                /* 0x0A */
+    short mp_max;            /* 0x0C */
+    short mp;                /* 0x0E */
+    short resist[2];         /* 0x10 */
+    short abilities[5];      /* 0x14 */
+    short genes[12];         /* 0x1E */
+    short m46;               /* 0x36 */
+    short element;           /* 0x38 */
+    short dead;              /* 0x3A */
+    char rank;               /* 0x3C */
+    char pad3D;
+} Mind;
+
+/* sort entry used by the Mind lists: id + sort key */
+typedef struct MindSort {
+    int id;
+    float key;
+} MindSort;
+
+extern Mind g_minds[66];
+typedef struct MemoryRoster {
+    unsigned short size;     /* 8C2EDFDE */
+    short roster[6];         /* 8C2EDFE0 */
+} MemoryRoster;
+extern MemoryRoster g_memory_size;
 extern GaugeDef D_8C08B828[];
 extern MenuPanel menu_d_8C08B4E4[];
 extern MenuWork *g_menu_work;
@@ -132,6 +164,7 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void util_073b74(int a, int n, void *list);
 void draw_gauge(GaugeDesc *g);
 void menu_058cb8(float x, float y, float z, float val, int idx, int color);
 void menu_058b38(int x, int y, int z, int w, int h);
@@ -691,7 +724,70 @@ void menu_058d90(float x, float y, float z, float val, int idx)
     menu_058cb8(x, y, z, val, idx, 0xFF3030A0);
 }
 
-void menu_058dd4(void) { } /* STUB 0x8C058DD4 930 bytes */
+int menu_058dd4(MindSort *list, int mode)
+{
+    int i;
+    int n;
+    int val;
+    Mind *p;
+    char used[66];
+
+    p = g_minds;
+    memset(used, 0, 66);
+    if (mode & 0x1000) {
+        mode ^= 0x1000;
+        for (i = 0; i < g_memory_size.size; i++) {
+            if ((n = g_memory_size.roster[i]) >= 0) {
+                used[n] = 1;
+            }
+        }
+    }
+    n = 0;
+    for (i = 0; i < 66; i++) {
+        if (p->id >= 0 && used[i] == 0) {
+            list[n].id = i;
+            switch (mode) {
+            case 0:
+                val = p->id;
+                break;
+            case 1:
+                val = (13 - p->rank) * 10000 + p->element * 100 + p->id;
+                break;
+            case 2:
+                val = p->element * 10000 + (13 - p->rank) * 100 + p->id;
+                break;
+            case 3:
+                val = (255 - p->atk) * 10000 + p->element * 100 + p->id;
+                break;
+            case 4:
+                val = (255 - p->def) * 10000 + p->element * 100 + p->id;
+                break;
+            case 5:
+                val = (255 - p->spd) * 10000 + p->element * 100 + p->id;
+                break;
+            case 6:
+                val = (999 - p->hp_max) * 10000 + p->element * 100 + p->id;
+                break;
+            case 7:
+                val = (999 - p->mp_max) * 10000 + p->element * 100 + p->id;
+                break;
+            }
+            list[n++].key = val;
+        }
+        p++;
+    }
+    list[n].id = list[n].key = -1.0f;
+    p = g_minds;
+    if (mode == 0) {
+        return n;
+    }
+    util_073b74(0, n, list);
+    for (i = 0; i < n; i++) {
+        list[i].key = p[list[i].id].id;
+    }
+    return n;
+}
+
 void menu_059176(void) { } /* STUB 0x8C059176 70 bytes */
 int menu_0591bc(int id) { return 0; } /* STUB 0x8C0591BC 172 bytes */
 void menu_059268(Task *task) { } /* STUB 0x8C059268 132 bytes */
