@@ -11,6 +11,13 @@
 #include "task.h"
 #include "field.h"
 
+typedef struct TextDesc {
+    float x, y, z;
+    int f0C;
+    unsigned int color;
+    float scale;
+} TextDesc;
+
 typedef struct IRect {
     int x0, y0, x1, y1;
 } IRect;
@@ -148,6 +155,7 @@ extern unsigned int B_8C555CFC;
 extern int B_8C2EF3EC;
 extern char D_8C08D2A0[];
 extern char *D_8C08B218[];
+extern char *D_8C08B214[];
 extern char D_8C079328[];
 extern char D_8C079330[];
 extern char D_8C079338[];
@@ -289,6 +297,8 @@ void title_04acc4(void);
 void title_04b0c8(Task *task);
 void title_04b32c(Task *task);
 void syCfgSetSoundMode(int mode);
+void print_text_wrapped_desc(char *s, TextDesc *d, int w);
+void draw_sprite_uv_c(float *q, int slot, float z, unsigned int color);
 void menu_059338(IRect *rect, float z, int a, unsigned int color);
 void draw_ascii_string(char *s, int x, int y, int z, unsigned int color);
 void master_st_boot(Task *task);
@@ -1694,6 +1704,48 @@ void title_04af84(Task *task)
         se_play(0x82);
     }
 }
-void title_04b0c8(Task *task) { } /* STUB 0x8C04B0C8 372 bytes */
+void title_04b0c8(Task *task)
+{
+    TextDesc desc;
+    int lw;
+    int pad;
+
+    if (B_8C2EF608.cur->pressed & 2) {
+        se_play(0x82);
+        task->update = title_04af84;
+        field_04a14c(1);
+        return;
+    }
+    desc.x = 116.0f;
+    desc.y = 192.0f;
+    desc.z = -10.0f;
+    desc.f0C = 1;
+    desc.color = 0xFFFFFFFF;
+    desc.scale = 1.0f;
+    lw = 18;
+    pad = 8;
+    {
+        IRect r;
+
+        r.x0 = desc.x - pad;
+        r.y0 = desc.y - pad;
+        r.x1 = desc.x + lw * 24 + pad;
+        r.y1 = desc.y + pad + 48.0f;
+        menu_059338(&r, -20.0f, 1, 0xC0020202);
+    }
+    print_text_wrapped_desc(D_8C08B214[0], &desc, lw);
+    {
+        float q[8];
+
+        q[0] = 0.0f;
+        q[1] = 0.0f;
+        q[2] = 640.0f;
+        q[3] = 480.0f;
+        q[4] = q[5] = 0.0f;
+        q[6] = 1.0f;
+        q[7] = 1.0f;
+        draw_sprite_uv_c(q, 27, -90.0f, 0xFFFFFFFF);
+    }
+}
 void title_04b23c(void) { } /* STUB 0x8C04B23C 240 bytes */
 void title_04b32c(Task *task) { } /* STUB 0x8C04B32C 392 bytes */
