@@ -53,7 +53,10 @@ typedef struct TaskObj {
     int f5C;                    /* 0x5C */
     char pad60[0x24];
     float f84;                  /* 0x84 */
-    char pad88[0x18];
+    char pad88[0x0C];
+    int f94;                    /* 0x94 */
+    char pad98[4];
+    int f9C;                    /* 0x9C */
     float fA0;                  /* 0xA0 */
 } TaskObj;
 
@@ -132,7 +135,7 @@ void movie_07271c(int a, int b);
 void tex_slot_free(int slot);
 void battle_load_party(void);
 void battle_load_enemies(void);
-Task *battle_02e2ae(BattleTask *w);
+Task *battle_02e2ae(f32 *blend);
 int util_0746d4(int a);
 void sound_06f1fc(int a, int b);
 void bgm_volume_fade(int a, int b, int c);
@@ -163,6 +166,8 @@ void battle_set_anim_speed(int a, int b);
 u32 battle_02d950(int kind);
 float crt_075164(float a);
 void battle_02dbd0(Task *task);
+void battle_02e028(Task *task);
+void battle_02e098(Task *task);
 int tex_slot_load_afs(int dir, int file, int slot);
 int model_slot_load0(int model, int slot);
 int file_load_done(int handle);
@@ -210,6 +215,12 @@ extern char B_8C2EC7B2[];
 extern s8 battle_b_8C2EDB5B;
 extern s8 B_8C2EDB5A;
 extern s16 battle_b_8C2EC7B0;
+extern s8 battle_b_8C2EC7FA;
+extern s32 battle_b_8C2EC7FC;
+extern s32 battle_b_8C2EC800;
+extern s16 B_8C2EC7AC;
+extern s16 battle_b_8C2EC7AE;
+extern s32 battle_b_8C2EC804[6];
 extern s16 battle_b_8C2EC664;
 extern s16 battle_b_8C2EBA50;
 extern s32 battle_b_8C2EB9E0;
@@ -366,7 +377,7 @@ void battle_st_setup(Task *task)
     }
     battle_load_party();
     battle_load_enemies();
-    w->task_08 = battle_02e2ae(w);
+    w->task_08 = battle_02e2ae(&w->fade);
     bgm_stop(0);
     bgm_stop(1);
     sound_06f1fc(util_0746d4(battle_b_8C2EB9E0), 2);
@@ -1043,9 +1054,47 @@ void battle_02e098(Task *task)
         }
     }
 }
-Task *battle_02e2ae(BattleTask *w) { return 0; } /* STUB 0x8C02E2AE 218 bytes */
-void battle_02e388(void) { } /* STUB 0x8C02E388 44 bytes */
-void battle_02e3b4(void) { } /* STUB 0x8C02E3B4 104 bytes */
+Task *battle_02e2ae(f32 *blend)
+{
+    Task *t;
+    TaskObj *obj;
+    BattleCamWork *w;
+
+    t = task_create(4, 8, battle_02e028, 0, 1, 8, 3, 0);
+    if (t == 0) {
+        return 0;
+    }
+    ((TaskObj *)t->obj)->f5C = 1;
+    t->pos.z = -200.0f;
+    obj = t->obj;
+    obj->f94 = 160;
+    obj->f9C = 240;
+    w = t->work;
+    w->blend = blend;
+    B_8C2EC784.x = ((TaskObj *)t->obj)->f40;
+    B_8C2EC784.y = ((TaskObj *)t->obj)->f44;
+    B_8C2EC784.z = ((TaskObj *)t->obj)->f48;
+    return t;
+}
+void battle_02e388(Task *task)
+{
+    task->update = battle_02e098;
+    bgm_volume_fade(2, 0, 2000);
+}
+void battle_02e3b4(void)
+{
+    s32 i;
+
+    battle_b_8C2EC7FA = 0;
+    battle_b_8C2EC7FC = 0;
+    battle_b_8C2EC800 = 0;
+    B_8C2EC7AC = 0;
+    battle_b_8C2EC7AE = 0;
+    battle_b_8C2EC7B0 = 0;
+    for (i = 0; i < 6; i++) {
+        battle_b_8C2EC804[i] = 0;
+    }
+}
 void battle_02e41c(void) { } /* STUB 0x8C02E41C 1806 bytes */
 void battle_02eb2a(void) { } /* STUB 0x8C02EB2A 1528 bytes */
 void battle_02f122(void) { } /* STUB 0x8C02F122 1934 bytes */
