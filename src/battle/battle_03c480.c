@@ -217,6 +217,27 @@ typedef struct BtlFx {
     f32 frame;                   /* 0x84 */
 } BtlFx;
 
+/* key-frame sprite task (battle_045d78) */
+typedef struct BtlKey {
+    s32 time;                    /* 0x00 */
+    f32 alpha;                   /* 0x04 */
+    s16 x, y;                    /* 0x08 */
+    f32 sx, sy;                  /* 0x0C */
+    s32 rot;                     /* 0x14 */
+} BtlKey;
+typedef struct BtlKeyWork {
+    s32 idx;                     /* 0x00 */
+    s16 tick;                    /* 0x04 */
+    u8  unk_06[2];
+    BtlKey keys[4];              /* 0x08 */
+} BtlKeyWork;
+typedef struct BtlKeyObj {
+    u8  unk_00[0x70];
+    f32 alpha2;                  /* 0x70 */
+    u8  unk_74[0x0C];
+    s16 delay;                   /* 0x80 */
+} BtlKeyObj;
+
 /* battle HUD task work (escape/victory teardown) */
 typedef struct BtlEscWork {
     u8    unk_00[0x0C];
@@ -3746,7 +3767,103 @@ s32 battle_045b1e(void)
     }
     return 0;
 }
-s32 battle_045bd6(void) { return 0; } /* STUB 0x8C045BD6 132 bytes */
-s32 battle_045c5a(void) { return 0; } /* STUB 0x8C045C5A 136 bytes */
-s32 battle_045ce2(void) { return 0; } /* STUB 0x8C045CE2 150 bytes */
-void battle_045d78(void) { } /* STUB 0x8C045D78 424 bytes */
+s32 battle_045bd6(void)
+{
+    switch (B_8C2EDB9E) {
+    case 0:
+        B_8C2EDB9E++;
+        return 1;
+    case 1:
+        if (g_pad_work.cur->pressed & 4) {
+            B_8C2EDB9E = 0;
+            se_play(0x81);
+            return 1;
+        }
+        if (g_pad_work.cur->pressed & 2) {
+            B_8C2EDB9E = 0;
+            se_play(0x82);
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
+s32 battle_045c5a(void)
+{
+    switch (B_8C2EDB9F) {
+    case 0:
+        B_8C2EDB9F++;
+        return 1;
+    case 1:
+        if (g_pad_work.cur->pressed & 4) {
+            B_8C2EDB9F = 0;
+            se_play(0x81);
+            return 1;
+        }
+        if (g_pad_work.cur->pressed & 2) {
+            B_8C2EDB9F = 0;
+            se_play(0x82);
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
+s32 battle_045ce2(void)
+{
+    switch (B_8C2EDB9F) {
+    case 0:
+        B_8C2EDB9F++;
+        return 1;
+    case 1:
+        if (g_pad_work.cur->pressed & 4) {
+            B_8C2EDB9F = 0;
+            se_play(0x81);
+            return 1;
+        }
+        if (g_pad_work.cur->pressed & 2) {
+            B_8C2EDB9F = 0;
+            se_play(0x82);
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
+void battle_045d78(Task *t)
+{
+    BtlKeyObj *obj;
+    BtlKeyWork *w;
+    BtlKey *k0;
+    BtlKey *k1;
+    s32 unused_04;
+    f32 f;
+
+    obj = t->obj;
+    w = t->work;
+    k0 = &w->keys[w->idx];
+    k1 = k0 + 1;
+    if (obj->delay == 0) {
+        ((BtlFx *)t->obj)->visible = 1;
+    } else {
+        obj->delay--;
+        return;
+    }
+    if (++w->tick >= k1->time) {
+        w->idx++;
+        if (w->idx == 3) {
+            task_kill(t);
+            return;
+        }
+        w->tick = 0;
+        k0 = &w->keys[w->idx];
+        k1 = k0 + 1;
+    }
+    f = (float)w->tick / (float)k1->time;
+    obj->alpha2 = (k1->alpha - k0->alpha) * f + k0->alpha;
+    t->pos.x = ((float)k1->x - k0->x) * f + k0->x;
+    t->pos.y = ((float)k1->y - k0->y) * f + k0->y;
+    t->scale.x = (k1->sx - k0->sx) * f + k0->sx;
+    t->scale.y = (k1->sy - k0->sy) * f + k0->sy;
+    t->rot.x = ((float)k1->rot - k0->rot) * f + k0->rot;
+}
