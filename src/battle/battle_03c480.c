@@ -545,7 +545,7 @@ s32 battle_menu_mind_or_space(void);
 s32 battle_03dc10(s8 sel);
 s32 battle_03e066(void);
 s32 battle_menu_recover(void);
-s16 battle_044138(s32 a, s32 b, s32 c);
+s16 battle_044138(s16 kind, s16 idx, s16 type);
 s32 battle_menu_prompt_mind(void);
 s32 battle_menu_select_mind(void);
 s32 battle_03f790(s8 sel);
@@ -569,7 +569,9 @@ s32 battle_045c5a(void);
 s32 battle_045ce2(void);
 s32 battle_menu_item_target(s32 idx, s8 cur, s8 sel, s8 confirm);
 s16 battle_0325b2(s32 idx);
-s16 battle_0442d8(s32 kind, s32 idx);
+s16 battle_0442d8(s16 kind, s16 idx);
+s32 battle_02eb2a(s32 a, s32 b);
+s32 battle_02f8b0(s32 a, s32 b);
 void battle_032ae0(s32 kind, char *out);
 void battle_03bf78(char *s, float x, float y, float z, float c0, float c1, float c2, float c3, int flag);
 unsigned short *util_07427a(s32 ability);
@@ -3051,8 +3053,103 @@ s16 battle_0440a8(s16 id, s16 mode)
     }
     return i;
 }
-s16 battle_044138(s32 a, s32 b, s32 c) { return 0; } /* STUB 0x8C044138 416 bytes */
-s16 battle_0442d8(s32 kind, s32 idx) { return 0; } /* STUB 0x8C0442D8 300 bytes */
+s16 battle_044138(s16 kind, s16 idx, s16 type)
+{
+    s16 r;
+
+    switch (kind) {
+    case 10:
+        r = battle_02e41c(6, idx);
+        battle_b_8C2EDB72 = 1;
+        break;
+    case 11:
+        r = battle_02e41c(7, idx);
+        battle_b_8C2EDB72 = 1;
+        break;
+    case 14:
+        r = battle_02e41c(2, idx);
+        battle_b_8C2EDB72 = 1;
+        break;
+    case 12:
+        r = battle_02f122(8, idx);
+        battle_b_8C2EDB72 = 1;
+        break;
+    case 13:
+        r = battle_02f122(2, idx);
+        battle_b_8C2EDB72 = 1;
+        break;
+    case 0:
+        r = battle_02eb2a(3, idx);
+        break;
+    case 1:
+        if (type != 14) {
+            r = battle_02e41c(4, idx);
+        } else {
+            r = battle_02f8b0(4, idx);
+        }
+        break;
+    case 4:
+        if (type != 14) {
+            r = battle_02e41c(1, idx);
+        } else {
+            r = battle_02f8b0(1, idx);
+        }
+        break;
+    case 2:
+        r = battle_02f122(5, idx);
+        break;
+    case 3:
+        r = battle_02f122(1, idx);
+        break;
+    default:
+        r = battle_02eb2a(1, idx);
+        break;
+    }
+    return r;
+}
+s16 battle_0442d8(s16 kind, s16 idx)
+{
+    s16 r;
+
+    switch (kind) {
+    case 10:
+        r = battle_02e41c(6, idx);
+        break;
+    case 11:
+        r = battle_02e41c(7, idx);
+        break;
+    case 14:
+        r = battle_02e41c(2, idx);
+        break;
+    case 12:
+        r = battle_02f122(8, idx);
+        break;
+    case 13:
+        r = battle_02f122(2, idx);
+        break;
+    case 0:
+        r = battle_02eb2a(1, idx);
+        break;
+    case 1:
+        r = battle_02eb2a(1, idx);
+        break;
+    case 4:
+        r = battle_02eb2a(1, idx);
+        break;
+    case 2:
+        r = battle_02f122(5, idx);
+        break;
+    case 3:
+        r = battle_02f122(1, idx);
+        break;
+    case 21:
+    default:
+        r = 2;
+        break;
+    }
+    battle_b_8C2EDB72 = 1;
+    return r;
+}
 void battle_044404(BattleUnit *a, BattleUnit *b, s32 slot, s32 reserve) { } /* STUB 0x8C044404 348 bytes */
 u32 battle_044560(BattleUnit *u) { return 0; } /* STUB 0x8C044560 180 bytes */
 void battle_044614(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { } /* STUB 0x8C044614 1144 bytes */
