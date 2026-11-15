@@ -187,7 +187,8 @@ extern char D_8C079920[], D_8C079928[], D_8C079948[], D_8C079950[], D_8C079958[]
 extern char D_8C079970[], D_8C079978[];
 extern char D_8C0798E8[], D_8C0798F8[], D_8C079900[], D_8C079908[], D_8C07990C[], D_8C079914[];
 extern char *D_8C08B4C4[];
-extern char *D_8C08B868[];     /* item category names */
+extern char *D_8C08B868[];
+extern int D_8C08B890[];       /* item kind per category */     /* item category names */
 extern char *D_8C08B480[];
 extern GaugeDef D_8C08B828[];
 /* menu line colours at 8C2EDF90 (reloaded per access: struct members) */
@@ -241,6 +242,12 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int gamedata_04d010(int id);
+int crt_074caa(int id);
+void menu_05c600(int item);
+void menu_05b038(int item);
+void menu_05c970(int item);
+void menu_05cb6c(int item);
 void menu_05b820(int item, int mind);
 void gamedata_04cd20(int id, int amt);
 int gamedata_04cdf8(int id);
@@ -2787,7 +2794,51 @@ void menu_05da10(Task *task)
     }
 }
 
-void menu_05de0c(Task *task) { } /* STUB 0x8C05DE0C 484 bytes */
+void menu_05de0c(Task *task)
+{
+    int n;
+    int moved;
+    int id;
+    int unused;
+    PlayerStatus *st;
+    int snd;
+
+    st = &menu_b_8C2EDFB0;
+    draw_dialog_box(5, 0);
+    n = g_menu_work->cursor[4];
+    moved = menu_05890c(&g_menu_work->cursor[4], 5, 0, 4);
+    if (n != g_menu_work->cursor[4]) {
+        menu_058af0(3);
+    }
+    n = party_get_member(g_menu_work->items, D_8C08B890[g_menu_work->cursor[4]]);
+    g_menu_work->f_B70[3] = n;
+    if (n != 0 && moved == 0) {
+        menu_0589e4(&g_menu_work->cursor[3], &g_menu_work->scroll[3], 32, 16, 0, 9, 0, n - 1);
+        if (B_8C2EF608.cur->pressed & PAD_A) {
+            id = g_menu_work->items[g_menu_work->scroll[3]].id;
+            if (gamedata_04d010(id) == 1) {
+                snd = crt_074caa(id);
+            } else {
+                snd = 103;
+            }
+            se_play(snd);
+        }
+    }
+    id = g_menu_work->items[g_menu_work->scroll[3]].id;
+    menu_05c600(9);
+    menu_05b038(2);
+    if (n) {
+        menu_05c970(10);
+        menu_05cb6c(11);
+        menu_058c4c(&g_menu_work->f_BCC, &g_menu_work->f_BD0, id, 0);
+        menu_05c504(8, id);
+    }
+    if (g_menu_work->f_BCC == 0 && (B_8C2EF608.cur->pressed & PAD_B)) {
+        se_play(0x82);
+        menu_05d238(task, menu_05d35c);
+    }
+}
+
 void menu_05dff0(Task *task) { } /* STUB 0x8C05DFF0 664 bytes */
 void func_8c05e288(void) { } /* STUB 0x8C05E288 242 bytes */
 void func_8c05e37a(void) { } /* STUB 0x8C05E37A 30 bytes */
