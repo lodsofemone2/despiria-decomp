@@ -9,7 +9,6 @@
 #include "types.h"
 #include "globals.h"
 #include "task.h"
-#include <string.h>
 
 typedef struct MasterWork {
     int active;                 /* 0x00: 0 -> back to master_st_field_init */
@@ -37,9 +36,9 @@ typedef struct FieldState {
     unsigned short f1A;         /* 0x1A */
     int f1C;                    /* 0x1C */
     float f20;                  /* 0x20 */
-    int f24;                    /* 0x24 */
-    int f28;                    /* 0x28 */
-    int f2C;                    /* 0x2C */
+    char *pano_name;            /* 0x24 */
+    char *archive;              /* 0x28 */
+    int afs_index;              /* 0x2C */
     int f30;                    /* 0x30 */
     int turn_t;                 /* 0x34 */
     int turn_frames;            /* 0x38 */
@@ -53,10 +52,20 @@ typedef struct FieldState {
     short f58;                  /* 0x58 */
     short f5A[3];               /* 0x5A */
     int f60;                    /* 0x60 */
-    unsigned short f64;         /* 0x64 */
+    unsigned short pos_index;   /* 0x64 */
     short f66;                  /* 0x66 */
     int f68;                    /* 0x68 */
 } FieldState;
+
+typedef struct FieldObj {
+    char pad00[0x5C];
+    int f5C;                    /* 0x5C */
+} FieldObj;
+
+extern int B_8C2EDFA8;
+extern char D_8C079324[];
+extern char **B_8C2F0428[];
+extern int B_8C2F049C[];
 
 extern volatile unsigned int B_8C2EF3E8;   /* g_play_time: compared unsigned */
 extern int B_8C2EBA24;
@@ -95,6 +104,19 @@ void sys_free(void *p);
 void field_destroy(Task *task);
 void field_st_load_panorama(Task *task);
 void field_st_turning(Task *task);
+/* no <string.h>: its strcpy/strcmp macros expand to SHC builtins; the original calls the
+ * library functions */
+void *memset(void *p, int c, unsigned int n);
+char *strcpy(char *d, const char *s);
+int strcmp(const char *a, const char *b);
+int afs_find_by_name(char *name);
+int tex_slot_load_file(char *archive, char *name, int slot);
+void file_065c90(int mask, int a);
+void util_073504(char *s, int a);
+void util_07354e(char *s, char *ext);
+int script_06754e(void);
+void script_067498(void);
+void field_st_fade_in_setup(Task *task);
 void master_st_boot(Task *task);
 void master_st_field_init(Task *task);
 void master_st_field_load(Task *task);
@@ -330,7 +352,56 @@ void field_turn_to(Task *task, float angle, int frames)
     work->turn_step = d / frames;
     task->update = field_st_turning;
 }
-void field_st_load_panorama(Task * p0) { } /* STUB 0x8C048390 460 bytes */
+void field_st_load_panorama(Task *task)
+{
+    FieldState *work;
+    char name[16];
+    char *archive;
+    int i;
+    int k;
+    int afs;
+
+    work = task->work;
+    if (work->pano_name == 0) {
+        return;
+    }
+    strcpy(name, work->pano_name);
+    archive = work->archive;
+    work->state = 2;
+    B_8C2EDFA8 = 0;
+    if ((work->f68 & 1) == 0) {
+        if (work->f30 == 0) {
+            util_073504(name, 90);
+        }
+        afs = afs_find_by_name(archive);
+        if (afs < 0) {
+            B_8C2EDFA8 = tex_slot_load_file(archive, name, 22);
+        } else {
+            B_8C2EDFA8 = tex_slot_load_afs(afs, work->afs_index, 22);
+        }
+        if (work->f30 == 0) {
+            file_065c90(B_8C2EDFA8, 5);
+        }
+    }
+    util_073504(name, 80);
+    util_07354e(name, D_8C079324);
+    k = script_06754e() + 15;
+    for (i = 0; i < B_8C2F049C[k]; i++) {
+        if (strcmp(B_8C2F0428[k][i], name) == 0) {
+            break;
+        }
+    }
+    if (i == B_8C2F049C[k]) {
+        work->pos_index = 0xFFFF;
+    } else {
+        work->pos_index = i;
+    }
+    k = script_06754e() + 22;
+    work->pos_data = B_8C2F0428[k][work->pos_index];
+    script_067498();
+    ((FieldObj *)task->obj)->f5C = 0;
+    task->update = field_st_fade_in_setup;
+}
 void field_st_fade_in_setup(Task * p0) { } /* STUB 0x8C04855C 312 bytes */
 void field_st_fade_in(Task * p0) { } /* STUB 0x8C048694 168 bytes */
 void field_find_hotspot(s32 p0) { } /* STUB 0x8C04873C 220 bytes */
