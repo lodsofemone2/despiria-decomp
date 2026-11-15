@@ -789,7 +789,8 @@ void save_overwrite_prompt(Task *task)
  * cases 2 and 1 make cases 1 and 0 reload B_8C2EF534 as the original does. Left: the original
  * keeps r0 = &B_8C2EF534 from the store across that bra (`mov.l @r0,r0`); every source form
  * tried binds a label there, which ends SHC's register tracking (ours reloads into r2). Tried also
- * `if (1) { store } else { }`, `for (; 0;) { }`. */
+ * `if (1) { store } else { }`, `for (; 0;) { }`; fix2/sys: `{ }`, `;`, `do { } while (0);`, an
+ * unreferenced label (no bra), `if (0) { }`, `while (0) { ; }` (same as now). */
 void saveload_06004c(Task *task)
 {
     int x;

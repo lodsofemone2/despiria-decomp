@@ -41,3 +41,24 @@
 * **Byte-colour struct instead of `unsigned char *`** (movie_072e7e NEAR 6 -> MATCH):
   `out->a = col; col >>= 8; out->b = col; ...` re-reads the low byte of col from the stack after
   each shift (mov.b @(4,r15)); `out[3] = col; ...` reuses the shifted register.
+* **Optimised file (util_073e6c, -optimize=1): constants as locals.** pos_parse NEAR 120 -> 94 with
+  `mask = N - 1;` assigned before the util_073a2a call (so it lives across it: r14, as the ROM
+  loads 0xFFF into r14 before the jsr) and `bit = 256;` after the header loads (the ROM's spilled
+  stack slot @(12,r15)); with that, util_073e6c and util_073e9e MATCH (shared pool). Left: s gets
+  a scratch register (ROM r13) and left a callee-saved one (ROM r5); assigning s before the call
+  gives it r14; declaration order and `register` (worse: `register` demotes) do not reproduce the
+  ROM's priority order.
+
+## Still open (tried here; see the comments above each function)
+
+* script_run NEAR 5 (g_field_task reload in case 62 restarts at r3, ROM continues to r1) and
+  script_decode_operand NEAR 6 (entry register: the last register allocated in script_run, see
+  the movie split mechanism) -- fixing the first should fix the second.
+* saveload_06004c NEAR 2 (open problem 2: r0 tracking across the ROM's `bra next`).
+* menu_05ba20 NEAR 24 / menu_05c600 NEAR 22: `240 + x - wob + 12` folds to `x - wob + 252` in every
+  int form; the ROM evaluates x first and adds it into 240's register (our SHC loads a constant
+  operand first unless the other operand is more complex). ~35 forms, listed in the C comment.
+* menu_05da10 NEAR 54 (g_menu_work reload at `case 2:`); menu_05de0c / menu_05dff0 stay EQUIV
+  (bsr displacement) until it and the two fold functions match.
+* Open problem 1 (mem_alloc NEAR 8, sys_070ed0 NEAR 4): the one new idea, the loop pointer as a
+  block-scoped local (bare block after the size check), changes nothing.

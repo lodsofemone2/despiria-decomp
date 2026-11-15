@@ -2000,7 +2000,11 @@ void menu_05b820(int item, int mind)
 
 /* NEAR 24: only the constant fold of `240 + x - wob + 12` (ours: x - wob + 252; ROM keeps 240 and
  * +12 apart, same as menu_05c600); rest of the diff is the pool shift. Tried x + 240 ..., parens,
- * (int) casts on each part. */
+ * (int) casts on each part. fix2/sys also tried (all fold or load 240 first): long/Sint32 x, wob,
+ * 240L/12L, (short)/(char)/(unsigned short) constants, `- (wob - 12)`, `+ (12 - wob)`,
+ * `240 - (wob - x)`, (&x)[0], *&x, volatile x/wob, unsigned forms ((int)(240U + x), (unsigned)x:
+ * NEAR 3 but 240 loaded before x; ROM loads x first and adds into 240's register, which our SHC
+ * only does when x is the more complex operand). */
 void menu_05ba20(int item, int active)
 {
     PlayerStatus *st;
@@ -2733,7 +2737,9 @@ int menu_05d83c(MindSort *list, int item)
 }
 
 /* NEAR 54: at `case 2:` the ROM reloads the g_menu_work pool address (ours reuses r3 from the
- * switch dispatch); the rest is the resulting pool/branch shift. Tried g_menu_work as a struct member. */
+ * switch dispatch); the rest is the resulting pool/branch shift. Tried g_menu_work as a struct member
+ * (whole function: NEAR 240; case 2 only: NEAR 61), braces on case 1 / case 2, `(&g)[0]`, `g[0].`,
+ * an unreferenced label, `;` / `if (1) {}` before the first statement (fix2/sys). */
 void menu_05da10(Task *task)
 {
     int i;
