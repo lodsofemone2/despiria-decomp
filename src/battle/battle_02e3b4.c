@@ -1,7 +1,7 @@
 /* battle_02e3b4.c -- translation unit battle_02e3b4 (battle), 0x8C02E3B4-0x8C03C480, 105 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: text_center_x */
+/* link: battle_032ae0 */
 
 #include "types.h"
 #include "task.h"
@@ -2019,14 +2019,10 @@ s16 text_center_x(char *s, s16 x, s16 w, s16 h)
     ret = (w - (x + n) * h) / 2;
     return ret;
 }
-/* NEAR 12: in both while conditions the ROM loads i (r3) before s (r0) and folds the +1 as
- * s + i then @(1,r0); ours loads s first (text_center_x, same source form, loads s first and MATCHes).
- * Tried *(s + i), *(i + s), (s + i)[0]/[1], s[(int)i], const/signed char s, long/unsigned/u32 i,
- * `0 != s[i]`, `s[i]` without `!= 0`, separate i/n stores. It blocks the link of battle_032774.. */
 int battle_032700(char *s, int step)
 {
-    int i;
-    int n;
+    unsigned int i;
+    unsigned int n;
 
     i = n = 0;
     switch (step) {
@@ -2055,9 +2051,6 @@ s16 battle_032774(char *s, s16 x, s16 w, s16 h)
     ret = (w - (x + n) * h) / 2;
     return ret;
 }
-/* NEAR 56 in the current file only: the ROM pads the jump table to 4 (it sits at 2 mod 4);
- * here the earlier NEAR functions (battle_load_enemies +16, battle_032700 +2) shift it.
- * Instructions are identical. */
 BattleUnit *battle_0327ce(short kind)
 {
     switch (kind) {
