@@ -96,7 +96,7 @@ typedef struct ChoiceWork {
     short sel;                   /* 0x00 */
     short count;                 /* 0x02 */
     int pad04;
-    int items[10];               /* 0x08 */
+    void *items[10];             /* 0x08 */
     short a, b, c;               /* 0x30 */
 } ChoiceWork;
 
@@ -127,6 +127,7 @@ typedef struct Script {
     int f388;                    /* 0x388 */
     char pad38c[0x3AC - 0x38C];
     MsgWin msgwin[8];            /* 0x3AC */
+    void *f3ec;                  /* 0x3EC */
     Task *choice;                /* 0x3F0 */
 } Script;
 
@@ -672,7 +673,24 @@ void sc_choice_begin(Script *sc)
     w->b = 0;
     w->c = 0;
 }
-void sc_choice_add(void * p0) { } /* STUB 0x8C069206 154 bytes */
+void sc_choice_add(Script *sc)
+{
+    Task *task;
+    ChoiceWork *w;
+    int unused;
+    int i;
+
+    if ((task = sc->choice) == 0) {
+        return;
+    }
+    w = task->work;
+    for (i = 0; i < sc->argc; i++) {
+        if (w->a >= 10) {
+            return;
+        }
+        w->items[w->a++] = script_get_string(sc, sc->args[i]);
+    }
+}
 void sc_choice_run(void * p0) { } /* STUB 0x8C0692A0 1112 bytes */
 void sc_set_area(void * p0) { } /* STUB 0x8C0696F8 70 bytes */
 void sc_random(void * p0) { } /* STUB 0x8C06973E 114 bytes */
