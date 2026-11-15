@@ -56,7 +56,9 @@ typedef struct SynStats {
 typedef struct MindDef {
     u8    unk_00[0x24];
     s16   abilities[5];          /* 0x24 */
-    u8    unk_2e[0x22];
+    u8    unk_2e[0x1A];
+    s16   kind;                  /* 0x48: 13 = can mutate on creation */
+    u8    unk_4a[6];
 } MindDef;
 
 /* bank list entry */
@@ -195,6 +197,8 @@ void synth_056f3c(Task *task);
 void synth_05703a(Task *task);
 void synth_057278(Task *task);
 void synth_057680(Task *task);
+void synth_05795c(Task *task);
+void mind_special_show(Task *task);
 void synth_055274(Task *task);
 void synth_057c12(Task *task);
 void synth_051ce8(Task *task);
@@ -221,6 +225,7 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+s32 util_0744f8(s32 id);
 void menu_05aa7c(s32 rect, MindDef *def);
 void gd_item_add(s32 id, s32 n);
 void draw_rect_4color(Rect *r, float z, u32 c0, u32 c1, u32 c2, u32 c3);
@@ -2488,7 +2493,101 @@ void synth_057278(Task *task)
         se_play(0x81);
     }
 }
-void synth_057680(Task *p0) { } /* STUB 0x8C057680 732 bytes */
-void synth_05795c(void) { } /* STUB 0x8C05795C 248 bytes */
-void mind_special_show(s32 p0) { } /* STUB 0x8C057A54 446 bytes */
+void synth_057680(Task *task)
+{
+    s32 unused1;
+    s32 unused2;
+    s32 unused3;
+    s32 r;
+    s32 id;
+    s32 slot;
+    s32 unused4;
+    s32 unused5;
+    s32 known;
+    s32 ri;
+    s32 chance;
+    s32 sp;
+    s32 fam;
+
+    synth_0527a8();
+    id = g_synth_work->result_id;
+    menu_05890c(&g_synth_work->cursor[3], 4, 0, 1);
+    synth_053230(36);
+    synth_053ef0(40, 2);
+    menu_05aa7c(35, &util_b_8C6F4884[id]);
+    if (!gamedata_04c7c8(id)) {
+        menu_05ae08(37, (s16 *)2);
+    } else {
+        menu_05ae08(37, util_b_8C6F4884[id].abilities);
+    }
+    synth_0526ec(0);
+    r = menu_059176(g_synth_work->cursor[3]);
+    switch (r) {
+    case 1:
+        if (g_money < g_synth_work->cost) {
+            se_play(0x83);
+            sound_06ff2a(22);
+            task->update = synth_057278;
+            break;
+        }
+        gd_money_add(-g_synth_work->cost);
+        gamedata_04b9c0();
+        g_synth_work->special = 0;
+        if (gd_item_get(104)) {
+            chance = 50;
+        } else {
+            chance = 10;
+        }
+        if (rand() % 99 <= chance && gamedata_04c7c8(id) == 1 && util_b_8C6F4884[id].kind == 13) {
+            sp = util_0744f8(id);
+            if (sp >= 0) {
+                fam = gamedata_04be04(sp);
+                if (gamedata_04c25a(fam) == 1) {
+                    g_synth_work->result_id = id = sp;
+                    g_synth_work->special = 1;
+                }
+            }
+        }
+        slot = gamedata_04be04(id);
+        known = gamedata_04c7c8(id);
+        gamedata_04bd60(slot, id, g_synth_work->genes_edit);
+        if (known != 1) {
+            gamedata_04c780(id);
+        }
+        ri = gamedata_04c00a();
+        if (ri != -1) {
+            menu_b_8C2EDFB0.party[ri] = slot;
+        }
+        se_play(0x81);
+        synth_052304();
+        g_synth_work->load_handle = model_slot_load0(g_synth_work->result_id, 0);
+        synth_051da8(task, synth_05795c);
+        break;
+    case 2:
+        se_play(0x82);
+        task->update = synth_057278;
+        break;
+    }
+}
+void synth_05795c(Task *task)
+{
+    s32 i;
+
+    if (!movie_0724f0(0)) {
+        gamedata_04c73c(g_synth_work->result_id);
+        for (i = 0; i < 12; i++) {
+            g_synth_work->cells[i] = -g_synth_work->genes_edit[i];
+        }
+        gamedata_04cade(g_synth_work->cells);
+        B_8C2EDF68.movie_flags &= ~1;
+        g_synth_work->side_view = 1;
+        synth_051da8(task, mind_special_show);
+        dennou_058230(0.0f, 1.0f / 12.0f);
+        menu_b_8C555CE8.flash_color = 0xFFC0C0C0;
+        menu_b_8C555CE8.flash_alpha = 1.0f;
+        sound_06f278(0, 0);
+        sound_06f278(1, 0);
+    }
+}
+void mind_special_show(Task *p0) { } /* STUB 0x8C057A54 446 bytes */
 void synth_057c12(Task *p0) { } /* STUB 0x8C057C12 430 bytes */
