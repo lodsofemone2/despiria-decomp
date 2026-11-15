@@ -41,7 +41,7 @@ void menu2_0607e0(Task *task);
 void menu2_060848(Task *task);
 void menu_05861c(int item, int *x, int *y);
 void menu_058c00(int x, int y, int w, int h);
-extern char *D_8C08B904;
+extern char *D_8C08B904[];
 extern char *D_8C08B908[];
 
 Task *menu2_060750(int *result)
@@ -114,7 +114,7 @@ void menu2_060904(int item)
     menu_05861c(item, &x, &y);
     x += 12;
     y += 12;
-    print_text_c(D_8C08B904, x, y, 0, -1);
+    print_text_c(D_8C08B904[0], x, y, 0, -1);
     y += 24;
     menu_058c00(x, y + g_menu2_work->cursor * 24, 144, 24);
     for (i = 0; i < n; i++) {
