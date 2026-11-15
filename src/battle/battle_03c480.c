@@ -340,6 +340,8 @@ typedef struct BtlLetter {
 } BtlLetter;
 extern s32 g_soft_reset;
 extern s32 B_8C2EDB60;
+extern s8 B_8C2EDB9E;
+extern s8 B_8C2EDB9F;
 extern s16 g_battle_targets[];             /* target list, -1 terminated */
 extern s16 B_8C2EC84C;
 extern char D_8C0791A8[];
@@ -3672,8 +3674,78 @@ void battle_045928(BattleUnit *u)
 {
     if (B_8C2EDB60 == 0) u->f_18E = 0;
 }
-void battle_045948(void) { } /* STUB 0x8C045948 470 bytes */
-s32 battle_045b1e(void) { return 0; } /* STUB 0x8C045B1E 184 bytes */
+void battle_045948(void)
+{
+    battle_b_8C2EDB8B = battle_b_8C2EDB9C = 0;
+    battle_b_8C2EDB9D = -1;
+    B_8C2EDBA1 = 0;
+    B_8C2EDBA2 = 0;
+    battle_b_8C2EDBAC = 0;
+    battle_b_8C2EDBAD = 0;
+    battle_b_8C2EDBAE = -1;
+    B_8C2EDBB4 = 0;
+    battle_b_8C2EDBB8 = 3;
+    battle_b_8C2EDD54 = 0;
+    battle_b_8C2EDB86 = 0;
+    battle_b_8C2EDB88 = 0;
+    battle_b_8C2EDB89 = 0;
+    B_8C2EDD55 = 0;
+    battle_b_8C2EDD56 = -1;
+    battle_b_8C2EDB8A = 3;
+    B_8C2EDB5A = 1;
+    B_8C2EDD57 = 0;
+    battle_b_8C2EDD60 = 0;
+    battle_b_8C2EDD61 = 0;
+    B_8C2EDB78 = 1;
+    battle_b_8C2EDD62 = -1;
+    B_8C2EDD63 = 0;
+    B_8C2EDD68 = 0;
+    battle_b_8C2EDD69 = 0;
+    battle_b_8C2EDD6C = 0;
+    battle_b_8C2EDD70 = 0;
+    B_8C2EDD71 = 0;
+    battle_b_8C2EDD88 = 0;
+    battle_b_8C2EDB5B = 1;
+    battle_b_8C2EDD8B = 0;
+    battle_b_8C2EDDCC = 0;
+    battle_b_8C2EDDF2 = 0;
+    battle_b_8C2EDB58 = battle_b_8C2EDB4E = battle_b_8C2EDB50 = B_8C2EDB54 = 0;
+    B_8C2EDF38 = 0x0F000000;
+    battle_b_8C2EDB72 = 0;
+    B_8C2EC84C = 0;
+    B_8C2EDB74 = 1.0f;
+    battle_b_8C2EDB84 = 0;
+    battle_b_8C2EDBAF = battle_b_8C2EDBB0 = 0;
+    battle_b_8C2EDF3C = 0.0f;
+    memset(&B_8C2EDB64, 0, 4);
+    battle_b_8C2EDF40 = 255;
+    B_8C2EDB9E = 0;
+    B_8C2EDB9F = 0;
+    battle_b_8C2EDBA0 = 0;
+    battle_b_8C2EDD89 = 0;
+}
+/* NEAR 10: r0/r2 rotation in the first block of case 1; its pool is the next function's. */
+s32 battle_045b1e(void)
+{
+    switch (B_8C2EDB9E) {
+    case 0:
+        B_8C2EDB9E++;
+        return 1;
+    case 1:
+        if (g_pad_work.cur->pressed & 4) {
+            B_8C2EDB9E = 0;
+            se_play(0x81);
+            return 1;
+        }
+        if (g_pad_work.cur->pressed & 2) {
+            B_8C2EDB9E = 0;
+            se_play(0x82);
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
 s32 battle_045bd6(void) { return 0; } /* STUB 0x8C045BD6 132 bytes */
 s32 battle_045c5a(void) { return 0; } /* STUB 0x8C045C5A 136 bytes */
 s32 battle_045ce2(void) { return 0; } /* STUB 0x8C045CE2 150 bytes */
