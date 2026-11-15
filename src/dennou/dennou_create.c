@@ -46,8 +46,21 @@ typedef struct DennouFx {
 /* menu work: 0xBF0 bytes, task work of menu_create; pointer at 8C2EF524 */
 typedef struct MenuSlot {
     int id;
-    int num;
+    float num;
 } MenuSlot;
+
+/* item data record: 80 bytes, table at *g_itemdata (144 items) */
+typedef struct ItemData {
+    short id;                /* 0x00 */
+    short f_02[9];
+    short type;              /* 0x14: kind 0..20 */
+    short f_16[19];
+    unsigned short flags;    /* 0x3C */
+    short f_3E[8];
+    short f_4E;              /* 0x4E */
+} ItemData;
+
+extern ItemData *g_itemdata;
 
 typedef struct MenuWork {
     MenuSlot items[280];     /* 0x000: item list (id, count) */
@@ -3035,4 +3048,77 @@ void menu_05e44c(Task *task)
     }
 }
 
-int party_get_member(MenuSlot *list, int kind) { return 0; } /* STUB 0x8C05E5D0 688 bytes */
+int party_get_member(MenuSlot *list, int kind)
+{
+    ItemData *d;
+    MenuSlot *out;
+    int i;
+    int cnt;
+    int ok[21];
+    unsigned short want;
+    unsigned short mask;
+
+    d = g_itemdata;
+    out = list;
+    cnt = 0;
+    want = mask = 0;
+    for (i = 0; i < 21; i++) {
+        ok[i] = 0;
+    }
+    switch (kind) {
+    case 14:
+        for (i = 0; i < 21; i++) {
+            ok[i] = 1;
+        }
+        break;
+    case 15:
+        ok[10] = ok[11] = ok[12] = ok[13] = 1;
+        break;
+    case 16:
+        for (i = 0; i < 21; i++) {
+            ok[i] = 1;
+        }
+        ok[10] = ok[11] = ok[12] = ok[13] = 0;
+        break;
+    case 17:
+        for (i = 0; i < 21; i++) {
+            ok[i] = 1;
+        }
+        want = mask = 1;
+        break;
+    case 18:
+    case 19:
+        for (i = 0; i < 21; i++) {
+            ok[i] = 1;
+        }
+        if (kind == 19) {
+            for (i = 10; i < 14; i++) {
+                ok[i] = 0;
+            }
+        }
+        ok[1] = 0;
+        mask = 3;
+        want = 2;
+        break;
+    case 20:
+        for (i = 0; i < 21; i++) {
+            ok[i] = 1;
+        }
+        want = mask = 2;
+        break;
+    default:
+        ok[kind] = 1;
+    }
+    for (i = 0; i < 144; i++) {
+        if (gd_item_get(i) && ok[d->type] == 1 && (d->flags & mask) == want) {
+            out->id = d->id;
+            out->num = d->f_4E;
+            out++;
+            cnt++;
+        }
+        d++;
+    }
+    out->id = -1;
+    return cnt;
+}
+
