@@ -41,3 +41,5 @@ Inside menu3_063db4's extent, after its literal pool (0x8C063DE8 objdraw_04e0f4,
 task_kill), sit `000B 0009` = `rts; nop`: an empty `void f(void) {}` (SHC -optimize=0 emits exactly
 that). menu3_063db4's C matches up to its pool; match.py reports NEAR 2 only for these 4 bytes.
 Proposed for config/hidden_functions.csv: 0x8C063DF0, size 4, name menu3_063df0.
+Third case: pad_0645f8 (0x8C0647A2, `else if (g_pad->pressed & 2)` after a switch) is NEAR 29
+with g_pad and a full MATCH with the alias name in the else-if test.

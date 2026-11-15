@@ -130,6 +130,7 @@ extern char *D_8C08B9B8[];
 extern char *D_8C08B9BC[];
 extern char D_8C07A1A0[];
 extern char *D_8C08B9C0[];
+extern char D_8C07A1A8[];
 extern u8 B_8C2EDF90;            /* button config: one byte per action, 9 bytes */
 extern u8 B_8C2EDF91;
 extern u8 B_8C2EDF92;
@@ -206,6 +207,13 @@ int util_073432(char *text, int w);
 void menu_059338(M3Rect *rect, float z, int style, u32 color);
 float dennou_05824e(void);
 char *util_0743ca(int id);
+int gamedata_04b6ec(void);
+int gamedata_04c370(void);
+void sound_06ff2a(int id);
+void pad_064800(Task *task);
+void pad_064938(Task *task);
+void pad_064224(void);
+void menu3_063db4(Task *task);
 void menu_059518(M3Rect *rect, int style, u32 color, float alpha);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
@@ -1245,10 +1253,100 @@ void pad_06437e(void)
         print_text_desc(util_0743ca(g_minds[id].id), &desc);
     }
 }
-void pad_064528(void) { } /* STUB 0x8C064528 208 bytes */
-void pad_0645f8(Task *p0) { } /* STUB 0x8C0645F8 520 bytes */
-void pad_064800(void) { } /* STUB 0x8C064800 312 bytes */
-void pad_064938(void) { } /* STUB 0x8C064938 312 bytes */
+/* NEAR 15: register choice from `rect.y1 = y + 24` on (ROM reuses w's r3 after `x + w`, ours
+ * keeps it; same as menu3_063b00). Tried w + x. */
+void pad_064528(int item)
+{
+    int x;
+    int y;
+    int w;
+    int z;
+    int pad1;
+    int pad2;
+    int pad3;
+    TextDesc desc;
+    char buf[16];
+    M3Rect rect;
+
+    w = 144;
+    x = 320 - w / 2;
+    y = 300;
+    z = -20;
+    rect.x0 = x;
+    rect.y0 = y;
+    rect.x1 = x + w;
+    rect.y1 = y + 24;
+    menu_059338(&rect, z - 2, 1, 0xC0020202);
+    desc.x = x + 8;
+    desc.y = y;
+    desc.z = z;
+    desc.flags = 1;
+    desc.color = -1;
+    sprintf(buf, D_8C07A1A8, g_money);
+    draw_ascii_string_desc(buf, &desc);
+}
+
+/* NEAR 29: open problem 1 (g_pad variant), the `else if (g_pad->pressed & 2)` reload; MATCH
+ * when that test names the pointer B_8C2EF608 (proposals/tu/menu3-batch2.md). */
+void pad_0645f8(Task *task)
+{
+    int a;
+    int b;
+    int c;
+    int d;
+    int cost;
+    int e;
+    u32 v;
+
+    if (B_8C2EF54C->f4c) {
+        B_8C2EF54C->f48 += B_8C2EF54C->f4c;
+        if (B_8C2EF54C->f48 >= 1.0f) {
+            B_8C2EF54C->f48 = 1.0f;
+            B_8C2EF54C->f4c = 0.0f;
+        } else if (B_8C2EF54C->f48 <= 0.0f) {
+            B_8C2EF54C->f48 = 0.0f;
+            B_8C2EF54C->f4c = 0.0f;
+        }
+        v = 255.0f - B_8C2EF54C->f48 * 150.0f;
+        objdraw_04e0f4(v << 16 | v << 8 | v | 0xFF000000);
+    }
+    menu_05890c(&B_8C2EF54C->f38, 3, 0, 1);
+    cost = menu3_063f5c();
+    pad_064224();
+    if (g_pad->pressed & 4) {
+        switch (B_8C2EF54C->f38) {
+        case 0:
+            if (gamedata_04b6ec() == 1) {
+                sound_06ff2a(27);
+                se_play(0x83);
+                return;
+            }
+            if (g_money < cost) {
+                sound_06ff2a(22);
+                se_play(0x83);
+                return;
+            }
+            task->update = pad_064938;
+            se_play(0x81);
+            break;
+        case 1:
+            if (gamedata_04c370()) {
+                menu3_063df4(task, pad_064800);
+                se_play(0x81);
+            } else {
+                sound_06ff2a(26);
+                se_play(0x83);
+            }
+            break;
+        }
+    } else if (g_pad->pressed & 2) {
+        menu3_063df4(task, menu3_063db4);
+        B_8C2EF54C->f4c = -0.2f;
+        se_play(0x82);
+    }
+}
+void pad_064800(Task *p0) { } /* STUB 0x8C064800 312 bytes */
+void pad_064938(Task *p0) { } /* STUB 0x8C064938 312 bytes */
 void pad_064a70(void) { } /* STUB 0x8C064A70 436 bytes */
 void pad_064c24(void) { } /* STUB 0x8C064C24 512 bytes */
 void pad_read(void) { } /* STUB 0x8C064E24 160 bytes */
