@@ -156,6 +156,7 @@ extern int B_8C2EF3EC;
 extern char D_8C08D2A0[];
 extern char *D_8C08B218[];
 extern char *D_8C08B214[];
+extern char *D_8C08B220[];
 extern char D_8C079328[];
 extern char D_8C079330[];
 extern char D_8C079338[];
@@ -297,6 +298,7 @@ void title_04acc4(void);
 void title_04b0c8(Task *task);
 void title_04b32c(Task *task);
 void syCfgSetSoundMode(int mode);
+void menu_058c00(int x, int y, int w, int h);
 void print_text_wrapped_desc(char *s, TextDesc *d, int w);
 void draw_sprite_uv_c(float *q, int slot, float z, unsigned int color);
 void menu_059338(IRect *rect, float z, int a, unsigned int color);
@@ -1747,5 +1749,30 @@ void title_04b0c8(Task *task)
         draw_sprite_uv_c(q, 27, -90.0f, 0xFFFFFFFF);
     }
 }
-void title_04b23c(void) { } /* STUB 0x8C04B23C 240 bytes */
+void title_04b23c(void)
+{
+    int i;
+    int k;
+    int cnt;
+    int x;
+    int y;
+    int z;
+    int off;
+
+    k = B_8C2EDFAC->menu[2] * 2 + 2;
+    cnt = B_8C2F049C[k];
+    x = 64;
+    y = 64;
+    z = -20;
+    draw_ascii_string(D_8C08B220[B_8C2EDFAC->menu[2]], x, y, z, 0xFFFFFFFF);
+    y += 24;
+    menu_058c00(x, y + B_8C2EDFAC->menu[3] * 24, 192, 24);
+    off = B_8C2EDFAC->f20[3] - B_8C2EDFAC->menu[3];
+    for (i = 0; i < 14; i++) {
+        if (i + off >= cnt) {
+            break;
+        }
+        draw_ascii_string(B_8C2F0428[k][i + off], x, i * 24 + y, z, 0xFFFFFFFF);
+    }
+}
 void title_04b32c(Task *task) { } /* STUB 0x8C04B32C 392 bytes */
