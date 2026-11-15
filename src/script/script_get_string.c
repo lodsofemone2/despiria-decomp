@@ -58,6 +58,14 @@ typedef struct MasterGlobals {
 
 extern MasterGlobals B_8C2EDF68;
 
+/* portrait placement (12 bytes), presets at D_8C08C004 */
+typedef struct PortraitPos {
+    short x;                     /* 0x00 */
+    short y;                     /* 0x02 */
+    float sx;                    /* 0x04 */
+    float sy;                    /* 0x08 */
+} PortraitPos;
+
 /* message layouts (8 bytes), D_8C08BEC0 */
 typedef struct MsgLayout {
     short x;                     /* 0x00 */
@@ -103,6 +111,10 @@ extern int B_8C38659C;
 extern char B_8C3865A0[];        /* position file buffer */
 extern int B_8C446DA0;           /* position file load mask */
 extern char **script_b_8C2F0428[]; /* map names per area */
+extern int script_b_8C446DA4;    /* portrait texture load mask */
+extern int script_b_8C446DA8;    /* portrait: replacing / map flip */
+extern u32 g_flash_color;
+extern float g_flash_alpha;
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -113,7 +125,8 @@ typedef struct Rgba8 {
 
 /* a model object (Task.obj) */
 typedef struct ObjWork {
-    char pad00[0x50];
+    char pad00[0x4C];
+    float alpha;                 /* 0x4C */
     int kind;                    /* 0x50 */
     int pad54[2];
     int f5c;                     /* 0x5C */
@@ -169,11 +182,10 @@ typedef struct Script {
     unsigned int cmd_step;       /* 0x374 */
     unsigned short area;         /* 0x378 */
     short pad37a;
-    int wait;                    /* 0x37C */
-    int f380;                    /* 0x380 */
+    int work[2];                 /* 0x37C: [0] wait counter */
     int f384;                    /* 0x384 */
     int f388;                    /* 0x388 */
-    char pad38c[0x3AC - 0x38C];
+    Task *portrait[8];           /* 0x38C */
     MsgWin msgwin[8];            /* 0x3AC */
     void *f3ec;                  /* 0x3EC */
     Task *choice;                /* 0x3F0 */
@@ -240,6 +252,14 @@ int afs_find_by_name(int id);
 int file_load_name(int afs, char *name, void *dest, int size, int param);
 int file_load_afs(int afs, int entry, void *dest, int size, int param);
 int script_06cd00(int area);
+int util_0734bc(char *s);
+int script_06cd34(int slot);
+int script_06cd48(int slot);
+void script_06cc10(Task **t);
+int tex_slot_load_file(int file, char *name, int slot);
+void file_065b90(int mask, int a);
+void file_065bc4(int mask, int a);
+void movie_07271c(int a, int b);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -249,7 +269,7 @@ void *script_get_string(Script *sc, int i)
     return sc->str_data + sc->str_index[i];
 }
 
-/* NEAR 1: case 2 `sc->wait--`: the original loads sc into r0 once and stores through
+/* NEAR 1: case 2 `sc->work[0]--`: the original loads sc into r0 once and stores through
  * `add r0,r1` (tried --, -= 1, += -1, = wait - 1, = wait + -1) */
 void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
 {
@@ -294,18 +314,18 @@ void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
     case 1:
         if (msgwin_is_done(sc->msgwin[win].task) == 1) {
             sc->cmd_step = 2;
-            sc->wait = 45;
+            sc->work[0] = 45;
         }
         sc->flags |= 2;
         break;
     case 2:
-        if (sc->wait > 0) {
-            sc->wait--;
+        if (sc->work[0] > 0) {
+            sc->work[0]--;
         }
         if (B_8C2EF608.cur->buttons & 6) {
             script_06cbcc(&sc->msgwin[win]);
             sc->flags ^= 1;
-        } else if (sc->wait == 0 && (B_8C2EF608.cur->held & 2)) {
+        } else if (sc->work[0] == 0 && (B_8C2EF608.cur->held & 2)) {
             script_06cbcc(&sc->msgwin[win]);
             sc->flags ^= 1;
         }
@@ -447,13 +467,13 @@ void script_item_message(Script *sc, int used)
     }
     switch (sc->cmd_step) {
     case 0:
-        sc->wait = 30;
+        sc->work[0] = 30;
         sc->flags = 1;
-        len = sc->f380 = script_06ccca(util_074088(item));
+        len = sc->work[1] = script_06ccca(util_074088(item));
         len += script_06ccca(text);
         script_06cc3c(len, 1, pos);
         sc->f384 = pos[0];
-        sc->f380 = pos[0] + sc->f380 * 24;
+        sc->work[1] = pos[0] + sc->work[1] * 24;
         sc->f388 = 346;
         B_8C386574 = tex_slot_load_afs(2, item, 28);
         B_8C386564 = pos[0] - 4;
@@ -480,7 +500,7 @@ void script_item_message(Script *sc, int used)
         }
         break;
     case 2:
-        if (--sc->wait == 0) {
+        if (--sc->work[0] == 0) {
             sc->cmd_step = 3;
         }
         break;
@@ -492,7 +512,7 @@ void script_item_message(Script *sc, int used)
     }
     if (sc->cmd_step >= 2) {
         print_text_c(util_074088(item), sc->f384, sc->f388, 1, 0xFFFF8080);
-        print_text_c(text, sc->f380, sc->f388, 1, -1);
+        print_text_c(text, sc->work[1], sc->f388, 1, -1);
         col = 0xB0010101;
         menu_0593d4(&B_8C386564, 1, col, col, col, col);
     }
@@ -588,7 +608,7 @@ void sc_msg_typed(Script *sc)
         sc->flags = 1;
         lines = (script_06ccca(text) - 1) / width + 1;
         script_06cc3c(width, lines, &pos.x);
-        sc->f380 = lines;
+        sc->work[1] = lines;
         sc->f384 = pos.x;
         sc->f388 = pos.y;
         sc->cmd_step = 1;
@@ -601,7 +621,7 @@ void sc_msg_typed(Script *sc)
     rect.x = sc->f384 - 8;
     rect.y = sc->f388 - 8;
     rect.w = sc->f384 + width * 24 + 8;
-    rect.h = sc->f388 + sc->f380 * 24 + 8;
+    rect.h = sc->f388 + sc->work[1] * 24 + 8;
     col = 0xC0020202;
     menu_059338(&rect, -5.0f, 1, col);
 }
@@ -758,7 +778,7 @@ void sc_choice_add(Script *sc)
     }
 }
 /* NEAR: register rotation r2/r3 in `B_8C386580.h = w->count * 24 + 8` (tried operand order and
- * casts), and case 2 `sc->wait-- == 0`: the original reloads the 0x37C offset before the store */
+ * casts), and case 2 `sc->work[0]-- == 0`: the original reloads the 0x37C offset before the store */
 void sc_choice_run(Script *sc)
 {
     Task *task;
@@ -825,7 +845,7 @@ void sc_choice_run(Script *sc)
                 if (B_8C2EF608.cur->buttons & 2) {
                     if (w->cancel == 1) {
                         sc->var[9] = 0;
-                        sc->wait = 0;
+                        sc->work[0] = 0;
                         se_play(0x82);
                     } else {
                         break;
@@ -833,18 +853,18 @@ void sc_choice_run(Script *sc)
                 } else {
                     sc->var[9] = w->sel + 1;
                     se_play(0x81);
-                    sc->wait = 22;
+                    sc->work[0] = 22;
                 }
                 sc->cmd_step = 2;
             }
             break;
         case 2:
-            if (sc->wait-- == 0) {
+            if (sc->work[0]-- == 0) {
                 sc->flags ^= 1;
                 task_kill(task);
                 sc->choice = 0;
             }
-            if ((sc->wait >> 2) & 1) {
+            if ((sc->work[0] >> 2) & 1) {
                 selcol = 0xFFFFFFFF;
             } else {
                 selcol = 0xFF808080;
@@ -1059,7 +1079,155 @@ void script_069bd8(Script *sc, int entry, int rot)
     field_049ec6();
 }
 
-s32 ** script_portrait_load(s32 p0, s16 * p1) { return 0; } /* STUB 0x8C069C60 1412 bytes */
+/* NEAR: register rotation (r1/r2/r3) through the slot-6 (map flip) branch from the
+ * `switch (sc->cmd_step)` load on; the slot branch matches */
+void script_portrait_load(Script *sc, PortraitPos *pos)
+{
+    Task *t;
+    FieldWork *w;
+    short tslot;
+    short file;
+    int slot;
+    float fade;
+    char *name;
+    int unused;
+    int afs;
+
+    w = B_8C2EDF68.field_task->work;
+    if ((slot = sc->args[1]) == 6) {
+        switch (sc->cmd_step) {
+        case 0:
+            name = script_b_8C2F0428[sc->area][sc->args[0]];
+            script_b_8C446DA8 = 0;
+            if (util_0734bc(name) == 65) {
+                if (w->f30 == 1) {
+                    script_b_8C446DA8 = 1;
+                }
+                w->f30 = 0;
+            } else {
+                if (w->f30 == 0) {
+                    script_b_8C446DA8 = 1;
+                }
+                w->f30 = 1;
+            }
+            if (script_b_8C446DA8 == 0) {
+                script_069bd8(sc, sc->args[0], sc->args[2]);
+                break;
+            }
+            g_flash_color = 0xFF000000;
+            g_flash_alpha = 0.0f;
+            sc->work[1] = 12;
+            sc->cmd_step = 1;
+            sc->flags |= 1;
+            break;
+        case 1:
+            if (sc->work[1]-- == 0) {
+                g_flash_alpha = 1.0f;
+                script_069bd8(sc, sc->args[0], sc->args[2]);
+                sc->work[1] = 12;
+                movie_07271c(0, 0);
+                sc->cmd_step = 3;
+            } else {
+                g_flash_alpha = -(sc->work[1] * (1.0f / 12.0f)) + 1.0f;
+            }
+            break;
+        case 3:
+            if (--sc->work[1] == 0) {
+                g_flash_alpha = 0.0f;
+                sc->flags ^= 1;
+            } else {
+                g_flash_alpha = sc->work[1] * (1.0f / 12.0f);
+            }
+            break;
+        }
+    } else {
+        tslot = script_06cd34(slot);
+        switch (sc->cmd_step) {
+        case 0:
+            if (sc->portrait[slot]) {
+                script_06cc10(&sc->portrait[slot]);
+                script_b_8C446DA8 = 1;
+            } else {
+                script_b_8C446DA8 = 0;
+            }
+            file = script_06cd00(sc->area);
+            if ((afs = afs_find_by_name(file)) < 0) {
+                script_b_8C446DA4 = tex_slot_load_file(file, script_b_8C2F0428[sc->area][sc->args[0]], tslot);
+            } else {
+                script_b_8C446DA4 = tex_slot_load_afs(afs, sc->args[0], tslot);
+                if (afs == 23) {
+                    file_065b90(script_b_8C446DA4, 1);
+                }
+                if (afs == 17) {
+                    file_065b90(script_b_8C446DA4, 1);
+                }
+                if (afs == 21) {
+                    file_065b90(script_b_8C446DA4, 1);
+                }
+                if (afs == 11) {
+                    file_065b90(script_b_8C446DA4, 1);
+                }
+                if (afs == 19) {
+                    file_065b90(script_b_8C446DA4, 1);
+                }
+            }
+            if (slot == 3) {
+                file_065bc4(script_b_8C446DA4, 1);
+            }
+            sc->cmd_step = 1;
+            sc->flags |= 1;
+            break;
+        case 1:
+            if (file_load_done(script_b_8C446DA4) == 1) {
+                t = task_create(0, 76, 0, 0, 1, tslot, 3, 0);
+                ((ObjWork *)t->obj)->f5c = 1;
+                sc->portrait[slot] = t;
+                t->scale.x = pos->sx;
+                t->scale.y = pos->sy;
+                t->pos.x = pos->x;
+                t->pos.y = pos->y;
+                t->pos.z = script_06cd48(slot);
+                if (script_b_8C446DA8) {
+                    sc->flags ^= 1;
+                    break;
+                }
+                if (sc->argc >= 4) {
+                    switch (sc->args[3]) {
+                    case 0:
+                        sc->flags ^= 1;
+                        break;
+                    case 1:
+                        sc->work[0] = 0;
+                        sc->work[1] = sc->args[4];
+                        ((ObjWork *)t->obj)->alpha = 0.0f;
+                        sc->cmd_step = 2;
+                        break;
+                    case 2:
+                        ((ObjWork *)t->obj)->alpha = sc->args[4] * 0.01f;
+                        sc->flags ^= 1;
+                        break;
+                    }
+                } else {
+                    sc->work[0] = 0;
+                    sc->work[1] = 100;
+                    ((ObjWork *)t->obj)->alpha = 0.0f;
+                    sc->cmd_step = 2;
+                }
+            }
+            break;
+        case 2:
+            t = sc->portrait[slot];
+            if (++sc->work[0] == 6.0f) {
+                sc->flags ^= 1;
+                fade = sc->work[1] / 100.0f;
+            } else {
+                fade = sc->work[0] * (sc->work[1] / 100.0f) / 6.0f;
+            }
+            ((ObjWork *)t->obj)->alpha = fade;
+        }
+    }
+    sc->flags |= 2;
+}
 void sc_portrait_preset(void * p0) { } /* STUB 0x8C06A1E4 44 bytes */
 void sc_portrait_at(void * p0) { } /* STUB 0x8C06A210 192 bytes */
 void sc_portrait_show(void * p0) { } /* STUB 0x8C06A2D0 592 bytes */
@@ -1130,15 +1298,15 @@ void script_bg_update(void * p0) { } /* STUB 0x8C06C804 644 bytes */
 void script_06ca88(void) { } /* STUB 0x8C06CA88 142 bytes */
 void script_06cb16(void) { } /* STUB 0x8C06CB16 68 bytes */
 void script_06cb5a(void) { } /* STUB 0x8C06CB5A 114 bytes */
-void script_06cbcc(MsgWin *p0) { } /* STUB 0x8C06CBCC 68 bytes */
-void script_06cc10(void) { } /* STUB 0x8C06CC10 44 bytes */
+void script_06cbcc(MsgWin *win) { } /* STUB 0x8C06CBCC 68 bytes */
+void script_06cc10(Task **t) { } /* STUB 0x8C06CC10 44 bytes */
 void script_06cc3c(int len, int a, short *pos) { } /* STUB 0x8C06CC3C 84 bytes */
 int script_06cc90(void *s) { return 0; } /* STUB 0x8C06CC90 58 bytes */
 int script_06ccca(char *s) { return 0; } /* STUB 0x8C06CCCA 54 bytes */
 int script_06cd00(int area) { return 0; } /* STUB 0x8C06CD00 30 bytes */
 void script_06cd1e(void) { } /* STUB 0x8C06CD1E 22 bytes */
-void script_06cd34(void) { } /* STUB 0x8C06CD34 20 bytes */
-void script_06cd48(void) { } /* STUB 0x8C06CD48 28 bytes */
+int script_06cd34(int slot) { return 0; } /* STUB 0x8C06CD34 20 bytes */
+int script_06cd48(int slot) { return 0; } /* STUB 0x8C06CD48 28 bytes */
 void script_06cd64(void) { } /* STUB 0x8C06CD64 38 bytes */
 void battle_ai_update(void * p0) { } /* STUB 0x8C06CD8A 160 bytes */
 void battle_ai_destroy(void * p0) { } /* STUB 0x8C06CE2A 34 bytes */
