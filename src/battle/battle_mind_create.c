@@ -4742,16 +4742,19 @@ void battle_status_update(BtlUnit *u, s16 phase)
         }
     }
 }
+/* Applies a unit's pending action result (u->pending_kind): heal HP/MP, cure, stat buffs and
+ * debuffs (cases 4-6 and 12 scale by stat_delta minus stat_resist, clamp 10..99 per step),
+ * revive, resist changes; each shows a damage popup. kind is the popup channel. */
 void battle_execute_action(BtlUnit *u, s16 kind)
 {
-    f32 f20;
-    f32 f16;
-    f32 f12;
-    s16 v;
-    s16 l8;
-    s16 l6;
-    s16 l4;
-    s16 l2;
+    f32 pct;
+    f32 mag;
+    f32 base;
+    s16 val;
+    s16 d_atk;
+    s16 d_def;
+    s16 d_spd;
+    s16 bonus;
 
     if (u->hit_delay-- > 0) {
         return;
@@ -4842,268 +4845,268 @@ void battle_execute_action(BtlUnit *u, s16 kind)
         break;
     case 12:
         if (u->status & 1) {
-            v = -1;
-            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
             break;
         }
-        f16 = abs(u->stat_delta);
-        f20 = f16 - u->stat_resist;
-        if (f20 <= 0.0f) {
-            f20 = 10.0f;
+        mag = abs(u->stat_delta);
+        pct = mag - u->stat_resist;
+        if (pct <= 0.0f) {
+            pct = 10.0f;
         }
         if (u->stat_delta < 0) {
-            f20 *= -1.0f;
+            pct *= -1.0f;
         }
-        if (f20 != 0.0f) {
+        if (pct != 0.0f) {
             if (u->index == 0) {
-                    l2 = u->f_018 - u->f_00C;
-                    l2 = 0;
-                    f12 = u->f_012;
-                    f16 = abs((s16)(f20 / 100.0f * f12));
-                    l8 = f20 / 100.0f * f12;
-                    if (f16 < 10.0f) {
+                    bonus = u->f_018 - u->f_00C;
+                    bonus = 0;
+                    base = u->f_012;
+                    mag = abs((s16)(pct / 100.0f * base));
+                    d_atk = pct / 100.0f * base;
+                    if (mag < 10.0f) {
                         if (u->stat_delta > 0) {
-                            l8 = 10;
+                            d_atk = 10;
                         } else if (u->stat_delta < 0) {
-                            l8 = -10;
+                            d_atk = -10;
                         } else {
-                            l8 = 0;
+                            d_atk = 0;
                         }
                     }
-                    if (f16 > 99.0f) {
+                    if (mag > 99.0f) {
                         if (u->stat_delta > 0) {
-                            l8 = 99;
+                            d_atk = 99;
                         } else if (u->stat_delta < 0) {
-                            l8 = -99;
+                            d_atk = -99;
                         } else {
-                            l8 = 0;
+                            d_atk = 0;
                         }
                     }
-                    u->f_012 += l8;
+                    u->f_012 += d_atk;
                     if (u->f_012 > 255) {
                         u->f_012 = 255;
                     }
                     if (u->f_012 < 0) {
                         u->f_012 = 0;
                     }
-                    u->atk = l2 + u->f_012;
+                    u->atk = bonus + u->f_012;
                     if (u->atk > 255) {
                         u->atk = 255;
                     }
                     if (u->atk < 0) {
                         u->atk = 0;
                     }
-                    l8 = (f32)u->f_012 - f12;
-                    l2 = u->f_01A - u->f_00E;
-                    f12 = u->f_014;
-                    f16 = abs((s16)(f20 / 100.0f * f12));
-                    l6 = f20 / 100.0f * f12;
-                    if (f16 < 10.0f) {
+                    d_atk = (f32)u->f_012 - base;
+                    bonus = u->f_01A - u->f_00E;
+                    base = u->f_014;
+                    mag = abs((s16)(pct / 100.0f * base));
+                    d_def = pct / 100.0f * base;
+                    if (mag < 10.0f) {
                         if (u->stat_delta1 > 0) {
-                            l6 = 10;
+                            d_def = 10;
                         } else if (u->stat_delta1 < 0) {
-                            l6 = -10;
+                            d_def = -10;
                         } else {
-                            l6 = 0;
+                            d_def = 0;
                         }
                     }
-                    if (f16 > 99.0f) {
+                    if (mag > 99.0f) {
                         if (u->stat_delta1 > 0) {
-                            l6 = 99;
+                            d_def = 99;
                         } else if (u->stat_delta1 < 0) {
-                            l6 = -99;
+                            d_def = -99;
                         } else {
-                            l6 = 0;
+                            d_def = 0;
                         }
                     }
-                    u->f_014 += l6;
+                    u->f_014 += d_def;
                     if (u->f_014 > 255) {
                         u->f_014 = 255;
                     }
                     if (u->f_014 < 0) {
                         u->f_014 = 0;
                     }
-                    u->def = l2 + u->f_014;
+                    u->def = bonus + u->f_014;
                     if (u->def > 255) {
                         u->def = 255;
                     }
                     if (u->def < 0) {
                         u->def = 0;
                     }
-                    l6 = (f32)u->f_014 - f12;
-                    l2 = u->f_01C - u->f_010;
-                    f12 = u->f_016;
-                    f16 = abs((s16)(f20 / 100.0f * f12));
-                    l4 = f20 / 100.0f * f12;
-                    if (f16 < 10.0f) {
+                    d_def = (f32)u->f_014 - base;
+                    bonus = u->f_01C - u->f_010;
+                    base = u->f_016;
+                    mag = abs((s16)(pct / 100.0f * base));
+                    d_spd = pct / 100.0f * base;
+                    if (mag < 10.0f) {
                         if (u->stat_delta2 > 0) {
-                            l4 = 10;
+                            d_spd = 10;
                         } else if (u->stat_delta2 < 0) {
-                            l4 = -10;
+                            d_spd = -10;
                         } else {
-                            l4 = 0;
+                            d_spd = 0;
                         }
                     }
-                    if (f16 > 99.0f) {
+                    if (mag > 99.0f) {
                         if (u->stat_delta2 > 0) {
-                            l4 = 99;
+                            d_spd = 99;
                         } else if (u->stat_delta2 < 0) {
-                            l4 = -99;
+                            d_spd = -99;
                         } else {
-                            l4 = 0;
+                            d_spd = 0;
                         }
                     }
-                    u->f_016 += l4;
+                    u->f_016 += d_spd;
                     if (u->f_016 > 255) {
                         u->f_016 = 255;
                     }
                     if (u->f_016 < 0) {
                         u->f_016 = 0;
                     }
-                    u->spd = l2 + u->f_016;
+                    u->spd = bonus + u->f_016;
                     if (u->spd > 255) {
                         u->spd = 255;
                     }
                     if (u->spd < 0) {
                         u->spd = 0;
                     }
-                    l4 = (f32)u->f_016 - f12;
+                    d_spd = (f32)u->f_016 - base;
             } else {
-                    f12 = u->atk;
-                    f16 = abs((s16)(f20 / 100.0f * f12));
-                    l8 = f20 / 100.0f * f12;
-                    if (f16 < 10.0f) {
+                    base = u->atk;
+                    mag = abs((s16)(pct / 100.0f * base));
+                    d_atk = pct / 100.0f * base;
+                    if (mag < 10.0f) {
                         if (u->stat_delta > 0) {
-                            l8 = 10;
+                            d_atk = 10;
                         } else if (u->stat_delta < 0) {
-                            l8 = -10;
+                            d_atk = -10;
                         } else {
-                            l8 = 0;
+                            d_atk = 0;
                         }
                     }
-                    if (f16 > 99.0f) {
+                    if (mag > 99.0f) {
                         if (u->stat_delta > 0) {
-                            l8 = 99;
+                            d_atk = 99;
                         } else if (u->stat_delta < 0) {
-                            l8 = -99;
+                            d_atk = -99;
                         } else {
-                            l8 = 0;
+                            d_atk = 0;
                         }
                     }
-                    u->atk += l8;
+                    u->atk += d_atk;
                     if (u->atk > 255) {
                         u->atk = 255;
                     }
                     if (u->atk < 0) {
                         u->atk = 0;
                     }
-                    l8 = (f32)u->atk - f12;
+                    d_atk = (f32)u->atk - base;
                     if (u->index == 3) {
-                        f12 = u->def;
-                        f16 = abs((s16)(f20 / 100.0f * f12));
-                        l6 = f20 / 100.0f * f12;
-                        if (f16 < 10.0f) {
+                        base = u->def;
+                        mag = abs((s16)(pct / 100.0f * base));
+                        d_def = pct / 100.0f * base;
+                        if (mag < 10.0f) {
                             if (u->stat_delta1 > 0) {
-                                l6 = 10;
+                                d_def = 10;
                             } else if (u->stat_delta1 < 0) {
-                                l6 = -10;
+                                d_def = -10;
                             } else {
-                                l6 = 0;
+                                d_def = 0;
                             }
                         }
-                        if (f16 > 99.0f) {
+                        if (mag > 99.0f) {
                             if (u->stat_delta1 > 0) {
-                                l6 = 99;
+                                d_def = 99;
                             } else if (u->stat_delta1 < 0) {
-                                l6 = -99;
+                                d_def = -99;
                             } else {
-                                l6 = 0;
+                                d_def = 0;
                             }
                         }
-                        u->def += l6;
+                        u->def += d_def;
                         if (u->def > 255) {
                             u->def = 255;
                         }
                         if (u->def < 0) {
                             u->def = 0;
                         }
-                        l6 = (f32)u->def - f12;
+                        d_def = (f32)u->def - base;
                     } else {
-                        f12 = u->def;
-                        f16 = abs((s16)(f20 / 100.0f * f12));
-                        l6 = f20 / 100.0f * f12;
-                        if (f16 < 10.0f) {
+                        base = u->def;
+                        mag = abs((s16)(pct / 100.0f * base));
+                        d_def = pct / 100.0f * base;
+                        if (mag < 10.0f) {
                             if (u->stat_delta1 > 0) {
-                                l6 = 10;
+                                d_def = 10;
                             } else if (u->stat_delta1 < 0) {
-                                l6 = -10;
+                                d_def = -10;
                             } else {
-                                l6 = 0;
+                                d_def = 0;
                             }
                         }
-                        if (f16 > 99.0f) {
+                        if (mag > 99.0f) {
                             if (u->stat_delta1 > 0) {
-                                l6 = 99;
+                                d_def = 99;
                             } else if (u->stat_delta1 < 0) {
-                                l6 = -99;
+                                d_def = -99;
                             } else {
-                                l6 = 0;
+                                d_def = 0;
                             }
                         }
-                        u->def += l6;
+                        u->def += d_def;
                         if (u->def > 255) {
                             u->def = 255;
                         }
                         if (u->def < 0) {
                             u->def = 0;
                         }
-                        l6 = (f32)u->def - f12;
+                        d_def = (f32)u->def - base;
                     }
-                    f12 = u->spd;
-                    f16 = abs((s16)(f20 / 100.0f * f12));
-                    l4 = f20 / 100.0f * f12;
-                    if (f16 < 10.0f) {
+                    base = u->spd;
+                    mag = abs((s16)(pct / 100.0f * base));
+                    d_spd = pct / 100.0f * base;
+                    if (mag < 10.0f) {
                         if (u->stat_delta2 > 0) {
-                            l4 = 10;
+                            d_spd = 10;
                         } else if (u->stat_delta2 < 0) {
-                            l4 = -10;
+                            d_spd = -10;
                         } else {
-                            l4 = 0;
+                            d_spd = 0;
                         }
                     }
-                    if (f16 > 99.0f) {
+                    if (mag > 99.0f) {
                         if (u->stat_delta2 > 0) {
-                            l4 = 99;
+                            d_spd = 99;
                         } else if (u->stat_delta2 < 0) {
-                            l4 = -99;
+                            d_spd = -99;
                         } else {
-                            l4 = 0;
+                            d_spd = 0;
                         }
                     }
-                    u->spd += l4;
+                    u->spd += d_spd;
                     if (u->spd > 255) {
                         u->spd = 255;
                     }
                     if (u->spd < 0) {
                         u->spd = 0;
                     }
-                    l4 = (f32)u->spd - f12;
+                    d_spd = (f32)u->spd - base;
             }
-            l8 = abs(l8);
-            l6 = abs(l6);
-            l4 = abs(l4);
-            if (f20 < 0.0f) {
-                battle_damage_popup(l8, 255, 0, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 4, 0, kind, u->index);
-                battle_damage_popup(l6, 255, 0, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 5, 20, kind, u->index);
-                battle_damage_popup(l4, 255, 0, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 6, 40, kind, u->index);
+            d_atk = abs(d_atk);
+            d_def = abs(d_def);
+            d_spd = abs(d_spd);
+            if (pct < 0.0f) {
+                battle_damage_popup(d_atk, 255, 0, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 4, 0, kind, u->index);
+                battle_damage_popup(d_def, 255, 0, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 5, 20, kind, u->index);
+                battle_damage_popup(d_spd, 255, 0, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 6, 40, kind, u->index);
             } else {
-                battle_damage_popup(l8, 255, 255, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 4, 0, kind, u->index);
-                battle_damage_popup(l6, 255, 255, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 5, 20, kind, u->index);
-                battle_damage_popup(l4, 255, 255, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 6, 40, kind, u->index);
+                battle_damage_popup(d_atk, 255, 255, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 4, 0, kind, u->index);
+                battle_damage_popup(d_def, 255, 255, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 5, 20, kind, u->index);
+                battle_damage_popup(d_spd, 255, 255, 0, 1.0f / 30.0f * 3.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 6, 40, kind, u->index);
             }
         } else {
-            v = -1;
-            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
         }
         break;
     case 4:
@@ -5114,108 +5117,108 @@ void battle_execute_action(BtlUnit *u, s16 kind)
             break;
         }
         if (u->status & 1) {
-            v = -1;
-            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
             break;
         }
-        f16 = abs(u->stat_delta);
-        f20 = f16 - u->stat_resist;
+        mag = abs(u->stat_delta);
+        pct = mag - u->stat_resist;
         if (u->power_down > 0) {
             if (u->power_down == 30000) {
-                f20 = f16;
+                pct = mag;
             }
         }
         if (u->rage > 0) {
             if (u->rage == 20000) {
-                f20 = f16;
+                pct = mag;
             }
         }
-        if (f20 <= 0.0f) {
-            f20 = 10.0f;
+        if (pct <= 0.0f) {
+            pct = 10.0f;
         }
         if (u->stat_delta < 0) {
-            f20 *= -1.0f;
+            pct *= -1.0f;
         }
-        if (f20 != 0.0f) {
+        if (pct != 0.0f) {
             if (u->index == 0) {
-                f12 = u->f_012;
-                l2 = u->f_018 - u->f_00C;
-                l2 = 0;
-                f16 = abs((s16)(f20 / 100.0f * f12));
-                v = f20 / 100.0f * f12;
-                if (f16 < 10.0f) {
+                base = u->f_012;
+                bonus = u->f_018 - u->f_00C;
+                bonus = 0;
+                mag = abs((s16)(pct / 100.0f * base));
+                val = pct / 100.0f * base;
+                if (mag < 10.0f) {
                     if (u->stat_delta > 0) {
-                        v = 10;
+                        val = 10;
                     } else if (u->stat_delta < 0) {
-                        v = -10;
+                        val = -10;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                if (f16 > 99.0f) {
+                if (mag > 99.0f) {
                     if (u->stat_delta > 0) {
-                        v = 99;
+                        val = 99;
                     } else if (u->stat_delta < 0) {
-                        v = -99;
+                        val = -99;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                u->f_012 += v;
+                u->f_012 += val;
                 if (u->f_012 > 255) {
                     u->f_012 = 255;
                 }
                 if (u->f_012 < 0) {
                     u->f_012 = 0;
                 }
-                u->atk = l2 + u->f_012;
+                u->atk = bonus + u->f_012;
                 if (u->atk > 255) {
                     u->atk = 255;
                 }
                 if (u->atk < 0) {
                     u->atk = 0;
                 }
-                v = (f32)u->f_012 - f12;
+                val = (f32)u->f_012 - base;
             } else {
-                f12 = u->atk;
-                f16 = abs((s16)(f20 / 100.0f * f12));
-                v = f20 / 100.0f * f12;
-                if (f16 < 10.0f) {
+                base = u->atk;
+                mag = abs((s16)(pct / 100.0f * base));
+                val = pct / 100.0f * base;
+                if (mag < 10.0f) {
                     if (u->stat_delta > 0) {
-                        v = 10;
+                        val = 10;
                     } else if (u->stat_delta < 0) {
-                        v = -10;
+                        val = -10;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                if (f16 > 99.0f) {
+                if (mag > 99.0f) {
                     if (u->stat_delta > 0) {
-                        v = 99;
+                        val = 99;
                     } else if (u->stat_delta < 0) {
-                        v = -99;
+                        val = -99;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                u->atk += v;
+                u->atk += val;
                 if (u->atk > 255) {
                     u->atk = 255;
                 }
                 if (u->atk < 0) {
                     u->atk = 0;
                 }
-                v = (f32)u->atk - f12;
+                val = (f32)u->atk - base;
             }
-            v = abs(v);
-            if (f20 < 0.0f) {
-                battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 4, 0, kind, u->index);
+            val = abs(val);
+            if (pct < 0.0f) {
+                battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 4, 0, kind, u->index);
             } else {
-                battle_damage_popup(v, 255, 255, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 4, 0, kind, u->index);
+                battle_damage_popup(val, 255, 255, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 4, 0, kind, u->index);
             }
         } else {
-            v = -1;
-            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
         }
         break;
     case 5:
@@ -5226,127 +5229,127 @@ void battle_execute_action(BtlUnit *u, s16 kind)
             break;
         }
         if (u->status & 1) {
-            v = -1;
-            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
             break;
         }
-        f16 = abs(u->stat_delta1);
-        f20 = f16 - u->stat_resist;
-        if (f20 <= 0.0f) {
-            f20 = 10.0f;
+        mag = abs(u->stat_delta1);
+        pct = mag - u->stat_resist;
+        if (pct <= 0.0f) {
+            pct = 10.0f;
         }
         if (u->stat_delta1 < 0) {
-            f20 *= -1.0f;
+            pct *= -1.0f;
         }
-        if (f20 != 0.0f) {
+        if (pct != 0.0f) {
             if (u->index == 0) {
-                f12 = u->f_014;
-                l2 = u->f_01A - u->f_00E;
-                f16 = abs((s16)(f20 / 100.0f * f12));
-                v = f20 / 100.0f * f12;
-                if (f16 < 10.0f) {
+                base = u->f_014;
+                bonus = u->f_01A - u->f_00E;
+                mag = abs((s16)(pct / 100.0f * base));
+                val = pct / 100.0f * base;
+                if (mag < 10.0f) {
                     if (u->stat_delta1 > 0) {
-                        v = 10;
+                        val = 10;
                     } else if (u->stat_delta1 < 0) {
-                        v = -10;
+                        val = -10;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                if (f16 > 99.0f) {
+                if (mag > 99.0f) {
                     if (u->stat_delta1 > 0) {
-                        v = 99;
+                        val = 99;
                     } else if (u->stat_delta1 < 0) {
-                        v = -99;
+                        val = -99;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                u->f_014 += v;
+                u->f_014 += val;
                 if (u->f_014 > 255) {
                     u->f_014 = 255;
                 }
                 if (u->f_014 < 0) {
                     u->f_014 = 0;
                 }
-                u->def = l2 + u->f_014;
+                u->def = bonus + u->f_014;
                 if (u->def > 255) {
                     u->f_01A = 255;
                 }
                 if (u->def < 0) {
                     u->f_01A = 0;
                 }
-                v = (f32)u->f_014 - f12;
+                val = (f32)u->f_014 - base;
             } else if (u->index == 3) {
-                f12 = u->def;
-                f16 = abs((s16)(f20 / 100.0f * f12));
-                v = f20 / 100.0f * f12;
-                if (f16 < 10.0f) {
+                base = u->def;
+                mag = abs((s16)(pct / 100.0f * base));
+                val = pct / 100.0f * base;
+                if (mag < 10.0f) {
                     if (u->stat_delta1 > 0) {
-                        v = 10;
+                        val = 10;
                     } else if (u->stat_delta1 < 0) {
-                        v = -10;
+                        val = -10;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                if (f16 > 99.0f) {
+                if (mag > 99.0f) {
                     if (u->stat_delta1 > 0) {
-                        v = 99;
+                        val = 99;
                     } else if (u->stat_delta1 < 0) {
-                        v = -99;
+                        val = -99;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                u->def += v;
+                u->def += val;
                 if (u->def > 255) {
                     u->def = 255;
                 }
                 if (u->def < 0) {
                     u->def = 0;
                 }
-                v = (f32)u->def - f12;
+                val = (f32)u->def - base;
             } else {
-                f12 = u->def;
-                f16 = abs((s16)(f20 / 100.0f * f12));
-                v = f20 / 100.0f * f12;
-                if (f16 < 10.0f) {
+                base = u->def;
+                mag = abs((s16)(pct / 100.0f * base));
+                val = pct / 100.0f * base;
+                if (mag < 10.0f) {
                     if (u->stat_delta1 > 0) {
-                        v = 10;
+                        val = 10;
                     } else if (u->stat_delta1 < 0) {
-                        v = -10;
+                        val = -10;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                if (f16 > 99.0f) {
+                if (mag > 99.0f) {
                     if (u->stat_delta1 > 0) {
-                        v = 99;
+                        val = 99;
                     } else if (u->stat_delta1 < 0) {
-                        v = -99;
+                        val = -99;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                u->def += v;
+                u->def += val;
                 if (u->def > 255) {
                     u->def = 255;
                 }
                 if (u->def < 0) {
                     u->def = 0;
                 }
-                v = (f32)u->def - f12;
+                val = (f32)u->def - base;
             }
-            v = abs(v);
-            if (f20 < 0.0f) {
-                battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 5, 0, kind, u->index);
+            val = abs(val);
+            if (pct < 0.0f) {
+                battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 5, 0, kind, u->index);
             } else {
-                battle_damage_popup(v, 255, 255, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 5, 0, kind, u->index);
+                battle_damage_popup(val, 255, 255, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 5, 0, kind, u->index);
             }
         } else {
-            v = -1;
-            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
         }
         break;
     case 6:
@@ -5357,97 +5360,97 @@ void battle_execute_action(BtlUnit *u, s16 kind)
             break;
         }
         if (u->status & 1) {
-            v = -1;
-            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
             break;
         }
-        f16 = abs(u->stat_delta2);
-        f20 = f16 - u->stat_resist;
-        if (f20 <= 0.0f) {
-            f20 = 10.0f;
+        mag = abs(u->stat_delta2);
+        pct = mag - u->stat_resist;
+        if (pct <= 0.0f) {
+            pct = 10.0f;
         }
         if (u->stat_delta2 < 0) {
-            f20 *= -1.0f;
+            pct *= -1.0f;
         }
-        if (f20 != 0.0f) {
+        if (pct != 0.0f) {
             if (u->index == 0) {
-                f12 = u->f_016;
-                l2 = u->f_01C - u->f_010;
-                f16 = abs((s16)(f20 / 100.0f * f12));
-                v = f20 / 100.0f * f12;
-                if (f16 < 10.0f) {
+                base = u->f_016;
+                bonus = u->f_01C - u->f_010;
+                mag = abs((s16)(pct / 100.0f * base));
+                val = pct / 100.0f * base;
+                if (mag < 10.0f) {
                     if (u->stat_delta2 > 0) {
-                        v = 10;
+                        val = 10;
                     } else if (u->stat_delta2 < 0) {
-                        v = -10;
+                        val = -10;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                if (f16 > 99.0f) {
+                if (mag > 99.0f) {
                     if (u->stat_delta2 > 0) {
-                        v = 99;
+                        val = 99;
                     } else if (u->stat_delta2 < 0) {
-                        v = -99;
+                        val = -99;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                u->f_016 += v;
+                u->f_016 += val;
                 if (u->f_016 > 255) {
                     u->f_016 = 255;
                 }
                 if (u->f_016 < 0) {
                     u->f_016 = 0;
                 }
-                u->spd = l2 + u->f_016;
+                u->spd = bonus + u->f_016;
                 if (u->spd > 255) {
                     u->spd = 255;
                 }
                 if (u->spd < 0) {
                     u->spd = 0;
                 }
-                v = (f32)u->f_016 - f12;
+                val = (f32)u->f_016 - base;
             } else {
-                f12 = u->spd;
-                f16 = abs((s16)(f20 / 100.0f * f12));
-                v = f20 / 100.0f * f12;
-                if (f16 < 10.0f) {
+                base = u->spd;
+                mag = abs((s16)(pct / 100.0f * base));
+                val = pct / 100.0f * base;
+                if (mag < 10.0f) {
                     if (u->stat_delta2 > 0) {
-                        v = 10;
+                        val = 10;
                     } else if (u->stat_delta2 < 0) {
-                        v = -10;
+                        val = -10;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                if (f16 > 99.0f) {
+                if (mag > 99.0f) {
                     if (u->stat_delta2 > 0) {
-                        v = 99;
+                        val = 99;
                     } else if (u->stat_delta2 < 0) {
-                        v = -99;
+                        val = -99;
                     } else {
-                        v = 0;
+                        val = 0;
                     }
                 }
-                u->spd += v;
+                u->spd += val;
                 if (u->spd > 255) {
                     u->spd = 255;
                 }
                 if (u->spd < 0) {
                     u->spd = 0;
                 }
-                v = (f32)u->spd - f12;
+                val = (f32)u->spd - base;
             }
-            v = abs(v);
-            if (f20 < 0.0f) {
-                battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 6, 0, kind, u->index);
+            val = abs(val);
+            if (pct < 0.0f) {
+                battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 6, 0, kind, u->index);
             } else {
-                battle_damage_popup(v, 255, 255, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 6, 0, kind, u->index);
+                battle_damage_popup(val, 255, 255, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 6, 0, kind, u->index);
             }
         } else {
-            v = -1;
-            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, -1, 0, kind, u->index);
         }
         break;
     case 7:
@@ -5471,34 +5474,34 @@ void battle_execute_action(BtlUnit *u, s16 kind)
             u->f_174 = 0;
             u->guarding = 0;
         } else {
-            v = -1;
-            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 1, 0, kind, u->index);
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 1, 0, kind, u->index);
         }
         break;
     case 8:
-        f20 = u->f_052;
-        f16 = abs(u->f_052);
-        if (u->f_104 >= 99 && f20 > 0.0f) {
+        pct = u->f_052;
+        mag = abs(u->f_052);
+        if (u->f_104 >= 99 && pct > 0.0f) {
             battle_damage_popup(0, 0, 0, 255, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 8, 0, kind, u->index);
             break;
         }
-        if (u->f_104 <= 0 && f20 < 0.0f) {
+        if (u->f_104 <= 0 && pct < 0.0f) {
             battle_damage_popup(0, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 8, 0, kind, u->index);
             break;
         }
-        if (f20 != 0.0f) {
-            f12 = u->f_100;
-            v = f16 / 100.0f * f12;
-            if (v > 99) {
-                v = 99;
+        if (pct != 0.0f) {
+            base = u->f_100;
+            val = mag / 100.0f * base;
+            if (val > 99) {
+                val = 99;
             }
-            if (v < 10) {
-                v = 10;
+            if (val < 10) {
+                val = 10;
             }
             if (u->f_052 >= 0) {
-                u->f_104 += v;
+                u->f_104 += val;
             } else {
-                u->f_104 -= v;
+                u->f_104 -= val;
             }
             if (u->f_104 > 99) {
                 u->f_104 = 99;
@@ -5506,33 +5509,104 @@ void battle_execute_action(BtlUnit *u, s16 kind)
             if (u->f_104 < 0) {
                 u->f_104 = 0;
             }
-            v = abs(u->f_104 - f12);
-            if (f20 < 0.0f) {
-                battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 8, 0, kind, u->index);
+            val = abs(u->f_104 - base);
+            if (pct < 0.0f) {
+                battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 8, 0, kind, u->index);
             } else {
-                battle_damage_popup(v, 0, 0, 255, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 8, 0, kind, u->index);
+                battle_damage_popup(val, 0, 0, 255, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 8, 0, kind, u->index);
             }
         } else {
-            v = -1;
-            battle_damage_popup(v, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, -1, 0, kind, u->index);
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, -1, 0, kind, u->index);
         }
         break;
     case 9:
+        pct = u->f_054;
+        mag = abs(u->f_054);
+        if (u->stat_resist >= 99 && pct > 0.0f) {
+            battle_damage_popup(0, 0, 0, 255, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 9, 0, kind, u->index);
+            break;
+        }
+        if (u->stat_resist <= 0 && pct < 0.0f) {
+            battle_damage_popup(0, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 9, 0, kind, u->index);
+            break;
+        }
+        if (pct != 0.0f) {
+            base = u->f_102;
+            val = mag / 100.0f * base;
+            if (val > 99) {
+                val = 99;
+            }
+            if (val < 10) {
+                val = 10;
+            }
+            if (u->f_054 >= 0) {
+                u->stat_resist += val;
+            } else {
+                u->stat_resist -= val;
+            }
+            if (u->stat_resist > 99) {
+                u->stat_resist = 99;
+            }
+            if (u->stat_resist < 0) {
+                u->stat_resist = 0;
+            }
+            val = abs(u->stat_resist - base);
+            if (pct < 0.0f) {
+                battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 1, 9, 0, kind, u->index);
+            } else {
+                battle_damage_popup(val, 0, 0, 255, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 9, 0, kind, u->index);
+            }
+        } else {
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, -1, 0, kind, u->index);
+        }
         break;
     case 10:
+        if (u->heal_amount) {
+            if (u->index == 0) {
+                u->atk = u->f_00C;
+                u->def = u->f_01A;
+                u->spd = u->f_01C;
+            } else {
+                u->atk = u->f_00C;
+                u->def = u->f_00E;
+                u->spd = u->f_010;
+            }
+            battle_damage_popup(1, 0, 0, 255, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 10, 0, kind, u->index);
+        } else {
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, kind, u->index);
+        }
         break;
     case 11:
+        if (u->heal_amount) {
+            u->status |= 0x100;
+        } else {
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, kind, u->index);
+        }
         break;
     case 13:
         break;
     case 14:
+        u->state = 14;
+        u->f_11C = 1;
         break;
     case 15:
+        u->f_11E = 1;
         break;
     case 17:
-        /* FILL */
+        if (!u->heal_amount) {
+            val = -1;
+            battle_damage_popup(val, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, kind, u->index);
+            u->phase = u->f_06C;
+            u->state = u->f_070;
+        }
         break;
     }
+    battle_b_8C2EBA50 = 1;
+    u->pending_kind = 0;
 }
 void battle_unit_set_dead(BtlUnit *p0) { } /* STUB 0x8C02ABE6 86 bytes */
 void battle_pick_targets(void) { } /* STUB 0x8C02AC3C 512 bytes */
