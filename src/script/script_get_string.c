@@ -346,6 +346,42 @@ typedef struct AiPos {
     int pad08[16];
 } AiPos;
 
+/* battle unit (0x194 bytes), battle_0327ce */
+typedef struct BtlUnit {
+    char pad000[0xE8];
+    short fe8;                   /* 0x0E8: 0 = free / alive? */
+} BtlUnit;
+
+/* enemy table entry (44 bytes), *battle_b_8C6F4888 */
+typedef struct EnemyData {
+    char pad00[0x12];
+    short f12;                   /* 0x12 */
+    short f14;                   /* 0x14 */
+    short f16;
+    short f18;                   /* 0x18 */
+    short f1a;                   /* 0x1A */
+    short f1c;                   /* 0x1C */
+    char pad1e[0x2C - 0x1E];
+} EnemyData;
+
+/* ability table entry (88 bytes), *g_abidata */
+typedef struct AbiData {
+    char pad00[0x14];
+    short f14;                   /* 0x14 */
+    short f16;                   /* 0x16 */
+    char pad18[0x3A - 0x18];
+    short f3a;                   /* 0x3A */
+    short pad3c[2];
+    short f40;                   /* 0x40 */
+    short f42;                   /* 0x42 */
+    char pad44[0x54 - 0x44];
+    short f54;                   /* 0x54 */
+    short pad56;
+} AbiData;
+
+extern EnemyData *battle_b_8C6F4888;
+extern AbiData *g_abidata;
+
 /* script context (0x4CC bytes), include/script.h ScriptCtx */
 typedef struct Script {
     short event;                 /* 0x000 */
@@ -543,6 +579,10 @@ int sound_06e6a4(int i);
 int sound_06e6e0(int i);
 int sound_06e71c(int i);
 void error_report(int level, char *msg);
+BtlUnit *battle_0327ce(int unit);
+int util_074738(int group, int i);
+int util_074708(int group, int i);
+int util_074254(int idx);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -3261,11 +3301,157 @@ void sc_ai_get_unit_e(Script *sc)
     }
 }
 
-void sc_ai_pick_target(void * p0) { } /* STUB 0x8C06D8D0 228 bytes */
-void sc_ai_query_value(void * p0) { } /* STUB 0x8C06D9B4 158 bytes */
-void sc_ai_enemy_stat(void * p0) { } /* STUB 0x8C06DA52 186 bytes */
-void sc_ai_skill_info(void * p0) { } /* STUB 0x8C06DB0C 166 bytes */
-void sc_ai_enemy_type(void * p0) { } /* STUB 0x8C06DBB2 76 bytes */
+void sc_ai_pick_target(Script *sc)
+{
+    int mode;
+    int n;
+    int x;
+    int i;
+
+    x = sound_06e902();
+    mode = sc->args[0];
+    switch (mode) {
+    case 102:
+        x = sound_06e65a(x) + 1;
+        n = 2;
+        break;
+    case 103:
+        x = sound_06e65a(x) + 5;
+        n = 8;
+        break;
+    case 106:
+        x = sound_06e682(x) + 1;
+        n = 2;
+        break;
+    case 107:
+        x = sound_06e682(x) + 5;
+        n = 8;
+        break;
+    default:
+        n = 0;
+    }
+    for (i = 0; i < n; i++, x++) {
+        if (battle_0327ce(x)->fe8 == 0) {
+            sc->var[9] = x;
+            return;
+        }
+    }
+    sc->var[9] = -1;
+}
+
+void sc_ai_query_value(Script *sc)
+{
+    int mode;
+    int v;
+    int x;
+    int unused;
+
+    x = sound_06e902();
+    mode = sc->args[0];
+    switch (mode) {
+    case 102:
+        v = B_8C4529A2;
+        break;
+    case 103:
+        v = B_8C4529A6;
+        break;
+    case 104:
+        v = B_8C4529A2 + B_8C4529A6;
+        break;
+    case 106:
+        v = B_8C4529A4;
+        break;
+    case 107:
+        v = B_8C4529A8;
+        break;
+    case 108:
+        v = B_8C4529A4 + B_8C4529A8;
+        break;
+    }
+    sc->var[9] = v;
+}
+
+void sc_ai_enemy_stat(Script *sc)
+{
+    int idx;
+    EnemyData *e;
+    int v;
+
+    idx = util_074738(battle_b_8C2EB9E0, sc->args[0]);
+    if (idx == -1) {
+        sc->var[9] = -1;
+        return;
+    }
+    e = &battle_b_8C6F4888[idx];
+    switch (sc->args[1]) {
+    case 0:
+        v = e->f18;
+        break;
+    case 1:
+        v = e->f1a;
+        break;
+    case 2:
+        v = e->f1c;
+        break;
+    case 3:
+        v = e->f14;
+        break;
+    case 4:
+        v = e->f12;
+        break;
+    default:
+        v = -1;
+        break;
+    }
+    sc->var[9] = v;
+}
+
+void sc_ai_skill_info(Script *sc)
+{
+    AbiData *a;
+    int id;
+    int v;
+
+    id = sc->args[0];
+    if (id == -1) {
+        v = -1;
+    } else {
+        a = &g_abidata[id];
+        switch (sc->args[1]) {
+        case 0:
+            v = a->f14;
+            break;
+        case 1:
+            v = a->f16;
+            break;
+        case 3:
+            v = a->f40;
+            break;
+        case 2:
+            v = a->f3a;
+            break;
+        case 4:
+            v = a->f42;
+            break;
+        case 5:
+            v = a->f54;
+            break;
+        }
+    }
+    sc->var[9] = v;
+}
+
+void sc_ai_enemy_type(Script *sc)
+{
+    int idx;
+
+    if ((idx = util_074708(battle_b_8C2EB9E0, sc->args[0])) == -1) {
+        sc->var[9] = idx;
+    } else {
+        sc->var[9] = util_074254(idx);
+    }
+}
+
 void sc_ai_select_target(void * p0) { } /* STUB 0x8C06DBFE 198 bytes */
 void sc_ai_unit_stat(void * p0) { } /* STUB 0x8C06DCC4 350 bytes */
 void sc_ai_find_unit(void * p0) { } /* STUB 0x8C06DE22 150 bytes */
