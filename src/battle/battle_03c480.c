@@ -2207,7 +2207,54 @@ void battle_0419b2(Task *t)
     gamedata_04b61a(g_battle_units[0].hp, g_battle_units[0].status, g_battle_units[0].exp);
     t->update = battle_st_end;
 }
-void battle_st_escape(Task * p0) { } /* STUB 0x8C041CC4 840 bytes */
+/* NEAR: instructions match; battle_044404 is a bsr while stubs sit between. */
+void battle_st_escape(Task *t)
+{
+    BtlEscWork *work;
+    BattleUnit *u;
+    s32 i;
+    s32 unused_08;
+    s32 unused_04;
+    s32 x;
+
+    work = t->work;
+    x = text_center_x(D_8C08AF9C[4], 0, 640, 24);
+    print_text(D_8C08AF9C[4], x, 312, 1);
+    battle_b_8C2EB9BC = 0;
+    u = &g_battle_units[4];
+    if (u->state == 14) return;
+    u = &g_battle_units[5];
+    if (u->state == 14) return;
+    if (file_065d5c() == 0) return;
+    for (i = 0; i < 3; i++) g_battle_units[i].state = 20;
+    for (i = 3; i < 6; i++) {
+        g_battle_units[i].state = 4;
+        g_battle_units[i].status = 1;
+    }
+    if (((BtlFx *)work->panel->obj)->alpha > 0.0f) return;
+    for (i = 0; i < 2; i++) {
+        if (g_battle_units[3].active[i] == -1) continue;
+        if (work->gauge[i] && ((BtlFx *)work->gauge[i]->obj)->alpha > 0.0f) return;
+    }
+    for (i = 3; i < 6; i++) task_kill((Task *)g_battle_units[i].f_190);
+    for (i = 0; i < 6; i++) task_kill((Task *)g_battle_reserve_enemy[i].f_190);
+    task_kill(work->panel);
+    for (i = 0; i < 2; i++) task_kill(work->gauge[i]);
+    task_kill(work->f_1C);
+    for (i = 0; i < 2; i++) task_kill(work->f_20[i]);
+    if (battle_b_8C2EBA54.fx) task_kill(battle_b_8C2EBA54.fx);
+    battle_044404(g_battle_units, &g_battle_units[1], 0, 0);
+    battle_044404(g_battle_units, &g_battle_units[2], 1, 0);
+    battle_044404(g_battle_units, &g_battle_reserve_party[0], 0, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[1], 1, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[2], 2, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[3], 3, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[4], 4, 1);
+    battle_044404(g_battle_units, &g_battle_reserve_party[5], 5, 1);
+    g_battle_units[0].status = battle_044560(g_battle_units);
+    gamedata_04b61a(g_battle_units[0].hp, g_battle_units[0].status, g_battle_units[0].exp);
+    t->update = battle_st_end;
+}
 void battle_st_victory(Task * p0) { } /* STUB 0x8C04200C 1364 bytes */
 void battle_st_rewards(Task * p0) { } /* STUB 0x8C042560 644 bytes */
 void battle_st_rewards_show(Task * p0) { } /* STUB 0x8C0427E4 1104 bytes */
