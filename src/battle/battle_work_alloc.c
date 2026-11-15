@@ -1,7 +1,7 @@
 /* battle_work_alloc.c -- translation unit battle_work_alloc (battle), 0x8C02C1D4-0x8C02DBD0, 18 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: battle_st_turn_start */
+/* link: all */
 
 #include "types.h"
 #include "task.h"
@@ -845,9 +845,6 @@ void battle_st_next_turn(Task *task)
     g_battle_units[2].f_000 = 0;
     B_8C2EC6F8++;
 }
-/* NEAR 57 (open problem 0, pool placement): instructions identical; the literal pool after the
- * draw_bar block is dumped two instructions later than in the ROM (pool timing, cf. battle_st_load
- * where nested ifs fixed the same symptom; nesting the outer if here made it worse). */
 void battle_st_main(Task *task)
 {
     BattleUnit *enemy;
@@ -875,22 +872,24 @@ void battle_st_main(Task *task)
     if (enemy->state == 15) {
         task->update = battle_st_escape;
     }
-    if (battle_b_8C2EC74C[battle_b_8C2EC664].who != 6 && battle_b_8C2EC664 >= 0 && battle_b_8C2EC664 < 6) {
-        battle_b_8C2EC748 = &g_battle_units[battle_b_8C2EC74C[battle_b_8C2EC664].who];
-        if (battle_b_8C2EC748->phase == 2 && battle_b_8C2EC748->state != 19) {
-            if (battle_b_8C2EC748->state != 14) {
-                battle_swap_failed_msg(battle_b_8C2EC748);
-            }
-            battle_draw_bar(battle_d_8C08AD4C[0].x, battle_d_8C08AD4C[0].y, battle_d_8C08AD4C[0].w, battle_d_8C08AD4C[0].h,
-                            battle_d_8C08AD4C[0].e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
-            battle_03b29c(4, 0);
-            battle_0336ac(battle_b_8C2EC748->name, battle_d_8C08AD4C[0].x, battle_d_8C08AD4C[0].y + 12,
-                          battle_d_8C08AD4C[0].w, 24);
-            battle_0336ac(B_8C2EC7B2, battle_d_8C08AD4C[0].x, battle_d_8C08AD4C[0].y + 36, battle_d_8C08AD4C[0].w, 24);
-        } else {
-            battle_b_8C2EC76C = 0.0f;
-            if (!battle_b_8C2EDB5B && !B_8C2EDB5A && !battle_b_8C2EC7B0) {
-                battle_status_effects_update(battle_b_8C2EC748);
+    if (battle_b_8C2EC74C[battle_b_8C2EC664].who != 6) {
+        if (battle_b_8C2EC664 >= 0 && battle_b_8C2EC664 < 6) {
+            battle_b_8C2EC748 = &g_battle_units[battle_b_8C2EC74C[battle_b_8C2EC664].who];
+            if (battle_b_8C2EC748->phase == 2 && battle_b_8C2EC748->state != 19) {
+                if (battle_b_8C2EC748->state != 14) {
+                    battle_swap_failed_msg(battle_b_8C2EC748);
+                }
+                battle_draw_bar(battle_d_8C08AD4C[0].x, battle_d_8C08AD4C[0].y, battle_d_8C08AD4C[0].w, battle_d_8C08AD4C[0].h,
+                                battle_d_8C08AD4C[0].e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                battle_03b29c(4, 0);
+                battle_0336ac(battle_b_8C2EC748->name, battle_d_8C08AD4C[0].x, battle_d_8C08AD4C[0].y + 12,
+                              battle_d_8C08AD4C[0].w, 24);
+                battle_0336ac(B_8C2EC7B2, battle_d_8C08AD4C[0].x, battle_d_8C08AD4C[0].y + 36, battle_d_8C08AD4C[0].w, 24);
+            } else {
+                battle_b_8C2EC76C = 0.0f;
+                if (!battle_b_8C2EDB5B && !B_8C2EDB5A && !battle_b_8C2EC7B0) {
+                    battle_status_effects_update(battle_b_8C2EC748);
+                }
             }
         }
     }
