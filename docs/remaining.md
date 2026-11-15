@@ -4,6 +4,10 @@ State: map pass 5 (2026-11-15), `main`. `make progress`: 1,264 of 1,372 game fun
 linked (93.06 % of bytes). This file lists the 25 functions in TU files that do not MATCH; the 83
 functions without a TU file (C runtime `crt` x 82, `gfx_010000`) are not game C and are not listed.
 
+**Compiler release ruled out** (docs/compiler-versions.md, 2026-11-15): none of these 25 functions
+improves with any of 10 other SHC releases (5.0 r10-r32, 5.1 r01-r13); 5.1 r04/r08 give the same
+bytes as our r11 for every file, the others are worse. Do not spend tries on per-file compilers.
+
 **Class** = the first differing halfword (`python3 tools/nonmatch_classes.py` re-derives it from
 `build/progress_cache.json` after `make progress`):
 

@@ -6,7 +6,9 @@ The game code (`8C010000-8C078468`) was built with **Hitachi SHC at `-optimize=0
 Katana SDK's standard options. The compiler from Katana SDK R10.1,
 `SH SERIES C/C++ Compiler Ver. 5.1 (Release11)`, reproduces it byte for byte:
 **15 functions (2,122 bytes) match exactly** with one flag set (list below, `make match`).
-No difference so far points to another compiler version. Every remaining difference traces back to
+No difference so far points to another compiler version; a sweep of 10 other releases
+(docs/compiler-versions.md) confirms it: 5.1 Release 04/08/11 are indistinguishable on this code,
+every other release loses MATCHes, none gains one. Every remaining difference traces back to
 the C we wrote, the register state a function inherits from the one before it in its file, or literal
 pools placed by neighbouring functions (see *Idioms*).
 
@@ -536,6 +538,12 @@ battle_02dbd0 (array member), movie_072ac0 / movie_072db8 / movie_072e7e (TU spl
 pad_065208 (whole TU), script_portrait_load, script_06cb16, battle_ai_update, battle_ai_06ced2,
 sc_choice_run, script_op_command, script_task_update, script_system_create, battle_enemy_model_update,
 battle_ai_post_cmd + 8 EQUIVs after it (TU split at battle_ai_06d3d4: a file end, map pass 5).
+
+**Not the compiler release** (2026-11-15, docs/compiler-versions.md): 10 other SHC releases
+(5.0 r10-r32, 5.1 r01-r13) were swept over every TU file. None gains a function anywhere;
+5.1 r04/r08/r11 give byte-identical objects, all others lose MATCHes, and none of the 25
+functions below improves under any release. Per-file compilers are ruled out for these
+families: the causes are in the C (or the carried-in state), not the compiler version.
 
 1. **List-head compare (mem / task / sc_msg_close).** `blk != D_8C08C29C`, `t != g_task_list` at a
    loop-condition label: the ROM allocates (pool, value, local) as (1,2,3) / (1,3,2) / (2,1,3),
