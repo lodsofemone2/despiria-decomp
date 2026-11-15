@@ -1426,7 +1426,54 @@ void pad_064938(Task *task)
         task->update = pad_0645f8;
     }
 }
-void pad_064a70(Task *p0) { } /* STUB 0x8C064A70 436 bytes */
+void pad_064a70(Task *task)
+{
+    int cost;
+    int sel;
+    int r;
+    int pad1;
+    int pad2;
+    int pad3;
+    MindRecord *mind;
+    s16 *abil;
+
+    mind = 0;
+    menu_05890c(&B_8C2EF54C->sel[2], 4, 0, 1);
+    menu3_063f8c();
+    pad_064528(0);
+    pad_06437e();
+    sel = B_8C2EF54C->ent[B_8C2EF54C->sel[1]].id;
+    mind = &g_minds[sel];
+    abil = mind->abilities;
+    menu_draw_mind_card(16, mind, 0);
+    menu_05ae08(15, abil);
+    sel = B_8C2EF54C->ent[B_8C2EF54C->sel[1]].id;
+    cost = menu3_063ef4(g_minds[sel].id);
+    r = menu_059176(B_8C2EF54C->sel[2]);
+    switch (r) {
+    case 1:
+        if (g_money < cost) {
+            sound_06ff2a(22);
+            task->update = pad_064800;
+            se_play(0x83);
+            return;
+        }
+        g_minds[sel].dead = 0;
+        g_minds[sel].hp = g_minds[sel].hp_max;
+        g_minds[sel].mp = g_minds[sel].mp_max;
+        gd_money_add(-cost);
+        se_play(0xAA);
+        if (gamedata_04c370() == 0) {
+            menu3_063df4(task, pad_0645f8);
+        } else {
+            task->update = pad_064800;
+        }
+        break;
+    case 2:
+        se_play(0x82);
+        task->update = pad_064800;
+    }
+}
 void pad_064c24(void) { } /* STUB 0x8C064C24 512 bytes */
 void pad_read(void) { } /* STUB 0x8C064E24 160 bytes */
 void pad_064ec4(void) { } /* STUB 0x8C064EC4 72 bytes */
