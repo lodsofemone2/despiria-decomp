@@ -2970,8 +2970,85 @@ s16 battle_032774(char *s, s16 x, s16 w, s16 h)
     ret = (w - (x + n) * h) / 2;
     return ret;
 }
-void battle_0327ce(void) { } /* STUB 0x8C0327CE 374 bytes */
-void battle_032944(void) { } /* STUB 0x8C032944 102 bytes */
+/* NEAR 56 in the current file only: the ROM pads the jump table to 4 (it sits at 2 mod 4);
+ * here the earlier NEAR functions (battle_load_enemies +16, battle_032700 +2) shift it.
+ * Instructions are identical. */
+BattleUnit *battle_0327ce(short kind)
+{
+    switch (kind) {
+    case 0:
+        return &g_battle_units[0];
+    case 1:
+        return &g_battle_units[1];
+    case 2:
+        return &g_battle_units[2];
+    case 3:
+        return 0;
+    case 4:
+        return 0;
+    case 5:
+        return &g_battle_reserve_party[0];
+    case 6:
+        return &g_battle_reserve_party[1];
+    case 7:
+        return &g_battle_reserve_party[2];
+    case 8:
+        return &g_battle_reserve_party[3];
+    case 9:
+        return &g_battle_reserve_party[4];
+    case 10:
+        return &g_battle_reserve_party[5];
+    case 11:
+        return 0;
+    case 12:
+        return 0;
+    case 13:
+        return &g_battle_units[3];
+    case 14:
+        return &g_battle_units[4];
+    case 15:
+        return &g_battle_units[5];
+    case 16:
+        return 0;
+    case 17:
+        return 0;
+    case 18:
+        return &g_battle_reserve_enemy[0];
+    case 19:
+        return &g_battle_reserve_enemy[1];
+    case 20:
+        return &g_battle_reserve_enemy[2];
+    case 21:
+        return &g_battle_reserve_enemy[3];
+    case 22:
+        return &g_battle_reserve_enemy[4];
+    case 23:
+        return &g_battle_reserve_enemy[5];
+    case 24:
+        return 0;
+    case 25:
+        return 0;
+    }
+}
+int battle_032944(BattleUnit *u)
+{
+    switch (u->index) {
+    case 0:
+        return 0;
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 3:
+        return 13;
+    case 4:
+        return 14;
+    case 5:
+        return 15;
+    default:
+        return -1;
+    }
+}
 void battle_0329aa(void) { } /* STUB 0x8C0329AA 152 bytes */
 void battle_032a42(void) { } /* STUB 0x8C032A42 158 bytes */
 void battle_032ae0(void) { } /* STUB 0x8C032AE0 200 bytes */
