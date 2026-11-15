@@ -46,7 +46,8 @@ typedef struct BtlUnit {
     /* 0x048 */ s16 hit_damage;                  /* (a) asm 2 */
     /* 0x04A */ s16 stat_delta, stat_delta1, stat_delta2; /* (a) named fields: mov #74,r0 form */
     /* 0x050 */ s16 crit_rate;                   /* (a) no asm access seen */
-    /* 0x052 */ u8 unk_052[4];                   /* (-) */
+    /* 0x052 */ s16 f_052;                       /* stat/morale delta (execute_action case 8) */
+    /* 0x054 */ u8 unk_054[2];                   /* (-) */
     /* 0x056 */ s16 action_id;                   /* (a) asm 2 */
     /* 0x058 */ f32 hit_timer;                   /* (a) asm 4 */
     /* 0x05C */ f32 hit_step;                    /* (a) asm 4 */
