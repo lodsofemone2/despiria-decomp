@@ -47,7 +47,7 @@ typedef struct GameData {
     unsigned short count;        /* 0x2E */
     short party[6];              /* 0x30 */
     short reserve[2];            /* 0x3C */
-    char  pad40[0x96];
+    unsigned char dict[150];     /* 0x40: 4-bit state per dictionary entry */
     GdChar chars[66];            /* 0xD6 */
 } GameData;                      /* 0x10D4 */
 
@@ -113,6 +113,19 @@ void gamedata_04d31a(short *equip, GdStats *base, GdStats *out);
 void util_073b74(int first, int n, GdSortEnt *list);
 int util_0741fc(int id);
 int util_0740d6(int id);
+int script_067538(void);
+int buCalcBackupFileSize(int icons, int visual, int size);
+extern unsigned short D_8C08B248[];
+/* screen scale / origin (0x8C08B264) */
+typedef struct GdView {
+    float sx;                    /* 0x00 */
+    float sy;                    /* 0x04 */
+    float f08;                   /* 0x08 */
+    float x;                     /* 0x0C */
+    float y;                     /* 0x10 */
+} GdView;
+
+extern GdView D_8C08B264;
 /* story flags, game variables and item counts: g_story_flags (0x8C2EF084) */
 typedef struct GdFlags {
     unsigned char story[256];    /* 0x000 */
@@ -1258,16 +1271,70 @@ void gamedata_04d45a(short *equip, GdStats *out)
 }
 s32 gd_party_name_level(s32 p0) { return 0; } /* STUB 0x8C04D524 1512 bytes */
 void gamedata_04db0c(void) { } /* STUB 0x8C04DB0C 934 bytes */
-void gamedata_04deb2(void) { } /* STUB 0x8C04DEB2 34 bytes */
-int gamedata_04ded4(int id) { return 0; } /* STUB 0x8C04DED4 56 bytes */
-void dict_set_state(u32 p0, u8 p1) { } /* STUB 0x8C04DF0C 92 bytes */
-void gamedata_04df68(void) { } /* STUB 0x8C04DF68 30 bytes */
-u32 dict_get_state(s32 p0) { return 0; } /* STUB 0x8C04DF86 30 bytes */
+int gamedata_04deb2(void)
+{
+    return buCalcBackupFileSize(1, 0, 3424);
+}
+int gamedata_04ded4(int id)
+{
+    int v;
+
+    v = B_8C2EDFB0.dict[id / 2];
+    if (!(id & 1)) {
+        v >>= 4;
+    }
+    return v & 15;
+}
+void dict_set_state(int id, char st)
+{
+    int unused;
+    int v;
+
+    v = B_8C2EDFB0.dict[id / 2];
+    if (!(id & 1)) {
+        st <<= 4;
+        v &= 15;
+    } else {
+        v &= 240;
+    }
+    B_8C2EDFB0.dict[id / 2] = v | st;
+}
+int gamedata_04df68(int id)
+{
+    return gamedata_04ded4(id) & 3;
+}
+int dict_get_state(int id)
+{
+    return gamedata_04ded4(id) & 7;
+}
 int gamedata_04dfa4(int id)
 {
     return gamedata_04ded4(id) & 4;
 }
-void gamedata_04dfc2(void) { } /* STUB 0x8C04DFC2 30 bytes */
-void gamedata_04dfe0(void) { } /* STUB 0x8C04DFE0 30 bytes */
-void gamedata_04dffe(void) { } /* STUB 0x8C04DFFE 82 bytes */
-void func_8c04e050(void) { } /* STUB 0x8C04E050 96 bytes */
+int gamedata_04dfc2(int id)
+{
+    return gamedata_04ded4(id) & 8;
+}
+void gamedata_04dfe0(int id)
+{
+    dict_set_state(id, gamedata_04ded4(id) & ~8);
+}
+int gamedata_04dffe(void)
+{
+    int k;
+
+    k = D_8C08B248[script_067538()];
+    if (k == 999) {
+        return 0;
+    }
+    if (gd_item_get(k)) {
+        return 1;
+    }
+}
+void func_8c04e050(float x, float y, float w, float h)
+{
+    D_8C08B264.sx = w / 640.0f;
+    D_8C08B264.sy = h / 480.0f;
+    D_8C08B264.x = x;
+    D_8C08B264.y = y;
+}
