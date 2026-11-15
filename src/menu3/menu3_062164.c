@@ -103,6 +103,8 @@ extern char D_8C07A044[];
 extern char D_8C07A04C[];
 extern char *D_8C08B98C[];       /* key names of the button config */
 extern char D_8C07A078[];
+extern char *D_8C08B978[];       /* reset dialog lines */
+extern char D_8C07A07C[];
 extern u8 B_8C2EDF90;            /* button config: one byte per action, 9 bytes */
 extern u8 B_8C2EDF91;
 extern u8 B_8C2EDF92;
@@ -158,6 +160,10 @@ int menu_05890c(int *p, int a, int b, int c);
 void menu_058490(void);
 int menu_0589ae(int *p, int a, int b, int c);
 void menu3_063698(int item);
+void draw_window_frame_inset(M3Rect *rect, int style, float z, u32 color);
+void draw_ascii_string_desc(char *text, TextDesc *desc);
+int menu_059176(int sel);
+void menu3_063b00(int item);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
 void menu3_0638dc(Task *task);
@@ -896,8 +902,69 @@ void menu3_0638dc(Task *task)
         task->update = menu3_0637dc;
     }
 }
-void menu3_063b00(void) { } /* STUB 0x8C063B00 384 bytes */
-void menu3_063c80(Task *p0) { } /* STUB 0x8C063C80 140 bytes */
+/* NEAR 14: register choice from `rect.y1 = y + h` on (ROM h->r3, y->r2; ours r2/r1, so ours
+ * still holds w in r3 after `x + w`). Tried h + y, w + x, int rect[4]. */
+void menu3_063b00(int item)
+{
+    int sel;
+    int x;
+    int y;
+    int z;
+    int w;
+    int h;
+    int pad;
+    TextDesc desc;
+    u32 col;
+    M3Rect rect;
+
+    z = -20;
+    w = 360;
+    h = 96;
+    x = 320 - w / 2;
+    y = 240 - h / 2;
+    col = 0xC0020202;
+    rect.x0 = x;
+    rect.y0 = y;
+    rect.x1 = x + w;
+    rect.y1 = y + h;
+    draw_rect_4color(&rect, z - 3, col, col, col, col);
+    draw_window_frame_inset(&rect, 1, z - 1, -1);
+    x += 12;
+    y += 12;
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    print_text_desc(D_8C08B978[0], &desc);
+    desc.y += 24.0f;
+    print_text_desc(D_8C08B978[1], &desc);
+    desc.y += 24.0f;
+    desc.x = x + 120;
+    draw_ascii_string_desc(D_8C07A07C, &desc);
+    sel = B_8C2EF548->f08;
+    menu_058c26(desc.x + sel * 56, desc.y, z - 1, 48, 24);
+}
+
+void menu3_063c80(Task *task)
+{
+    int r;
+
+    menu3_0633d8(23);
+    menu3_0635c8();
+    menu_05890c(&B_8C2EF548->f08, 4, 0, 1);
+    menu3_063b00(38);
+    menu_058490();
+    r = menu_059176(B_8C2EF548->f08);
+    switch (r) {
+    case 1:
+        g_soft_reset = 1;
+        break;
+    case 2:
+        se_play(0x82);
+        task->update = menu3_0637dc;
+    }
+}
 s32 party_menu_create(s32 * p0) { return 0; } /* STUB 0x8C063D0C 168 bytes */
 void menu3_063db4(void) { } /* STUB 0x8C063DB4 64 bytes */
 void menu3_063df4(void) { } /* STUB 0x8C063DF4 72 bytes */
