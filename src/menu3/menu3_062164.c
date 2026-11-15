@@ -131,6 +131,7 @@ extern char *D_8C08B9C0[];
 extern char D_8C07A1A8[];
 extern short B_8C2EDFBE;
 extern int B_8C2EDFB0;
+extern int D_8C08B9C8[];         /* PDD_PORT_A0, PDD_PORT_B0 */
 extern u8 B_8C2EDF90;            /* button config: one byte per action, 9 bytes */
 extern u8 B_8C2EDF91;
 extern u8 B_8C2EDF92;
@@ -222,6 +223,8 @@ void menu_draw_mind_card(int a, MindRecord *mind, int b);
 void menu_05ae08(int a, s16 *abil);
 int gamedata_04d200(void);
 void gd_money_add(int n);
+int *pdGetPeripheralInfo(int port);
+void pad_read_port(int port);
 void menu_059518(M3Rect *rect, int style, u32 color, float alpha);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
@@ -1474,8 +1477,94 @@ void pad_064a70(Task *task)
         task->update = pad_064800;
     }
 }
-void pad_064c24(void) { } /* STUB 0x8C064C24 512 bytes */
-void pad_read(void) { } /* STUB 0x8C064E24 160 bytes */
-void pad_064ec4(void) { } /* STUB 0x8C064EC4 72 bytes */
-void pad_064f0c(void) { } /* STUB 0x8C064F0C 122 bytes */
-void pad_read_port(s32 p0) { } /* STUB 0x8C064F86 642 bytes */
+void pad_064c24(void)
+{
+    unsigned int i;
+
+    for (i = 0; i < 2; i++) {
+        g_pad_state[i].flags = 2;
+        g_pad_state[i].held = 0;
+        g_pad_state[i].f_008 = 0;
+        g_pad_state[i].pressed = 0;
+        g_pad_state[i].f_010 = 0;
+        g_pad_state[i].repeat = 0;
+        g_pad_state[i].f_018 = 0;
+        g_pad_state[i].f_01A = 0;
+        g_pad_state[i].f_01C = 0;
+        g_pad_state[i].f_01E = 0;
+        g_pad_state[i].f_020 = 0;
+        g_pad_state[i].f_022 = 0;
+        g_pad_state[i].f_024 = 0;
+        g_pad_state[i].f_026 = 0;
+        g_pad_state[i].f_028 = 0;
+        g_pad_state[i].f_02A = 0;
+        g_pad_state[i].f_02C = 0;
+        g_pad_state[i].f_02E = 0;
+        g_pad_state[i].f_030 = 0;
+        g_pad_state[i].f_032 = 14;
+        g_pad_state[i].f_034 = 0;
+        g_pad_state[i].mask = -1;
+        g_pad_state[i].f_03C = 0;
+        g_pad_state[i].f_040 = 0;
+        g_pad_state[i].f_044 = 0;
+    }
+    g_pad = g_pad_state;
+    g_pad_port_init = -1;
+}
+
+void pad_read(void)
+{
+    unsigned int i;
+    int init;
+    int *info;
+
+    init = g_pad_port_init;
+    if (init < 0) {
+        for (i = 0; i < 2; i++) {
+            info = pdGetPeripheralInfo(D_8C08B9C8[i]);
+            if (*info == 1) {
+                g_pad_port_init = i;
+                g_pad = &g_pad_state[i];
+                break;
+            }
+        }
+    }
+    g_pad_port_init = 0;
+    g_pad = g_pad_state;
+    for (i = 0; i < 2; i++) {
+        pad_read_port(i);
+    }
+}
+
+int pad_064ec4(int port)
+{
+    if (g_pad_state[port].f_044 == 0) {
+        return 0;
+    }
+    if (*(int *)g_pad_state[port].f_044 != 1) {
+        return 0;
+    }
+    return 1;
+}
+
+void pad_064f0c(void)
+{
+    PadState *p;
+
+    p = g_pad;
+    if (p->flags & 4) {
+        return;
+    }
+    p->saved[0] = p->held;
+    p->saved[1] = p->f_008;
+    p->saved[2] = p->pressed;
+    p->saved[3] = p->f_010;
+    p->saved[4] = p->repeat;
+    p->flags |= 4;
+    p->held = 0;
+    p->f_008 = 0;
+    p->pressed = 0;
+    p->f_010 = 0;
+    p->repeat = 0;
+}
+void pad_read_port(int p0) { } /* STUB 0x8C064F86 642 bytes */

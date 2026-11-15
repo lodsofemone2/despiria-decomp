@@ -43,3 +43,27 @@ that). menu3_063db4's C matches up to its pool; match.py reports NEAR 2 only for
 Proposed for config/hidden_functions.csv: 0x8C063DF0, size 4, name menu3_063df0.
 Third case: pad_0645f8 (0x8C0647A2, `else if (g_pad->pressed & 2)` after a switch) is NEAR 29
 with g_pad and a full MATCH with the alias name in the else-if test.
+
+## TU split: pad_064c24 starts a file (0x8C064C24, the pad file)
+
+In TU context pad_064a70's last literal pool (se_play 0x82, pad_064800) is deferred past the
+`bra` into pad_064c24, so pad_064a70 is EQUIV and pad_064c24 NEAR 39 (pool shift only). With the
+file cut after pad_064a70 (`--src` holding the TU up to pad_064a70) pad_064a70 MATCHES, and with a
+file starting at pad_064c24 pad_064c24 (= pad init: both PadStates, g_pad, g_pad_port_init)
+MATCHES. Proposed: split at 0x8C064C24. With the two splits above, the original files would be
+0x8C062164 map + level-up, 0x8C0632E0 option menu, 0x8C063D0C party menu (heal/revive),
+0x8C064C24 pad.
+
+## Hidden function: 0x8C064EC0 (4 bytes, `rts; nop`)
+
+Same as 0x8C063DF0: after pad_read's `rts; nop` (pad_read has no literal pool after it here)
+sit `000B 0009`; pad_read's C matches up to them (NEAR 2 = these 4 bytes). Proposed for
+config/hidden_functions.csv: 0x8C064EC0, size 4, name pad_064ec0.
+
+## Header: PadState.saved should be named fields
+
+pad_064f0c copies held/f_008/pressed/f_010/repeat into +0x48..+0x58. The ROM stores with
+`mov #72,r0; mov.l r1,@(r0,r2)` (offset into r0, base kept), the named-field form; with
+`u32 saved[5]` our SHC computes `p + 72` first (array form) and pad_064f0c stays NEAR 8.
+Proposed: `struct { u32 held, f_008, pressed, f_010, repeat; } saved;` (or five named fields)
+at 0x48 in include/pad.h (generator).
