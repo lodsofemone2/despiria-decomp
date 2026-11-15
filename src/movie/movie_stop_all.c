@@ -370,10 +370,55 @@ void movie_07271c(int idx, int on)
         mwPlySetVideoSw(mv->ply, on);
     }
 }
-void func_8c07275c(void) { } /* STUB 0x8C07275C 144 bytes */
-void func_8c0727ec(void) { } /* STUB 0x8C0727EC 168 bytes */
-s32 movie_state(s32 p0) { return 0; } /* STUB 0x8C072894 80 bytes */
-void movie_0728e4(int idx) { } /* STUB 0x8C0728E4 64 bytes */
+void mwPlySetDispPos(MwPlyObj *ply, float x, float y);
+void mwPlySetDispSize(MwPlyObj *ply, float w, float h);
+void mwPlySetDispZ(MwPlyObj *ply, float z);
+void lib_8c0c6ab8(int adxf);
+
+void func_8c07275c(int idx, int x, int y, int z, int w, int h)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply == 0) {
+        return;
+    }
+    mwPlySetDispPos(mv->ply, x, y);
+    mwPlySetDispSize(mv->ply, w, h);
+    mwPlySetDispZ(mv->ply, -z);
+}
+void func_8c0727ec(int idx, int x, int y, int z, int w, int h)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply == 0) {
+        return;
+    }
+    mwPlySetDispPos(mv->ply, x - w / 2, y - h / 2);
+    mwPlySetDispSize(mv->ply, w, h);
+    mwPlySetDispZ(mv->ply, -z);
+}
+int movie_state(int idx)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply == 0) {
+        return -1;
+    }
+    return mv->ply->vt->get_stat(mv->ply);
+}
+void movie_0728e4(int idx)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->f48 != 0) {
+        lib_8c0c6ab8(mv->f48);
+        mv->f48 = 0;
+    }
+}
 s32 movie_service(void) { return 0; } /* STUB 0x8C072924 400 bytes */
 void movie_072ab4(void) { } /* STUB 0x8C072AB4 328 bytes */
 void movie_072bfc(void) { } /* STUB 0x8C072BFC 64 bytes */
