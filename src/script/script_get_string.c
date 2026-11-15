@@ -293,7 +293,7 @@ void bgm_stop(int ch);
 void bgm_volume_fade(int ch, int vol, int frames);
 void bgm_set_volume(int ch, int vol);
 void sound_06ee1c(short ch, int a, int b);
-void sound_06ee54(short ch, int a, int b, int c);
+void sound_06ee54(short ch, int a, int b);
 void sound_06ee98(short ch, int a, int b);
 void sound_06ef06(short ch, int a, int b);
 void sound_06ef5c(short ch, int a, int b);
@@ -1960,7 +1960,6 @@ void sc_se_play(Script *sc)
         h = sc->args[2];
         se_play_on(sc->args[0], h);
         sound_06ee1c(sc->args[2], sc->args[1], sc->args[3]);
-        break;
     }
     sc->var[9] = h;
 }
@@ -1984,10 +1983,10 @@ void sc_bgm_play(Script *sc)
 
 void sc_se_stop(Script *sc)
 {
-    if (sc->argc == 0) {
-        se_stop_all();
-    } else {
+    if (sc->argc != 0) {
         se_stop(sc->args[0]);
+    } else {
+        se_stop_all();
     }
 }
 
@@ -2008,7 +2007,7 @@ void sc_bgm_fade(Script *sc)
 {
     int frames;
 
-    if (sc->argc < 3) {
+    if (sc->argc <= 2) {
         frames = 0;
     } else {
         frames = sc->args[2];
@@ -2019,24 +2018,35 @@ void sc_bgm_fade(Script *sc)
 void sc_se_param(Script *sc)
 {
     int h;
+    int zero;
 
+    zero = 0;
     h = sc->args[0];
     switch (sc->argc) {
     case 4:
-        sound_06ef06(h, sc->args[3], 0);
+        sound_06ef06(h, sc->args[3], zero);
     case 3:
-        sound_06ef5c(h, sc->args[2] - 128, 0);
+        sound_06ef5c(h, sc->args[2] - 128, zero);
     case 2:
-        sound_06efb0(h, sc->args[1] << 8, 0);
+        sound_06efb0(h, sc->args[1] << 8, zero);
+        break;
     }
 }
 
 void sc_se_pan_vol(Script *sc)
 {
-    if (sc->args[1] == 0) {
-        sound_06ee54(sc->args[0], sc->args[2], sc->args[3], 0);
-    } else if (sc->args[1] == 1) {
-        sound_06ee98(sc->args[0], sc->args[2] << 8, sc->args[3] << 8);
+    int h;
+    int zero;
+
+    zero = 0;
+    h = sc->args[0];
+    switch (sc->args[1]) {
+    case 0:
+        sound_06ee54(h, sc->args[2], sc->args[3]);
+        break;
+    case 1:
+        sound_06ee98(h, sc->args[2] << 8, sc->args[3] << 8);
+        break;
     }
 }
 
