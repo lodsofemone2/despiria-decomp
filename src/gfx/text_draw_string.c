@@ -2482,8 +2482,70 @@ void tex_slot_upload(int slot, int w, int h)
     g_tex_slots[slot].loaded = 1;
     g_tex_slots[slot].f26 = 0;
 }
-s32 tex_cache_find(s32 p0, s32 * p1) { return 0; } /* STUB 0x8C0170EC 220 bytes */
-void draw_sprite_rect(u32 p0, s32 * p1, u32 p2) { } /* STUB 0x8C0171C8 440 bytes */
+/* NEAR 15 (2 instructions of substance): in `slot = i;` and the loop condition after it the
+ * original uses r1, then r3/r2, here r3, then r2/r3. Tried: if/else-if (better than two ifs),
+ * `_nj_texmemsize > i`, `i += 1`, casts on the compare. */
+NJS_TEXMEMLIST *tex_cache_find(Uint32 gidx, int *found)
+{
+    int i;
+    int slot;
+
+    slot = -1;
+    for (i = 0; i < _nj_texmemsize; i++) {
+        if (_nj_texmemlist[i].globalIndex == gidx) {
+            _nj_texmemlist[i].count++;
+            *found = 1;
+            return &_nj_texmemlist[i];
+        } else if (slot < 0 && _nj_texmemlist[i].globalIndex == -1) {
+            slot = i;
+        }
+    }
+    if (slot == -1) {
+        return 0;
+    }
+    *found = 0;
+    return &_nj_texmemlist[slot];
+}
+
+typedef struct Rect {
+    int x0, y0, x1, y1;
+} Rect;
+
+void draw_sprite_rect(Rect *r, float z, Uint32 col)
+{
+    NJS_POINT2COL pc;
+    NJS_POINT2 pts[5];
+    NJS_COLOR cols[5];
+    int i;
+    Uint32 attr;
+
+    pc.p = pts;
+    pc.col = cols;
+    pc.tex = 0;
+    pc.num = 5;
+    i = 0;
+    pts[i].x = r->x0;
+    pts[i].y = r->y0;
+    cols[i++].color = col;
+    pts[i].x = r->x1;
+    pts[i].y = r->y0;
+    cols[i++].color = col;
+    pts[i].x = r->x1;
+    pts[i].y = r->y1;
+    cols[i++].color = col;
+    pts[i].x = r->x0;
+    pts[i].y = r->y1;
+    cols[i++].color = col;
+    pts[i].x = r->x0;
+    pts[i].y = r->y0;
+    cols[i++].color = col;
+    if ((col & 0xFF000000) != 0xFF000000) {
+        attr = 66;
+    } else {
+        attr = 2;
+    }
+    njDrawLine2D(&pc, pc.num, z, attr);
+}
 void draw_sprite_uv(f32 p0, s32 * p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { } /* STUB 0x8C017380 404 bytes */
 void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr) { } /* STUB 0x8C017514 54 bytes */
 void func_8c01754a(void) { } /* STUB 0x8C01754A 366 bytes */
