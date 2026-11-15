@@ -24,8 +24,29 @@ typedef struct DennouFx {
 } DennouFx;
 
 /* menu work: 0xBF0 bytes, task work of menu_create; pointer at 8C2EF524 */
+typedef struct MenuSlot {
+    int id;
+    int num;
+} MenuSlot;
+
 typedef struct MenuWork {
-    char pad000[0xBE4];
+    MenuSlot items[280];     /* 0x000: item list (id, count) */
+    MenuSlot use[68];        /* 0x8C0 */
+    int cursor[18];          /* 0xAE0: per-panel cursor */
+    int scroll[18];          /* 0xB28: per-panel scroll */
+    int f_B70[18];           /* 0xB70 */
+    int state;               /* 0xBB8 */
+    Task *model;             /* 0xBBC */
+    int f_BC0;
+    int f_BC4;
+    int f_BC8;
+    int f_BCC;
+    int f_BD0;
+    int f_BD4;
+    int f_BD8;
+    int f_BDC;
+    short f_BE0;
+    short f_BE2;
     TaskFunc cur_fn;         /* 0xBE4 */
     TaskFunc next_fn;        /* 0xBE8 */
     Task *fx;                /* 0xBEC */
@@ -51,7 +72,12 @@ typedef struct MRect {
 
 extern MenuPanel menu_d_8C08B4E4[];
 extern MenuWork *g_menu_work;
-extern PadState *g_pad;
+/* pad globals: g_pad is the first member of a struct (address reloaded per access) */
+typedef struct PadGlobals {
+    PadState *cur;           /* 0x00 8C2EF608 g_pad */
+    int port_init;           /* 0x04 */
+} PadGlobals;
+extern PadGlobals B_8C2EF608;
 extern FieldFxState B_8C17AAD8[];
 extern char *_nj_texture_buffer_st;
 extern char D_8C08D510[];
@@ -413,7 +439,7 @@ int menu_058770(int *val, int flags, int min, int max, int mode, int se, int ste
     int wrap;
     int dir;
 
-    if (g_pad->held & PAD_LTRIG) {
+    if (B_8C2EF608.cur->held & PAD_LTRIG) {
         mode = 0;
         se = -1;
     }
@@ -442,25 +468,25 @@ int menu_058770(int *val, int flags, int min, int max, int mode, int se, int ste
     }
     v = *val;
     if (mode == 1) {
-        if (g_pad->pressed & inc) {
+        if (B_8C2EF608.cur->pressed & inc) {
             v++;
         }
-        if (g_pad->pressed & dec) {
+        if (B_8C2EF608.cur->pressed & dec) {
             v--;
         }
         if (v == *val) {
-            if (g_pad->repeat & inc) {
+            if (B_8C2EF608.cur->repeat & inc) {
                 v += step;
             }
-            if (g_pad->repeat & dec) {
+            if (B_8C2EF608.cur->repeat & dec) {
                 v -= step;
             }
         }
     } else {
-        if (g_pad->held & inc) {
+        if (B_8C2EF608.cur->held & inc) {
             v += step;
         }
-        if (g_pad->held & dec) {
+        if (B_8C2EF608.cur->held & dec) {
             v -= step;
         }
     }
@@ -509,8 +535,64 @@ int menu_0589ae(int *val, int flags, int min, int max)
     return menu_058770(val, flags, min, max, 0, -1, 1);
 }
 
-void menu_0589e4(void) { } /* STUB 0x8C0589E4 268 bytes */
-void menu_058af0(void) { } /* STUB 0x8C058AF0 72 bytes */
+int menu_0589e4(int *top, int *cur, unsigned int incmask, unsigned int decmask, int tmin, int tmax, int cmin, int cmax)
+{
+    int t;
+    int c;
+    int delta;
+    int se;
+    int unused;
+    int inc;
+    int dec;
+
+    t = *top;
+    c = *cur;
+    if (B_8C2EF608.cur->held & PAD_LTRIG) {
+        se = -1;
+        inc = B_8C2EF608.cur->held & incmask;
+        dec = B_8C2EF608.cur->held & decmask;
+    } else {
+        se = 0x80;
+        inc = B_8C2EF608.cur->repeat & incmask;
+        dec = B_8C2EF608.cur->repeat & decmask;
+    }
+    if (inc) {
+        c++;
+        if (c > cmax) {
+            c = cmax;
+        }
+        delta = 1;
+    } else if (dec) {
+        c--;
+        if (c < cmin) {
+            c = cmin;
+        }
+        delta = -1;
+    }
+    if (*cur == c) {
+        return 0;
+    }
+    if (se >= 0) {
+        se_play(se);
+    }
+    *cur = c;
+    t += delta;
+    if (t > tmax) {
+        t = tmax;
+    } else if (t < tmin) {
+        t = tmin;
+    }
+    *top = t;
+    return 1;
+}
+
+void menu_058af0(int i)
+{
+    g_menu_work->cursor[i] = 0;
+    g_menu_work->scroll[i] = 0;
+    g_menu_work->f_B70[i] = 0;
+}
+
 void menu_058b38(void) { } /* STUB 0x8C058B38 200 bytes */
 void menu_058c00(int x, int y, int w, int h) { } /* STUB 0x8C058C00 38 bytes */
 void menu_058c26(void) { } /* STUB 0x8C058C26 38 bytes */
