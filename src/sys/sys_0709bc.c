@@ -229,7 +229,7 @@ extern void draw_sprite_uv_c(void *uv, int a, f32 z, int b);
 extern int B_8C555CF4;
 extern int B_8C555CF8;
 Task *sys_071bac(Task *t);
-int sys_071b30(Task *t);
+u32 sys_071b30(Task *t);
 
 /* NEAR: every `t != g_task_list` loop condition gets r1/r2/r3 in another order (as mem_alloc),
  * which also moves two literal-pool dumps; the C structure is otherwise instruction-identical. */
@@ -493,8 +493,126 @@ void sys_071a34(Task *t, f32 a, f32 r, f32 g, f32 b)
     obj->g = g;
     obj->b = b;
 }
-void sys_071a9c(void) { } /* STUB 0x8C071A9C 148 bytes */
-int sys_071b30(Task *t) { return 0; } /* STUB 0x8C071B30 124 bytes */
-Task *sys_071bac(Task *t) { return 0; } /* STUB 0x8C071BAC 48 bytes */
-void sys_071bdc(void) { } /* STUB 0x8C071BDC 58 bytes */
-void sys_071c16(void) { } /* STUB 0x8C071C16 342 bytes */
+void sys_071a9c(Task *t, u32 color)
+{
+    sys_071a34(t, ((color >> 24) & 0xFF) / 255.0f, ((color >> 16) & 0xFF) / 255.0f,
+               ((color >> 8) & 0xFF) / 255.0f, (color & 0xFF) / 255.0f);
+}
+u32 sys_071b30(Task *t)
+{
+    u32 color;
+
+    color = (int)(((DrawObj *)t->obj)->a * 255.0f) << 24;
+    color |= (int)(((DrawObj *)t->obj)->r * 255.0f) << 16;
+    color |= (int)(((DrawObj *)t->obj)->g * 255.0f) << 8;
+    color |= (int)(((DrawObj *)t->obj)->b * 255.0f);
+    return color;
+}
+Task *sys_071bac(Task *t)
+{
+    Task *p;
+    int unused;
+
+    p = g_task_list;
+    while (p->next != t) {
+        p = p->next;
+    }
+    return p;
+}
+extern void lib_8c0c9010(int *cfg);
+extern void movie_0724b4(void);
+extern void lib_8c0ca09e(void (*func)(void), int arg);
+
+void sys_071bdc(void)
+{
+    int cfg[8];
+
+    memset(cfg, 0, 32);
+    cfg[0] = 52;
+    cfg[1] = 0;
+    cfg[2] = 1;
+    cfg[3] = 2;
+    lib_8c0c9010(cfg);
+    lib_8c0ca09e(movie_0724b4, 0);
+}
+/* Sofdec player creation parameters (MWS_PLY_CPRM_SFD-like), slot + 4 */
+typedef struct SfdCprm {
+    int f00;        /* 0x00 */
+    int f04;        /* 0x04 */
+    int f08;        /* 0x08 */
+    int f0c;        /* 0x0C */
+    int f10;        /* 0x10 */
+    void *work;     /* 0x14 */
+    int work_size;  /* 0x18 */
+    int f1c;        /* 0x1C */
+    int f20;        /* 0x20 */
+} SfdCprm;
+
+/* g_model_slots is really two 0x108-byte Sofdec player slots here */
+typedef struct SfdSlot {
+    void *ply;      /* 0x00 */
+    SfdCprm cprm;   /* 0x04 */
+    int f28;        /* 0x28 */
+    int f2c;        /* 0x2C */
+    int f30;        /* 0x30 */
+    int f34;        /* 0x34 */
+    int f38;        /* 0x38 */
+    int f3c;        /* 0x3C */
+    void *buf;      /* 0x40 */
+    int buf_size;   /* 0x44 */
+    u8 pad[0xC0];
+} SfdSlot;
+
+/* D_8C07B1E8: per-slot settings (28 bytes) */
+typedef struct SfdDef {
+    int f00;
+    int f04;
+    int f08;
+    int f0c;
+    int f10;
+    int f14;
+    int f18;
+} SfdDef;
+
+extern SfdSlot B_8C6F3628[];
+extern SfdDef D_8C07B1E8[];
+extern SfdSlot *B_8C6F3838;
+extern int mwPlyCalcWorkCprmSfd(SfdCprm *cprm);
+extern void *sys_malloc(int size);
+extern void *mwPlyCreateSofdec(SfdCprm *cprm);
+extern int mwPlyCalcSrfBufSize(void *ply, int n);
+
+void sys_071c16(void)
+{
+    int unused[8];
+    SfdCprm *cprm;
+    SfdSlot *slot;
+    SfdDef *def;
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        slot = &B_8C6F3628[i];
+        memset(slot, 0, 264);
+        def = &D_8C07B1E8[i];
+        cprm = &slot->cprm;
+        cprm->f00 = 1;
+        cprm->f1c = def->f04;
+        cprm->f20 = def->f08;
+        cprm->f04 = def->f0c;
+        cprm->f08 = def->f10;
+        cprm->f0c = def->f14;
+        cprm->f10 = def->f18;
+        cprm->work_size = mwPlyCalcWorkCprmSfd(cprm);
+        cprm->work = sys_malloc(cprm->work_size);
+        slot->f38 = def->f00;
+        slot->f2c = 0;
+        slot->f30 = 0;
+        slot->f34 = 0;
+        slot->ply = mwPlyCreateSofdec(&slot->cprm);
+        if (cprm->f1c == 3) {
+            slot->buf_size = mwPlyCalcSrfBufSize(slot->ply, 36);
+            slot->buf = sys_malloc(slot->buf_size);
+        }
+    }
+    B_8C6F3838 = B_8C6F3628;
+}
