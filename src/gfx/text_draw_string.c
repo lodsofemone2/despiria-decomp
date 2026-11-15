@@ -1432,11 +1432,12 @@ int sprite_draw_centered(SprObj *o, short *px, short *py, float scale, short x0,
 }
 /* a sprite object (t->obj of the sprite tasks) */
 typedef struct SprDrawObj {
-    char pad00[0x40];
+    NJS_MATRIX m;            /* 0x00 */
     float r, g, b, a;        /* 0x40 */
-    char pad50[0x04];
+    int f50;                 /* 0x50 */
     int slot;                /* 0x54: texture slot */
-    char pad58[0x08];
+    char pad58[0x04];
+    int visible;             /* 0x5C */
     int flags;               /* 0x60: 0x40 flip x, 0x80 flip y */
     NJS_SPRITE spr;          /* 0x64 */
     float frame;             /* 0x84 */
@@ -1881,9 +1882,91 @@ int tex_slot_load_afs(int afs, int entry, int slot)
     file_load_set_slot(req, slot, 0);
     return req;
 }
-s32 overlay_draw(void) { return 0; } /* STUB 0x8C015C2C 612 bytes */
-s32 overlay_hide(void) { return 0; } /* STUB 0x8C015E90 30 bytes */
-s32 overlay_show(s32 p0) { return 0; } /* STUB 0x8C015EAE 40 bytes */
+extern int overlay_b_8C17AF40;
+
+void *sys_malloc(unsigned long size);
+void sys_free(void *p);
+void syCacheOCWB(void *address, Uint32 size);
+void movie_07271c(int a, int b);
+void tex_slot_upload(int slot, int w, int h);
+
+/* the captured screen texture (slot overlay_b_8C17AF40), shrunk to 320x240 and drawn once.
+ * NEAR 5: (1) the switch's default: the original's compare jumps straight to the end and a dead
+ * `bra` follows case 1, here only `default: break;` gives the dead bra and the jump targets it
+ * (open problem, see msgwin_update); (2) the pool words of the two initialised Vec3s: the C
+ * section is only placeable once the data between D_8C0784DC and D_8C078694 (the tex slot table
+ * D_8C078530, the two njPrint formats) is defined in this file too. */
+int overlay_draw(void)
+{
+    int unused;
+    SprDrawObj obj;
+    Vec3 pos = {0.0f, 0.0f, 0.0f};
+    Vec3 scale = {1.0f, 1.0f, 1.0f};
+    short *buf;
+    int size;
+    int ofs;
+    short *pix;
+    int x;
+    int y;
+
+    njSetTexture(&sprite_d_8C0810A4);
+    switch (B_8C17AF3C) {
+    case 1:
+        if (g_tex_slots[overlay_b_8C17AF40].loaded != 0) {
+            njRenderTextureNum(overlay_b_8C17AF40);
+        } else {
+            for (;;) {
+            }
+        }
+        size = g_tex_slots[overlay_b_8C17AF40].w * g_tex_slots[overlay_b_8C17AF40].h * 2;
+        buf = sys_malloc(size);
+        ofs = 0;
+        njReadTexturePartNum(overlay_b_8C17AF40, (Sint8 *)buf, ofs, size);
+        tex_slot_free(overlay_b_8C17AF40);
+        tex_slot_upload(overlay_b_8C17AF40, 0x200, 0x100);
+        pix = buf;
+        for (y = 0; y < 240; y++) {
+            for (x = 0; x < 320; x++) {
+                pix[y * 512 + x] = pix[(int)(x * 2.0f) + y * 2048];
+            }
+        }
+        syCacheOCWB(buf, size);
+        njReLoadTexturePartNum(overlay_b_8C17AF40, (Sint8 *)buf, ofs, size);
+        sys_free(buf);
+        B_8C17AF3C = 0;
+        movie_07271c(0, 0);
+        njUnitMatrix(&obj.m);
+        obj.f50 = 1;
+        obj.slot = overlay_b_8C17AF40;
+        obj.visible = 1;
+        obj.r = 1.0f;
+        obj.g = 1.0f;
+        obj.b = 1.0f;
+        obj.a = 1.0f;
+        obj.frame = 0.0f;
+        obj.anim = 0;
+        obj.amp = 0.0f;
+        sprite_draw_3d(&obj, 0.0f, pos, scale);
+        break;
+    default:
+        break;
+    }
+    return 1;
+}
+
+int overlay_hide(void)
+{
+    B_8C17AF3C = 0;
+    tex_slot_free(overlay_b_8C17AF40);
+    return 1;
+}
+
+int overlay_show(int slot)
+{
+    B_8C17AF3C = 1;
+    overlay_b_8C17AF40 = slot;
+    return 1;
+}
 s32 sprite_anim_bind(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C015ED6 666 bytes */
 s32 sprite_anims_bind_a(s32 p0) { return 0; } /* STUB 0x8C016170 236 bytes */
 s32 sprite_anims_bind_b(s32 p0) { return 0; } /* STUB 0x8C01625C 236 bytes */
@@ -1940,7 +2023,7 @@ void texlist_release(s32 p0) { } /* STUB 0x8C016F34 46 bytes */
 void func_8c016f62(void) { } /* STUB 0x8C016F62 86 bytes */
 void sprite_016f80(void) { } /* STUB 0x8C016F80 56 bytes */
 void gfx_frame_setup(void) { } /* STUB 0x8C016FB8 72 bytes */
-void tex_slot_upload(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C017000 236 bytes */
+void tex_slot_upload(int slot, int w, int h) { } /* STUB 0x8C017000 236 bytes */
 s32 tex_cache_find(s32 p0, s32 * p1) { return 0; } /* STUB 0x8C0170EC 220 bytes */
 void draw_sprite_rect(u32 p0, s32 * p1, u32 p2) { } /* STUB 0x8C0171C8 440 bytes */
 void draw_sprite_uv(f32 p0, s32 * p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7) { } /* STUB 0x8C017380 404 bytes */
