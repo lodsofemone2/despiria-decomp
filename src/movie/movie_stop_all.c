@@ -3,6 +3,7 @@
  * Workflow: docs/WORKFLOW.md. */
 
 #include "types.h"
+#include "pad.h"
 
 /* from src/movie/movie_play_file.c */
 typedef struct MwPlyObj MwPlyObj;
@@ -15,10 +16,10 @@ typedef struct MwPlyVt {
     void (*destroy)(MwPlyObj *ply);                 /* 0x14 */
     void (*start_fname)(MwPlyObj *ply, char *name); /* 0x18 */
     void (*stop)(MwPlyObj *ply);                    /* 0x1C */
-    void (*f20)(MwPlyObj *ply);
+    int (*get_stat)(MwPlyObj *ply);                 /* 0x20 */
     void (*f24)(MwPlyObj *ply);
     void (*set_loop)(MwPlyObj *ply, int on);        /* 0x28 */
-    void (*f2c)(MwPlyObj *ply);
+    void (*f2c)(MwPlyObj *ply, int v);              /* 0x2C */
     void (*f30)(MwPlyObj *ply);
     void (*f34)(MwPlyObj *ply);
     void (*f38)(MwPlyObj *ply);
@@ -27,6 +28,10 @@ typedef struct MwPlyVt {
 struct MwPlyObj {
     MwPlyVt *vt;
 };
+
+typedef struct MvQuad {
+    float x, y, w, h, z;
+} MvQuad;                    /* 0x14 */
 
 typedef struct Movie {
     MwPlyObj *ply;           /* 0x000 */
@@ -39,9 +44,11 @@ typedef struct Movie {
     int loop;                /* 0x034 */
     int f38;
     int f3c;                 /* 0x03C */
-    int f40, f44;
+    int srf_buf;             /* 0x040 */
+    int srf_size;            /* 0x044 */
     int f48;                 /* 0x048 */
-    int f4c[46];
+    int nsrf;                /* 0x04C */
+    MvQuad quad[9];          /* 0x050 */
     int f104;                /* 0x104 */
 } Movie;                     /* 0x108 */
 
@@ -61,11 +68,125 @@ int lib_8c0c7e8c(MwPlyObj *ply);
 int ADXF_GetFsizeSct(int adxf);
 void ADXF_ReadSj32(int adxf, int nsct, int sj);
 
-void movie_stop_all(void) { } /* STUB 0x8C071D6C 112 bytes */
-void movie_071ddc(int idx, int on) { } /* STUB 0x8C071DDC 40 bytes */
-void movie_071e04(int idx, int layer, float *quad) { } /* STUB 0x8C071E04 68 bytes */
-void movie_071e48(int idx, int w, int h) { } /* STUB 0x8C071E48 440 bytes */
-s32 movie_play_afs(s32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C072000 528 bytes */
+void movie_0728e4(int idx);
+void mwPlySetSrfPntBuf(MwPlyObj *ply, int n, int buf, int size);
+void mwPlySetSrfPos(MwPlyObj *ply, int n, float x, float y, float z);
+void mwPlySetImgPos(MwPlyObj *ply, int n, float u, float v);
+
+/* NEAR 16: register choice only (r1/r2 swapped from the first instruction). EQUIV with
+ * --prefix 'extern int zz; void zdummy(int a){ zz = a; }': the original file had something
+ * before this function (sys_071c16 calls movie_0724b4 with jsr, so it is not in this file). */
+void movie_stop_all(void)
+{
+    Movie *mv;
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        mv = &B_8C6F3628[i];
+        if (mv->ply != 0) {
+            mv->ply->vt->stop(mv->ply);
+            mv->ply->vt->destroy(mv->ply);
+            movie_0728e4(i);
+            mv->ply = 0;
+        }
+    }
+}
+void movie_071ddc(int idx, int n)
+{
+    B_8C6F3628[idx].nsrf = n;
+}
+void movie_071e04(int idx, int layer, float *quad)
+{
+    B_8C6F3628[idx].quad[layer] = *(MvQuad *)quad;
+}
+void movie_071e48(int idx, int w, int h)
+{
+    Movie *mv;
+    int unused;
+    int i;
+    MvQuad *q;
+
+    mv = &B_8C6F3628[idx];
+    mwPlySetSrfPntBuf(mv->ply, mv->nsrf * 4, mv->srf_buf, mv->srf_size);
+    q = mv->quad;
+    for (i = 0; i < mv->nsrf; i++) {
+        mwPlySetSrfPos(mv->ply, i * 4, q->x, q->y, -q->z);
+        mwPlySetSrfPos(mv->ply, i * 4 + 1, q->x + q->w - 1.0f, q->y, -q->z);
+        mwPlySetSrfPos(mv->ply, i * 4 + 2, q->x, q->y + q->h - 1.0f, -q->z);
+        mwPlySetSrfPos(mv->ply, i * 4 + 3, q->x + q->w - 1.0f, q->y + q->h - 1.0f, -q->z);
+        mwPlySetImgPos(mv->ply, i * 4, 0.0f, 0.0f);
+        mwPlySetImgPos(mv->ply, i * 4 + 1, w - 1, 0.0f);
+        mwPlySetImgPos(mv->ply, i * 4 + 2, 0.0f, h - 1);
+        mwPlySetImgPos(mv->ply, i * 4 + 3, w - 1, h - 1);
+        q++;
+    }
+}
+MwPlyObj *mwPlyCreateSofdec(int *cprm);
+
+int movie_play_afs(int idx, int file, int mode, char *name)
+{
+    Movie *mv;
+    int unused0;
+    int unused1;
+    int w;
+    int h;
+
+    mv = &B_8C6F3628[idx];
+    file_065f88(0);
+    if (mv->ply != 0) {
+        mv->ply->vt->stop(mv->ply);
+        mv->ply->vt->destroy(mv->ply);
+    }
+    mv->ply = mwPlyCreateSofdec(mv->cprm);
+    if (mv->ply == 0) {
+        return 0;
+    }
+    {
+        int adxf;
+        int sj;
+
+        mv->f48 = adxf = lib_8c0c6a0c(file, mode);
+        sj = lib_8c0c7e8c(mv->ply);
+        ADXF_ReadSj32(adxf, ADXF_GetFsizeSct(adxf), sj);
+        mv->ply->vt->start_sj(mv->ply, sj);
+    }
+    mv->loop = 1;
+    mv->ply->vt->set_loop(mv->ply, mv->loop);
+    movie_07271c(idx, 0);
+    mv->f2c = 1;
+    mv->f28 = 0;
+    mv->f3c = 0;
+    mv->f104 = -50;
+    if (idx == 0) {
+        float quad[5];
+
+        if (util_0734bc(name) == '1') {
+            w = 320;
+            h = 192;
+        } else {
+            w = 320;
+            h = 240;
+        }
+        if (strlen(name) <= 10) {
+            mv->short_name = 1;
+        } else {
+            mv->short_name = 0;
+        }
+        movie_071ddc(idx, 1);
+        quad[0] = (640 - w * 2) / 2;
+        quad[1] = (480 - h * 2) / 2;
+        quad[2] = w * 2;
+        quad[3] = h * 2;
+        quad[4] = -1000.0f;
+        movie_071e04(idx, 0, quad);
+    } else {
+        w = h = 128;
+    }
+    if (mv->type == 3) {
+        movie_071e48(idx, w, h);
+    }
+    return 1;
+}
 int movie_play_file(int idx, int kind, char *name)
 {
     Movie *mv;
@@ -138,29 +259,408 @@ int movie_play_file(int idx, int kind, char *name)
     mv->f104 = -50;
     return 1;
 }
-void func_8c07245e(void) { } /* STUB 0x8C07245E 86 bytes */
-void movie_0724b4(void) { } /* STUB 0x8C0724B4 60 bytes */
-void movie_0724f0(void) { } /* STUB 0x8C0724F0 60 bytes */
-s32 movie_is_playing(s32 p0) { return 0; } /* STUB 0x8C07252C 36 bytes */
-void movie_072550(void) { } /* STUB 0x8C072550 46 bytes */
-void movie_07257e(void) { } /* STUB 0x8C07257E 84 bytes */
-void movie_0725d2(void) { } /* STUB 0x8C0725D2 170 bytes */
-void movie_07267c(void) { } /* STUB 0x8C07267C 56 bytes */
-void movie_0726b4(void) { } /* STUB 0x8C0726B4 52 bytes */
-void movie_0726e8(void) { } /* STUB 0x8C0726E8 52 bytes */
-void movie_07271c(int idx, int on) { } /* STUB 0x8C07271C 64 bytes */
-void func_8c07275c(void) { } /* STUB 0x8C07275C 144 bytes */
-void func_8c0727ec(void) { } /* STUB 0x8C0727EC 168 bytes */
-s32 movie_state(s32 p0) { return 0; } /* STUB 0x8C072894 80 bytes */
-void movie_0728e4(void) { } /* STUB 0x8C0728E4 64 bytes */
-s32 movie_service(void) { return 0; } /* STUB 0x8C072924 400 bytes */
-void movie_072ab4(void) { } /* STUB 0x8C072AB4 328 bytes */
-void movie_072bfc(void) { } /* STUB 0x8C072BFC 64 bytes */
-void movie_072c3c(void) { } /* STUB 0x8C072C3C 64 bytes */
-void movie_072c7c(void) { } /* STUB 0x8C072C7C 36 bytes */
-void movie_072ca0(void) { } /* STUB 0x8C072CA0 280 bytes */
-void movie_072db8(void) { } /* STUB 0x8C072DB8 86 bytes */
-void movie_072e0e(void) { } /* STUB 0x8C072E0E 112 bytes */
-void movie_072e7e(void) { } /* STUB 0x8C072E7E 54 bytes */
-void movie_072eb4(void) { } /* STUB 0x8C072EB4 236 bytes */
-void movie_072fa0(void) { } /* STUB 0x8C072FA0 88 bytes */
+void func_8c07245e(int idx)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply != 0) {
+        mv->ply->vt->stop(mv->ply);
+        mv->ply->vt->destroy(mv->ply);
+        mv->ply = 0;
+    }
+}
+extern int D_8C08C410;
+extern char D_8C08C414[];
+char *strncpy(char *dst, const char *src, unsigned int n);
+
+void movie_0724b4(int unused, char *name)
+{
+    D_8C08C410++;
+    strncpy(D_8C08C414, name, 256);
+    return;
+}
+int movie_0724f0(int idx)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->f2c == 0) {
+        return 0;
+    }
+    return 1;
+}
+int movie_is_playing(int idx)
+{
+    return B_8C6F3628[idx].f2c;
+}
+int movie_072550(int idx)
+{
+    return B_8C6F3628[idx].short_name;
+}
+void movie_07257e(int idx, int loop)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply == 0) {
+        return;
+    }
+    mv->loop = loop;
+    mv->ply->vt->set_loop(mv->ply, mv->loop);
+}
+void movie_0725d2(int idx)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply == 0) {
+        return;
+    }
+    if (mv->f3c & 1) {
+        return;
+    }
+    if (mv->ply->vt->get_stat(mv->ply) != 2) {
+        return;
+    }
+    if (mv->short_name == 0) {
+        return;
+    }
+    mv->ply->vt->stop(mv->ply);
+    mv->ply->vt->destroy(mv->ply);
+    movie_0728e4(idx);
+    mv->ply = 0;
+    mv->loop = 1;
+    mv->f2c = 0;
+}
+void movie_07267c(int idx, int v)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply != 0) {
+        mv->f104 = v;
+    }
+}
+void movie_0726b4(int idx, int v)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply != 0) {
+        mv->f3c = v;
+    }
+}
+void movie_0726e8(int idx, int v)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply != 0) {
+        mv->f38 = v;
+    }
+}
+void mwPlySetVideoSw(MwPlyObj *ply, int on);
+
+void movie_07271c(int idx, int on)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply != 0) {
+        mwPlySetVideoSw(mv->ply, on);
+    }
+}
+void mwPlySetDispPos(MwPlyObj *ply, float x, float y);
+void mwPlySetDispSize(MwPlyObj *ply, float w, float h);
+void mwPlySetDispZ(MwPlyObj *ply, float z);
+void lib_8c0c6ab8(int adxf);
+
+void func_8c07275c(int idx, int x, int y, int z, int w, int h)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply == 0) {
+        return;
+    }
+    mwPlySetDispPos(mv->ply, x, y);
+    mwPlySetDispSize(mv->ply, w, h);
+    mwPlySetDispZ(mv->ply, -z);
+}
+void func_8c0727ec(int idx, int x, int y, int z, int w, int h)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply == 0) {
+        return;
+    }
+    mwPlySetDispPos(mv->ply, x - w / 2, y - h / 2);
+    mwPlySetDispSize(mv->ply, w, h);
+    mwPlySetDispZ(mv->ply, -z);
+}
+int movie_state(int idx)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply == 0) {
+        return -1;
+    }
+    return mv->ply->vt->get_stat(mv->ply);
+}
+void movie_0728e4(int idx)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->f48 != 0) {
+        lib_8c0c6ab8(mv->f48);
+        mv->f48 = 0;
+    }
+}
+extern PadState *g_pad;
+void mwExecMainServer(void);
+
+/* movie_service + movie_072a86: byte-identical; movie_072a86 (0x8C072A86, 46 bytes) is missing
+ * from symbols.txt, so match.py counts movie_service as NEAR. */
+int movie_service(void)
+{
+    int stat;
+    Movie *mv;
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        mv = &B_8C6F3628[i];
+        if ((g_pad->pressed & 8) && i == 0) {
+            movie_0725d2(i);
+        }
+        if (mv->ply != 0) {
+            stat = mv->ply->vt->get_stat(mv->ply);
+            switch (mv->f2c) {
+            case 1:
+                if (stat == 2) {
+                    mv->f2c = 2;
+                    mv->ply->vt->f2c(mv->ply, mv->f104);
+                }
+                break;
+            case 2:
+                if (mv->loop != 1) {
+                    mv->f28++;
+                }
+                mv->ply->vt->f2c(mv->ply, mv->f104);
+                if (stat == 3 || stat == 4) {
+                    if (mv->f38 & 1) {
+                        movie_0728e4(i);
+                        mv->ply->vt->stop(mv->ply);
+                        mv->ply->vt->destroy(mv->ply);
+                        mv->ply = 0;
+                    } else {
+                        movie_0728e4(i);
+                        mv->ply->vt->set_loop(mv->ply, 1);
+                        mv->loop = 1;
+                    }
+                    mv->f2c = 0;
+                }
+                break;
+            case 0:
+                break;
+            }
+        }
+    }
+    mwExecMainServer();
+    return 1;
+}
+void movie_072a86(void)
+{
+    int i;
+
+    for (i = 1; i < 4; i++) {
+        func_8c07245e(i);
+    }
+}
+typedef struct MvCam {
+    float px, py, pz;        /* 0x00 */
+    float rx;                /* 0x0C */
+    float ry;                /* 0x10 */
+    float dist;              /* 0x14 */
+    float fov;               /* 0x18 */
+} MvCam;
+
+extern MvCam D_8C08C514;
+void movie_072c7c(void);
+
+/* movie_072ab4 matches; movie_072ac0 (0x8C072AC0, 316 bytes, missing from symbols.txt) is NEAR:
+ * the original starts with r3 instead of r2, dumps a literal pool after the first `bra`
+ * (0x8C072B04) and reloads &g_pad for the first inner `if` of the 0x10000 block, where ours
+ * reuses r2 -> 312 bytes instead of 316, so everything after it compiles 4 bytes early. */
+void movie_072ab4(void)
+{
+    movie_072c7c();
+}
+void movie_072ac0(void)
+{
+    if (g_pad->held & 0x40) {
+        D_8C08C514.ry += 2.0f;
+    }
+    if (g_pad->held & 0x80) {
+        D_8C08C514.ry -= 2.0f;
+    }
+    if (D_8C08C514.ry >= 360.0f) {
+        D_8C08C514.ry -= 360.0f;
+    } else if (D_8C08C514.ry < 0.0f) {
+        D_8C08C514.ry += 360.0f;
+    }
+    if (g_pad->held & 0x10000) {
+        if (g_pad->held & 0x10) {
+            D_8C08C514.dist -= 0.5f;
+        }
+        if (g_pad->held & 0x20) {
+            D_8C08C514.dist += 0.5f;
+        }
+        if (D_8C08C514.dist > 60.0f) {
+            D_8C08C514.dist = 60.0f;
+        } else if (D_8C08C514.dist < 15.0f) {
+            D_8C08C514.dist = 15.0f;
+        }
+    } else {
+        if (g_pad->held & 0x10) {
+            D_8C08C514.rx -= 2.0f;
+        }
+        if (g_pad->held & 0x20) {
+            D_8C08C514.rx += 2.0f;
+        }
+        if (D_8C08C514.rx > 60.0f) {
+            D_8C08C514.rx = 60.0f;
+        } else if (D_8C08C514.rx < -60.0f) {
+            D_8C08C514.rx = -60.0f;
+        }
+    }
+}
+void movie_072bfc(float ry, float rx, float dist)
+{
+    MvCam *cam;
+
+    cam = &D_8C08C514;
+    cam->ry = ry;
+    cam->rx = rx;
+    cam->dist = dist;
+}
+void movie_072c3c(float x, float y, float z)
+{
+    MvCam *cam;
+
+    cam = &D_8C08C514;
+    cam->px = x;
+    cam->py = y;
+    cam->pz = z;
+}
+void movie_072c7c(void)
+{
+    movie_072bfc(0.0f, 0.0f, 30.0f);
+    movie_072c3c(0.0f, 0.0f, 0.0f);
+}
+typedef struct MvPoint3 {
+    float x, y, z;
+} MvPoint3;
+
+extern int movie_b_8C555CA0;
+void njInitCamera(void *cam);
+void njUnitMatrix(float *m);
+void njRotateXYZ(float *m, int ax, int ay, int az);
+void njCalcPoint(float *m, MvPoint3 *ps, MvPoint3 *pd);
+void njTranslateCameraPosition(void *cam, float x, float y, float z);
+void njPointCameraInterest(void *cam, float x, float y, float z);
+void njSetCameraAngle(void *cam, int ang);
+void njSetCamera(void *cam);
+
+/* NEAR (layout only): instructions identical; the original dumps the last literal pool right
+ * after this function, ours defers it to the first `bra` of movie_072db8. Cause not found. */
+void movie_072ca0(void)
+{
+    MvCam *cam;
+    MvPoint3 unused;
+    float mtx[16];
+    MvPoint3 v;
+    MvPoint3 p;
+
+    cam = &D_8C08C514;
+    njInitCamera(&movie_b_8C555CA0);
+    njUnitMatrix(mtx);
+    njRotateXYZ(mtx, (int)(cam->rx * 65536.0f / 360.0f), (int)(cam->ry * 65536.0f / 360.0f), 0);
+    v.x = v.y = 0.0f;
+    v.z = cam->dist;
+    njCalcPoint(mtx, &v, &p);
+    njTranslateCameraPosition(&movie_b_8C555CA0, p.x, p.y, p.z);
+    njPointCameraInterest(&movie_b_8C555CA0, cam->px, cam->py, cam->pz);
+    njSetCameraAngle(&movie_b_8C555CA0, (int)(cam->fov * 65536.0f / 360.0f));
+    njSetCamera(&movie_b_8C555CA0);
+}
+int movie_072db8(unsigned int *list)
+{
+    int n;
+    int base;
+
+    n = 0;
+    base = (int)list;
+    for (;; n++, list++) {
+        if (*list > 0xFFFFFF) {
+            if (*list != 0xFFFFFFFF) {
+                break;
+            }
+        } else {
+            *list += base;
+        }
+    }
+    return n;
+}
+int movie_072e0e(unsigned int mask, int bit, int step)
+{
+    unsigned int i;
+
+    if ((~(1 << bit) & mask) == 0) {
+        return bit;
+    }
+    for (i = 1; i < 32; i++) {
+        bit += step;
+        if (bit > 31) {
+            bit = 0;
+        } else if (bit < 0) {
+            bit = 31;
+        }
+        if ((1 << bit) & mask) {
+            break;
+        }
+    }
+    return bit;
+}
+/* NEAR 6: the original re-reads the low byte of col from the stack (mov.b @(4,r15)) after each
+ * shift; ours reuses the shifted register. Tried `col = col >> 8`, casts, char *out. */
+void movie_072e7e(unsigned int col, unsigned char *out)
+{
+    out[3] = col;
+    col >>= 8;
+    out[2] = col;
+    col >>= 8;
+    out[1] = col;
+    col >>= 8;
+    out[0] = col;
+}
+/* movie_072eb4 + movie_072f44: movie_072f44 (0x8C072F44, 92 bytes incl. pool) is missing from
+ * symbols.txt, so match.py counts movie_072eb4 as NEAR. */
+void movie_072eb4(unsigned int col, float *r, float *g, float *b, float *a)
+{
+    *a = (float)(col >> 24 & 0xFF) / 255.0f;
+    *r = (float)(col >> 16 & 0xFF) / 255.0f;
+    *g = (float)(col >> 8 & 0xFF) / 255.0f;
+    *b = (float)(col & 0xFF) / 255.0f;
+}
+void movie_072f44(unsigned char a, unsigned char r, unsigned char g, unsigned char b, unsigned int *out)
+{
+    *out = (a << 24 & 0xFF000000) | (r << 16 & 0xFF0000) | (g << 8 & 0xFF00) | (b & 0xFF);
+}
+void movie_072fa0(unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned int *out)
+{
+    *out = (a << 24 & 0xFF000000) | (r << 16 & 0xFF0000) | (g << 8 & 0xFF00) | (b & 0xFF);
+}
