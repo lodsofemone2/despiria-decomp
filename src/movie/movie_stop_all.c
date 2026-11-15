@@ -258,12 +258,56 @@ int movie_play_file(int idx, int kind, char *name)
     mv->f104 = -50;
     return 1;
 }
-void func_8c07245e(void) { } /* STUB 0x8C07245E 86 bytes */
-void movie_0724b4(void) { } /* STUB 0x8C0724B4 60 bytes */
-void movie_0724f0(void) { } /* STUB 0x8C0724F0 60 bytes */
-s32 movie_is_playing(s32 p0) { return 0; } /* STUB 0x8C07252C 36 bytes */
-void movie_072550(void) { } /* STUB 0x8C072550 46 bytes */
-void movie_07257e(void) { } /* STUB 0x8C07257E 84 bytes */
+void func_8c07245e(int idx)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply != 0) {
+        mv->ply->vt->stop(mv->ply);
+        mv->ply->vt->destroy(mv->ply);
+        mv->ply = 0;
+    }
+}
+extern int D_8C08C410;
+extern char D_8C08C414[];
+char *strncpy(char *dst, const char *src, unsigned int n);
+
+void movie_0724b4(int unused, char *name)
+{
+    D_8C08C410++;
+    strncpy(D_8C08C414, name, 256);
+    return;
+}
+int movie_0724f0(int idx)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->f2c == 0) {
+        return 0;
+    }
+    return 1;
+}
+int movie_is_playing(int idx)
+{
+    return B_8C6F3628[idx].f2c;
+}
+int movie_072550(int idx)
+{
+    return B_8C6F3628[idx].short_name;
+}
+void movie_07257e(int idx, int loop)
+{
+    Movie *mv;
+
+    mv = &B_8C6F3628[idx];
+    if (mv->ply == 0) {
+        return;
+    }
+    mv->loop = loop;
+    mv->ply->vt->set_loop(mv->ply, mv->loop);
+}
 void movie_0725d2(void) { } /* STUB 0x8C0725D2 170 bytes */
 void movie_07267c(void) { } /* STUB 0x8C07267C 56 bytes */
 void movie_0726b4(void) { } /* STUB 0x8C0726B4 52 bytes */
