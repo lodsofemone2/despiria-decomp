@@ -233,6 +233,7 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int tex_slot_ready(int slot);
 char *util_0740ac(int id);
 void print_text_wrapped0(char *text, int x, int y, int flags, int color, int lines);
 int battle_target_scope_text(int scope, char *buf);
@@ -2125,7 +2126,39 @@ void menu_05beb4(int item, int active)
     menu_059724(item);
 }
 
-void menu_05c504(void) { } /* STUB 0x8C05C504 252 bytes */
+void menu_05c504(int item, int id)
+{
+    int slot;
+    int x;
+    int y;
+    int w;
+    int h;
+    SpriteUV uv;
+
+    menu_05861c(item, &x, &y);
+    w = menu_d_8C08B4E4[item].w;
+    h = menu_d_8C08B4E4[item].h;
+    if (g_menu_work->f_BCC) {
+        if (file_load_done(g_menu_work->f_BCC) == 1) {
+            g_menu_work->f_BCC = 0;
+        }
+        return;
+    }
+    if (id < 0) {
+        return;
+    }
+    slot = 32;
+    if (tex_slot_ready(slot) == 1) {
+        uv.x0 = x;
+        uv.y0 = y;
+        uv.x1 = x + w;
+        uv.y1 = y + h;
+        uv.u0 = uv.v0 = 0.0f;
+        uv.u1 = uv.v1 = 1.0f;
+        draw_sprite_uv_c(&uv, slot, -20.0f, -1);
+    }
+}
+
 void menu_05c600(int item)
 {
     int *gd;
