@@ -101,6 +101,8 @@ extern int B_8C386594;
 extern float B_8C386598;
 extern int B_8C38659C;
 extern char B_8C3865A0[];        /* position file buffer */
+extern int B_8C446DA0;           /* position file load mask */
+extern char **script_b_8C2F0428[]; /* map names per area */
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -232,6 +234,12 @@ void print_text_desc(void *s, TextDesc *desc);
 int random_range(int lo, int hi);
 void field_049ec6(void);
 void tex_upload_from_file(char *buf, int type, int slot, int b);
+char *strcpy(char *dst, const char *src);
+void util_073504(char *s, char c);
+int afs_find_by_name(int id);
+int file_load_name(int afs, char *name, void *dest, int size, int param);
+int file_load_afs(int afs, int entry, void *dest, int size, int param);
+int script_06cd00(int area);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -1006,9 +1014,51 @@ void sc_apply_pos(Script *sc)
     sc->flags = 2;
 }
 
-void sc_wait_load(void * p0) { } /* STUB 0x8C069A98 72 bytes */
-void sc_load_pos(void * p0) { } /* STUB 0x8C069AE0 248 bytes */
-void script_069bd8(void) { } /* STUB 0x8C069BD8 136 bytes */
+void sc_wait_load(Script *sc)
+{
+    sc->flags = 3;
+    if (!file_load_done(B_8C446DA0)) {
+        return;
+    }
+    B_8C446DA0 = 0;
+    sc->flags ^= 1;
+}
+
+void sc_load_pos(Script *sc)
+{
+    FieldWork *w;
+    char buf[16];
+    int idx;
+
+    w = B_8C2EDF68.field_task->work;
+    w->map_name = script_b_8C2F0428[sc->area][sc->args[0]];
+    w->f30 = 0;
+    w->map_file = script_06cd00(sc->area) + 1;
+    w->map_entry = sc->args[0];
+    strcpy(buf, w->map_name);
+    util_073504(buf, 90);
+    idx = afs_find_by_name(w->map_file);
+    if (idx < 0) {
+        B_8C446DA0 = file_load_name(w->map_file, buf, B_8C3865A0, 0, 0);
+    } else {
+        B_8C446DA0 = file_load_afs(idx, w->map_entry, B_8C3865A0, 0, 0);
+    }
+}
+
+void script_069bd8(Script *sc, int entry, int rot)
+{
+    Task *t;
+    FieldWork *w;
+
+    t = B_8C2EDF68.field_task;
+    w = t->work;
+    w->map_name = script_b_8C2F0428[sc->area][entry];
+    w->map_file = script_06cd00(sc->area) + 1;
+    w->map_entry = entry;
+    t->rot.y = rot * 1.25f;
+    field_049ec6();
+}
+
 s32 ** script_portrait_load(s32 p0, s16 * p1) { return 0; } /* STUB 0x8C069C60 1412 bytes */
 void sc_portrait_preset(void * p0) { } /* STUB 0x8C06A1E4 44 bytes */
 void sc_portrait_at(void * p0) { } /* STUB 0x8C06A210 192 bytes */
@@ -1085,7 +1135,7 @@ void script_06cc10(void) { } /* STUB 0x8C06CC10 44 bytes */
 void script_06cc3c(int len, int a, short *pos) { } /* STUB 0x8C06CC3C 84 bytes */
 int script_06cc90(void *s) { return 0; } /* STUB 0x8C06CC90 58 bytes */
 int script_06ccca(char *s) { return 0; } /* STUB 0x8C06CCCA 54 bytes */
-void script_06cd00(void) { } /* STUB 0x8C06CD00 30 bytes */
+int script_06cd00(int area) { return 0; } /* STUB 0x8C06CD00 30 bytes */
 void script_06cd1e(void) { } /* STUB 0x8C06CD1E 22 bytes */
 void script_06cd34(void) { } /* STUB 0x8C06CD34 20 bytes */
 void script_06cd48(void) { } /* STUB 0x8C06CD48 28 bytes */
