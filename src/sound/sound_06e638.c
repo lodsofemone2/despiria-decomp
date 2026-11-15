@@ -12,6 +12,49 @@
 BattleUnit *battle_0327ce(int id);
 int battle_0399c8(int slot, int id);
 
+/* One sound-effect port (8 at sound_b_8C452A40), 0x44 bytes. */
+typedef struct SePort {
+    void *handle;       /* 0x00 sdShot port */
+    int state;          /* 0x04: 0 free, 1 start, 2 playing */
+    short no;           /* 0x08 */
+    short bank;         /* 0x0A */
+    int vol[2];         /* 0x0C */
+    int pan[2];         /* 0x14 */
+    int pitch[2];       /* 0x1C */
+    int repeat;         /* 0x24 */
+    int interval;       /* 0x28 */
+    int timer;          /* 0x2C */
+    int pad30[2];
+    int dirty;          /* 0x38: 1 vol, 2 pan, 4 pitch, 8 random pan, 16 random pitch */
+    short pan_min;      /* 0x3C */
+    short pan_max;      /* 0x3E */
+    short pitch_min;    /* 0x40 */
+    short pitch_max;    /* 0x42 */
+} SePort;
+
+typedef struct ShotStat {
+    int w[6];
+    int flags;          /* 0x18: bit 0 = stopped */
+} ShotStat;
+
+extern SePort sound_b_8C452A40[8];
+extern s32 battle_b_8C2EB9D8;
+extern s32 B_8C2EB9C4;
+extern s32 B_8C2EB9CC;
+extern s32 battle_b_8C2EB9D0;
+extern s32 B_8C2EB9D4;
+
+short util_0742ea(int ability);
+void sdShotResetAllPrm(void);
+void *memset(void *p, int c, unsigned int n);
+int sdShotOpenPort(SePort *port);
+int sdMidiSetVol(void *h, int a, int b);
+int sdMidiSetPan(void *h, int a, int b);
+int sdMidiSetPitch(void *h, int a, int b);
+int sdShotPlay(void *h, int no, int bank, int c);
+int sdShotGetStat(void *h, ShotStat *stat);
+int rand(void);
+
 int sound_06e638(int id)
 {
     return battle_0327ce(id)->status;
@@ -89,15 +132,163 @@ int sound_06e7bc(int id)
     }
     return 1;
 }
-void sound_06e832(void) { } /* STUB 0x8C06E832 208 bytes */
-void sound_06e902(void) { } /* STUB 0x8C06E902 22 bytes */
-void sound_06e918(void) { } /* STUB 0x8C06E918 20 bytes */
-void sound_06e92c(void) { } /* STUB 0x8C06E92C 20 bytes */
-void sound_06e940(void) { } /* STUB 0x8C06E940 32 bytes */
-void sound_06e960(void) { } /* STUB 0x8C06E960 96 bytes */
-void sound_06e9c0(void) { } /* STUB 0x8C06E9C0 72 bytes */
-void sound_06ea08(void) { } /* STUB 0x8C06EA08 100 bytes */
-void sound_06ea6c(void) { } /* STUB 0x8C06EA6C 540 bytes */
+/* NEAR only because sound_06e892 (below) is not in symbols.txt: its 112 bytes count to sound_06e832.
+ * Blocks linking past sound_06e7bc (tools/objects.py wants exactly the listed TU functions). */
+int sound_06e832(int id)
+{
+    u32 st;
+    BattleUnit *u;
+
+    u = battle_0327ce(id);
+    if (u == 0) {
+        return 0;
+    }
+    if (u->f_0E8 == 0) {
+        return 0;
+    }
+    if (u->status & 1) {
+        return 1;
+    }
+    return 0;
+}
+/* 0x8C06E892, 112 bytes: not in symbols.txt (hidden inside sound_06e832's extent) */
+int sound_06e892(int id)
+{
+    BattleUnit *u;
+    int i;
+    int unused;
+    int ab;
+    int mp;
+
+    u = battle_0327ce(id);
+    mp = u->mp;
+    i = 0;
+    while (1) {
+        ab = u->abilities[i++];
+        if (ab < 0) {
+            break;
+        }
+        if (util_0742ea(ab) <= mp) {
+            return 1;
+        }
+    }
+    return 0;
+}
+int sound_06e902(void)
+{
+    return battle_b_8C2EB9D8;
+}
+void sound_06e918(s32 x)
+{
+    B_8C2EB9C4 = x;
+}
+void sound_06e92c(s32 x)
+{
+    B_8C2EB9CC = x;
+}
+void sound_06e940(s32 a, s32 b)
+{
+    battle_b_8C2EB9D0 = a;
+    B_8C2EB9D4 = b;
+}
+/* NEAR 12 here (entry registers r2/r3 swapped); MATCH as the first function of its own file. */
+void sound_06e960(int port, short no, short bank)
+{
+    SePort *p;
+
+    p = &sound_b_8C452A40[port];
+    p->no = no;
+    p->bank = bank;
+    p->state = 1;
+    p->vol[0] = p->vol[1] = 0;
+    p->pan[0] = p->pan[1] = 0;
+    p->pitch[0] = p->pitch[1] = 0;
+    p->dirty = 0;
+}
+int sound_06e9c0(void)
+{
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        if (sound_b_8C452A40[i].state == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+void sound_06ea08(void)
+{
+    int i;
+    SePort *p;
+
+    sdShotResetAllPrm();
+    p = sound_b_8C452A40;
+    for (i = 0; i < 8; i++) {
+        memset(p, 0, 68);
+        p->no = 0;
+        p->state = 0;
+        sdShotOpenPort(p);
+        p++;
+    }
+}
+void sound_06ea6c(void)
+{
+    SePort *p;
+    ShotStat stat;
+    unsigned int i;
+    int ret;
+
+    p = sound_b_8C452A40;
+    for (i = 0; i < 8; i++) {
+        switch (p->state) {
+        case 0:
+            break;
+        case 1:
+            sdMidiSetVol(p->handle, p->vol[0], p->vol[1]);
+            sdMidiSetPan(p->handle, 0, 0);
+            sdMidiSetPan(p->handle, p->pan[0], p->pan[1]);
+            sdMidiSetPitch(p->handle, p->pitch[0], p->pitch[1]);
+            ret = sdShotPlay(p->handle, p->no, p->bank, 0);
+            p->state = 2;
+            break;
+        case 2:
+            ret = sdShotGetStat(p->handle, &stat);
+            if (stat.flags & 1) {
+                if (p->dirty & 1) {
+                    sdMidiSetVol(p->handle, p->vol[0], p->vol[1]);
+                }
+                if (p->dirty & 2) {
+                    sdMidiSetPan(p->handle, p->pan[0], p->pan[1]);
+                }
+                if (p->dirty & 4) {
+                    sdMidiSetPitch(p->handle, p->pitch[0], p->pitch[1]);
+                }
+                p->dirty &= ~7;
+            } else if (p->repeat != 0) {
+                if (p->timer > 0) {
+                    p->timer--;
+                    break;
+                }
+                p->timer = p->interval;
+                if (p->repeat > 0) {
+                    p->repeat--;
+                }
+                if (p->dirty & 8) {
+                    p->pan[0] = rand() % (p->pan_max - p->pan_min) + p->pan_min;
+                }
+                if (p->dirty & 16) {
+                    p->pitch[0] = rand() % (p->pitch_max - p->pitch_min) + p->pitch_min;
+                }
+                p->state = 1;
+            } else {
+                p->state = 0;
+            }
+            break;
+        }
+        p++;
+    }
+    ret = 1;
+}
 void sound_06ec88(void) { } /* STUB 0x8C06EC88 66 bytes */
 s32 se_play(s16 p0) { return 0; } /* STUB 0x8C06ECCA 54 bytes */
 void sound_06ed00(void) { } /* STUB 0x8C06ED00 68 bytes */
@@ -130,3 +321,4 @@ void sound_06f64c(void) { } /* STUB 0x8C06F64C 72 bytes */
 void sound_06f694(void) { } /* STUB 0x8C06F694 48 bytes */
 void sound_init(void) { } /* STUB 0x8C06F6C4 364 bytes */
 void sound_load_banks(void) { } /* STUB 0x8C06F830 184 bytes */
+/* link: sound_06e7bc */

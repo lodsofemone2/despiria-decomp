@@ -50,3 +50,19 @@
 * draw_ascii_string_scaled(char *s, int x, int y, int z, float scale, u32 col): float is the 5th argument (evaluated between the stacked col and r7). functions.h has (u32, s8 *, ...).
 * draw_ascii_char1(int ch, int x, int y, int z, u32 col); menu_059338(Rect *, float z, int style, u32 col).
 * Letter work: the floats at 0x80..0x9C are an array (`float f[8]`): `w->f[2] -= w->f[0]` matches only as array elements (source offset loaded first), named fields give the dest-first order.
+
+## sound/sound_06e638
+
+* **Split TU sound_06e638 at sound_06e960: {sound_06e638..sound_06e940 (+ hidden sound_06e892)} | {sound_06e960..}.**
+  sound_06e960 is NEAR 12 in TU context (r2/r3 entry allocation swapped) but sound_06e960..sound_06ea6c all MATCH
+  when sound_06e960 starts the file. Nothing in the TU calls sound_06e638..sound_06e940 (no xbsr into them), and
+  they are battle-unit queries (battle_0327ce), not sound code.
+* New function **sound_06e892** at 0x8C06E892, 112 bytes, hidden in sound_06e832's extent (sound_06e832 should end at
+  0x8C06E892): `int (int id)`: 1 if any of unit's abilities[] (until < 0) has util_0742ea(ability) <= unit mp, else 0
+  ("can cast anything"). Its pool words are 0x8C06E90A (0x00B0) and 0x8C06E90C (util_0742ea), inside sound_06e902's extent.
+  Until it is in symbols.txt, tools/objects.py refuses a link directive past sound_06e7bc.
+* battle_0327ce(int id) returns BattleUnit *; battle_0399c8(int slot, int id) == 1 when ability slot valid; util_0742ea(int ability) returns s16 MP cost.
+* sound_06e638 = unit status, 06e6a4/06e6e0 = HP/MP percent, 06e740 = MP, 06e768(id, slot) = abilities[slot] or -1,
+  06e7bc = unit can act (f_0E8 != 0, status bits 0 and 5 clear), 06e832 = status bit 0 set.
+* sound_b_8C452A40 is `SePort[8]` (0x44 bytes: sdShot handle, state 0/1/2, no, bank, vol[2], pan[2], pitch[2], repeat, interval, timer, dirty bits, pan/pitch random ranges);
+  sound_06e960(port, short no, short bank) arms a port, sound_06e9c0 = first free port, sound_06ea08 = open all ports, sound_06ea6c = per-frame port update.
