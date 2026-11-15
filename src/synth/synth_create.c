@@ -107,6 +107,7 @@ typedef struct SynRank {
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
 extern s32 D_8C08B3B0[];
+extern char *D_8C08B428[];               /* top-menu description, two lines per item */
 extern MenuRect menu_d_8C08B4E4[];       /* panel rects */
 extern float D_8C08B414;                 /* gene orb ring radius */
 extern SynGameData menu_b_8C2EDFB0;      /* 8C2EDFB0 */
@@ -154,6 +155,9 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+unsigned long strlen(const char *s);
+void menu_059518(Rect *r, s32 style, u32 color, float t);
+void print_text_desc(char *s, SynSprite *desc);
 float njSin(int a);
 float njCos(int a);
 int rand(void);
@@ -704,7 +708,67 @@ void synth_052c64(s32 rect)
     }
     sprite_create_a(26, 4, cx, cy - scale * rad, z + 10);
 }
-void synth_052efc(void) { } /* STUB 0x8C052EFC 820 bytes */
+void synth_052efc(s32 rect)
+{
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    s32 z;
+    Rect r;
+    s32 item;
+    MenuRect *mr;
+    float t;
+    SynSprite desc;
+    float a;
+    float b;
+    s32 cx;
+
+    mr = &menu_d_8C08B4E4[rect];
+    x = mr->x;
+    y = mr->y;
+    w = mr->w;
+    h = mr->h;
+    z = -30;
+    item = g_synth_work->cursor[0];
+    cx = w / 2 + x;
+    t = dennou_05824e();
+    r.x = x;
+    r.y = y;
+    r.w = w;
+    r.h = h;
+    menu_059518(&r, 0, 0xC0020202, t);
+    if (t == 1.0f) {
+        x += 12;
+        y += 12;
+        desc.x = x;
+        desc.y = y;
+        desc.z = z;
+        desc.a = 1;
+        desc.b = -1;
+        a = g_synth_work->menu_anim;
+        b = 1.0f - g_synth_work->menu_anim;
+        if (a) {
+            desc.y = y;
+            desc.b = (u32)(a * 255.0f) << 24 | 0x00FFFFFF;
+            desc.x = cx - (s32)strlen(D_8C08B428[item * 2]) / 2 * 24 / 2;
+            print_text_desc(D_8C08B428[item * 2], &desc);
+            desc.y += 24.0f;
+            desc.x = cx - (s32)strlen(D_8C08B428[item * 2 + 1]) / 2 * 24 / 2;
+            print_text_desc(D_8C08B428[item * 2 + 1], &desc);
+        }
+        if (b) {
+            item = g_synth_work->cursor_target[0];
+            desc.y = y;
+            desc.b = (u32)(b * 255.0f) << 24 | 0x00FFFFFF;
+            desc.x = cx - (s32)strlen(D_8C08B428[item * 2]) / 2 * 24 / 2;
+            print_text_desc(D_8C08B428[item * 2], &desc);
+            desc.y += 24.0f;
+            desc.x = cx - (s32)strlen(D_8C08B428[item * 2 + 1]) / 2 * 24 / 2;
+            print_text_desc(D_8C08B428[item * 2 + 1], &desc);
+        }
+    }
+}
 void synth_053230(void) { } /* STUB 0x8C053230 1884 bytes */
 void synth_05398c(void) { } /* STUB 0x8C05398C 596 bytes */
 void synth_053be0(void) { } /* STUB 0x8C053BE0 504 bytes */
