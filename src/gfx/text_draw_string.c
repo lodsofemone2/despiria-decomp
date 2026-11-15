@@ -3297,10 +3297,73 @@ void model_set_pos(ModelObj *o, float x, float y, float z)
     o->pos.y = y;
     o->pos.z = z;
 }
-void model_bind_textures(s32 p0) { } /* STUB 0x8C018C64 128 bytes */
-void model_bind_textures2(s32 p0) { } /* STUB 0x8C018CE4 158 bytes */
-s32 model_slot_data(s32 p0) { return 0; } /* STUB 0x8C018D82 42 bytes */
-void model_slots_init(void) { } /* STUB 0x8C018DAC 52 bytes */
+/* the loader task of a model slot */
+typedef struct LoadTask {
+    char pad00[0x34];
+    Sint8 *buf;              /* 0x34: the file read by the task */
+    char pad38[0x18];
+    int slot;                /* 0x50 */
+} LoadTask;
+
+void model_bind_textures(LoadTask *t)
+{
+    Uint32 type;
+    Sint8 *buf;
+    ModelSlot *m;
+    Uint32 ptr;
+    int i;
+
+    ptr = 0;
+    m = &model_d_8C0898FC[t->slot];
+    buf = t->buf;
+    for (i = 0; i < 7; i++) {
+        m->motions[i] = njReadBinary(buf, &ptr, &type);
+    }
+    sys_free(t->buf);
+}
+
+void model_bind_textures2(LoadTask *t)
+{
+    Uint32 type;
+    Sint8 *buf;
+    void *data;
+    ModelSlot *m;
+    Uint32 ptr;
+    int unused;
+
+    ptr = 0;
+    m = &model_d_8C0898FC[t->slot];
+    buf = t->buf;
+    for (;;) {
+        data = njReadBinary(buf, &ptr, &type);
+        switch (type) {
+        case 0x4E4A544C: /* NJTL */
+            m->texlist = data;
+            break;
+        case 0x4E4A434D: /* NJCM */
+            m->object = data;
+            break;
+        default:
+            sys_free(t->buf);
+            m->loaded = 1;
+            return;
+        }
+    }
+}
+
+NJS_TEXLIST *model_slot_data(int slot)
+{
+    return model_d_8C0898FC[slot].texlist;
+}
+
+void model_slots_init(void)
+{
+    int i;
+
+    for (i = 0; i < 15; i++) {
+        model_d_8C0898FC[i].loaded = 0;
+    }
+}
 void model_task_update(void * p0) { } /* STUB 0x8C018DE0 512 bytes */
 s32 model_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C018FE0 256 bytes */
 void model_set_transform(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, f32 p5, f32 p6, f32 p7, s32 p8, s32 p9, s32 p10) { } /* STUB 0x8C0190E0 204 bytes */
