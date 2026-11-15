@@ -9,7 +9,15 @@
 /* one party character record (62 bytes), menu_b_8C2EDFB0.chars[] */
 typedef struct GdChar {
     short id;                    /* 0x00: -1 = empty slot */
-    short st[9];                 /* 0x02 */
+    short f02;                   /* 0x02 */
+    short f04;                   /* 0x04 */
+    short f06;                   /* 0x06 */
+    short hp;                    /* 0x08 */
+    short hpmax;                 /* 0x0A */
+    short mp;                    /* 0x0C */
+    short mpmax;                 /* 0x0E */
+    short f10;                   /* 0x10 */
+    short f12;                   /* 0x12 */
     short v[5];                  /* 0x14 */
     short eq[12];                /* 0x1E */
     short f36;                   /* 0x36 */
@@ -55,10 +63,12 @@ typedef struct GdStats {
 
 extern GameData B_8C2EDFB0;
 extern unsigned char g_story_flags[];
+extern unsigned short D_8C0793C8[];
 
 void gd_item_add(int id, int n);
 void gamedata_04bd34(int slot, int id);
 int gamedata_04ded4(int id);
+int gamedata_04d200(void);
 
 void gamedata_04b4b4(void)
 {
@@ -135,8 +145,45 @@ void gamedata_04b688(GdStats *d)
     g->f12 += d->f12;
     g->f0c += d->f0c;
 }
-void gamedata_04b6ec(void) { } /* STUB 0x8C04B6EC 214 bytes */
-void gamedata_04b7c2(void) { } /* STUB 0x8C04B7C2 56 bytes */
+int gamedata_04b6ec(void)
+{
+    int unused;
+    int i;
+    int k;
+    GdChar *c;
+
+    if (B_8C2EDFB0.f0e != gamedata_04d200()) {
+        return 0;
+    }
+    if (B_8C2EDFB0.f00) {
+        return 0;
+    }
+    for (i = 0; i < B_8C2EDFB0.count; i++) {
+        if ((k = B_8C2EDFB0.party[i]) >= 0) {
+            c = &B_8C2EDFB0.chars[k];
+            if (c->f3a != 0) {
+                continue;
+            }
+            if (c->hpmax != c->hp) {
+                return 0;
+            }
+            if (c->mpmax != c->mp) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+int gamedata_04b7c2(void)
+{
+    int lv;
+
+    lv = B_8C2EDFB0.level;
+    if (lv > 42) {
+        lv = 42;
+    }
+    return D_8C0793C8[lv - 1];
+}
 void gamedata_04b7fa(void) { } /* STUB 0x8C04B7FA 454 bytes */
 void gamedata_04b9c0(void) { } /* STUB 0x8C04B9C0 390 bytes */
 void gamedata_04bb46(void) { } /* STUB 0x8C04BB46 494 bytes */
@@ -214,7 +261,7 @@ void gamedata_04d010(void) { } /* STUB 0x8C04D010 250 bytes */
 void gamedata_04d10a(void) { } /* STUB 0x8C04D10A 54 bytes */
 void gamedata_04d140(void) { } /* STUB 0x8C04D140 126 bytes */
 void gamedata_04d1be(void) { } /* STUB 0x8C04D1BE 66 bytes */
-void gamedata_04d200(void) { } /* STUB 0x8C04D200 50 bytes */
+int gamedata_04d200(void) { return 0; } /* STUB 0x8C04D200 50 bytes */
 void gamedata_04d232(void) { } /* STUB 0x8C04D232 90 bytes */
 void gamedata_04d28c(void) { } /* STUB 0x8C04D28C 142 bytes */
 void gamedata_04d31a(void) { } /* STUB 0x8C04D31A 320 bytes */
