@@ -2326,6 +2326,8 @@ void *memcpy(void *, const void *, unsigned int);
 extern s16 battle_b_8C2EDB58;                   /* party roster size */
 s16 battle_0325b2(s16 slot);
 BattleUnit *battle_0327ce(s16 who);
+extern char *D_8C08A8AC[];                      /* status message strings */
+s16 battle_039f10(s16 idx);
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -3453,9 +3455,192 @@ int battle_0399c8(s16 slot, s16 who)
         return 0;
     }
 }
-void battle_039a78(void) { } /* STUB 0x8C039A78 622 bytes */
-void battle_039ce6(void) { } /* STUB 0x8C039CE6 554 bytes */
-void battle_039f10(void) { } /* STUB 0x8C039F10 776 bytes */
+int battle_039a78(BattleUnit *u, s16 flag)
+{
+    s16 cx;
+    s16 ret;
+    char buf[42];
+
+    ret = 0;
+    if (u->hp > 0) {
+        memset(buf, 0, 40);
+        ret = 1;
+        switch (u->f_09C) {
+        case 0x100:
+            strcpy(buf, D_8C08A8AC[0]);
+            break;
+        case 2:
+            strcpy(buf, D_8C08A8AC[1]);
+            break;
+        case 0x200:
+            strcpy(buf, D_8C08A8AC[2]);
+            break;
+        case 0x400:
+            strcpy(buf, D_8C08A8AC[3]);
+            break;
+        case 0x800:
+            strcpy(buf, D_8C08A8AC[4]);
+            break;
+        case 0x1000:
+            strcpy(buf, D_8C08A8AC[5]);
+            break;
+        case 0x2000:
+            strcpy(buf, D_8C08A8AC[6]);
+            break;
+        case 0x4000:
+            strcpy(buf, D_8C08A8AC[7]);
+            break;
+        case 0x8000:
+            if (flag) {
+                strcpy(buf, D_8C08A8AC[8]);
+            } else {
+                strcpy(buf, D_8C08A8AC[15]);
+            }
+            break;
+        case 0x10000:
+            strcpy(buf, D_8C08A8AC[9]);
+            break;
+        case 0x20000:
+            strcpy(buf, D_8C08A8AC[10]);
+            break;
+        case 0x40000:
+            strcpy(buf, D_8C08A8AC[11]);
+            break;
+        case 0x10:
+            strcpy(buf, D_8C08A8AC[12]);
+            break;
+        case 8:
+            strcpy(buf, D_8C08A8AC[13]);
+            break;
+        case 4:
+            strcpy(buf, D_8C08A8AC[14]);
+            break;
+        default:
+            ret = 0;
+            break;
+        }
+    }
+    if (ret) {
+        cx = text_center_x(buf, 0, 640, 24);
+        print_text(buf, cx, 312, 1);
+    }
+    return ret;
+}
+int battle_039ce6(int side)
+{
+    s16 thr;
+    s16 who;
+    s32 rnd;
+    BattleUnit *p;
+
+    p = 0;
+    if (g_battle_targets[1] != -1) {
+        return 0;
+    }
+    p = &g_battle_units[1];
+    if (p->f_0BA == 1 && !(p->status & 1)) {
+        if (p->power_down > 0) {
+            return 0;
+        }
+    }
+    p = &g_battle_units[2];
+    if (p->f_0BA == 1 && !(p->status & 1)) {
+        if (p->power_down > 0) {
+            return 0;
+        }
+    }
+    p = &g_battle_units[4];
+    if (p->f_0BA == 1 && !(p->status & 1)) {
+        if (p->power_down > 0) {
+            return 0;
+        }
+    }
+    p = &g_battle_units[5];
+    if (p->f_0BA == 1 && !(p->status & 1)) {
+        if (p->power_down > 0) {
+            return 0;
+        }
+    }
+    switch (g_battle_targets[side]) {
+    case 0:
+        p = &g_battle_units[0];
+        break;
+    case 3:
+        p = &g_battle_units[3];
+        break;
+    default:
+        return 0;
+    }
+    if (p) {
+        thr = p->hp_max * 10 / 100;
+        if (p->hp <= thr) {
+            who = battle_039f10(p->index);
+            if (who != -1) {
+                rnd = battle_rand_percent(0, 100);
+                if (rnd < 50) {
+                    if (g_battle_units[who].status & 8) {
+                        return 0;
+                    }
+                    if (g_battle_units[who].status & 1) {
+                        return 0;
+                    }
+                    if (g_battle_units[who].f_0BA == 0) {
+                        return 0;
+                    }
+                    g_battle_targets[side] = who;
+                    g_battle_units[g_battle_targets[side]].redirect = 1;
+                    battle_03c3f4(3);
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+s16 battle_039f10(s16 idx)
+{
+    s32 i;
+    s32 j;
+    s32 n;
+    s32 start;
+    s16 list[4];
+    s16 unused;
+    s16 tmp;
+
+    switch (idx) {
+    case 0:
+        start = 1;
+        break;
+    case 3:
+        start = 4;
+        break;
+    default:
+        return -1;
+    }
+    memset(list, -1, 6);
+    n = 0;
+    for (i = start; i < start + 2; i++) {
+        if (!(g_battle_units[i].status & 1) && g_battle_units[i].element == 13) {
+            list[n++] = g_battle_units[i].index;
+        }
+    }
+    if (list[0] == -1) {
+        return -1;
+    }
+    if (list[1] == -1) {
+        return list[0];
+    }
+    for (i = 0; i < n; i++) {
+        for (j = n - 1; j > i; j--) {
+            if (g_battle_units[list[j]].hp > g_battle_units[list[j - 1]].hp) {
+                tmp = list[j];
+                list[j] = list[j - 1];
+                list[j - 1] = tmp;
+            }
+        }
+    }
+    return list[0];
+}
 void battle_03a08c(void) { } /* STUB 0x8C03A08C 396 bytes */
 void battle_03a218(void) { } /* STUB 0x8C03A218 166 bytes */
 void battle_03a2be(void) { } /* STUB 0x8C03A2BE 30 bytes */
