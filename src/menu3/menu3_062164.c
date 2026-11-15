@@ -131,7 +131,23 @@ extern char *D_8C08B9C0[];
 extern char D_8C07A1A8[];
 extern short B_8C2EDFBE;
 extern int B_8C2EDFB0;
-extern int D_8C08B9C8[];         /* PDD_PORT_A0, PDD_PORT_B0 */
+extern int D_8C08B9C8[];
+
+/* Shinobi PDS_PERIPHERAL */
+typedef struct PadInfo {
+    u32 id;                      /* 0x00 */
+    u32 support;                 /* 0x04 */
+    u32 on;                      /* 0x08 */
+    u32 off;                     /* 0x0C */
+    u32 press;                   /* 0x10 */
+    u32 release;                 /* 0x14 */
+    u16 r, l;                    /* 0x18 */
+    s16 x1, y1, x2, y2;          /* 0x1C */
+    char *name;                  /* 0x24 */
+    void *info;                  /* 0x28 */
+    s32 f2c;                     /* 0x2C */
+    s32 f30;                     /* 0x30 */
+} PadInfo;         /* PDD_PORT_A0, PDD_PORT_B0 */
 extern u8 B_8C2EDF90;            /* button config: one byte per action, 9 bytes */
 extern u8 B_8C2EDF91;
 extern u8 B_8C2EDF92;
@@ -225,6 +241,8 @@ int gamedata_04d200(void);
 void gd_money_add(int n);
 int *pdGetPeripheralInfo(int port);
 void pad_read_port(int port);
+PadInfo *pdGetPeripheral(int port);
+int abs(int n);
 void menu_059518(M3Rect *rect, int style, u32 color, float alpha);
 void menu3_0633d8(int item);
 void menu3_0635c8(void);
@@ -1512,6 +1530,7 @@ void pad_064c24(void)
     g_pad_port_init = -1;
 }
 
+/* NEAR 2: the hidden empty function at 0x8C064EC0 (proposals/tu/menu3-batch2.md). */
 void pad_read(void)
 {
     unsigned int i;
@@ -1547,6 +1566,7 @@ int pad_064ec4(int port)
     return 1;
 }
 
+/* NEAR 8: PadState.saved as an array (pad.h) instead of named fields, see pad_read_port. */
 void pad_064f0c(void)
 {
     PadState *p;
@@ -1567,4 +1587,79 @@ void pad_064f0c(void)
     p->f_010 = 0;
     p->repeat = 0;
 }
-void pad_read_port(int p0) { } /* STUB 0x8C064F86 642 bytes */
+/* NEAR 36: only the `p->held = p->saved[0]` .. block: with the u32 saved[5] array of pad.h our
+ * SHC computes p + 72 first; the ROM's named-field form (proposals/tu/menu3-batch2.md). */
+void pad_read_port(int port)
+{
+    int pad;
+    PadInfo *info;
+    PadState *p;
+    u32 mask;
+    u32 rep;
+
+    p = &g_pad_state[port];
+    info = pdGetPeripheral(D_8C08B9C8[port]);
+    p->f_044 = info->f30;
+    mask = p->mask;
+    p->f_01C = p->f_018;
+    p->f_01E = p->f_01A;
+    p->f_024 = p->f_020;
+    p->f_026 = p->f_022;
+    p->f_02C = p->f_028;
+    p->f_02E = p->f_02A;
+    p->f_03C = p->f_040;
+    if (p->flags & 4) {
+        p->held = p->saved[0];
+        p->f_008 = p->saved[1];
+        p->pressed = p->saved[2];
+        p->f_010 = p->saved[3];
+        p->repeat = p->saved[4];
+        p->flags ^= 4;
+    }
+    if (p->flags & 2) {
+        if (abs(p->f_020) > 70) {
+            if (p->f_020 >= 0) {
+                info->on |= 0x80;
+            } else {
+                info->on |= 0x40;
+            }
+        }
+        if (abs(p->f_022) > 70) {
+            if (p->f_022 >= 0) {
+                info->on |= 0x20;
+            } else {
+                info->on |= 0x10;
+            }
+        }
+        info->off = ~info->on;
+        info->press = (p->f_03C ^ info->on) & info->on;
+        info->release = (p->f_03C ^ info->on) & info->off;
+    }
+    p->f_040 = info->on;
+    p->held = info->on & mask;
+    p->f_008 = info->off & mask;
+    p->pressed = info->press & mask;
+    p->f_010 = info->release & mask;
+    p->f_018 = info->r;
+    p->f_01A = info->l;
+    p->f_020 = info->x1;
+    p->f_022 = info->y1;
+    p->f_028 = info->x2;
+    p->f_02A = info->y2;
+    rep = 0;
+    if (p->f_03C == p->f_040) {
+        if (p->f_030 < 30000) {
+            p->f_030++;
+        }
+        if (p->f_034 > 0) {
+            p->f_034--;
+        } else if (p->f_030 > (u16)p->f_032) {  /* f_032 is u16, see proposals */
+            rep = p->f_040;
+            p->f_034 = 1;
+        }
+    } else {
+        p->f_030 = 0;
+    }
+    rep |= p->pressed;
+    p->repeat = mask & rep;
+}

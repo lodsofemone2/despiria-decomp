@@ -67,3 +67,11 @@ pad_064f0c copies held/f_008/pressed/f_010/repeat into +0x48..+0x58. The ROM sto
 `u32 saved[5]` our SHC computes `p + 72` first (array form) and pad_064f0c stays NEAR 8.
 Proposed: `struct { u32 held, f_008, pressed, f_010, repeat; } saved;` (or five named fields)
 at 0x48 in include/pad.h (generator).
+Same evidence in pad_read_port (0x8C06501E: `p->held = p->saved[0]` .. loads `mov #72,r0;
+mov.l @(r0,r3),r1`, ours `mov r3,r1; add #72,r1; mov.l @r1,r3`): NEAR 36, all of it this block.
+
+## Header: PadState.f_032 is u16
+
+pad_read_port compares `p->f_030 > p->f_032` as `mov.w; mov.w; cmp/hi` with no extu: SHC's
+unsigned short vs unsigned short compare. With f_032 s16 (pad.h) our SHC emits extu.w for f_030
+and a signed compare; with `(u16)p->f_032` it matches. f_030 and f_034 are already u16.
