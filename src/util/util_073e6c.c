@@ -69,6 +69,10 @@ extern ItemData *g_itemdata;
 extern BattleRec *battle_b_8C6F4880;
 extern int D_8C07B2C8[];
 void util_073b74(int from, int n, SortEnt *ent);
+extern int D_8C08D214[];
+extern int D_8C08D254[];
+int toupper(int c);
+int strcmp(const char *a, const char *b);
 extern Rec4884 *util_b_8C6F4884;
 extern char D_8C07B276[];        /* "\x81\x40\x81\x40\x81H\x81H\x81H\x81\x40\x81\x40" (fullwidth "  ???  ") */
 extern char D_8C07B285[];        /* 13 rows of 5 bytes */
@@ -325,11 +329,55 @@ char util_074738(int i, int j)
     return p[j];
 }
 void func_8c074768(void) { } /* STUB 0x8C074768 538 bytes */
-void func_8c074982(void) { } /* STUB 0x8C074982 32 bytes */
-void util_0749a2(void) { } /* STUB 0x8C0749A2 24 bytes */
-void util_0749ba(void) { } /* STUB 0x8C0749BA 200 bytes */
-void util_074a82(void) { } /* STUB 0x8C074A82 92 bytes */
-void util_074ade(void) { } /* STUB 0x8C074ADE 100 bytes */
+int func_8c074982(int i)
+{
+    return D_8C08D214[i];
+}
+int util_0749a2(int i)
+{
+    return D_8C08D254[i];
+}
+/* file name extension: 0 = "PVR", 1 = "SFD" */
+int util_0749ba(char *name)
+{
+    char ext[12];
+    int i;
+
+    while (1) {
+        if (*name++ == '.') {
+            break;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        ext[i] = toupper(*name++);
+        if (ext[i] == 0) {
+            break;
+        }
+    }
+    ext[i] = 0;
+    if (strcmp(ext, "PVR") == 0) {
+        return 0;
+    }
+    if (strcmp(ext, "SFD") == 0) {
+        return 1;
+    }
+}
+void util_074a82(Stat5 *a, Stat5 *b, Stat5 *out)
+{
+    out->v0 = a->v0 + b->v0;
+    out->v1 = a->v1 + b->v1;
+    out->v2 = a->v2 + b->v2;
+    out->v3 = a->v3 + b->v3;
+    out->v4 = a->v4 + b->v4;
+}
+void util_074ade(Stat5 *a, Stat5 *b, Stat5 *out)
+{
+    out->v0 = a->v0 - b->v0;
+    out->v1 = a->v1 - b->v1;
+    out->v2 = a->v2 - b->v2;
+    out->v3 = a->v3 - b->v3;
+    out->v4 = a->v4 - b->v4;
+}
 void util_074b42(void) { } /* STUB 0x8C074B42 180 bytes */
 void util_074bf6(void) { } /* STUB 0x8C074BF6 180 bytes */
 void crt_074caa(void) { } /* STUB 0x8C074CAA 78 bytes */
