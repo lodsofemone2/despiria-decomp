@@ -120,7 +120,72 @@ void movie_071e48(int idx, int w, int h)
         q++;
     }
 }
-s32 movie_play_afs(s32 p0, s32 p1, s32 p2, s32 p3) { return 0; } /* STUB 0x8C072000 528 bytes */
+MwPlyObj *mwPlyCreateSofdec(int *cprm);
+
+int movie_play_afs(int idx, int file, int mode, char *name)
+{
+    Movie *mv;
+    int unused0;
+    int unused1;
+    int w;
+    int h;
+
+    mv = &B_8C6F3628[idx];
+    file_065f88(0);
+    if (mv->ply != 0) {
+        mv->ply->vt->stop(mv->ply);
+        mv->ply->vt->destroy(mv->ply);
+    }
+    mv->ply = mwPlyCreateSofdec(mv->cprm);
+    if (mv->ply == 0) {
+        return 0;
+    }
+    {
+        int adxf;
+        int sj;
+
+        mv->f48 = adxf = lib_8c0c6a0c(file, mode);
+        sj = lib_8c0c7e8c(mv->ply);
+        ADXF_ReadSj32(adxf, ADXF_GetFsizeSct(adxf), sj);
+        mv->ply->vt->start_sj(mv->ply, sj);
+    }
+    mv->loop = 1;
+    mv->ply->vt->set_loop(mv->ply, mv->loop);
+    movie_07271c(idx, 0);
+    mv->f2c = 1;
+    mv->f28 = 0;
+    mv->f3c = 0;
+    mv->f104 = -50;
+    if (idx == 0) {
+        float quad[5];
+
+        if (util_0734bc(name) == '1') {
+            w = 320;
+            h = 192;
+        } else {
+            w = 320;
+            h = 240;
+        }
+        if (strlen(name) <= 10) {
+            mv->short_name = 1;
+        } else {
+            mv->short_name = 0;
+        }
+        movie_071ddc(idx, 1);
+        quad[0] = (640 - w * 2) / 2;
+        quad[1] = (480 - h * 2) / 2;
+        quad[2] = w * 2;
+        quad[3] = h * 2;
+        quad[4] = -1000.0f;
+        movie_071e04(idx, 0, quad);
+    } else {
+        w = h = 128;
+    }
+    if (mv->type == 3) {
+        movie_071e48(idx, w, h);
+    }
+    return 1;
+}
 int movie_play_file(int idx, int kind, char *name)
 {
     Movie *mv;
