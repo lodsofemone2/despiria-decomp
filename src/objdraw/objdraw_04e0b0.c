@@ -94,6 +94,14 @@ void sound_06efb0(short, int, int);
 void menu_059518(void *, int, int, float);
 void objdraw_04e800(int a, int b, int c, int d);
 void sprite_create_child_a(int a, int b, float x, float y, float z, int color);
+void sprite_create_a(int a, int b, float x, float y, float z);
+
+typedef struct Rect {
+    int x0, y0, x1, y1;
+} Rect;
+
+void draw_rect_4color(Rect *rect, float z, int c0, int c1, int c2, int c3);
+int util_0740d6(int i);
 extern u32 menu_b_8C555CE8;
 void shop_04e99a(Task *task, TaskFunc next);
 void shop_04e9e4(Task *task);
@@ -355,7 +363,106 @@ void shop_04eb9c(int k)
         break;
     }
 }
-void shop_04ece4(int shop) { } /* STUB 0x8C04ECE4 1196 bytes */
+void shop_04ece4(int k)
+{
+    int unused;
+    int x;
+    int y;
+    int z;
+    int rx;
+    int ry;
+    int rw;
+    int rh;
+    int spr;
+    Rect rect;
+
+    shop_04eafc(k, &x, &y);
+    z = -30;
+    rw = 0;
+    switch (k) {
+    case 0:
+        shop_04eaa0(k);
+        break;
+    case 1:
+        shop_04eaa0(k);
+        break;
+    case 2:
+        sprite_create_a(31, 12, x, y, z);
+        break;
+    case 3:
+        sprite_create_a(31, 15, x, y, z);
+        sprite_create_a(31, 16, x, y + 32, z);
+        sprite_create_a(31, 16, x + 240, y + 32, z);
+        sprite_create_a(31, 17, x, y + 192, z);
+        rx = 16;
+        ry = 32;
+        rw = 224;
+        rh = 160;
+        break;
+    case 4:
+        sprite_create_a(31, 0, x, y, z);
+        sprite_create_a(31, 1, x, y + 40, z);
+        sprite_create_a(31, 1, x + 240, y + 40, z);
+        sprite_create_a(31, 2, x, y + 200, z);
+        rx = 16;
+        ry = 40;
+        rw = 224;
+        rh = 160;
+        break;
+    case 5:
+        if (B_8C2EF514->f8c0[0] == 0) {
+            spr = 8;
+        } else {
+            spr = 9;
+        }
+        sprite_create_a(31, spr, x, y, z);
+        sprite_create_a(31, 10, x + 32, y, z);
+        break;
+    case 6:
+        shop_04eaa0(k);
+        break;
+    case 7:
+        spr = B_8C2EF514->list[B_8C2EF514->f8c0[1]].id;
+        spr = util_0740d6(spr);
+        if (spr >= 10 && spr <= 13) {
+            spr = 7;
+        } else {
+            spr = 3;
+        }
+        sprite_create_a(31, spr, x, y, z);
+        sprite_create_a(31, 4, x, y + 40, z);
+        sprite_create_a(31, 5, x + 224, y + 40, z);
+        sprite_create_a(31, 6, x, y + 80, z);
+        rx = 8;
+        ry = 24;
+        rw = 216;
+        rh = 88;
+        break;
+    case 8:
+        shop_04eaa0(k);
+        break;
+    case 9:
+        sprite_create_a(31, 13, x, y, z);
+        sprite_create_a(31, 14, x, y + 8, z);
+        sprite_create_a(31, 14, x + 224, y + 8, z);
+        sprite_create_a(31, 13, x, y + 120, z);
+        rx = 8;
+        ry = 8;
+        rw = 224;
+        rh = 112;
+        break;
+    case 10:
+        sprite_create_a(31, 11, x, y, z);
+        break;
+    }
+    if (rw != 0) {
+        rect.x0 = x + rx;
+        rect.y0 = y + ry;
+        rect.x1 = x + rx + rw;
+        rect.y1 = y + ry + rh;
+        draw_rect_4color(&rect, -40.0f, 0xC0020202, 0xC0020202, 0xC0020202, 0xC0020202);
+    }
+}
 void shop_04f190(void) { } /* STUB 0x8C04F190 132 bytes */
 void shop_04f214(void) { } /* STUB 0x8C04F214 112 bytes */
 void shop_04f284(void) { } /* STUB 0x8C04F284 408 bytes */
