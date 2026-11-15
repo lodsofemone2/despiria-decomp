@@ -2297,6 +2297,22 @@ extern char D_8C078F14[];
 extern char D_8C078F18[];
 extern char D_8C078F1C[];
 extern char D_8C078F20[];
+extern char D_8C078F24[];
+extern char D_8C078F2C[];
+extern char D_8C078F34[];
+extern char D_8C078F38[];
+extern char D_8C078F40[];
+extern char D_8C078F48[];
+extern char D_8C078F50[];
+extern char D_8C078F58[];
+extern char D_8C078F60[];
+extern char D_8C078F68[];
+extern char D_8C078F70[];
+extern char D_8C078F78[];
+extern char D_8C078F80[];
+extern char D_8C078F88[];
+extern char D_8C078F94[];
+extern char D_8C078F9C[];
 /* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
@@ -2845,7 +2861,152 @@ void battle_037742(s16 id, char *buf)
         break;
     }
 }
-void battle_status_effects_update(BattleUnit *u) { } /* STUB 0x8C0378CC 3804 bytes */
+void battle_status_effects_update(BattleUnit *u)
+{
+    f32 x;
+    f32 y;
+    f32 unused;
+    f32 title_y;
+    u32 status;
+    s32 i;
+    s32 count;
+    char buf[24];
+    s16 cx;
+    s16 e;
+
+    x = 368.0f;
+    y = 72.0f;
+    unused = 0.0f;
+    title_y = 48.0f;
+    status = u->status;
+    count = 0;
+    e = battle_d_8C08AD4C[0].e;
+    battle_draw_bar(x, title_y - 12.0f, 216, 12, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+    for (i = 0; i < 2; i++) {
+        if (status) {
+            memset(buf, 0, 24);
+            if (status & 0x8) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F24);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F24, cx + x, i * 24 + y, 1);
+                status &= ~0x8;
+                count++;
+            } else if (status & 0x2) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F2C);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F2C, cx + x, i * 24 + y, 1);
+                status &= ~0x2;
+                count++;
+            } else if (status & 0x10) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F34);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F34, cx + x, i * 24 + y, 1);
+                status &= ~0x10;
+                count++;
+            } else if (status & 0x4) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F38);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F38, cx + x, i * 24 + y, 1);
+                status &= ~0x4;
+                count++;
+            } else if (status & 0x20) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F40);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F40, cx + x, i * 24 + y, 1);
+                status &= ~0x20;
+                count++;
+            } else if (status & 0x200) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F48);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F48, cx + x, i * 24 + y, 1);
+                status &= ~0x200;
+                count++;
+            } else if (status & 0x400) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F50);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F50, cx + x, i * 24 + y, 1);
+                status &= ~0x400;
+                count++;
+            } else if (status & 0x800) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F58);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F58, cx + x, i * 24 + y, 1);
+                status &= ~0x800;
+                count++;
+            } else if (status & 0x1000) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F60);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F60, cx + x, i * 24 + y, 1);
+                status &= ~0x1000;
+                count++;
+            } else if (status & 0x2000) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F68);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F68, cx + x, i * 24 + y, 1);
+                status &= ~0x2000;
+                count++;
+            } else if (status & 0x4000) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F70);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F70, cx + x, i * 24 + y, 1);
+                status &= ~0x4000;
+                count++;
+            } else if (status & 0x8000) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F78);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F78, cx + x, i * 24 + y, 1);
+                status &= ~0x8000;
+                count++;
+            } else if (status & 0x10000) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F80);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F80, cx + x, i * 24 + y, 1);
+                status &= ~0x10000;
+                count++;
+            } else if (status & 0x20000) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F88);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F88, cx + x, i * 24 + y, 1);
+                status &= ~0x20000;
+                count++;
+            } else if (status & 0x40000) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F94);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F94, cx + x, i * 24 + y, 1);
+                status &= ~0x40000;
+                count++;
+            } else if (status & 0x100) {
+                battle_draw_bar(x, i * 24 + y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+                strcpy(buf, D_8C078F9C);
+                cx = text_center_x(buf, 0, 216, 24);
+                print_text(D_8C078F9C, cx + x, i * 24 + y, 1);
+                status &= ~0x100;
+                count++;
+            }
+        }
+    }
+    battle_draw_bar(x, count * 24 + y, 216, 12, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+    battle_draw_bar(x, title_y, 216, 24, e, 0x80000000, 0x80000000, 0x08000000, 0x08000000);
+    memset(buf, 0, 24);
+    strcpy(buf, u->name);
+    cx = text_center_x(buf, 0, 216, 24);
+    print_text(buf, cx + x, title_y, 1);
+}
 void battle_0387a8(BattleUnit *u) { } /* STUB 0x8C0387A8 140 bytes */
 void battle_038834(void) { } /* STUB 0x8C038834 280 bytes */
 void battle_03894c(void) { } /* STUB 0x8C03894C 88 bytes */
