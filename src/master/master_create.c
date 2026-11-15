@@ -24,6 +24,40 @@ extern int B_8C2EDF8C;
 extern unsigned int B_8C2EDF90;   /* ARGB colours */
 extern unsigned int B_8C2EDF94;
 extern char B_8C2EDF98;
+/* field task work (FieldWork in field.h), 0x6C bytes */
+typedef struct FieldState {
+    int state;                  /* 0x00 */
+    float f04;                  /* 0x04 */
+    void *pos_data;             /* 0x08: POS hotspot table */
+    float f0C;                  /* 0x0C */
+    int f10;                    /* 0x10 */
+    short f14;                  /* 0x14 */
+    short f16;                  /* 0x16 */
+    short f18;                  /* 0x18 */
+    unsigned short f1A;         /* 0x1A */
+    int f1C;                    /* 0x1C */
+    float f20;                  /* 0x20 */
+    int f24;                    /* 0x24 */
+    int f28;                    /* 0x28 */
+    int f2C;                    /* 0x2C */
+    int f30;                    /* 0x30 */
+    int turn_t;                 /* 0x34 */
+    int turn_frames;            /* 0x38 */
+    float turn_step;            /* 0x3C */
+    float view_h;               /* 0x40 */
+    float view_w;               /* 0x44 */
+    int f48;                    /* 0x48 */
+    int f4C;                    /* 0x4C */
+    short f50;                  /* 0x50 */
+    short f52[3];               /* 0x52 */
+    short f58;                  /* 0x58 */
+    short f5A[3];               /* 0x5A */
+    int f60;                    /* 0x60 */
+    unsigned short f64;         /* 0x64 */
+    short f66;                  /* 0x66 */
+    int f68;                    /* 0x68 */
+} FieldState;
+
 extern volatile unsigned int B_8C2EF3E8;   /* g_play_time: compared unsigned */
 extern int B_8C2EBA24;
 extern int B_8C2EBA28;
@@ -57,6 +91,10 @@ void sound_06f22c(int a);
 int sound_06f342(int a);
 Task *battle_start(void);
 int se_play(short id);
+void sys_free(void *p);
+void field_destroy(Task *task);
+void field_st_load_panorama(Task *task);
+void field_st_turning(Task *task);
 void master_st_boot(Task *task);
 void master_st_field_init(Task *task);
 void master_st_field_load(Task *task);
@@ -235,10 +273,63 @@ int master_0481b8(void)
     return B_8C2EDF80;
 }
 
-s32 field_set_view_range(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C0481CC 80 bytes */
-s32 field_create(void) { return 0; } /* STUB 0x8C04821C 156 bytes */
-void field_destroy(Task * p0) { } /* STUB 0x8C0482B8 60 bytes */
-void field_turn_to(f32 p0, s32 p1, s32 p2) { } /* STUB 0x8C0482F4 156 bytes */
+int field_set_view_range(Task *task, int w, int h)
+{
+    FieldState *work;
+
+    work = task->work;
+    work->view_w = w * 1680.0f / 1344.0f;
+    work->view_h = h * 1680.0f / 1344.0f;
+    return 1;
+}
+Task *field_create(void)
+{
+    Task *task;
+    FieldState *work;
+
+    g_field_task = task = task_create(0, 108, field_st_load_panorama, field_destroy, 4, 0, 3, 0);
+    if (task == 0) {
+        return 0;
+    }
+    work = task->work;
+    memset(work, 0, 108);
+    work->state = 4;
+    work->pos_data = 0;
+    work->view_w = 0.0f;
+    work->view_h = 1680.0f;
+    work->f30 = 3;
+    return task;
+}
+void field_destroy(Task *task)
+{
+    FieldState *work;
+
+    work = task->work;
+    g_field_task = 0;
+    if (work->pos_data != 0) {
+        sys_free(work->pos_data);
+    }
+    work->pos_data = 0;
+}
+void field_turn_to(Task *task, float angle, int frames)
+{
+    FieldState *work;
+    float d;
+
+    work = task->work;
+    work->state = 6;
+    work->turn_frames = frames;
+    work->turn_t = 0;
+    work->f48 = 1;
+    d = angle * 1680.0f / 1344.0f - task->rot.y;
+    if (d > 840.0f) {
+        d -= 1680.0f;
+    } else if (d < -840.0f) {
+        d += 1680.0f;
+    }
+    work->turn_step = d / frames;
+    task->update = field_st_turning;
+}
 void field_st_load_panorama(Task * p0) { } /* STUB 0x8C048390 460 bytes */
 void field_st_fade_in_setup(Task * p0) { } /* STUB 0x8C04855C 312 bytes */
 void field_st_fade_in(Task * p0) { } /* STUB 0x8C048694 168 bytes */
