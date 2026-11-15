@@ -110,6 +110,8 @@ typedef struct SynRank {
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
 extern s32 D_8C08B3B0[];
+extern char *D_8C08B394[];
+extern char *D_8C08B398[];
 extern char *D_8C08B3A8[];               /* "finish" label of the inherit list */
 extern char *D_8C08B448[];               /* confirm prompts per kind */
 extern char *D_8C08B458[];
@@ -164,6 +166,8 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+s32 gamedata_04c672(s32 slot, s32 ab);
+void menu_0584d8(float x, float y, float z, u32 icon);
 char *util_0742a2(s32 ab);
 void print_text_wrapped0(char *s, s32 x, s32 y, s32 a, s32 col, s32 n);
 s16 util_0742ea(s32 ab);
@@ -1198,7 +1202,73 @@ void synth_0542b0(s32 unused)
     col = battle_target_scope_text(util_0742c8(ab), buf);
     print_text_ex(buf, x + 96, y, z, 1, col);
 }
-void synth_0544d0(void) { } /* STUB 0x8C0544D0 690 bytes */
+void synth_0544d0(s32 unused)
+{
+    MindRecord *m;
+    SynGameData *gd;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 i;
+    s32 unused1;
+    s32 ab;
+    s32 unused2;
+    s32 unused3;
+    s32 lh;
+    u32 col;
+    SynSprite desc;
+    s32 old_slot;
+    s32 new_slot;
+    Rect frame;
+    Rect title;
+
+    desc.x = 48.0f;
+    desc.y = 56.0f;
+    desc.z = -10.0f;
+    desc.a = 0;
+    desc.b = -1;
+    title.x = desc.x - 6.0f;
+    title.y = desc.y - 6.0f;
+    title.w = 0xE4;
+    title.h = 36;
+    menu_059414(&title, desc.z - 2.0f, 4, 0xC0020202, 1.0f);
+    print_text_desc(D_8C08B398[0], &desc);
+    gd = &menu_b_8C2EDFB0;
+    x = 84;
+    y = 0x100;
+    lh = 24;
+    z = -30;
+    menu_058c26(x, g_synth_work->cursor[4] * 24 + y, z, 0x90, 24);
+    new_slot = g_synth_work->new_slot;
+    old_slot = g_synth_work->old_slot;
+    m = &gd->minds[old_slot];
+    desc.x = x;
+    desc.y = y;
+    desc.z = z + 1;
+    desc.a = 1;
+    desc.b = -1;
+    print_text_desc(D_8C08B394[0], &desc);
+    desc.y += lh;
+    for (i = 0; i < 5; i++) {
+        ab = m->abilities[i];
+        if (ab >= 0) {
+            if (gamedata_04c672(new_slot, ab) == 1) {
+                desc.b = 0xFF808080;
+            } else {
+                desc.b = -1;
+            }
+            menu_0584d8(x - 16, desc.y + 4.0f, desc.z, battle_03baa0(ab));
+            print_text_desc(util_07427a(ab), &desc);
+            desc.y += lh;
+        }
+    }
+    col = 0xC0020202;
+    frame.x = x - 24;
+    frame.y = y - 6;
+    frame.w = x + 0xA8;
+    frame.h = desc.y + 6.0f;
+    menu_059338(&frame, z - 2, 1, 0xC0020202);
+}
 void synth_054782(Task *p0) { } /* STUB 0x8C054782 910 bytes */
 void synth_054b10(void) { } /* STUB 0x8C054B10 788 bytes */
 void synth_054e24(void) { } /* STUB 0x8C054E24 1104 bytes */
