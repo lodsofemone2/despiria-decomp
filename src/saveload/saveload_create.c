@@ -66,7 +66,7 @@ typedef struct SlState {
     SlFile entry[4];         /* 0x2C */
     int status[4];           /* 0x7C */
     SlRecord rec[4];         /* 0x8C */
-    char padac[0xB0 - 0xAC];
+    int retry;               /* 0xAC */
     char *msg;               /* 0xB0 */
     Task *fade;              /* 0xB4 */
     TaskFunc prev;           /* 0xB8 */
@@ -88,6 +88,7 @@ extern int B_8C2EF538;
 extern PadState *g_pad;
 extern SlPos D_8C08B8E8[];        /* header position */
 extern float D_8C08B8F4;
+extern unsigned int B_8C555CFC;
 extern NJS_POINT3 D_8C079CE8;
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -121,6 +122,9 @@ int master_0481a4(void);
 int sys_06710a(int drive);
 int sys_0670e8(int drive);
 void sound_06ff2a(int id);
+int buGetLastError(int drive);
+void sys_067148(int drive, int a);
+void saveload_05fdd4(Task *task);
 void saveload_05fb8c(Task *task);
 void saveload_06004c(Task *task);
 void saveload_0602a2(Task *task);
@@ -646,8 +650,73 @@ void saveload_05fb8c(Task *task)
         break;
     }
 }
-void saveload_05fc24(void) { } /* STUB 0x8C05FC24 432 bytes */
-void saveload_05fdd4(void) { } /* STUB 0x8C05FDD4 132 bytes */
+void saveload_05fc24(Task *task)
+{
+    int x;
+    int y;
+    int unused1;
+    int unused2;
+    int unused3;
+    int drive;
+    SlDrive *dev;
+    int unused4;
+    int unused5;
+    int err;
+    int stat;
+
+    x = D_8C08B8E8[0].x;
+    y = D_8C08B8E8[0].y;
+    sound_06ff2a(15);
+    drive = saveload_05ed04();
+    dev = sys_066500(drive);
+    if (dev->ready == 0) {
+        se_play(0x83);
+        task->update = saveload_05f97c;
+        B_8C555CFC &= ~4;
+        sound_06ff2a(16);
+        return;
+    }
+    saveload_draw_header(x, y);
+    y += 88;
+    saveload_05f464(x, y);
+    if (buStat(drive) == 0) {
+        se_play(0x81);
+        B_8C555CFC &= ~4;
+        task->update = saveload_05fdd4;
+        B_8C2EF534->flash = 14;
+        B_8C2EF534->rec[B_8C2EF534->cursor] = *(SlRecord *)((char *)B_8C2EF534->buf + 640);
+        B_8C2EF534->status[B_8C2EF534->cursor] = 1;
+        saveload_05ecde(11);
+        sound_06ff2a(0);
+        return;
+    }
+    if (B_8C2EF534->retry++ >= 120) {
+        err = buGetLastError(drive);
+        stat = buStat(drive);
+        sound_06ff2a(11);
+        sys_067148(drive, 0);
+        B_8C555CFC &= ~4;
+        se_play(0x83);
+        task->update = saveload_05f97c;
+    }
+}
+void saveload_05fdd4(Task *task)
+{
+    int x;
+    int y;
+
+    x = D_8C08B8E8[0].x;
+    y = D_8C08B8E8[0].y;
+    saveload_draw_header(x, y);
+    y += 88;
+    saveload_05f464(x, y);
+    if (B_8C2EF534->flash > 0) {
+        B_8C2EF534->flash--;
+    } else if (g_pad->pressed & 0x60E) {
+        saveload_05ea6c(task, saveload_05f97c);
+        se_play(0x81);
+    }
+}
 void save_overwrite_prompt(void * p0) { } /* STUB 0x8C05FE58 500 bytes */
 void saveload_06004c(Task * p0) { } /* STUB 0x8C06004C 484 bytes */
 void saveload_060230(void) { } /* STUB 0x8C060230 114 bytes */
