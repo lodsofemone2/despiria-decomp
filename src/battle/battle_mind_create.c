@@ -4087,6 +4087,7 @@ Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos,
             t->pos.y = pos.y;
             t->pos.z = pos.z;
             t->pos.x += 52.0f;
+        } else {
         }
         break;
     }
