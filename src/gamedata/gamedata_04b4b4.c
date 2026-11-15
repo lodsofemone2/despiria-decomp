@@ -12,10 +12,10 @@ typedef struct GdChar {
     short f02;                   /* 0x02 */
     short f04;                   /* 0x04 */
     short f06;                   /* 0x06 */
-    short hp;                    /* 0x08 */
-    short hpmax;                 /* 0x0A */
-    short mp;                    /* 0x0C */
-    short mpmax;                 /* 0x0E */
+    short hpmax;                 /* 0x08 */
+    short hp;                    /* 0x0A */
+    short mpmax;                 /* 0x0C */
+    short mp;                    /* 0x0E */
     short f10;                   /* 0x10 */
     short f12;                   /* 0x12 */
     short v[5];                  /* 0x14 */
@@ -203,10 +203,10 @@ int gamedata_04b6ec(void)
             if (c->f3a != 0) {
                 continue;
             }
-            if (c->hpmax != c->hp) {
+            if (c->hp != c->hpmax) {
                 return 0;
             }
-            if (c->mpmax != c->mp) {
+            if (c->mp != c->mpmax) {
                 return 0;
             }
         }
@@ -237,8 +237,8 @@ void gamedata_04b7fa(int slot, int id, short *eq)
     c->f02 = r->f14;
     c->f04 = r->f16;
     c->f06 = r->f18;
-    c->mpmax = r->f1c;
-    c->hpmax = r->f1a;
+    c->mp = r->f1c;
+    c->hp = r->f1a;
     c->f10 = r->f1e;
     c->f12 = r->f20;
     c->f36 = r->f46;
@@ -270,8 +270,8 @@ void gamedata_04b7fa(int slot, int id, short *eq)
     c->f02 = st.a;
     c->f04 = st.b;
     c->f06 = st.c;
-    c->hp = c->hpmax = st.d;
-    c->mp = c->mpmax = st.e;
+    c->hpmax = c->hp = st.d;
+    c->mpmax = c->mp = st.e;
 }
 int gamedata_04b9c0(void)
 {
@@ -546,12 +546,79 @@ void gamedata_04c1a8(int id)
         }
     }
 }
-void gamedata_04c25a(void) { } /* STUB 0x8C04C25A 52 bytes */
-void gamedata_04c28e(void) { } /* STUB 0x8C04C28E 80 bytes */
-void gamedata_04c2de(void) { } /* STUB 0x8C04C2DE 80 bytes */
-void gamedata_04c32e(void) { } /* STUB 0x8C04C32E 66 bytes */
-void gamedata_04c370(void) { } /* STUB 0x8C04C370 92 bytes */
-void gamedata_04c3cc(void) { } /* STUB 0x8C04C3CC 68 bytes */
+int gamedata_04c25a(int slot)
+{
+    if (B_8C2EDFB0.chars[slot].id == -1) {
+        return 1;
+    }
+    return 0;
+}
+int gamedata_04c28e(int slot)
+{
+    GdChar *c;
+
+    if (slot < 0) {
+        return 0;
+    }
+    c = &B_8C2EDFB0.chars[slot];
+    if (c->f3a == 0 && c->hp < c->hpmax) {
+        return 1;
+    }
+    return 0;
+}
+int gamedata_04c2de(int slot)
+{
+    GdChar *c;
+
+    if (slot < 0) {
+        return 0;
+    }
+    c = &B_8C2EDFB0.chars[slot];
+    if (c->f3a == 0 && c->mp < c->mpmax) {
+        return 1;
+    }
+    return 0;
+}
+int gamedata_04c32e(int slot)
+{
+    GdChar *c;
+
+    if (slot < 0) {
+        return 0;
+    }
+    c = &B_8C2EDFB0.chars[slot];
+    if (c->f3a == 1) {
+        return 1;
+    }
+    return 0;
+}
+int gamedata_04c370(void)
+{
+    int i;
+    int k;
+    int n;
+
+    n = 0;
+    for (i = 0; i < B_8C2EDFB0.count; i++) {
+        if ((k = B_8C2EDFB0.party[i]) >= 0 && B_8C2EDFB0.chars[k].f3a == 1) {
+            n++;
+        }
+    }
+    return n;
+}
+int gamedata_04c3cc(void)
+{
+    int i;
+    int n;
+
+    n = 0;
+    for (i = 0; i < 66; i++) {
+        if (B_8C2EDFB0.chars[i].id >= 0) {
+            n++;
+        }
+    }
+    return n;
+}
 void gamedata_04c410(void) { } /* STUB 0x8C04C410 60 bytes */
 void gamedata_04c44c(void) { } /* STUB 0x8C04C44C 60 bytes */
 void gamedata_04c488(void) { } /* STUB 0x8C04C488 72 bytes */
