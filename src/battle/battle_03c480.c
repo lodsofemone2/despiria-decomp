@@ -268,10 +268,17 @@ extern BtlPanel D_8C08AE3C[];
 extern BtlPanel D_8C08AE00[];            /* ability colour bars, 5 rows */
 extern BtlPanel battle_d_8C08ADD0[];     /* ability cursor */
 
-/* cursor bar colours, 4 corners as bytes (a, r, g, b) */
-extern u8 battle_d_8C08AD3C[16];
-#define ARGB(n) (battle_d_8C08AD3C[(n) * 4] << 24 | battle_d_8C08AD3C[(n) * 4 + 1] << 16 \
-                 | battle_d_8C08AD3C[(n) * 4 + 2] << 8 | battle_d_8C08AD3C[(n) * 4 + 3])            /* ability bars, 5 rows */
+/* cursor bar colours: 16 separate u8 globals (a, r, g, b per corner); each byte has its own pool
+ * word and the ROM's register order needs scalars here, not a u8[16] table (NEAR 529 -> 66) */
+extern u8 battle_d_8C08AD3C, battle_d_8C08AD3D, battle_d_8C08AD3E, battle_d_8C08AD3F;
+extern u8 battle_d_8C08AD40, battle_d_8C08AD41, battle_d_8C08AD42, battle_d_8C08AD43;
+extern u8 battle_d_8C08AD44, battle_d_8C08AD45, battle_d_8C08AD46, battle_d_8C08AD47;
+extern u8 battle_d_8C08AD48, battle_d_8C08AD49, battle_d_8C08AD4A, battle_d_8C08AD4B;
+#define ARGB(n) ARGB_##n
+#define ARGB_0 (battle_d_8C08AD3C << 24 | battle_d_8C08AD3D << 16 | battle_d_8C08AD3E << 8 | battle_d_8C08AD3F)
+#define ARGB_1 (battle_d_8C08AD40 << 24 | battle_d_8C08AD41 << 16 | battle_d_8C08AD42 << 8 | battle_d_8C08AD43)
+#define ARGB_2 (battle_d_8C08AD44 << 24 | battle_d_8C08AD45 << 16 | battle_d_8C08AD46 << 8 | battle_d_8C08AD47)
+#define ARGB_3 (battle_d_8C08AD48 << 24 | battle_d_8C08AD49 << 16 | battle_d_8C08AD4A << 8 | battle_d_8C08AD4B)
 extern u32 D_8C08AE78[];                 /* colour per element */
 extern u32 D_8C08AE88[];
 extern char *D_8C08AFD0[];
@@ -1831,7 +1838,11 @@ s32 battle_03f790(s8 sel)
  * D_8C08A85B is a signed char read as an array element (no extu.b: that had moved the pool
  * dump; the array form loads straight into r0), case 0 braced, `else` around the counter after
  * the returning then-blocks of case 1. Tried for the last 3: BA30 as array/struct member, its
- * type, comma/order of the two stores, `!= 0` tests, braces on case 1, dead breaks. */
+ * type, comma/order of the two stores, `!= 0` tests, braces on case 1, dead breaks.
+ * fix2/battle: the store pair's registers follow the state SHC carries into case 1 (value reg
+ * below the address reg: ours r2/r3 = nothing live; case 0 unbraced = r1/r2, r3 live; the ROM's
+ * r0/r2 needs r3 AND r1 live, r2 free). Tried: case 0 unbraced (+ case 1 braced), `if (1) break;`
+ * / `goto` / `break` at case 0's ends, `s32 *work`, `(x & 32) != 0`: none gives r1 live. */
 s32 battle_03f848(void)
 {
     void *work;
@@ -2052,7 +2063,10 @@ s32 battle_03fbbc(s32 idx)
     }
     return 0;
 }
-/* NEAR 24: register rotation in the three `status & 0x11E` tests of case 12. */
+/* NEAR 24: register rotation in the three `status & 0x11E` tests of case 12 (ROM: address r1,
+ * mask r3, value r2; ours r3/r2/r1) and the store after each. fix2/battle, no effect: `a && (b &&
+ * c)`, `if (a) { if (b && c) }`, `if (a && b) { if (c) }`, `f_0BA != 0`, `(s & 0x11E) != 0`,
+ * `0x11E & s`, `0x11EU`, `(s & 1) == 0`, case 14 braced / double break. */
 s16 battle_0402d6(s16 idx)
 {
     s16 i;
@@ -2086,8 +2100,10 @@ s16 battle_0402d6(s16 idx)
     if (i >= 5) i = 5;
     return i;
 }
-/* NEAR: register rotation in the colour pushes and a few stores; two calls are bsr while stubs
- * sit between. */
+/* NEAR 66: the colour pushes match with scalar colour globals (fix2/battle); left: in the five
+ * battle_draw_bar calls the ROM copies the cursor rect's y to a register (`mov r0,r2; add r2,r5`)
+ * where ours adds r0 directly. Tried: `y + i * 24`, `(s32)` cast, `->y`, plain struct global,
+ * s16 parameters, `unsigned int`/`int i`. */
 s32 battle_menu_abilities(s32 idx, s8 sel)
 {
     char desc[40];

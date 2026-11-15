@@ -5,10 +5,8 @@
  * lights code (it is not a file head); battle_alua_update and battle_enemy_update are single
  * functions with their far-goto tails (battle_alua_draw_status, nop_21f78, battle_021f82 dropped).
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s.
- * Linked through battle_enemy_create: the next function, battle_enemy_model_update, is the first
- * genuine NEAR (104, one literal-pool dump position; see the note above it). Everything after it
- * MATCHes in TU context and links once it does. */
-/* link: islands */
+ * Every function MATCHes (battle_enemy_model_update fixed on fix2/battle). */
+/* link: all */
 
 #include "types.h"
 #include <ninja.h>
@@ -2968,9 +2966,10 @@ Task *battle_enemy_create(BattleUnit *u)
     t->pos.x += D_8C08A624[battle_b_8C2EB9E0];
     return t;
 }
-/* NEAR 104 (the link stops before it, map pass 4): with the callees at their real distance only one
- * literal-pool dump differs: in the case-1 skill block the original dumps at the inner `for` entry, ours after the loop (and the
- * pool offsets after it shift). The poison block's nesting is what the pool placement asked for. */
+/* MATCH (fix2/battle): the skill block's `timer >= 1.5f` / `BC44 == 0` and case 2's `redirect` /
+ * range tests are nested ifs (they move the pool dump to the inner `for` entry, as in the ROM);
+ * the poison block's inner test sits in a do { } while (0) (macro residue: the label it binds ends
+ * SHC's tracking of &g_battle_units, so the call address gets r3 like the ROM). */
 void battle_enemy_model_update(Task *t)
 {
     BtlHud *hud;
@@ -3245,8 +3244,10 @@ dead:
         } else if (u->action_timer < 1.0f) {
             u->lunge++;
             t->pos.z += 0.2f;
-        } else if (u->action_timer >= 1.5f && battle_b_8C2EBC44 == 0) {
-            battle_b_8C2EBC44 = 1;
+        } else if (u->action_timer >= 1.5f) {
+            if (battle_b_8C2EBC44 == 0) {
+                battle_b_8C2EBC44 = 1;
+            }
         }
         switch (battle_b_8C2EBC44) {
         case 1:
@@ -3256,8 +3257,10 @@ dead:
             battle_b_8C2EBC44++;
             break;
         case 2:
-            if (g_battle_units[g_battle_targets[0]].redirect && g_battle_targets[0] >= 0 && g_battle_targets[0] <= 5) {
-                g_battle_units[g_battle_targets[0]].cheer = 1;
+            if (g_battle_units[g_battle_targets[0]].redirect) {
+                if (g_battle_targets[0] >= 0 && g_battle_targets[0] <= 5) {
+                    g_battle_units[g_battle_targets[0]].cheer = 1;
+                }
             }
             if (u->action_timer > 2.0f) {
                 battle_036058(u, &g_abidata[u->action_id]);
@@ -3675,6 +3678,7 @@ dead:
     if (u->status & 16) {
         if (!u->f_0C8) {
             if (g_battle_units[0].hp > 0) {
+                do { /* macro residue */
                 if (!battle_msg_slot_any() && u->state == 27 && u->phase == 3) {
                     if (u->hit_damage <= 0) {
                         if (!(g_battle_units[3].status & 1)) {
@@ -3687,6 +3691,7 @@ dead:
                     }
                     u->f_0C8 = 1;
                 }
+                } while (0);
             }
         }
     }

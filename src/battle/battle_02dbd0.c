@@ -1,7 +1,7 @@
 /* battle_02dbd0.c -- translation unit battle_02dbd0 (battle), 0x8C02DBD0-0x8C02E3B4, 5 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: islands */
+/* link: all */
 
 #include "types.h"
 #include "task.h"
@@ -408,11 +408,12 @@ extern BattleReq battle_b_8C2EB9E0;               /* battle id (struct member: s
 extern s16 battle_b_8C2EB9BC;
 extern s8 B_8C2EC768;
 
-/* NEAR 53 (file head): `if (!battle_b_8C2EB9BC)` fixed the f4C += (task->obj at 0x4C) fold. Left:
- * `f_087 |= 1/2/4` is `mov.b @(r0,r3),r0; or #1,r0; mov.w #0x87,r1; add r3,r1; mov.b r0,@r1` in the
- * ROM (value first, store address recomputed); ours keeps the address and ors through r2. Tried
- * x = x | 1 (address first), casts, u8/char field (u8 also adds extu.b at `== 7`), char bitfields
- * in a union (or #128, address once), (g_battle_units + 3)->f_087. */
+/* MATCH (fix2/battle): `if (!battle_b_8C2EB9BC)` fixed the f4C += (task->obj at 0x4C) fold; the
+ * `|= 1/2/4` on the byte at 0x87 is value-first (`mov.b @(r0,r3),r0; or #1,r0`, store address
+ * recomputed) only as an element of an array MEMBER with a constant index, folded to 0x87. The
+ * header has no array there yet, so this uses name[19] (0x74 + 19 = 0x87): it stands for an array
+ * member covering 0x87 (proposal in proposals/fix2/battle.md). The scalar f_087, casts, bitfields
+ * and `(&f_085)[2]` (pointer arithmetic, not a member array) do not give it. */
 void battle_02dbd0(Task *task)
 {
     TaskObj *obj;
@@ -457,7 +458,7 @@ void battle_02dbd0(Task *task)
                 ((TaskObj *)task->obj)->f40 = battle_d_8C08A81C[n].x;
             }
         } else {
-            g_battle_units[3].f_087 |= 1;
+            g_battle_units[3].name[19] |= 1;
         }
         if (((TaskObj *)task->obj)->f44 > battle_d_8C08A81C[n].y) {
             ((TaskObj *)task->obj)->f44 -= 1.0f / 50.0f;
@@ -470,7 +471,7 @@ void battle_02dbd0(Task *task)
                 ((TaskObj *)task->obj)->f44 = battle_d_8C08A81C[n].y;
             }
         } else {
-            g_battle_units[3].f_087 |= 2;
+            g_battle_units[3].name[19] |= 2;
         }
         if (((TaskObj *)task->obj)->f48 > battle_d_8C08A81C[n].z) {
             ((TaskObj *)task->obj)->f48 -= 1.0f / 50.0f;
@@ -483,7 +484,7 @@ void battle_02dbd0(Task *task)
                 ((TaskObj *)task->obj)->f48 = battle_d_8C08A81C[n].z;
             }
         } else {
-            g_battle_units[3].f_087 |= 4;
+            g_battle_units[3].name[19] |= 4;
         }
         if (g_battle_units[3].f_087 == 7) {
             g_battle_units[3].f_088 = n;
