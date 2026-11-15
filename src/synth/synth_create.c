@@ -78,6 +78,8 @@ void model_apply_transform(Task *t);
 s32 crt_074cf8(s32 i);
 void movie_072eb4(s32 m, float *x, float *y, float *z, float *w);
 void model_set_pos(void *obj, float x, float y, float z);
+void tex_slot_free(s32 slot);
+void model_slot_free(s32 slot);
 
 Task *synth_create(s32 *done)
 {
@@ -171,9 +173,38 @@ void synth_update(Task *task)
         }
     }
 }
-void synth_051ce8(void) { } /* STUB 0x8C051CE8 192 bytes */
-void synth_051da8(Task *p0, TaskFunc p1) { } /* STUB 0x8C051DA8 76 bytes */
-void synth_051df4(void) { } /* STUB 0x8C051DF4 188 bytes */
+void synth_051ce8(Task *task)
+{
+    Task *obj;
+    s32 i;
+
+    if (task->user_ptr) {
+        *(s32 *)task->user_ptr = 1;
+    }
+    objdraw_04e0f4(0xFFFFFFFF);
+    for (i = 0; i < 14; i++) {
+        if ((obj = g_synth_work->obj_tasks[i]) != 0) {
+            ((ModelObj *)obj->obj)->visible = 0;
+            task_kill(obj);
+        }
+    }
+    tex_slot_free(26);
+    tex_slot_free(26);
+    model_slot_free(10);
+    model_slot_free(11);
+    model_slot_free(12);
+    task_kill(task);
+}
+void synth_051df4(Task *task);
+
+void synth_051da8(Task *task, TaskFunc next)
+{
+    g_synth_work->trans_fn[0] = task->update;
+    g_synth_work->trans_fn[1] = next;
+    task->update = synth_051df4;
+    dennou_058230(1.0f, -1.0f / 6.0f);
+}
+void synth_051df4(Task *p0) { } /* STUB 0x8C051DF4 188 bytes */
 void synth_051eb0(void) { } /* STUB 0x8C051EB0 72 bytes */
 void synth_051ef8(void) { } /* STUB 0x8C051EF8 44 bytes */
 void synth_051f24(void) { } /* STUB 0x8C051F24 74 bytes */
