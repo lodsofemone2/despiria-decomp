@@ -4744,7 +4744,6 @@ extern s16 B_8C2EC7F2;                         /* turn-wait flags (battle_03c3f4
 extern s16 B_8C2EC7F4;
 extern s16 B_8C2EC7F6;
 extern s16 B_8C2EC7F8;
-/* NEAR 23 (as file head): entry spill/zero use r3/r2 where the ROM uses r2/r1, and one i reload uses r2 for r1 -- register state from the real predecessor (battle_035a28 if same file), untested */
 void battle_036058(BattleUnit *caster, AbilDef *ab)
 {
     s32 i;
@@ -4766,8 +4765,7 @@ void battle_036058(BattleUnit *caster, AbilDef *ab)
     s16 models[3];
     void *work;
 
-    powered = 0;
-    for (i = 0; battle_b_8C2EC790[i] != 0; i++) {
+    for (i = powered = 0; battle_b_8C2EC790[i] != 0; i++) {
         battle_b_8C2EC790[i]->hit_se = 37;
         roll = battle_rand_percent(0, 100);
         switch (ab->category) {
@@ -4780,20 +4778,21 @@ void battle_036058(BattleUnit *caster, AbilDef *ab)
                 battle_b_8C2EC790[i]->pending_hit = -1;
                 battle_b_8C2EC790[i]->hit_damage = -1;
             }
-            if (battle_b_8C2EC790[i]->hit_damage > 0 && caster->element == 14 && !powered
-                && battle_b_8C2EC790[i]->hp - battle_b_8C2EC790[i]->hit_damage > 0) {
-                if (battle_b_8C2EC790[i]->index == 0) {
-                    atk = &battle_b_8C2EC790[i]->f_012;
-                } else {
-                    atk = &battle_b_8C2EC790[i]->atk;
-                }
-                if (*atk > 0) {
-                    thr = caster->rank * 100 / 65;
-                    rnd = battle_rand_percent(0, 100);
-                    if (rnd < thr) {
-                        battle_b_8C2EC790[i]->power_down = 10000;
-                        battle_03c3f4(1);
-                        powered = 1;
+            if (battle_b_8C2EC790[i]->hit_damage > 0 && caster->element == 14 && !powered) {
+                if (battle_b_8C2EC790[i]->hp - battle_b_8C2EC790[i]->hit_damage > 0) {
+                    if (battle_b_8C2EC790[i]->index == 0) {
+                        atk = &battle_b_8C2EC790[i]->f_012;
+                    } else {
+                        atk = &battle_b_8C2EC790[i]->atk;
+                    }
+                    if (*atk > 0) {
+                        thr = caster->rank * 100 / 65;
+                        rnd = battle_rand_percent(0, 100);
+                        if (rnd < thr) {
+                            battle_b_8C2EC790[i]->power_down = 10000;
+                            battle_03c3f4(1);
+                            powered = 1;
+                        }
                     }
                 }
             }
