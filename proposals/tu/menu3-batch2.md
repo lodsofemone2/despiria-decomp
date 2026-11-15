@@ -10,3 +10,17 @@ it MATCHES; with a one-line stand-in predecessor (`--prefix 'void x(void){}'`) i
 Proposed: split TU menu3_062164 at 0x8C0632E0 (join menu3_063204|menu3_0632e0 is `cut ok`).
 The first part (menu3_062164..menu3_063204, the map screen and the level-up screen) then ends
 after 063204.
+
+## Open problem 1, g_pad variant: a second symbol reproduces the extra pool word
+
+Two functions here have `if (g_pad->pressed & A) { ... } else if (g_pad->pressed & B) { ... }`
+(menu3_0637dc 0x8C0638A8, menu3_0628dc 0x8C062BF0). The ROM reloads &g_pad in the else-if from a
+NEW pool word (`mov.l .Lnew,r2; mov.l @r2,r0`); ours reuses the register that still holds &g_pad.
+Tried: `g_pad[0].pressed`, `!= 0`, `(2 | 8)`, split `||`, `else { if }`. Writing the second test
+through the alias name (`extern PadState *B_8C2EF608;` ... `B_8C2EF608->pressed & 10`) gives
+the original instructions (menu3_0637dc EQUIV, only the pool deferral to the stubbed successor
+left). So SHC treated the two accesses as different symbols: the original may have reached the
+pad pointer through two different declarations/macros (e.g. one `extern` in a header plus a
+second one, or a macro over another object at the same address). Not kept in the C (two names
+for one variable is not plausible source without knowing the real declarations), but it may be
+the key to the mem/task form of open problem 1 too.

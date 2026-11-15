@@ -146,6 +146,12 @@ void menu_058c26(int x, int y, int z, int w, int h);
 void draw_rect_4color(M3Rect *rect, float z, u32 c0, u32 c1, u32 c2, u32 c3);
 void menu_058c00(int x, int y, int w, int h);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
+int menu_05890c(int *p, int a, int b, int c);
+void menu_058490(void);
+void menu3_0633d8(int item);
+void menu3_0635c8(void);
+void menu3_0638dc(Task *task);
+void menu3_063c80(Task *task);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -769,10 +775,47 @@ void menu3_063698(int item)
     }
     menu3_0633b4(item);
 }
-void menu3_0637dc(Task *p0) { } /* STUB 0x8C0637DC 256 bytes */
-void menu3_0638dc(void) { } /* STUB 0x8C0638DC 548 bytes */
+/* NEAR 21: open problem 1 (g_pad variant): the `else if (g_pad->pressed & 10)` test reloads &g_pad
+ * from a second pool word in the ROM. Reproduced (EQUIV) only by naming g_pad differently in
+ * that test (B_8C2EF608), see proposals/tu/menu3-batch2.md; not kept. */
+void menu3_0637dc(Task *task)
+{
+    int n;
+
+    n = 3;
+    menu_05890c(&B_8C2EF548->cursor, 3, 0, n - 1);
+    menu3_0633d8(23);
+    menu3_0635c8();
+    menu_058490();
+    if (g_pad->pressed & 4) {
+        switch (B_8C2EF548->cursor) {
+        case 4:
+            task->update = menu3_0638dc;
+            break;
+        case 0:
+            g_options ^= 1;
+            break;
+        case 1:
+            g_options ^= 4;
+            break;
+        case 2:
+            B_8C2EF548->f08 = 2;
+            task->update = menu3_063c80;
+            return;
+        case 3:
+            se_play(0x82);
+            task_kill(task);
+            return;
+        }
+        se_play(0x81);
+    } else if (g_pad->pressed & 10) {
+        se_play(0x82);
+        task_kill(task);
+    }
+}
+void menu3_0638dc(Task *p0) { } /* STUB 0x8C0638DC 548 bytes */
 void menu3_063b00(void) { } /* STUB 0x8C063B00 384 bytes */
-void menu3_063c80(void) { } /* STUB 0x8C063C80 140 bytes */
+void menu3_063c80(Task *p0) { } /* STUB 0x8C063C80 140 bytes */
 s32 party_menu_create(s32 * p0) { return 0; } /* STUB 0x8C063D0C 168 bytes */
 void menu3_063db4(void) { } /* STUB 0x8C063DB4 64 bytes */
 void menu3_063df4(void) { } /* STUB 0x8C063DF4 72 bytes */
