@@ -53,7 +53,9 @@ typedef struct Font {
     Vec3 scale;              /* 0x30 */
     char pad3c[0x18];
     int tex;                 /* 0x54 */
-    char pad58[0x0C];
+    char pad58[0x04];
+    int visible;             /* 0x5C */
+    char pad60[0x04];
     char *text;              /* 0x64 */
     int base_tex;            /* 0x68 */
     int search;              /* 0x6C: 1 = look in the upper range first */
@@ -722,7 +724,65 @@ void msg_glyph_update(Task *t)
     t->scale.y += w->ref->scale.y;
     t->scale.z += w->ref->scale.z;
 }
-s32 msg_glyph_spawn(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10) { return 0; } /* STUB 0x8C012C5C 694 bytes */
+Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
+
+Task *msg_glyph_spawn(Task *ref, Font *src, int *state, float speed, int search, Vec3 pos, Vec3 scale)
+{
+    Task *t;
+    MsgGlyph *w;
+    Font *o;
+
+    t = task_create(3, 48, msg_glyph_update, 0, 5, 0, 3, 0);
+    if (t == 0) {
+        return 0;
+    }
+    w = t->work;
+    w->state = state;
+    w->speed = speed;
+    w->alpha = 0.0f;
+    w->c0.r = w->c0.g = w->c0.b = w->c0.a = 0;
+    w->c1.r = src->color.c.r;
+    w->c1.g = src->color.c.g;
+    w->c1.b = src->color.c.b;
+    w->c1.a = src->color.c.a;
+    o = t->obj;
+    o->text = src->text;
+    o->len = src->len;
+    o->color.c.r = o->color.c.g = o->color.c.b = o->color.c.a = 0;
+    o->shadow.c.r = src->shadow.c.r;
+    o->shadow.c.g = src->shadow.c.g;
+    o->shadow.c.b = src->shadow.c.b;
+    o->shadow.c.a = src->shadow.c.a;
+    o->base_tex = src->base_tex;
+    o->search = search;
+    o->shadow_ofs = 24;
+    o->flags = src->flags;
+    o->adv.x = src->adv.x;
+    o->adv.y = src->adv.y;
+    o->adv.z = src->adv.z;
+    ((Font *)t->obj)->visible = 1;
+    w->ref = ref;
+    w->pos.x = pos.x;
+    w->pos.y = pos.y;
+    w->pos.z = pos.z;
+    w->scale.x = scale.x;
+    w->scale.y = scale.y;
+    w->scale.z = scale.z;
+    t->pos.x = w->pos.x;
+    t->pos.y = w->pos.y;
+    t->pos.z = w->pos.z;
+    t->pos.x += w->ref->pos.x;
+    t->pos.y += w->ref->pos.y;
+    t->pos.z += w->ref->pos.z;
+    t->scale.x = w->scale.x;
+    t->scale.y = w->scale.y;
+    t->scale.z = w->scale.z;
+    t->scale.x += w->ref->scale.x;
+    t->scale.y += w->ref->scale.y;
+    t->scale.z += w->ref->scale.z;
+    t->pos.x -= 2.0f;
+    return t;
+}
 void func_8c012f12(void) { } /* STUB 0x8C012F12 188 bytes */
 void msgwin_destroy(void * p0) { } /* STUB 0x8C012FCE 86 bytes */
 s32 msgwin_is_done(s32 p0) { return 0; } /* STUB 0x8C013024 44 bytes */
