@@ -177,16 +177,39 @@ typedef struct ScOperand {
 } ScOperand;
 
 typedef struct ScVm {
-    char pad00[0x0C];
+    short f_000;            /* 0x0 */
+    short f_002;            /* 0x2 */
+    char pad04[0x08];
     unsigned char *code;    /* 0x0C */
     int pad10;
     short *labels;          /* 0x14 */
     char pad18[0x08];
-    int vars[82];           /* 0x20 */
+    int vars[81];           /* 0x20 */
+    unsigned int flags;     /* 0x164: 0x20 reload event, 0x40 loading, 8 battle */
     unsigned short pc;      /* 0x168 */
-} ScVm;
+    char pad16A[0x4C8 - 0x16A];
+    int load_req;           /* 0x4C8: file_load_* request bits */
+} ScVm;                     /* 0x4CC */
 
 void script_decode_operand(ScVm *vm, ScOperand *opnd);
+extern ScVm *g_script_ctx[5];
+extern int B_8C386520[5];
+extern int B_8C386534;
+extern PadState B_8C2EF5AC[];
+extern int D_8C08BB84;
+extern int D_8C08BB88;
+extern int D_8C08BB54[];
+extern int D_8C08BB24[];
+extern char D_8C07A7FC[];
+void script_task_update(Task *task);
+void script_ctx_init(ScVm *vm, int id);
+void script_load_event(ScVm *vm);
+void script_on_loaded(ScVm *vm);
+void script_battle_hook(ScVm *vm);
+void script_run(ScVm *vm);
+void field_create(void);
+void field_049f0c(void);
+int file_load_done(unsigned int bits);
 
 void pad_065208(void)
 {
@@ -1181,11 +1204,109 @@ void sys_067168(int a, int b)
     B_8C386538 = a;
     B_8C38653C = b;
 }
-void script_system_create(void) { } /* STUB 0x8C067180 244 bytes */
-void func_8c067274(void) { } /* STUB 0x8C067274 18 bytes */
-void func_8c067286(void) { } /* STUB 0x8C067286 194 bytes */
-void func_8c067348(void) { } /* STUB 0x8C067348 44 bytes */
-void script_task_update(void * p0) { } /* STUB 0x8C067374 232 bytes */
+/* NEAR 4: in the clearing loop the original loads the constant 0 before the array address
+ * (`mov #0,r3; mov.l pool,r0`); ours loads the address first. Tried NULL casts, Uint32 i. */
+void script_system_create(void)
+{
+    ScVm *vm;
+    Task *task;
+    unsigned int i;
+
+    task = task_create(1, 44, script_task_update, 0, 9, 0, 3, 0);
+    if (task == 0) {
+        return;
+    }
+    for (i = 0; i < 5; i++) {
+        g_script_ctx[i] = 0;
+        B_8C386520[i] = 0;
+    }
+    B_8C386534 = 0;
+    for (i = 0; i < 1; i++) {
+        g_script_ctx[i] = vm = sys_malloc(sizeof(ScVm));
+        script_ctx_init(vm, i);
+        vm->f_000 = B_8C386538;
+        vm->f_002 = B_8C38653C;
+        script_load_event(vm);
+    }
+    field_create();
+}
+void func_8c067274(Task *task)
+{
+    void *obj;
+    int unused;
+
+    obj = task->obj;
+}
+void func_8c067286(void)
+{
+    if (B_8C2EF5AC[0].pressed & PAD_UP) {
+        D_8C08BB84++;
+    }
+    if (B_8C2EF5AC[0].pressed & PAD_DOWN) {
+        D_8C08BB84--;
+    }
+    if (D_8C08BB84 < 0) {
+        D_8C08BB84 = 0;
+    }
+    if (D_8C08BB84 > 11) {
+        D_8C08BB84 = 11;
+    }
+    if (B_8C2EF5AC[0].pressed & PAD_LEFT) {
+        D_8C08BB88++;
+    }
+    if (B_8C2EF5AC[0].pressed & PAD_RIGHT) {
+        D_8C08BB88--;
+    }
+    if (D_8C08BB88 < 0) {
+        D_8C08BB88 = 0;
+    }
+    if (D_8C08BB88 > 11) {
+        D_8C08BB88 = 11;
+    }
+    njPrint(NJM_LOCATION(2, 3), D_8C07A7FC, D_8C08BB54[D_8C08BB84], D_8C08BB54[D_8C08BB88]);
+}
+void func_8c067348(void)
+{
+    njColorBlendingMode(0, D_8C08BB24[D_8C08BB84]);
+    njColorBlendingMode(1, D_8C08BB24[D_8C08BB88]);
+}
+/* NEAR 15: after `if ((vm = g_script_ctx[i]) != 0)` the original reloads vm from the stack for
+ * the flags test and takes the next free register at each else-if (r1, r2, r3); ours reuses
+ * r3. Same family as func_8c0669c8 / sys_066c78 (value reuse across a conditional branch). */
+void script_task_update(Task *task)
+{
+    unsigned int i;
+    int unused1;
+    ScVm *vm;
+    int unused2;
+    void *work;
+    int unused3;
+
+    work = task->work;
+    if (B_8C386534 == 1) {
+        return;
+    }
+    for (i = 0; i < 5; i++) {
+        if ((vm = g_script_ctx[i]) != 0) {
+            if (vm->flags & 0x20) {
+                script_load_event(g_script_ctx[i]);
+            } else if (vm->flags & 0x40) {
+                if (file_load_done(vm->load_req) == 1) {
+                    script_on_loaded(vm);
+                    field_049f0c();
+                    vm->flags = 0;
+                }
+            } else if (vm->flags == 8) {
+                script_battle_hook(vm);
+                if (vm->flags == 0) {
+                    script_run(vm);
+                }
+            } else {
+                script_run(vm);
+            }
+        }
+    }
+}
 void func_8c06745c(void) { } /* STUB 0x8C06745C 60 bytes */
 void script_067498(void) { } /* STUB 0x8C067498 24 bytes */
 void script_0674b0(void) { } /* STUB 0x8C0674B0 10 bytes */
@@ -1194,13 +1315,13 @@ void script_0674d0(void) { } /* STUB 0x8C0674D0 40 bytes */
 void script_0674f8(void) { } /* STUB 0x8C0674F8 64 bytes */
 void script_067538(void) { } /* STUB 0x8C067538 22 bytes */
 void script_06754e(void) { } /* STUB 0x8C06754E 40 bytes */
-void script_battle_hook(s32 p0) { } /* STUB 0x8C067576 112 bytes */
-void script_ctx_init(s32 p0, s16 p1) { } /* STUB 0x8C0675E6 250 bytes */
+void script_battle_hook(ScVm *vm) { } /* STUB 0x8C067576 112 bytes */
+void script_ctx_init(ScVm *vm, int id) { } /* STUB 0x8C0675E6 250 bytes */
 void script_0676e0(void) { } /* STUB 0x8C0676E0 80 bytes */
-void script_load_event(s16 * p0) { } /* STUB 0x8C067730 80 bytes */
-void script_on_loaded(s32 p0) { } /* STUB 0x8C067780 192 bytes */
+void script_load_event(ScVm *vm) { } /* STUB 0x8C067730 80 bytes */
+void script_on_loaded(ScVm *vm) { } /* STUB 0x8C067780 192 bytes */
 void script_free(s32 p0) { } /* STUB 0x8C067840 32 bytes */
-void script_run(s32 p0) { } /* STUB 0x8C067860 444 bytes */
+void script_run(ScVm *vm) { } /* STUB 0x8C067860 444 bytes */
 void script_decode_operand(ScVm *vm, ScOperand *opnd) { } /* STUB 0x8C067A1C 98 bytes */
 void script_op_arith(s32 p0) { } /* STUB 0x8C067A7E 428 bytes */
 void script_op_compare(ScVm *vm)
