@@ -1,4 +1,4 @@
-/* util_073e6c.c -- translation unit util_073e6c (util), 0x8C073E6C-0x8C074004, 3 functions:
+/* util_073e6c.c -- translation unit util_073e6c (util), 0x8C073E6C-0x8C074004, 4 functions:
  * a resumable LZSS decoder (Okumura's LZSS: 4 KB ring buffer, start position N - F = 0xFEE,
  * 12-bit offset + 4-bit length + THRESHOLD 2). This file was built with optimisation on
  * (no parameter spills, filled delay slots, r8-r14 locals), unlike the rest of the game. */
@@ -55,7 +55,7 @@ int util_073e9e(void)
     return B_8C6F4864;
 }
 
-/* NEAR 94 (was 120): `mask` (N - 1, set before the util_073a2a call so it lives in r14 as in the
+/* NEAR 90 over 0x8C073EA4..0x8C073FF6 (94 before util_073ff6 was split off; docs/leads/pos_parse_near71.c is NEAR 67): `mask` (N - 1, set before the util_073a2a call so it lives in r14 as in the
  * ROM) and `bit` (256, set after the header loads: the ROM's stack slot @(12,r15)) are locals; the
  * pools of util_073e6c/util_073e9e then match. Left: s is a scratch register here (ROM r13) and
  * left a callee-saved one (ROM r5); s assigned before the call gets r14 instead; declaration
@@ -141,3 +141,6 @@ end:
     return 1;
 }
 
+void util_073ff6(void)
+{
+}
