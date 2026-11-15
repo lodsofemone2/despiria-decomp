@@ -4650,6 +4650,13 @@ void battle_status_tick_c(BtlUnit *u)
 void battle_status_update(BtlUnit *p0, s32 p1) { } /* STUB 0x8C027DE2 1040 bytes */
 void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
 /* part 3 declarations */
+/* message slots (8C2EB9B0): in-use flags and the next slot */
+typedef struct BtlMsgSlots {
+    s16   used[5];
+    u16   cur;                   /* 0x0A */
+} BtlMsgSlots;
+extern BtlMsgSlots battle_b_8C2EB9B0;
+void model_set_pos(BtlModel *obj, f32 x, f32 y, f32 z);
 /* effect texture cache (8C2EBA88): slots, the effect each holds, round-robin cursor, count */
 typedef struct BtlTexCache {
     s16   slot[8];
@@ -5011,12 +5018,46 @@ s32 battle_gauge_anim(void *gauge, s16 delta, s16 max, s16 dir, s16 width)
     g->max = width;
     return (s32)t;
 }
-s16 battle_msg_slot_alloc(void) { return 0; } /* STUB 0x8C02B660 76 bytes */
-s32 battle_msg_slot_any(void) { return 0; } /* STUB 0x8C02B6AC 72 bytes */
+s16 battle_msg_slot_alloc(void)
+{
+    s16 slot;
+
+    if (battle_b_8C2EB9B0.cur >= 5) {
+        battle_b_8C2EB9B0.cur = 0;
+    }
+    if (battle_b_8C2EB9B0.cur < 0) {
+        battle_b_8C2EB9B0.cur = 0;
+    }
+    battle_b_8C2EB9B0.used[battle_b_8C2EB9B0.cur] = 1;
+    slot = battle_b_8C2EB9B0.cur;
+    battle_b_8C2EB9B0.cur++;
+    return slot;
+}
+s32 battle_msg_slot_any(void)
+{
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        if (battle_b_8C2EB9B0.used[i]) {
+            return 1;
+        }
+    }
+    return 0;
+}
 void battle_gauge_step(BtlUnit *p0, BtlAluaState *p1) { } /* STUB 0x8C02B6F4 744 bytes */
 s32 battle_check_morale(BtlUnit *p0) { return 0; } /* STUB 0x8C02B9DC 498 bytes */
 s32 battle_status_message(BtlUnit *p0) { return 0; } /* STUB 0x8C02BBCE 502 bytes */
-void battle_model_set_pos(BtlModel *p0, BtlUnit *p1) { } /* STUB 0x8C02BDC4 52 bytes */
-void battle_model_follow_unit(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BDF8 82 bytes */
+void battle_model_set_pos(BtlModel *obj, BtlUnit *u)
+{
+    model_set_pos(obj, u->tint[0], u->tint[1], u->tint[2]);
+}
+void battle_model_follow_unit(Task *t, BtlUnit *u)
+{
+    if (u->state != 5 && u->state != 14) {
+        ((BtlModel *)t->obj)->scale.x = u->tint[0];
+        ((BtlModel *)t->obj)->scale.y = u->tint[1];
+        ((BtlModel *)t->obj)->scale.z = u->tint[2];
+    }
+}
 void battle_unit_fx_init(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BE4A 152 bytes */
 void battle_unit_fx_update(Task *p0, BtlUnit *p1) { } /* STUB 0x8C02BEE2 754 bytes */
