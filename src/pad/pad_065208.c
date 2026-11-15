@@ -63,7 +63,7 @@ int ADXF_ReadNw32(int adxf, int nsct, void *buf);
 void *sys_malloc(int size);
 void sys_free(void *p);
 void util_073e6c(void *src, int size, void *dst, int work);
-void tex_upload_from_file(void *buf, int type, int a, int b);
+void tex_upload_from_file(char *buf, int type, int slot, int b);
 void model_bind_textures(FileRequest *r);
 void model_bind_textures2(FileRequest *r);
 int pos_parse(void);
@@ -95,6 +95,15 @@ extern NJS_TEXMEMLIST *D_8C16B5FC;
 extern Uint32 D_8C16B600;
 
 int movie_072db8(int v);
+void tex_slot_free(int slot);
+void tex_slot_set_size(NJS_PVRHEADERDATA *pvrh, int gidx);
+void tex_slot_set_flag(int gidx, int flag);
+NJS_TEXLIST *model_slot_data(int slot);
+NJS_TEXMEMLIST *tex_cache_find(int gidx, int *hit);
+void tex_desc_init(NJS_TEXMEMLIST *tex);
+void tex_desc_clear(NJS_TEXMEMLIST *tex);
+extern NJS_TEXLIST D_8C0810A4;
+extern Sint32 B_8C71F388;
 
 
 /* from src/pad/pad_065726.c */
@@ -271,7 +280,7 @@ void file_load_service(void)
                 if (r->f_068 == 1) {
                     njMemCopy32(B_8C360520, B_8C71F4B0, 0x1020);
                 }
-                tex_upload_from_file(B_8C71F4B0, r->param, r->f_050, r->f_054);
+                tex_upload_from_file((char *)B_8C71F4B0, r->param, r->f_050, r->f_054);
                 r->state = 3;
                 break;
             case 2:
@@ -631,7 +640,78 @@ void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
     njGetTexSurface(t, surface);
     njSetTextureParam(t);
 }
-void tex_upload_from_file(void *buf, int type, int a, int b) { } /* STUB 0x8C066188 508 bytes */
+void tex_upload_from_file(char *buf, int type, int slot, int b)
+{
+    NJS_PVRHEADERDATA pvrh;
+    NJS_TEXMEMLIST *tex;
+    NJS_TEXLIST *list;
+    Uint32 gidx;
+    int size;
+    int wait;
+    Uint32 *data;
+    int hit;
+    char *p;
+    int idx;
+    int unused;
+
+    p = buf;
+    idx = 0;
+    for (;;) {
+        data = njLoadPvrHeader(&pvrh, &gidx, (Uint32 *)p);
+        size = (int)sys_0660c8(p) - (int)p - (int)data + (int)p;
+        if (data == 0) {
+            return;
+        }
+        switch (type) {
+        case 1:
+        case 5:
+            gidx = slot;
+            idx = gidx;
+            list = &D_8C0810A4;
+            tex_slot_free(gidx);
+            tex_slot_set_size(&pvrh, gidx);
+            break;
+        case 4:
+            list = model_slot_data(slot);
+            break;
+        }
+        p = sys_0660c8(p);
+        list->textures[idx].texaddr = gidx;
+        tex = tex_cache_find(gidx, &hit);
+        if (type == 4 && hit == 1) {
+            list->textures[idx].texaddr = (Uint32)tex;
+            idx++;
+            continue;
+        }
+        tex->globalIndex = gidx;
+        if (njGetTexSurface(tex, &pvrh) < 0) {
+            tex_desc_clear(tex);
+            return;
+        }
+        njSetTextureParam(tex);
+        if (njLoadTexturePartLow(tex, data, 0, size) == -1) {
+            njReleaseTextureLow(tex);
+            tex_desc_clear(tex);
+            return;
+        }
+        wait = 0;
+        while (njLoadTextureFinishDMA() != 1) {
+            wait++;
+        }
+        tex_desc_init(tex);
+        list->textures[idx].texaddr = (Uint32)tex;
+        B_8C71F388++;
+        if (type == 1) {
+            tex_slot_set_flag(gidx, 1);
+            break;
+        } else if (type == 4) {
+            idx++;
+        } else {
+            tex_slot_set_flag(gidx, 1);
+            slot++;
+        }
+    }
+}
 s32 afs_find_by_name(s32 p0) { return 0; } /* STUB 0x8C066384 246 bytes */
 void sys_06647a(void) { } /* STUB 0x8C06647A 26 bytes */
 void sys_066494(void) { } /* STUB 0x8C066494 32 bytes */
