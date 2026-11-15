@@ -67,6 +67,10 @@ extern int B_8C38656C;
 extern int B_8C386570;
 extern int B_8C386574;           /* icon texture load mask */
 extern Task *g_task_list;
+extern int D_8C08BFD8[];         /* button masks for sc_check_button */
+extern int B_8C2EF3EC;           /* save slot */
+extern int B_8C386578;           /* save menu result */
+extern int B_8C38657C;           /* load menu result */
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -103,10 +107,13 @@ typedef struct MsgWin {
 
 /* script context (0x4CC bytes), include/script.h ScriptCtx */
 typedef struct Script {
-    char pad000[0x18];
+    short event;                 /* 0x000 */
+    short entry;                 /* 0x002 */
+    char pad004[0x18 - 0x04];
     unsigned short *str_index;   /* 0x018 */
     unsigned short *str_data;    /* 0x01C */
-    char pad020[0x60 - 0x20];
+    int var[10];                 /* 0x020: v9 = command result */
+    char pad048[0x60 - 0x48];
     int args[64];                /* 0x060 */
     int argc;                    /* 0x160 */
     int flags;                   /* 0x164: bit0 wait, bit1 yield */
@@ -128,6 +135,8 @@ typedef struct PadState {
     int held;                    /* 0x04 */
     int pad08;
     int buttons;                 /* 0x0C: pressed this frame */
+    int pad10;
+    int repeat;                  /* 0x14 */
 } PadState;
 
 /* g_pad: a struct member (the original reloads its pool address at every access) */
@@ -162,6 +171,8 @@ void menu_059338(Rect *rect, float z, int style, unsigned int col);
 int font_glyph_uv(int font, char *p, Glyph *g);
 void field_04785c(Task *t);
 void sc_wait_button(Script *sc);
+Task *saveload_create(int *result, int mode);
+void saveload_05eb74(int slot, short *event, short *entry);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -559,8 +570,17 @@ void sc_text_draw(Script *sc)
     sc->f370 = delay;
     sc->flags |= 2;
 }
-void sc_nop5a(void * p0) { } /* STUB 0x8C068F36 12 bytes */
-void sc_goto_event(void * p0) { } /* STUB 0x8C068F42 40 bytes */
+void sc_nop5a(Script *sc)
+{
+}
+
+void sc_goto_event(Script *sc)
+{
+    sc->event = sc->args[0];
+    sc->entry = sc->args[1];
+    sc->flags = 0x22;
+}
+
 void sc_wait_button(Script *sc)
 {
     if (B_8C2EF608.cur->buttons & 6) {
@@ -570,9 +590,63 @@ void sc_wait_button(Script *sc)
     }
     sc->flags |= 2;
 }
-void sc_check_button(void * p0) { } /* STUB 0x8C068FAE 118 bytes */
-s32 ** sc_save_menu(void * p0) { return 0; } /* STUB 0x8C069024 126 bytes */
-s32 ** sc_load_menu(void * p0) { return 0; } /* STUB 0x8C0690A2 178 bytes */
+void sc_check_button(Script *sc)
+{
+    if (sc->argc > 1) {
+        if (B_8C2EF608.cur->held & D_8C08BFD8[sc->args[0]]) {
+            sc->var[9] = 1;
+            return;
+        }
+    } else {
+        if (B_8C2EF608.cur->repeat & D_8C08BFD8[sc->args[0]]) {
+            sc->var[9] = 1;
+            return;
+        }
+    }
+    sc->var[9] = 0;
+}
+
+void sc_save_menu(Script *sc)
+{
+    switch (sc->cmd_step) {
+    case 0:
+        B_8C386578 = 0;
+        B_8C2EF3EC = sc->args[0];
+        saveload_create(&B_8C386578, 1);
+        sc->flags |= 1;
+        sc->cmd_step = 1;
+        break;
+    case 1:
+        if (B_8C386578) {
+            sc->flags ^= 1;
+        }
+    }
+    sc->flags |= 2;
+}
+
+void sc_load_menu(Script *sc)
+{
+    switch (sc->cmd_step) {
+    case 0:
+        B_8C38657C = 0;
+        saveload_create(&B_8C38657C, 0);
+        sc->flags |= 1;
+        sc->cmd_step = 1;
+        break;
+    case 1:
+        if (B_8C38657C) {
+            if (B_8C38657C == 2) {
+                saveload_05eb74(B_8C2EF3EC, &sc->event, &sc->entry);
+                sc->flags = 0x22;
+            } else {
+                sc->flags ^= 1;
+            }
+        }
+        break;
+    }
+    sc->flags |= 2;
+}
+
 void sc_nop5e(Script *sc)
 {
 }
