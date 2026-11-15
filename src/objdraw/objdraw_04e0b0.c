@@ -152,6 +152,13 @@ void util_07322c(unsigned short *dst, int value, int ndigits);
 void shop_050154(Task *task);
 void shop_050bb4(Task *task);
 void shop_0505d0(Task *task);
+void shop_0504b8(Task *task);
+int menu_059176(int sel);
+void gd_item_add(int id, int n);
+void gd_money_add(int n);
+int util_074040(int id);
+void gamedata_04d140(int id);
+int crt_074caa(int id);
 extern char D_8C079460[];
 extern char D_8C079464[];
 extern char D_8C07946C[];
@@ -1007,8 +1014,77 @@ void shop_050154(Task *task)
         return;
     }
 }
-void shop_050334(void) { } /* STUB 0x8C050334 388 bytes */
-void shop_0504b8(void) { } /* STUB 0x8C0504B8 280 bytes */
+void shop_050334(Task *task)
+{
+    int id;
+    int qty;
+    int price;
+    int r;
+    int type;
+
+    qty = B_8C2EF514->f8c0[3];
+    id = B_8C2EF514->list[B_8C2EF514->f8c0[1]].id;
+    price = util_0741d8(id) * B_8C2EF514->f928 / 100;
+    menu_05890c(&B_8C2EF514->f8c0[5], 2, 0, 1);
+    shop_04f994(6);
+    shop_04f778(4);
+    shop_04f97c(5, 0);
+    shop_04f284(7, id);
+    objdraw_04e800(D_8C08B354[6], 0, 0, 0);
+    shop_04f50c(1);
+    shop_04f614(2);
+    shop_04f67c(10);
+    type = util_0740d6(id);
+    if (type >= 10 && type <= 13) {
+        shop_04faa0(9);
+    }
+    switch (r = menu_059176(B_8C2EF514->f8c0[5])) {
+    case 1:
+        se_play(139);
+        gd_item_add(id, qty);
+        gd_money_add(-(price * qty));
+        if (util_074040(id) == 1) {
+            task->update = shop_0504b8;
+            B_8C2EF514->f8c0[5] = 0;
+        } else {
+            task->update = shop_050154;
+        }
+        break;
+    case 2:
+        se_play(130);
+        task->update = shop_050154;
+    }
+}
+void shop_0504b8(Task *task)
+{
+    int id;
+    int r;
+    int type;
+
+    id = B_8C2EF514->list[B_8C2EF514->f8c0[1]].id;
+    menu_05890c(&B_8C2EF514->f8c0[5], 2, 0, 1);
+    shop_04f994(6);
+    shop_04f778(4);
+    shop_04f97c(5, 0);
+    shop_04f284(7, id);
+    objdraw_04e800(D_8C08B354[3], 0, 0, 0);
+    shop_04f50c(1);
+    shop_04f614(2);
+    type = util_0740d6(id);
+    if (type >= 10 && type <= 13) {
+        shop_04faa0(9);
+    }
+    switch (r = menu_059176(B_8C2EF514->f8c0[5])) {
+    case 1:
+        se_play(crt_074caa(id));
+        gamedata_04d140(id);
+        task->update = shop_050154;
+        break;
+    case 2:
+        se_play(130);
+        task->update = shop_050154;
+    }
+}
 void shop_0505d0(Task *task) { } /* STUB 0x8C0505D0 464 bytes */
 void shop_0507a0(void) { } /* STUB 0x8C0507A0 616 bytes */
 void shop_050a08(void) { } /* STUB 0x8C050A08 428 bytes */
