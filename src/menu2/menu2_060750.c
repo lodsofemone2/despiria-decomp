@@ -25,6 +25,14 @@ typedef struct M2Name {
     short glyph[4];              /* 0x1C */
 } M2Name;
 
+typedef struct M2Rect {
+    int x0, y0, x1, y1;
+} M2Rect;
+
+typedef struct M2Colors {
+    int c[4];
+} M2Colors;
+
 typedef struct SprQuad {
     float x0, y0, x1, y1;
     float u0, v0, u1, v1;
@@ -40,7 +48,9 @@ typedef struct M2Work {
     M2Slot items[301];           /* 0x000 */
     int cursor;                  /* 0x968 */
     int row;                     /* 0x96C */
-    char pad970[0x97C - 0x970];
+    int col;                     /* 0x970: tab column */
+    int tab_row;                 /* 0x974 */
+    char pad978[0x97C - 0x978];
     int top;                     /* 0x97C */
     char pad980[0x9A8 - 0x980];
     M2Name *names;               /* 0x9A8 */
@@ -96,6 +106,11 @@ int gamedata_04dfa4(int id);
 void menu_058c4c(int *handle, int *buf, int file, int a);
 int tex_slot_ready(int tex);
 void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
+void draw_vgradient(M2Rect *rect, float z, int col0, int col1);
+int crt_074d10(int c);
+int gamedata_04c7c8(int id);
+extern M2Colors D_8C079FA0;
+extern char D_8C079F90[];
 
 Task *menu2_060750(int *result)
 {
@@ -356,7 +371,80 @@ void menu2_060f30(int item)
         draw_sprite_uv_c(&q, tex, -20.0f, -1);
     }
 }
-void menu2_06111c(void) { } /* STUB 0x8C06111C 944 bytes */
+/* NEAR: rect.x1 = j * colw + x0 + w loads w into r0 here (orig r1), so j stays tracked in r1 and
+ * rect.y1 indexes ys[] with `and r3,r1` instead of reloading j (`and #1,r0`); rest is the 6-byte
+ * shift. Tried: w + (...), j * colw + (x0 + w), unsigned j (+ colw * j). */
+void menu2_06111c(void)
+{
+    int j;
+    int unused1;
+    int i;
+    int id;
+    M2Rect unused2;
+    int x0;
+    int y0;
+    int w2;
+    int h2;
+    float ys[2];
+    int unused3;
+    int colw;
+    int rowh;
+    int ox;
+    char *text;
+    float scale;
+    float fade;
+    int w;
+    int unused4;
+    TextDesc desc;
+    M2Rect rect;
+    M2Colors colors;
+    int col;
+
+    x0 = 32;
+    y0 = 32;
+    x0 += 12;
+    y0 += 12;
+    y0 += 24;
+    w2 = 288;
+    h2 = 360;
+    colw = 144;
+    rowh = 22;
+    scale = 0.8f;
+    w = scale * 168.0f;
+    fade = dennou_058270();
+    ys[0] = fade * (y0 + 480.0f) - 480.0f;
+    ys[1] = fade * (y0 - 480.0f) + 480.0f;
+    menu_058c00(g_menu2_work->col * colw + x0, ys[0] + g_menu2_work->tab_row * rowh, w, rowh);
+    i = 0;
+    for (j = 0; j < 4; j++) {
+        colors = D_8C079FA0;
+        rect.x0 = j * colw + x0;
+        rect.y0 = ys[j & 1];
+        rect.x1 = j * colw + x0 + w;
+        rect.y1 = ys[j & 1] + rowh * 17;
+        col = crt_074d10(colors.c[j]) & 0x00FFFFFF | 0x80000000;
+        draw_vgradient(&rect, -40.0f, 0x20303030, col);
+    }
+    desc.x = x0;
+    desc.y = y0;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    for (; i < 66; i++) {
+        id = g_menu2_work->items[i].id;
+        if (gamedata_04c7c8(id) == 1) {
+            text = util_0743ca(id);
+            desc.color = -1;
+        } else {
+            text = D_8C079F90;
+            desc.color = 0xFFA0A0A0;
+        }
+        ox = scale * 24.0f / 2 * 7.0f - (int)strlen(text) / 2.0f / 2.0f * scale * 24.0f;
+        desc.x = i % 4 * colw + x0 + ox;
+        desc.y = ys[i % 2] + i / 4 * rowh;
+        text_render_desc(text, &desc, scale);
+    }
+}
 void menu2_0614cc(int item)
 {
     int *gd;
