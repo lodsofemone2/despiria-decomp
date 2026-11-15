@@ -254,10 +254,7 @@ extern s8 battle_b_8C2EDD69;
 extern s32 battle_b_8C2EDD6C;
 extern s32 B_8C2EBA30;
 extern u8 D_8C08A85B;
-extern char *D_8C08AF9C;
-extern char *battle_d_8C08AFA0;
-extern char *D_8C08AFA4;
-extern char *D_8C08AFA8;
+extern char *D_8C08AF9C[];               /* escape messages */
 extern s8 battle_b_8C2EDD60;             /* Mind cursor */
 extern s8 battle_b_8C2EDD61;
 extern s8 battle_b_8C2EDD62;
@@ -1547,6 +1544,8 @@ s32 battle_03f790(s8 sel)
     }
     return 0;
 }
+/* NEAR: pool placement only -- the original keeps the else-branch's literals pending past the
+ * case's break and dumps them after case 1's `return 2`; ours dumps at the break. */
 s32 battle_03f848(void)
 {
     void *work;
@@ -1567,16 +1566,16 @@ s32 battle_03f848(void)
             if (battle_b_8C2EDD64 > 100) battle_b_8C2EDD64 = 100;
             if (g_battle_units[0].f_11C) battle_b_8C2EDD64 = 100;
         } else {
-            x = text_center_x(D_8C08AF9C, 0, 640, 24);
-            print_text(D_8C08AF9C, x, 312, 1);
-            if (battle_b_8C2EDD6C > 19) print_text(battle_d_8C08AFA0, 448, 312, 1);
+            x = text_center_x(D_8C08AF9C[0], 0, 640, 24);
+            print_text(D_8C08AF9C[0], x, 312, 1);
+            if (battle_b_8C2EDD6C > 19) print_text(D_8C08AF9C[1], 448, 312, 1);
             if (battle_b_8C2EDD6C > 38) {
-                x = text_center_x(battle_d_8C08AFA0, 15, 640, 24);
-                print_text(battle_d_8C08AFA0, 472, 312, 1);
+                x = text_center_x(D_8C08AF9C[1], 15, 640, 24);
+                print_text(D_8C08AF9C[1], 472, 312, 1);
             }
             if (battle_b_8C2EDD6C > 57) {
-                x = text_center_x(battle_d_8C08AFA0, 16, 640, 24);
-                print_text(battle_d_8C08AFA0, 496, 312, 1);
+                x = text_center_x(D_8C08AF9C[1], 16, 640, 24);
+                print_text(D_8C08AF9C[1], 496, 312, 1);
             }
             battle_b_8C2EDD6C++;
         }
@@ -1587,8 +1586,8 @@ s32 battle_03f848(void)
             battle_b_8C2EDD64 = 100;
         }
         if (B_8C2EBA30 & 1) {
-            x = text_center_x(D_8C08AFA8, 0, 640, 24);
-            print_text(D_8C08AFA8, x, 312, 1);
+            x = text_center_x(D_8C08AF9C[3], 0, 640, 24);
+            print_text(D_8C08AF9C[3], x, 312, 1);
             if (battle_b_8C2EDD6C > 60) {
                 battle_b_8C2EDD69 = 0;
                 battle_b_8C2EDD6C = 0;
@@ -1596,8 +1595,8 @@ s32 battle_03f848(void)
             }
             battle_b_8C2EDD6C++;
         } else if (B_8C2EDD68 < battle_b_8C2EDD64) {
-            x = text_center_x(D_8C08AFA4, 0, 640, 24);
-            print_text(D_8C08AFA4, x, 312, 1);
+            x = text_center_x(D_8C08AF9C[2], 0, 640, 24);
+            print_text(D_8C08AF9C[2], x, 312, 1);
             if (battle_b_8C2EDD6C <= 0) {
                 e = &g_battle_units[1];
                 if (!(e->status & 9) && e->f_0BA == 1) e->state = 14;
@@ -1607,8 +1606,8 @@ s32 battle_03f848(void)
             battle_b_8C2EDD6C++;
             if (battle_b_8C2EDD6C > 60) battle_b_8C2EDD69++;
         } else {
-            x = text_center_x(D_8C08AFA8, 0, 640, 24);
-            print_text(D_8C08AFA8, x, 312, 1);
+            x = text_center_x(D_8C08AF9C[3], 0, 640, 24);
+            print_text(D_8C08AF9C[3], x, 312, 1);
             if (battle_b_8C2EDD6C > 60) {
                 battle_b_8C2EDD69 = 0;
                 battle_b_8C2EDD6C = 0;
