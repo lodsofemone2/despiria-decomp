@@ -93,10 +93,17 @@ typedef struct BattleDebugItem {
 extern BattleDebugItem D_8C08A7B0[];
 extern Vec3f battle_d_8C08A81C[];              /* enemy camera targets by Mind count */
 extern s32 D_8C08A818;
+extern Vec3f B_8C2EC784;                       /* camera target */
 extern s32 D_8C08A810;                         /* debug menu on */
 extern s32 D_8C08A814;                         /* debug menu cursor */
 extern char D_8C078E68[];                      /* ">" */
 extern char D_8C078E6C[];                      /* "%s %d" */
+
+/* battle camera task work */
+typedef struct BattleCamWork {
+    f32   phase;                 /* 0x00 */
+    f32  *blend;                 /* 0x04 */
+} BattleCamWork;
 
 void *memcpy(void *, const void *, unsigned int);
 void *memset(void *, int, unsigned int);
@@ -155,6 +162,7 @@ void njPrint(unsigned int loc, const char *fmt, ...);
 void battle_set_anim_speed(int a, int b);
 u32 battle_02d950(int kind);
 float crt_075164(float a);
+void battle_02dbd0(Task *task);
 int tex_slot_load_afs(int dir, int file, int slot);
 int model_slot_load0(int model, int slot);
 int file_load_done(int handle);
@@ -970,8 +978,71 @@ void battle_02dbd0(Task *task)
         }
     }
 }
-void battle_02e028(void) { } /* STUB 0x8C02E028 112 bytes */
-void battle_02e098(void) { } /* STUB 0x8C02E098 534 bytes */
+void battle_02e028(Task *task)
+{
+    TaskObj *obj;
+    float frac;
+    BattleCamWork *w;
+    s32 unused;
+
+    obj = task->obj;
+    frac = obj->f84 - (float)(int)obj->f84;
+    w = task->work;
+    if (obj->fA0 < 1000.0f) {
+        obj->fA0 = *w->blend * *w->blend * 1000.0f;
+    } else {
+        task->update = battle_02dbd0;
+    }
+}
+void battle_02e098(Task *task)
+{
+    TaskObj *obj;
+    float frac;
+    BattleCamWork *w;
+    s32 unused;
+    float t;
+
+    obj = task->obj;
+    frac = obj->f84 - (float)(int)obj->f84;
+    w = task->work;
+    if ((t = *w->blend) > 1.0f) {
+        t = 1.0f;
+    }
+    obj->fA0 = (1.0f - t) * (1.0f - t) * 1000.0f;
+    if (((TaskObj *)task->obj)->f40 > B_8C2EC784.x) {
+        ((TaskObj *)task->obj)->f40 -= 1.0f / 25.0f;
+        if (((TaskObj *)task->obj)->f40 < 1.0f / 25.0f) {
+            ((TaskObj *)task->obj)->f40 = 0.0f;
+        }
+    } else if (((TaskObj *)task->obj)->f40 < B_8C2EC784.x) {
+        ((TaskObj *)task->obj)->f40 += 1.0f / 25.0f;
+        if (((TaskObj *)task->obj)->f40 > 1.0f) {
+            ((TaskObj *)task->obj)->f40 = 1.0f;
+        }
+    }
+    if (((TaskObj *)task->obj)->f44 > B_8C2EC784.y) {
+        ((TaskObj *)task->obj)->f44 -= 1.0f / 25.0f;
+        if (((TaskObj *)task->obj)->f44 < 1.0f / 25.0f) {
+            ((TaskObj *)task->obj)->f44 = 0.0f;
+        }
+    } else if (((TaskObj *)task->obj)->f44 < B_8C2EC784.y) {
+        ((TaskObj *)task->obj)->f44 += 1.0f / 25.0f;
+        if (((TaskObj *)task->obj)->f44 > 1.0f) {
+            ((TaskObj *)task->obj)->f44 = 1.0f;
+        }
+    }
+    if (((TaskObj *)task->obj)->f48 > B_8C2EC784.z) {
+        ((TaskObj *)task->obj)->f48 -= 1.0f / 25.0f;
+        if (((TaskObj *)task->obj)->f48 < 1.0f / 25.0f) {
+            ((TaskObj *)task->obj)->f48 = 0.0f;
+        }
+    } else if (((TaskObj *)task->obj)->f48 < B_8C2EC784.z) {
+        ((TaskObj *)task->obj)->f48 += 1.0f / 25.0f;
+        if (((TaskObj *)task->obj)->f48 > 1.0f) {
+            ((TaskObj *)task->obj)->f48 = 1.0f;
+        }
+    }
+}
 Task *battle_02e2ae(BattleTask *w) { return 0; } /* STUB 0x8C02E2AE 218 bytes */
 void battle_02e388(void) { } /* STUB 0x8C02E388 44 bytes */
 void battle_02e3b4(void) { } /* STUB 0x8C02E3B4 104 bytes */
