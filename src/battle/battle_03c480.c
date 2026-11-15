@@ -301,6 +301,18 @@ extern s32 B_8C2EC734;
 extern char D_8C08AFB0[];                /* SJIS "GAME OVER" */
 extern s16 B_8C2EDB64;
 extern s16 B_8C2EDB66;
+
+/* "GAME OVER" letter task work (44 bytes) */
+typedef struct BtlLetter {
+    s16 *state;                  /* 0x00: &B_8C2EDB64 */
+    s32  spr;                    /* 0x04 */
+    s32  delay;                  /* 0x08 */
+    s32  delay0;                 /* 0x0C */
+    f32  x, y;                   /* 0x10 */
+    u8   unk_18[8];
+    f32  alpha;                  /* 0x20 */
+    f32  sx, sy;                 /* 0x24 */
+} BtlLetter;
 extern s32 g_soft_reset;
 
 /* fade work of the battle task */
@@ -478,7 +490,10 @@ void battle_st_fadeout(Task *t);
 void battle_gameover_draw(Task *t);
 void battle_gameover_fadeout(Task *t);
 void battle_0451de(s32 id, s32 frame, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 rot, f32 alpha);
-void battle_0438b0(s32 x, s32 y, s32 spr, s32 delay);
+Task *battle_0438b0(s32 x, s32 y, s32 spr, s32 delay);
+void battle_0436e8(Task *t);
+void battle_0437c0(Task *t);
+Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
 void bgm_volume_fade(int a, int b, int c);
 void bgm_stop(int a);
 void sound_06f1fc(int a, int b);
@@ -2800,9 +2815,82 @@ void battle_gameover_draw(Task *t)
         if (++B_8C2EDB66 > 180) B_8C2EDB64 = 1;
     }
 }
-void battle_0436e8(void) { } /* STUB 0x8C0436E8 216 bytes */
-void battle_0437c0(void) { } /* STUB 0x8C0437C0 240 bytes */
-void battle_0438b0(s32 x, s32 y, s32 spr, s32 delay) { } /* STUB 0x8C0438B0 176 bytes */
+/* NEAR (and battle_0437c0): instructions match; battle_0451de is a bsr while stubs sit between. */
+void battle_0436e8(Task *t)
+{
+    BtlLetter *w;
+    f32 x;
+    f32 y;
+    f32 sx;
+    f32 sy;
+    f32 a;
+    s32 unused_00[4];
+
+    w = t->work;
+    if (*w->state == 2) task_kill(t);
+    x = w->x;
+    y = w->y;
+    sx = w->sx;
+    sy = w->sy;
+    a = w->alpha;
+    if (w->delay > 0) {
+        w->delay--;
+    } else {
+        w->alpha -= 1.0f / 20.0f;
+    }
+    if (w->alpha < 0.0f) w->alpha = 0.0f;
+    if (w->alpha > 1.0f) w->alpha = 1.0f;
+    battle_0451de(w->spr, 0, x, y, 0.0f, 1.25f, 1.25f, 0.0f, a);
+}
+void battle_0437c0(Task *t)
+{
+    BtlLetter *w;
+    f32 x;
+    f32 y;
+    f32 sx;
+    f32 sy;
+    f32 a;
+    s32 unused_00[4];
+
+    w = t->work;
+    if (w->delay > 0) {
+        w->delay--;
+        return;
+    }
+    if (*w->state == 1) {
+        w->delay = w->delay0 - 10;
+        if (w->delay < 0) w->delay = 0;
+        t->update = battle_0436e8;
+    }
+    x = w->x;
+    y = w->y;
+    sx = w->sx;
+    sy = w->sy;
+    a = w->alpha;
+    w->alpha += 1.0f / 50.0f;
+    if (w->alpha < 0.0f) w->alpha = 0.0f;
+    if (w->alpha > 1.0f) w->alpha = 1.0f;
+    battle_0451de(w->spr, 0, x, y, 0.0f, 1.25f, 1.25f, 0.0f, a);
+}
+Task *battle_0438b0(s32 x, s32 y, s32 spr, s32 delay)
+{
+    Task *t;
+    BtlLetter *w;
+
+    t = task_create(4, 44, battle_0437c0, 0, 9, 0, 3, 0);
+    if (t == 0) return 0;
+    w = t->work;
+    w->state = &B_8C2EDB64;
+    w->spr = spr;
+    w->x = x;
+    w->y = y;
+    w->alpha = 0.0f;
+    w->sx = 1.0f;
+    w->sy = 1.0f;
+    w->delay = delay;
+    w->delay0 = delay;
+    return t;
+}
 void battle_043960(void) { } /* STUB 0x8C043960 1248 bytes */
 void battle_043e40(s32 n) { } /* STUB 0x8C043E40 88 bytes */
 void battle_043e98(void) { } /* STUB 0x8C043E98 448 bytes */
