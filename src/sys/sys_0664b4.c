@@ -133,7 +133,12 @@ extern int D_8C08BAF0;
 extern int D_8C08BAF4;
 extern int D_8C08BAF8;
 extern int D_8C08BAFC;
-extern int *B_8C386508;
+/* the VMU check task's work (8 bytes) */
+typedef struct VmuCheck {
+    int timer;                  /* 0x00: frames to the next check */
+    int state;                  /* 0x04: 0, 0x1001, 0x1002 */
+} VmuCheck;
+extern VmuCheck *B_8C386508;
 extern char *D_8C08BB00[];
 extern char *D_8C08BB0C[];
 
@@ -539,19 +544,17 @@ void sys_066bf8(void)
     B_8C386508 = t->work;
     memset(B_8C386508, 0, 8);
 }
-/* NEAR 15: after `if (B_8C386508[1] != 0)` the original treats r3 (the loaded B_8C386508) as free
- * (`mov #1,r3` for desc.flags) and reloads it for the `== 0x1001` test; ours keeps it and shifts
- * to r2. Same family as func_8c0669c8's else-if reload. Tried `if (x)`, ternary, swapped
- * if/else, empty then-branch. */
+/* B_8C386508 points to a struct (->state): as `int *` with [1], SHC keeps the loaded pointer
+ * across the `!= 0` test where the original reloads it (was NEAR 15; map pass 3). */
 void sys_066c78(Task *task)
 {
     unsigned int i;
 
-    if (B_8C386508[0] <= 0) {
+    if (B_8C386508->timer <= 0) {
         int st0;
         int st1;
 
-        B_8C386508[0] = 7;
+        B_8C386508->timer = 7;
         st0 = save_vmu_info(0);
         st1 = save_vmu_info(1);
         if (st0 != 2 && st1 != 2) {
@@ -559,15 +562,15 @@ void sys_066c78(Task *task)
                 goto quit;
             }
             if (st0 == 0x1002 || st1 == 0x1002) {
-                B_8C386508[1] = 0x1002;
+                B_8C386508->state = 0x1002;
             } else {
-                B_8C386508[1] = 0x1001;
+                B_8C386508->state = 0x1001;
             }
         }
     } else {
-        B_8C386508[0]--;
+        B_8C386508->timer--;
     }
-    if (B_8C386508[1] != 0) {
+    if (B_8C386508->state != 0) {
         int unused;
         TextDesc desc;
 
@@ -576,7 +579,7 @@ void sys_066c78(Task *task)
         desc.z = -10.0f;
         desc.flags = 1;
         desc.color = -1;
-        if (B_8C386508[1] == 0x1001) {
+        if (B_8C386508->state == 0x1001) {
             i = 0;
         } else {
             i = 1;
