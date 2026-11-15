@@ -71,6 +71,7 @@ extern int D_8C08BFD8[];         /* button masks for sc_check_button */
 extern int B_8C2EF3EC;           /* save slot */
 extern int B_8C386578;           /* save menu result */
 extern int B_8C38657C;           /* load menu result */
+extern Rect B_8C386580;          /* choice box */
 extern char D_8C08BFB0[];        /* 12-byte placeholder text prefix */
 extern char D_8C08BFBC[];        /* its 4-byte replacement */
 extern MsgLayout D_8C08BEC0[];
@@ -92,13 +93,28 @@ typedef struct ObjWork {
     float f70;                   /* 0x70 */
 } ObjWork;
 
+/* the choice menu task's work (0x40 bytes) */
 typedef struct ChoiceWork {
-    short sel;                   /* 0x00 */
-    short count;                 /* 0x02 */
-    int pad04;
+    short x;                     /* 0x00 */
+    short y;                     /* 0x02 */
+    int width;                   /* 0x04: widest item, characters */
     void *items[10];             /* 0x08 */
-    short a, b, c;               /* 0x30 */
+    short count;                 /* 0x30 */
+    short sel;                   /* 0x32 */
+    short cancel;                /* 0x34: 1 = B cancels */
+    short pad36;
+    float anim;                  /* 0x38: box open 0..1 */
 } ChoiceWork;
+
+/* print_text_desc's descriptor */
+typedef struct TextDesc {
+    float x;                     /* 0x00 */
+    float y;                     /* 0x04 */
+    float z;                     /* 0x08 */
+    int f0c;                     /* 0x0C */
+    u32 col;                     /* 0x10 */
+    int f14;                     /* 0x14 */
+} TextDesc;
 
 typedef struct MsgWin {
     void *task;                  /* 0x00 */
@@ -174,6 +190,10 @@ void field_04785c(Task *t);
 void sc_wait_button(Script *sc);
 Task *saveload_create(int *result, int mode);
 void saveload_05eb74(int slot, short *event, short *entry);
+unsigned long strlen(const char *s);
+int script_06cc90(void *s);
+void menu_059414(int *rect, float z, int style, u32 col, float scale);
+void print_text_desc(void *s, TextDesc *desc);
 void movie_072e7e(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
 void field_046334(int a, int b, int c, int d, int e, int f);
@@ -664,14 +684,14 @@ void sc_choice_begin(Script *sc)
     task = task_create(1, 64, 0, 0, 9, 0, 3, 0);
     sc->choice = task;
     w = task->work;
-    w->sel = 0;
-    w->count = 0;
+    w->x = 0;
+    w->y = 0;
     for (i = 0; i < 10; i++) {
         w->items[i] = 0;
     }
-    w->a = 0;
-    w->b = 0;
-    w->c = 0;
+    w->count = 0;
+    w->sel = 0;
+    w->cancel = 0;
 }
 void sc_choice_add(Script *sc)
 {
@@ -685,13 +705,136 @@ void sc_choice_add(Script *sc)
     }
     w = task->work;
     for (i = 0; i < sc->argc; i++) {
-        if (w->a >= 10) {
+        if (w->count >= 10) {
             return;
         }
-        w->items[w->a++] = script_get_string(sc, sc->args[i]);
+        w->items[w->count++] = script_get_string(sc, sc->args[i]);
     }
 }
-void sc_choice_run(void * p0) { } /* STUB 0x8C0692A0 1112 bytes */
+/* NEAR: register rotation r2/r3 in `B_8C386580.h = w->count * 24 + 8` (tried operand order and
+ * casts), and case 2 `sc->wait-- == 0`: the original reloads the 0x37C offset before the store */
+void sc_choice_run(Script *sc)
+{
+    Task *task;
+    int unused;
+    ChoiceWork *w;
+    int i;
+    u32 col;
+    u32 selcol;
+    int len;
+    int maxw;
+    int z;
+    int old;
+    TextDesc desc;
+    struct { short x, y; } pos;
+
+    maxw = 0;
+    if ((task = sc->choice) != 0) {
+        w = task->work;
+        switch (sc->cmd_step) {
+        case 0:
+            for (i = 0; i < w->count; i++) {
+                len = script_06cc90(w->items[i]);
+                if (maxw < len) {
+                    maxw = len;
+                }
+            }
+            script_06cc3c(maxw, w->count, &pos.x);
+            w->width = maxw;
+            w->x = pos.x;
+            w->y = pos.y;
+            w->anim = 0.0f;
+            if (sc->args[0] >= 1000) {
+                w->cancel = 1;
+                sc->args[0] -= 1000;
+            }
+            w->sel = sc->args[0] - 1;
+            sc->flags |= 1;
+            sc->cmd_step = 1;
+            B_8C386580.x = pos.x - 4;
+            B_8C386580.y = pos.y - 4;
+            B_8C386580.w = maxw * 24 + 8;
+            B_8C386580.h = w->count * 24 + 8;
+        case 1:
+            if (w->anim < 1.0f) {
+                break;
+            }
+            old = w->sel;
+            if (B_8C2EF608.cur->repeat & 0x10) {
+                w->sel--;
+            }
+            if (B_8C2EF608.cur->repeat & 0x20) {
+                w->sel++;
+            }
+            if (w->sel >= w->count) {
+                w->sel = 0;
+            } else if (w->sel < 0) {
+                w->sel = w->count - 1;
+            }
+            if (old != w->sel) {
+                se_play(0x80);
+            }
+            selcol = 0xFFFFFFFF;
+            if (B_8C2EF608.cur->buttons & 6) {
+                if (B_8C2EF608.cur->buttons & 2) {
+                    if (w->cancel == 1) {
+                        sc->var[9] = 0;
+                        sc->wait = 0;
+                        se_play(0x82);
+                    } else {
+                        break;
+                    }
+                } else {
+                    sc->var[9] = w->sel + 1;
+                    se_play(0x81);
+                    sc->wait = 22;
+                }
+                sc->cmd_step = 2;
+            }
+            break;
+        case 2:
+            if (sc->wait-- == 0) {
+                sc->flags ^= 1;
+                task_kill(task);
+                sc->choice = 0;
+            }
+            if ((sc->wait >> 2) & 1) {
+                selcol = 0xFFFFFFFF;
+            } else {
+                selcol = 0xFF808080;
+            }
+            break;
+        }
+        col = 0xC0010101;
+        if (w->anim < 1.0f) {
+            w->anim += 1.0f / 6.0f;
+            if (w->anim >= 1.0f) {
+                w->anim = 1.0f;
+            }
+        }
+        z = -5;
+        menu_059414(&B_8C386580.x, z - 2, 1, col, w->anim);
+        if (w->anim == 1.0f) {
+            desc.x = w->x;
+            desc.y = w->y;
+            desc.z = z;
+            desc.f0c = 0;
+            desc.col = 0xFFFFFFFF;
+            for (i = 0; i < w->count; i++) {
+                if (i == w->sel) {
+                    col = selcol;
+                } else {
+                    col = 0xFF808080;
+                }
+                desc.x = w->x + (w->width - (int)strlen(w->items[i]) / 2) * 24 / 2;
+                desc.y = w->y + i * 24;
+                desc.col = col;
+                print_text_desc(w->items[i], &desc);
+            }
+        }
+        sc->flags |= 2;
+    }
+}
 void sc_set_area(void * p0) { } /* STUB 0x8C0696F8 70 bytes */
 void sc_random(void * p0) { } /* STUB 0x8C06973E 114 bytes */
 void sc_push_field_pos(void * p0) { } /* STUB 0x8C0697B0 80 bytes */
@@ -779,7 +922,7 @@ void script_06cb5a(void) { } /* STUB 0x8C06CB5A 114 bytes */
 void script_06cbcc(MsgWin *p0) { } /* STUB 0x8C06CBCC 68 bytes */
 void script_06cc10(void) { } /* STUB 0x8C06CC10 44 bytes */
 void script_06cc3c(int len, int a, short *pos) { } /* STUB 0x8C06CC3C 84 bytes */
-void script_06cc90(void) { } /* STUB 0x8C06CC90 58 bytes */
+int script_06cc90(void *s) { return 0; } /* STUB 0x8C06CC90 58 bytes */
 int script_06ccca(char *s) { return 0; } /* STUB 0x8C06CCCA 54 bytes */
 void script_06cd00(void) { } /* STUB 0x8C06CD00 30 bytes */
 void script_06cd1e(void) { } /* STUB 0x8C06CD1E 22 bytes */
