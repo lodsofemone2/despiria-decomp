@@ -275,7 +275,7 @@ Task *battle_mind_create(BtlUnit *u, s32 layer, s32 hidden, Vec3f pos)
     ((BtlModel *)t->obj)->scale.z = 1.0f;
     t->rot.x = 0.0f;
     t->rot.y = 180.0f;
-    t->rot.y = 0.0f;
+    t->rot.z = 0.0f;
     if (hidden == 0) {
         t->scale.x = 1.0f;
         t->scale.y = 1.0f;
