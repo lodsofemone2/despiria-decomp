@@ -3061,10 +3061,89 @@ int model_draw(ModelObj *o)
     col.r = col.g = col.b = col.a = 1.0f;
     njSetConstantMaterial(&col);
 }
-void model_slot_free(s32 p0) { } /* STUB 0x8C01857C 280 bytes */
-void model_slots_free_all(void) { } /* STUB 0x8C018694 40 bytes */
-void model_slot_load0(s32 p0, s32 p1) { } /* STUB 0x8C0186BC 36 bytes */
-u32 model_slot_load_afs(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C0186E0 520 bytes */
+void model_slot_free(int slot)
+{
+    ModelSlot *m;
+    int i;
+    void *p;
+
+    if (slot < 0 || slot >= 15) {
+        return;
+    }
+    m = &model_d_8C0898FC[slot];
+    if (m->loaded == 0) {
+        return;
+    }
+    if ((p = m->object) != 0) {
+        sys_free(p);
+        m->object = 0;
+    }
+    if ((p = m->texlist) != 0) {
+        sys_free(p);
+    }
+    for (i = 0; i < 7; i++) {
+        if ((p = m->motions[i]) != 0) {
+            sys_free(p);
+        }
+        m->motions[i] = 0;
+    }
+    if ((p = m->shape) != 0) {
+        sys_free(p);
+        m->shape = 0;
+    }
+    if (m->texlist != 0) {
+        texlist_release(m->texlist);
+        m->texlist = 0;
+    }
+    m->loaded = 0;
+}
+
+void model_slots_free_all(void)
+{
+    int i;
+
+    for (i = 0; i < 15; i++) {
+        model_slot_free(i);
+    }
+}
+
+int model_slot_load_afs(int afs, int entry, int slot);
+
+int model_slot_load0(int entry, int slot)
+{
+    int r;
+
+    r = model_slot_load_afs(0, entry, slot);
+    return r;
+}
+
+/* the model, texture and motion files of a slot: AFS entries entry*3 .. entry*3+2 */
+int model_slot_load_afs(int afs, int entry, int slot)
+{
+    ModelSlot *m;
+    int unused0;
+    int unused1;
+    float f;
+    int req;
+    int ok;
+    int unused2;
+    int unused3;
+
+    f = 15.0f;
+    ok = 0;
+    if (slot < 0 || slot >= 15) {
+        return 0;
+    }
+    m = &model_d_8C0898FC[slot];
+    model_slot_free(slot);
+    ok |= req = file_load_afs(afs, entry * 3, 0, 0, 3);
+    file_load_set_slot(req, slot, 0);
+    ok |= req = file_load_afs(afs, entry * 3 + 2, _nj_texture_buffer_st, 0, 4);
+    file_load_set_slot(req, slot, 0);
+    ok |= req = file_load_afs(afs, entry * 3 + 1, 0, 0, 2);
+    file_load_set_slot(req, slot, 0);
+    return ok;
+}
 void sprite_0187e2(void) { } /* STUB 0x8C0187E2 262 bytes */
 u32 model_slot_load_parts(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C0188E8 260 bytes */
 void func_8c0189ec(void) { } /* STUB 0x8C0189EC 424 bytes */
