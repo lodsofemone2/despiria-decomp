@@ -1,7 +1,7 @@
 /* shop_04e800.c -- translation unit shop_04e800 (shop), 0x8C04E800-0x8C050EC4, 33 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: shop_04fd80 */
+/* link: shop_0505d0 */
 
 #include "types.h"
 #include "task.h"
@@ -795,9 +795,8 @@ void shop_04fd80(int k)
         print_text_desc(util_074088(id), &desc);
     }
 }
-/* NEAR 35 (one instruction + one pool word, rest is layout): the else-if test of g_pad reloads
- * &g_pad from a new pool word in the original; ours reuses the register (the "&g_pad reloaded"
- * case of docs/compiler.md open problem 1; tried g_pad[0].pressed). */
+/* case 0 is a braced block: without it SHC keeps the switch head's registers live into case 1
+ * and picks r2 for the call address (was NEAR 2; map pass 3). */
 void shop_load(Task *task)
 {
     int i;
@@ -824,7 +823,7 @@ void shop_load(Task *task)
     } else if (g_pad_work.cur->pressed & 4) {
         se_play(129);
         switch (B_8C2EF514->f8c0[0]) {
-        case 0:
+        case 0: {
             n = 0;
             p = &B_8C2EF510[B_8C2EF514->shop];
             for (i = 0; i < 6; i++) {
@@ -838,6 +837,7 @@ void shop_load(Task *task)
             B_8C2EF514->f8f4 = n;
             shop_04e99a(task, shop_050154);
             break;
+        }
         case 1:
             shop_04e99a(task, shop_050bb4);
             break;

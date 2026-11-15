@@ -3,7 +3,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: field_04a1a8 */
+/* link: all */
 
 
 
@@ -1202,11 +1202,8 @@ void field_04a1a8(void)
         y += 32;
     }
 }
-/* NEAR: one difference left. At case 14 (0x8C04AA30) the original reloads &B_8C2EDFAC from a new
- * pool word into r3 instead of using r2 from the switch head (as every other case does); the
- * rest of case 14 follows from that register choice. Tried: case order (7 after 9, 14 before 13
- * fixed those), early break in case 1, assignment-in-condition in case 7; map pass 3: case 14 as a
- * block with its locals, `0.0f >= fade`, `!(fade > 0.0f)`. */
+/* case 11 is a braced block: without it SHC keeps &B_8C2EDFAC (r2, from the switch head) live
+ * into case 14, where the original reloads it from a new pool word (was NEAR 50; map pass 3). */
 void title_update(Task *task)
 {
     Task *t0;
@@ -1354,7 +1351,7 @@ void title_update(Task *task)
         }
         task->user_int = 11;
         break;
-    case 11:
+    case 11: {
         n = 3;
         menu_05890c(&B_8C2EDFAC->menu[0], 3, 0, n - 1);
         field_04a1a8();
@@ -1382,6 +1379,7 @@ void title_update(Task *task)
             B_8C555CFC |= 2;
         }
         break;
+    }
     case 14:
         if (B_8C2EDFAC->fade <= 0.0f) {
             B_8C2EDFAC->fade = 0.0f;
