@@ -3,10 +3,11 @@
  * Workflow: docs/WORKFLOW.md. */
 
 #include "types.h"
+#include <shinobi.h>
 
 /* file request ring entry (include/file.h FileRequest, with the field types this file needs) */
 typedef struct FileRequest {
-    void *gdfs;                 /* 0x00 */
+    GDFS gdfs;                  /* 0x00 */
     int adxf;                   /* 0x04: ADXF handle */
     int state;                  /* 0x08: 1 queued, 2 reading, 3 done, 4 post-process, 6 unpack */
     int afs;                    /* 0x0C */
@@ -47,17 +48,10 @@ char *strcpy(char *d, const char *s);
 unsigned int strlen(const char *s);
 int strcmp(const char *a, const char *b);
 void ADXF_LoadPartition(int ptid, char *fname, void *dir, void *ptinfo);
-void *gdFsGetWorkHn(void);
-int gdFsStopRd(void *gdfs);
-void gdFsClose(void *gdfs);
-void *gdFsOpen(char *name, void *dir);
-int gdFsGetFileSize(void *gdfs, int *size);
-int gdFsRead(void *gdfs, int nsct, void *buf);
-int gdFsGetFileSctSize(void *gdfs, int *nsct);
 int movie_072e0e(int bits, int a, int b);
-int gdFsChangeDir(char *name);
 void lib_8c0c6ab8(int adxf);
 void file_065fb0(void);
+void file_065dac(char *path);
 void file_065f88(int afs);
 int lib_8c0c692e(char *name, int mode);
 int lib_8c0c6a0c(int afs, int entry);
@@ -69,7 +63,6 @@ int ADXF_ReadNw32(int adxf, int nsct, void *buf);
 void *sys_malloc(int size);
 void sys_free(void *p);
 void util_073e6c(void *src, int size, void *dst, int work);
-void njMemCopy32(void *dst, void *src, int n);
 void tex_upload_from_file(void *buf, int type, int a, int b);
 void model_bind_textures(FileRequest *r);
 void model_bind_textures2(FileRequest *r);
@@ -78,6 +71,12 @@ int pos_parse(void);
 extern char B_8C2F0520[];
 extern char B_8C360520[];
 extern void *B_8C71F4B0;
+extern char *B_8C385020[];
+extern int B_8C386224;
+extern char D_8C07A38C[];
+extern int B_8C2F0428[];
+extern int B_8C2F049C[];
+extern int D_8C08C97C[];
 
 /* from src/pad/pad_065726.c */
 extern int B_8C555CFC;
@@ -141,7 +140,7 @@ void pad_065260(void)
 
 void pad_0652c0(void)
 {
-    void *h;
+    GDFS h;
     FileRequest *r;
     unsigned int i;
     int unused;
@@ -360,7 +359,7 @@ int file_load_afs(int afs, int entry, void *dest, int size, int param)
 }
 int file_open(int afs, char *name, void *dest, int size)
 {
-    int fsize;
+    Sint32 fsize;
     int unused1;
     int unused2;
     FileRequest *r;
@@ -399,8 +398,8 @@ int file_open(int afs, char *name, void *dest, int size)
 void *file_065ad8(char *name, int *psize)
 {
     void *buf;
-    void *h;
-    int n;
+    GDFS h;
+    Sint32 n;
 
     h = gdFsOpen(name, 0);
     if (psize) {
@@ -479,8 +478,6 @@ int file_065d5c(void)
     }
     return 1;
 }
-/* NEAR 3 (likely EQUIV once func_8c065e32 holds the pool): the final `if (n != 0)` tests r2 in
- * the original, r3 here; `if (n)` same. */
 void file_065dac(char *path)
 {
     int n;
@@ -488,7 +485,7 @@ void file_065dac(char *path)
     unsigned char c;
 
     n = 0;
-    while (1) {
+    for (;;) {
         c = *path++;
         if (c == 0) {
             break;
@@ -506,12 +503,62 @@ void file_065dac(char *path)
         gdFsChangeDir(buf);
     }
 }
-void func_8c065e32(void) { } /* STUB 0x8C065E32 342 bytes */
-void file_065f88(int afs) { } /* STUB 0x8C065F88 40 bytes */
-void file_065f9e(void) { } /* STUB 0x8C065F9E 18 bytes */
-void file_065fb0(void) { } /* STUB 0x8C065FB0 28 bytes */
-void func_8c065fcc(void) { } /* STUB 0x8C065FCC 52 bytes */
-void sys_066000(void) { } /* STUB 0x8C066000 8 bytes */
+char **func_8c065e32(char *path)
+{
+    Uint32 i;
+    int n;
+    char **list;
+    char **p;
+    char *dst;
+    GDFS_DIRREC dir;
+    char work[GDFS_DIRREC_SIZE(128)];
+
+    dir = gdFsCreateDirhn(work, 128);
+    gdFsLoadDir(path, dir);
+    n = dir->dir_num;
+    if (n == 2) {
+        list = 0;
+    } else {
+        n -= 2;
+        list = B_8C385020;
+        p = list;
+        for (i = 0; i < 129; i++) {
+            *p = 0;
+        }
+        p = list;
+        dst = (char *)&list[(int)(n + 1)];
+        for (i = 2; i < dir->dir_num; i++) {
+            strcpy(dst, dir->dirrec_tbl[i].fname);
+            *p++ = dst;
+            dst += 32;
+        }
+        *p = 0;
+    }
+    return list;
+}
+void file_065f88(int afs)
+{
+    return;
+    file_065dac(D_8C07A38C); /* disabled: unreachable, but pr is still saved */
+}
+int file_065f9e(void)
+{
+    return B_8C386224;
+}
+void file_065fb0(void)
+{
+    B_8C386224 = 0;
+    file_065dac(D_8C07A38C);
+}
+void func_8c065fcc(int i, int v)
+{
+    B_8C2F0428[i] = v;
+    B_8C2F049C[i] = D_8C08C97C[i];
+}
+void sys_066000(void)
+{
+    int unused[6];
+}
 void sys_066008(void) { } /* STUB 0x8C066008 192 bytes */
 void sys_0660c8(void) { } /* STUB 0x8C0660C8 192 bytes */
 void sys_0660fa(void) { } /* STUB 0x8C0660FA 142 bytes */
