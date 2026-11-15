@@ -1085,37 +1085,37 @@
 0x8C06E9C0 sound_06e9c0 func sound
 0x8C06EA08 sound_06ea08 func sound
 0x8C06EA6C sound_06ea6c func sound
-0x8C06EC88 sound_06ec88 func sound
+0x8C06EC88 sound_06ec88 func sound se_close_ports
 0x8C06ECCA se_play func sound
-0x8C06ED00 sound_06ed00 func sound
+0x8C06ED00 sound_06ed00 func sound se_play_pan
 0x8C06ED44 se_play_on func sound
 0x8C06ED9C se_stop_all func sound
 0x8C06EDE0 se_stop func sound
-0x8C06EE1C sound_06ee1c func sound
+0x8C06EE1C sound_06ee1c func sound se_set_repeat
 0x8C06EE54 sound_06ee54 func sound
 0x8C06EE98 sound_06ee98 func sound
 0x8C06EEDC sound_06eedc func sound
-0x8C06EF06 sound_06ef06 func sound
-0x8C06EF5C sound_06ef5c func sound
-0x8C06EFB0 sound_06efb0 func sound
-0x8C06EFF4 sound_06eff4 func sound
+0x8C06EF06 sound_06ef06 func sound se_set_pan
+0x8C06EF5C sound_06ef5c func sound se_set_vol
+0x8C06EFB0 sound_06efb0 func sound se_set_pitch
+0x8C06EFF4 sound_06eff4 func sound bgm_create_all
 0x8C06F058 sound_06f058 func sound
-0x8C06F08C sound_06f08c func sound
+0x8C06F08C sound_06f08c func sound bgm_chan_init
 0x8C06F12C bgm_play func sound
 0x8C06F1FC sound_06f1fc func sound
 0x8C06F22C sound_06f22c func sound
-0x8C06F278 sound_06f278 func sound
+0x8C06F278 sound_06f278 func sound bgm_pause
 0x8C06F2C4 bgm_stop func sound
-0x8C06F342 sound_06f342 func sound
-0x8C06F368 func_8c06f368 func sound
+0x8C06F342 sound_06f342 func sound bgm_get_state
+0x8C06F368 func_8c06f368 func sound bgm_get_no
 0x8C06F38A sound_06f38a func sound
 0x8C06F3B6 bgm_load func sound
-0x8C06F444 sound_06f444 func sound
-0x8C06F558 sound_06f558 func sound
+0x8C06F444 sound_06f444 func sound bgm_update
+0x8C06F558 sound_06f558 func sound bgm_vol_to_db
 0x8C06F58C bgm_volume_fade func sound
 0x8C06F60C bgm_set_volume func sound
-0x8C06F64C sound_06f64c func sound
-0x8C06F694 sound_06f694 func sound
+0x8C06F64C sound_06f64c func sound bgm_destroy_all
+0x8C06F694 sound_06f694 func sound bgm_set_out_vol
 0x8C06F6C4 sound_init func sound
 0x8C06F830 sound_load_banks func sound
 0x8C06F8E8 sound_06f8e8 func sound
@@ -1124,8 +1124,8 @@
 0x8C06F95C main func sound
 0x8C06FA9C sound_06fa9c func sound
 0x8C06FB26 sound_06fb26 func sound
-0x8C06FB7C sound_06fb7c func sound
-0x8C06FC00 sound_06fc00 func sound
+0x8C06FB7C sound_06fb7c func sound sbInitSystem
+0x8C06FC00 sound_06fc00 func sound sbExitSystem
 0x8C06FC50 sound_06fc50 func sound
 0x8C06FC68 error_display func sound
 0x8C06FCEC error_report func sound
@@ -1139,10 +1139,10 @@
 0x8C06FFE0 sound_06ffe0 func sound
 0x8C06FFF8 mem_alloc func mem
 0x8C07009A mem_free func mem
-0x8C0700E4 mem_0700e4 func mem
-0x8C070144 mem_070144 func mem
+0x8C0700E4 mem_0700e4 func mem mem_split
+0x8C070144 mem_070144 func mem mem_merge_next
 0x8C070184 func_8c070184 func mem
-0x8C0701EA mem_0701ea func mem
+0x8C0701EA mem_0701ea func mem mem_check_links
 0x8C070260 mem_070260 func mem
 0x8C07026A mem_07026a func mem
 0x8C0702A8 mem_0702a8 func mem
@@ -1161,11 +1161,11 @@
 0x8C0707A4 sys_0707a4 func sys
 0x8C0707B4 sys_0707b4 func sys
 0x8C070870 sys_070870 func sys
-0x8C070880 sys_070880 func sys
-0x8C0709BC sys_0709bc func sys
-0x8C070A74 sys_070a74 func sys
+0x8C070880 sys_070880 func sys draw_texture_rect
+0x8C0709BC sys_0709bc func sys dialog_box_size
+0x8C070A74 sys_070a74 func sys dialog_box_close
 0x8C070A7E draw_dialog_box func sys
-0x8C070EA8 sys_070ea8 func sys
+0x8C070EA8 sys_070ea8 func sys task_init
 0x8C070ED0 sys_070ed0 func sys
 0x8C070F38 task_run_all func sys
 0x8C071538 task_kill func sys
@@ -1188,21 +1188,21 @@
 0x8C071E48 movie_071e48 func movie
 0x8C072000 movie_play_afs func movie
 0x8C072210 movie_play_file func movie
-0x8C07245E func_8c07245e func movie
+0x8C07245E func_8c07245e func movie movie_destroy
 0x8C0724B4 movie_0724b4 func movie
-0x8C0724F0 movie_0724f0 func movie
+0x8C0724F0 movie_0724f0 func movie movie_is_active
 0x8C07252C movie_is_playing func movie
-0x8C072550 movie_072550 func movie
-0x8C07257E movie_07257e func movie
-0x8C0725D2 movie_0725d2 func movie
+0x8C072550 movie_072550 func movie movie_get_short_name
+0x8C07257E movie_07257e func movie movie_set_loop
+0x8C0725D2 movie_0725d2 func movie movie_skip
 0x8C07267C movie_07267c func movie
 0x8C0726B4 movie_0726b4 func movie
 0x8C0726E8 movie_0726e8 func movie
-0x8C07271C movie_07271c func movie
-0x8C07275C func_8c07275c func movie
-0x8C0727EC func_8c0727ec func movie
+0x8C07271C movie_07271c func movie movie_set_video_sw
+0x8C07275C func_8c07275c func movie movie_set_disp
+0x8C0727EC func_8c0727ec func movie movie_set_disp_centered
 0x8C072894 movie_state func movie
-0x8C0728E4 movie_0728e4 func movie
+0x8C0728E4 movie_0728e4 func movie movie_close_adxf
 0x8C072924 movie_service func movie
 0x8C072A86 movie_072a86 func movie
 0x8C072AB4 movie_072ab4 func movie
@@ -1211,37 +1211,37 @@
 0x8C072C3C movie_072c3c func movie
 0x8C072C7C movie_072c7c func movie
 0x8C072CA0 movie_072ca0 func movie
-0x8C072DB8 movie_072db8 func movie
-0x8C072E0E movie_072e0e func movie
-0x8C072E7E movie_072e7e func movie
-0x8C072EB4 movie_072eb4 func movie
+0x8C072DB8 movie_072db8 func movie reloc_offsets
+0x8C072E0E movie_072e0e func movie next_set_bit_cyclic
+0x8C072E7E movie_072e7e func movie argb_to_bytes
+0x8C072EB4 movie_072eb4 func movie argb_to_floats
 0x8C072F44 movie_072f44 func movie
-0x8C072FA0 movie_072fa0 func movie
+0x8C072FA0 movie_072fa0 func movie rgba_pack_argb
 0x8C072FF8 color_rgba_to_argb func util
 0x8C073024 util_073024 func util
-0x8C0730F0 util_0730f0 func util
+0x8C0730F0 util_0730f0 func util color_lerp_packed
 0x8C07319E util_07319e func util
-0x8C0731F0 util_0731f0 func util
+0x8C0731F0 util_0731f0 func util int_digit_count
 0x8C07322C util_07322c func util
 0x8C07330C util_07330c func util
 0x8C0733E0 util_0733e0 func util
-0x8C073432 util_073432 func util
-0x8C07347C util_07347c func util
+0x8C073432 util_073432 func util text_center_x24
+0x8C07347C util_07347c func util text_center_x16
 0x8C0734BC util_0734bc func util
 0x8C073504 util_073504 func util
 0x8C07354E util_07354e func util
 0x8C0735AC format_playtime func util
-0x8C07364C func_8c07364c func util
-0x8C0736BC util_0736bc func util
+0x8C07364C func_8c07364c func util format_seconds_centi
+0x8C0736BC util_0736bc func util bcd_to_int
 0x8C073744 random_range func util
-0x8C073780 util_073780 func util
+0x8C073780 util_073780 func util random_signed_nonzero
 0x8C0737C0 util_0737c0 func util
 0x8C073A08 func_8c073a08 func util
-0x8C073A2A util_073a2a func util
-0x8C073A3C util_073a3c func util
-0x8C073A74 util_073a74 func util
-0x8C073B3C func_8c073b3c func util
-0x8C073B74 util_073b74 func util
+0x8C073A2A util_073a2a func util prof_begin
+0x8C073A3C util_073a3c func util prof_end_us
+0x8C073A74 util_073a74 func util sort_items_insertion
+0x8C073B3C func_8c073b3c func util sort_item_swap
+0x8C073B74 util_073b74 func util sort_items
 0x8C073DB8 func_8c073db8 func util
 0x8C073DFE util_073dfe func util
 0x8C073E6C util_073e6c func util
@@ -1605,7 +1605,7 @@
 0x8C07B018 D_8C07B018 data -
 0x8C07B1E0 D_8C07B1E0 data -
 0x8C07B1E8 D_8C07B1E8 data -
-0x8C07B220 D_8C07B220 data -
+0x8C07B220 D_8C07B220 data - g_pow10
 0x8C07B240 D_8C07B240 data -
 0x8C07B250 D_8C07B250 data -
 0x8C07B25C D_8C07B25C data -
@@ -2037,7 +2037,7 @@
 0x8C08C40C D_8C08C40C data -
 0x8C08C410 D_8C08C410 data -
 0x8C08C414 D_8C08C414 data -
-0x8C08C514 D_8C08C514 data -
+0x8C08C514 D_8C08C514 data - g_movie_cam
 0x8C08C520 D_8C08C520 data -
 0x8C08C524 D_8C08C524 data -
 0x8C08C528 D_8C08C528 data -
@@ -2078,7 +2078,7 @@
 0x8C0C5580 func_8c0c5580 func library_000c0
 0x8C0C559E func_8c0c559e func library_000c0
 0x8C0C55BC func_8c0c55bc func library_000c0
-0x8C0C55EE lib_8c0c55ee func library_000c0
+0x8C0C55EE lib_8c0c55ee func library_000c0 ADXT_SetOutVol
 0x8C0C5606 ADXT_SetSvrFreq func library_000c0 lib_8c0c5606
 0x8C0C575A ADXT_SetAutoRcvr func library_000c0 lib_8c0c575a
 0x8C0C5770 ADXT_ExecServer func library_000c0 lib_8c0c5770
@@ -2342,9 +2342,9 @@
 0x8C0CDEFE syCacheOCWB func library_000c0 lib_8c0cdefe
 0x8C0CE14E syCachePREF func library_000c0 func_8c0ce14e
 0x8C0CE18C syCachePurgeAll func library_000c0 lib_8c0ce18c
-0x8C0CE2BC lib_8c0ce2bc func library_000c0
+0x8C0CE2BC lib_8c0ce2bc func library_000c0 syMallocInit
 0x8C0CE302 lib_8c0ce302 func library_000c0
-0x8C0CE316 lib_8c0ce316 func library_000c0
+0x8C0CE316 lib_8c0ce316 func library_000c0 syMallocFinish
 0x8C0CE31A lib_8c0ce31a func library_000c0
 0x8C0CE38A sys_malloc func library_000c0 syMalloc
 0x8C0CE394 lib_8c0ce394 func library_000c0
@@ -2419,7 +2419,7 @@
 0x8C0D0368 syCfgSetSoundMode func library_000d0 lib_8c0d0368
 0x8C0D039E syCfgGetSoundMode func library_000d0 lib_8c0d039e
 0x8C0D03EC syCfgGetCountryCode func library_000d0 func_8c0d03ec
-0x8C0D0594 lib_8c0d0594 func library_000d0
+0x8C0D0594 lib_8c0d0594 func library_000d0 syBtExit
 0x8C0D05CA func_8c0d05ca func library_000d0
 0x8C0D064C njMemCopy32 func library_000d0 lib_8c0d064c
 0x8C0D069C njMemCopy4 func library_000d0 lib_8c0d069c
@@ -6238,10 +6238,10 @@
 0x8C452C68 B_8C452C68 bss -
 0x8C452C9C B_8C452C9C bss -
 0x8C52ED80 B_8C52ED80 bss -
-0x8C53AEA4 B_8C53AEA4 bss -
-0x8C546EC4 B_8C546EC4 bss -
-0x8C552EE4 B_8C552EE4 bss -
-0x8C554278 B_8C554278 bss -
+0x8C53AEA4 B_8C53AEA4 bss - gMapleRecvBuf
+0x8C546EC4 B_8C546EC4 bss - gMapleSendBuf
+0x8C552EE4 B_8C552EE4 bss - gdfswork
+0x8C554278 B_8C554278 bss - gdfscurdir
 0x8C555C70 B_8C555C70 bss -
 0x8C555C74 B_8C555C74 bss -
 0x8C555C78 B_8C555C78 bss -

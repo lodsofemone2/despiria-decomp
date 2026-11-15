@@ -415,6 +415,22 @@ def apply_names(root, funcs, data_labels, bss):
                 rep['data_named_' + src] += 1
             else:
                 taken[x] = a; aliases[prim].append(x); rep['data_alias_' + src] += 1
+    # descriptive names with evidence (config/name_aliases.csv) as further aliases
+    p = os.path.join(root, 'config', 'name_aliases.csv')
+    prim_at = {n: s for s, e, n, m in out}
+    prim_at.update({v: a for a, v in dn.items()})
+    for b in labels:
+        prim_at.setdefault(('D_%08X' if b in data_labels else 'B_%08X') % b, b)
+    byaddr = {v: k for k, v in prim_at.items()}
+    for r in (csv.DictReader(l for l in open(p) if not l.startswith('#')) if os.path.exists(p) else []):
+        sym = r['symbol'].strip()
+        a = int(sym, 16) if sym.startswith('0x') else prim_at.get(sym)
+        if a is None:
+            a = taken.get(sym)
+        prim = byaddr.get(a)
+        if prim is None or r['alias'] in taken:
+            rep['alias_skipped'] += 1; continue
+        taken[r['alias']] = a; aliases[prim].append(r['alias']); rep['alias_named'] += 1
     rep = dict(sorted(rep.items()))
     rep['data_clash_examples'] = ['0x%08X %s (taken by 0x%08X)' % c for c in clashes[:8]]
     return out, dn, {k: v for k, v in aliases.items() if v}, rep
