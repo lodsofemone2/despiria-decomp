@@ -258,8 +258,13 @@ void script_op_command(ScVm *vm);
 void script_decode_args(ScVm *vm);
 void battle_ai_pre_cmd(ScVm *vm, int op);
 void battle_ai_post_cmd(ScVm *vm, int op);
-extern void (*D_8C08C0C4[])(ScVm *vm);
-extern void (*D_8C08BBA4[])(ScVm *vm);
+/* command handler tables: entries are one-member structs (as plain function-pointer arrays SHC
+ * reuses the index register for the loaded pointer; script_op_command NEAR 8) */
+typedef struct ScCmd {
+    void (*fn)(ScVm *vm);
+} ScCmd;
+extern ScCmd D_8C08C0C4[];
+extern ScCmd D_8C08BBA4[];
 void script_067f9a(ScVm *vm);
 void script_067ffc(ScVm *vm);
 void script_067498(void);
@@ -923,10 +928,10 @@ void script_free(ScVm *vm)
         sys_free(vm->data);
     }
 }
-/* NEAR 6: (1) the switch's compare-chain default jumps to a `bra` at the switch end (0x8C0679FC)
- * in the original; ours threads it straight to the loop end (tried `default: break;`, cases
- * with `continue`); (2) the g_field_task reload in case 62 takes r1 where ours takes r3 (the
- * conditional-branch register family, see func_8c0669c8). */
+/* NEAR 5: case 62 falls into `default: break;` (the ROM's dispatch default targets that bra; was
+ * NEAR 6). Left: the g_field_task reload in case 62 takes r1 (rotation continues from the test)
+ * where ours restarts at r3. Tried: nested if, `!= 0`, `||`/empty-then, early breaks, FieldWork
+ * member store, Sint32 / [0] store, a Task * local, B_8C2EDF68.field_task (gvars.h member). */
 void script_run(ScVm *vm)
 {
     unsigned char op;
@@ -975,6 +980,7 @@ void script_run(ScVm *vm)
                 if (vm->id != 999 && g_field_task) {
                     *(int *)g_field_task->work = 1;
                 }
+            default:
                 break;
             }
         }
@@ -1079,10 +1085,7 @@ void script_op_compare(ScVm *vm)
         vm->pc += 2;
     }
 }
-/* NEAR 8: in the handler-table test/call the original never reuses the index register for the
- * loaded pointer (`mov.l @(r0,r3),r2; tst r2,r2`); ours does (`r3`). Tried `!= 0`,
- * `(*tbl[i])(vm)`, int/unsigned op. The empty then-branch `if (flags & 1) { } else` gives the
- * original `bt; bra` + pool dump. */
+/* The empty then-branch `if (flags & 1) { } else` gives the original `bt; bra` + pool dump. */
 void script_op_command(ScVm *vm)
 {
     int unused1;
@@ -1102,13 +1105,13 @@ void script_op_command(ScVm *vm)
     }
     if (vm->id == 999) {
         battle_ai_pre_cmd(vm, op);
-        if (D_8C08C0C4[op - 64]) {
-            D_8C08C0C4[op - 64](vm);
+        if (D_8C08C0C4[op - 64].fn) {
+            D_8C08C0C4[op - 64].fn(vm);
         }
         battle_ai_post_cmd(vm, op);
     } else {
-        if (D_8C08BBA4[op - 64]) {
-            D_8C08BBA4[op - 64](vm);
+        if (D_8C08BBA4[op - 64].fn) {
+            D_8C08BBA4[op - 64].fn(vm);
         }
     }
     if (vm->flags & 1) {
