@@ -62,6 +62,47 @@ int se_play(short no);
 void se_play_on(short no, int port);
 void sound_06ee1c(short port, int repeat, int interval);
 
+/* BGM channel (3 at sound_b_8C452C60), 0x60 bytes. */
+typedef struct BgmChan {
+    int state;          /* 0x00: 0 idle, 1 loading, 2 playing */
+    void *adxt;         /* 0x04 ADXT handle */
+    int vol;            /* 0x08 */
+    int f0C;            /* 0x0C */
+    int f10;            /* 0x10 */
+    int f14;            /* 0x14 */
+    int f18;            /* 0x18 */
+    int f1C;            /* 0x1C */
+    int rate;           /* 0x20: 44100 */
+    int f24;            /* 0x24 */
+    int f28;            /* 0x28: 0x800 */
+    int f2C;            /* 0x2C */
+    int f30;            /* 0x30 */
+    int f34;            /* 0x34 */
+    int f38;            /* 0x38 */
+    int no;             /* 0x3C: loaded track, -1 none */
+    int req;            /* 0x40: file request */
+    int f44;            /* 0x44 */
+    int fade_from;      /* 0x48 */
+    int fade_len;       /* 0x4C */
+    int fade_to;        /* 0x50 */
+    int fade_cnt;       /* 0x54 */
+    void *buf;          /* 0x58: track data buffer */
+    int f5C;            /* 0x5C */
+} BgmChan;
+
+extern BgmChan sound_b_8C452C60[3];
+extern char B_8C52ED80[];   /* ADXT work, 3 x 0x4060 */
+
+void *ADXT_Create(int maxch, void *work, int worksize);
+void sound_06f08c(int ch);
+int sound_06f558(int v);
+void sound_06f694(void *adxt, int vol);
+void bgm_load(int no, int ch);
+void ADXT_Stop(void *adxt);
+void ADXT_StartMem(void *adxt, void *buf);
+void ADXT_Pause(void *adxt, int sw);
+int sound_06eedc(int v);
+
 int sound_06e638(int id)
 {
     return battle_0327ce(id)->status;
@@ -368,29 +409,176 @@ void sound_06ee1c(short port, int repeat, int interval)
     p->repeat = repeat - 1;
     p->interval = p->timer = interval;
 }
-void sound_06ee54(void) { } /* STUB 0x8C06EE54 68 bytes */
-void sound_06ee98(void) { } /* STUB 0x8C06EE98 68 bytes */
-void sound_06eedc(void) { } /* STUB 0x8C06EEDC 42 bytes */
-void sound_06ef06(void) { } /* STUB 0x8C06EF06 86 bytes */
-void sound_06ef5c(void) { } /* STUB 0x8C06EF5C 84 bytes */
-void sound_06efb0(void) { } /* STUB 0x8C06EFB0 68 bytes */
-void sound_06eff4(void) { } /* STUB 0x8C06EFF4 100 bytes */
-void sound_06f058(void) { } /* STUB 0x8C06F058 52 bytes */
-void sound_06f08c(void) { } /* STUB 0x8C06F08C 160 bytes */
-void bgm_play(s32 p0, s32 p1) { } /* STUB 0x8C06F12C 208 bytes */
-void sound_06f1fc(void) { } /* STUB 0x8C06F1FC 48 bytes */
-void sound_06f22c(void) { } /* STUB 0x8C06F22C 76 bytes */
-void sound_06f278(void) { } /* STUB 0x8C06F278 76 bytes */
-void bgm_stop(s32 p0) { } /* STUB 0x8C06F2C4 126 bytes */
+void sound_06ee54(short port, int min, int max)
+{
+    SePort *p;
+
+    p = &sound_b_8C452A40[port];
+    p->pan_min = min;
+    p->pan_max = max;
+    p->dirty |= 8;
+}
+void sound_06ee98(short port, int min, int max)
+{
+    SePort *p;
+
+    p = &sound_b_8C452A40[port];
+    p->pitch_min = min;
+    p->pitch_max = max;
+    p->dirty |= 16;
+}
+int sound_06eedc(int v)
+{
+    if (v > 127) {
+        v = 127;
+    } else if (v < -128) {
+        v = -128;
+    }
+    return v;
+}
+void sound_06ef06(short port, int pan, int b)
+{
+    SePort *p;
+
+    p = &sound_b_8C452A40[port];
+    if (p->pan[0] != pan) {
+        p->dirty |= 2;
+        p->pan[0] = sound_06eedc(pan);
+        p->pan[1] = b;
+    }
+}
+void sound_06ef5c(short port, int vol, int b)
+{
+    SePort *p;
+
+    p = &sound_b_8C452A40[port];
+    if (p->vol[0] != vol) {
+        p->dirty |= 1;
+        p->vol[0] = sound_06eedc(vol);
+        p->vol[1] = b;
+    }
+}
+void sound_06efb0(short port, int pitch, int b)
+{
+    SePort *p;
+
+    p = &sound_b_8C452A40[port];
+    if (p->pitch[0] != pitch) {
+        p->dirty |= 4;
+        p->pitch[0] = pitch;
+        p->pitch[1] = b;
+    }
+}
+void sound_06eff4(void)
+{
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        sound_06f08c(i);
+        sound_b_8C452C60[i].adxt = ADXT_Create(1, B_8C52ED80 + i * 0x4060, 0x4060);
+    }
+}
+void sound_06f058(int ch)
+{
+    BgmChan *b;
+    int unused;
+
+    b = &sound_b_8C452C60[ch];
+    b->vol = 0;
+    b->f0C = 0;
+    b->f10 = 0;
+}
+void sound_06f08c(int ch)
+{
+    BgmChan *b;
+    int unused;
+    /* the three 0x3C000-byte track buffers right after sound_b_8C452C60[3] (no symbols yet) */
+    void *bufs[3] = {
+        (char *)sound_b_8C452C60 + 0x120,
+        (char *)sound_b_8C452C60 + 0x3C120,
+        (char *)sound_b_8C452C60 + 0x78120,
+    };
+
+    b = &sound_b_8C452C60[ch];
+    memset(b, 0, 96);
+    b->state = 0;
+    b->no = -1;
+    b->f14 = 0;
+    b->f18 = 0;
+    b->rate = 44100;
+    b->f24 = 1;
+    b->f28 = 0x800;
+    b->f2C = 0;
+    b->f38 = 1;
+    b->buf = bufs[ch];
+    sound_06f058(ch);
+}
+void bgm_play(int no, int ch)
+{
+    int a;
+    int c;
+    int d;
+    BgmChan *b;
+
+    if (no >= 97) {
+        return;
+    }
+    b = &sound_b_8C452C60[ch];
+    if (b->state == 2) {
+        if (b->no == no) {
+            return;
+        }
+        ADXT_Stop(b->adxt);
+    }
+    b->vol = sound_06f558(255);
+    b->fade_cnt = b->fade_len = 0;
+    if (b->no == no) {
+        ADXT_StartMem(b->adxt, b->buf);
+        sound_06f694(b->adxt, b->vol);
+        b->state = 2;
+    } else {
+        bgm_load(no, ch);
+        b->no = no;
+        b->state = 1;
+    }
+}
+void sound_06f1fc(int no, int ch)
+{
+    sound_b_8C452C60[ch].no = -1;
+    bgm_play(no, ch);
+}
+void sound_06f22c(int ch)
+{
+    int a;
+    int c;
+    int d;
+    BgmChan *b;
+
+    b = &sound_b_8C452C60[ch];
+    ADXT_StartMem(b->adxt, b->buf);
+    sound_06f694(b->adxt, b->vol);
+    b->state = 2;
+}
+void sound_06f278(int ch, int sw)
+{
+    BgmChan *b;
+
+    if (ch < 0 || ch > 3) {
+        return;
+    }
+    b = &sound_b_8C452C60[ch];
+    ADXT_Pause(b->adxt, sw);
+}
+void bgm_stop(int ch) { } /* STUB 0x8C06F2C4 126 bytes */
 void sound_06f342(void) { } /* STUB 0x8C06F342 38 bytes */
 void func_8c06f368(void) { } /* STUB 0x8C06F368 78 bytes */
-void bgm_load(s32 p0, s32 p1) { } /* STUB 0x8C06F3B6 142 bytes */
+void bgm_load(int no, int ch) { } /* STUB 0x8C06F3B6 142 bytes */
 void sound_06f444(void) { } /* STUB 0x8C06F444 276 bytes */
-void sound_06f558(void) { } /* STUB 0x8C06F558 52 bytes */
+int sound_06f558(int v) { return 0; } /* STUB 0x8C06F558 52 bytes */
 void bgm_volume_fade(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C06F58C 128 bytes */
-void bgm_set_volume(s32 p0, s32 p1) { } /* STUB 0x8C06F60C 64 bytes */
+void bgm_set_volume(int ch, int vol) { } /* STUB 0x8C06F60C 64 bytes */
 void sound_06f64c(void) { } /* STUB 0x8C06F64C 72 bytes */
-void sound_06f694(void) { } /* STUB 0x8C06F694 48 bytes */
+void sound_06f694(void *adxt, int vol) { } /* STUB 0x8C06F694 48 bytes */
 void sound_init(void) { } /* STUB 0x8C06F6C4 364 bytes */
 void sound_load_banks(void) { } /* STUB 0x8C06F830 184 bytes */
 /* link: sound_06e7bc */
