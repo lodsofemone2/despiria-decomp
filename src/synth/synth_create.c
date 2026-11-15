@@ -110,6 +110,7 @@ typedef struct SynRank {
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
 extern s32 D_8C08B3B0[];
+extern char *D_8C08B3A8[];               /* "finish" label of the inherit list */
 extern char *D_8C08B448[];               /* confirm prompts per kind */
 extern char *D_8C08B458[];
 extern char *D_8C08B45C[];
@@ -163,6 +164,12 @@ s32 util_074498(s32 id);
 s32 menu_058dd4(SynBank *w, s32 mode);
 void gamedata_04bb46(SynBank *w, s32 n);
 void se_play(s32 id);
+char *util_0742a2(s32 ab);
+void print_text_wrapped0(char *s, s32 x, s32 y, s32 a, s32 col, s32 n);
+s16 util_0742ea(s32 ab);
+s16 util_0742c8(s32 ab);
+s32 battle_target_scope_text(s32 scope, char *buf);
+void print_text_ex(char *s, s32 x, s32 y, s32 z, s32 a, s32 col);
 char *strcat(char *dst, const char *src);
 s32 util_0731f0(s32 n);
 void util_07322c(char *buf, s32 n, s32 digits);
@@ -1134,7 +1141,63 @@ void synth_053ef0(s32 unused, s32 kind)
     sel = g_synth_work->cursor[3];
     menu_058c26(sel * 56 + 0x110, y, z - 1, 48, 24);
 }
-void synth_0542b0(void) { } /* STUB 0x8C0542B0 544 bytes */
+void synth_0542b0(s32 unused)
+{
+    SynGameData *gd;
+    MindRecord *m;
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    s32 z;
+    s32 unused1;
+    s32 unused2;
+    s32 ab;
+    s32 sel;
+    s32 lh;
+    char buf[16];
+    s32 col;
+    SynSprite desc;
+    float t;
+    Rect r;
+
+    gd = &menu_b_8C2EDFB0;
+    x = 48;
+    y = 120;
+    w = 0xD8;
+    h = 96;
+    z = -20;
+    t = dennou_05824e();
+    r.x = x;
+    r.y = y;
+    r.w = w;
+    r.h = h;
+    menu_059518(&r, 1, 0xC0020202, t);
+    x += 12;
+    y += 12;
+    lh = 24;
+    m = &gd->minds[g_synth_work->old_slot];
+    col = -1;
+    desc.x = x;
+    desc.y = y;
+    desc.z = z;
+    desc.a = 1;
+    desc.b = col;
+    sel = g_synth_work->cursor[4] - 1;
+    if (sel < 0) {
+        desc.x = x;
+        desc.y = y + 24;
+        print_text_desc(D_8C08B3A8[0], &desc);
+        return;
+    }
+    ab = m->abilities[sel];
+    print_text_wrapped0(util_0742a2(ab), x, y, 1, col, 8);
+    y += lh * 2;
+    sprintf(buf, "MP%3d", util_0742ea(ab));
+    draw_ascii_string(buf, x, y, -20, col);
+    col = battle_target_scope_text(util_0742c8(ab), buf);
+    print_text_ex(buf, x + 96, y, z, 1, col);
+}
 void synth_0544d0(void) { } /* STUB 0x8C0544D0 690 bytes */
 void synth_054782(Task *p0) { } /* STUB 0x8C054782 910 bytes */
 void synth_054b10(void) { } /* STUB 0x8C054B10 788 bytes */
