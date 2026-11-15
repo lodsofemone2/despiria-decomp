@@ -241,6 +241,23 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void draw_dialog_box(int a, int b);
+void sound_06ff2a(int id);
+int gamedata_04c3cc(void);
+void menu3_062164(s32 *result);
+void menu_05d238(Task *task, TaskFunc next);
+void menu_05d332(Task *task);
+void menu_05d5b0(Task *task);
+void menu_05de0c(Task *task);
+void menu_05dff0(Task *task);
+void menu_05e404(Task *task);
+void menu_05e398(Task *task);
+void menu_05b580(int item);
+void menu_status_page(int item);
+void menu_05b1a0(int item);
+void menu_059748(int item);
+int menu_05890c(int *val, int flags, int min, int max);
+void menu_058af0(int i);
 void pad_064f0c(void);
 float dennou_058264(void);
 float dennou_058270(void);
@@ -2475,15 +2492,81 @@ void menu_05d332(Task *task)
     task_kill(task);
 }
 
-void menu_05d35c(Task *task) { } /* STUB 0x8C05D35C 596 bytes */
-void menu_05d5b0(void) { } /* STUB 0x8C05D5B0 652 bytes */
+void menu_05d35c(Task *task)
+{
+    int unused;
+    int n;
+
+    draw_dialog_box(0, 0);
+    n = 5;
+    menu_05890c(&g_menu_work->cursor[0], 3, 0, n - 1);
+    menu_05b580(0);
+    menu_status_page(1);
+    menu_05b1a0(3);
+    menu_059748(22);
+    if ((B_8C2EF608.cur->pressed & PAD_Y) | (B_8C2EF608.cur->pressed & PAD_B)) {
+        se_play(0x82);
+        menu_05d238(task, menu_05d332);
+        field_047620(g_menu_work->fx, 11, 0x606060);
+        return;
+    }
+    if (B_8C2EF608.cur->pressed & PAD_A) {
+        switch (g_menu_work->cursor[0]) {
+        case 0:
+            menu_05d238(task, menu_05d5b0);
+            g_menu_work->f_BD0 = -1;
+            menu_058af0(2);
+            menu_058af0(1);
+            break;
+        case 1:
+            menu_05d238(task, menu_05de0c);
+            g_menu_work->f_BD0 = -1;
+            menu_058af0(4);
+            menu_058af0(3);
+            break;
+        case 2:
+            if (gamedata_04c3cc()) {
+                menu_058af0(5);
+                menu_058af0(6);
+                menu_058af0(7);
+                menu_058af0(8);
+                menu_05d238(task, menu_05dff0);
+                g_menu_work->f_BDC = 0;
+                g_menu_work->f_BC0 = -1;
+            } else {
+                sound_06ff2a(8);
+                se_play(0x83);
+                return;
+            }
+            break;
+        case 3:
+            if (gamedata_04dffe() == 1) {
+                menu_05d238(task, menu_05e404);
+                menu3_062164(&task->user_int);
+            } else {
+                sound_06ff2a(9);
+                se_play(0x83);
+                return;
+            }
+            break;
+        case 4:
+            task->user_int = -1;
+            menu_05d238(task, menu_05e398);
+            break;
+        }
+        se_play(0x81);
+        return;
+    }
+}
+
+void menu_05d5b0(Task *task) { } /* STUB 0x8C05D5B0 652 bytes */
 void menu_05d83c(void) { } /* STUB 0x8C05D83C 468 bytes */
-void menu_05da10(void) { } /* STUB 0x8C05DA10 1020 bytes */
-void menu_05de0c(void) { } /* STUB 0x8C05DE0C 484 bytes */
-void menu_05dff0(void) { } /* STUB 0x8C05DFF0 664 bytes */
+void menu_05da10(Task *task) { } /* STUB 0x8C05DA10 1020 bytes */
+void menu_05de0c(Task *task) { } /* STUB 0x8C05DE0C 484 bytes */
+void menu_05dff0(Task *task) { } /* STUB 0x8C05DFF0 664 bytes */
 void func_8c05e288(void) { } /* STUB 0x8C05E288 242 bytes */
 void func_8c05e37a(void) { } /* STUB 0x8C05E37A 30 bytes */
-void menu_05e398(void) { } /* STUB 0x8C05E398 108 bytes */
-void menu_05e404(void) { } /* STUB 0x8C05E404 72 bytes */
-void menu_05e44c(void) { } /* STUB 0x8C05E44C 388 bytes */
+void menu_05e398(Task *task) { } /* STUB 0x8C05E398 108 bytes */
+void menu_05e404(Task *task) { } /* STUB 0x8C05E404 72 bytes */
+void menu_05e44c(Task *task) { } /* STUB 0x8C05E44C 388 bytes */
 s32 party_get_member(s32 * p0, s32 p1) { return 0; } /* STUB 0x8C05E5D0 688 bytes */
