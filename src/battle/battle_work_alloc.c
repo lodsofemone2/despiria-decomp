@@ -73,6 +73,14 @@ void model_slots_free_all(void);
 void tex_slots_free_dynamic(void);
 int movie_0724f0(int a);
 void movie_07271c(int a, int b);
+void tex_slot_free(int slot);
+void battle_load_party(void);
+void battle_load_enemies(void);
+Task *battle_02e2ae(BattleTask *w);
+int util_0746d4(int a);
+void sound_06f1fc(int a, int b);
+void bgm_volume_fade(int a, int b, int c);
+void battle_st_load(Task *task);
 
 extern Task *battle_b_8C2EBCE4;
 /* two 4-byte records cleared by battle_start (B_8C2EBA38) */
@@ -96,6 +104,7 @@ extern s32 B_8C2EDB60;
 extern u32 g_options;
 extern s32 B_8C2EC778;
 extern s32 D_8C08C2A0;
+extern s32 battle_b_8C2EB9E0;
 extern s16 battle_b_8C2EB9BC;
 extern s8 B_8C2EC768;
 
@@ -236,8 +245,29 @@ void battle_destroy(Task *task)
     battle_b_8C2EB9BC = 0;
     B_8C2EC768 = 0;
 }
-void battle_st_setup(Task *task) { } /* STUB 0x8C02C6F8 224 bytes */
-void battle_st_load(void * p0) { } /* STUB 0x8C02C7D8 1404 bytes */
+void battle_st_setup(Task *task)
+{
+    BattleTask *w;
+
+    w = task->work;
+    if (B_8C2EDF68.field_task != 0) {
+        ((TaskObj *)B_8C2EDF68.field_task->obj)->f5C = 0;
+        tex_slot_free(22);
+        tex_slot_free(23);
+        tex_slot_free(24);
+    }
+    battle_load_party();
+    battle_load_enemies();
+    w->task_08 = battle_02e2ae(w);
+    bgm_stop(0);
+    bgm_stop(1);
+    sound_06f1fc(util_0746d4(battle_b_8C2EB9E0), 2);
+    bgm_volume_fade(2, 255, 0);
+    w->fade += w->fade_step;
+    task->update = battle_st_load;
+    B_8C2EC774 = 0.0f;
+}
+void battle_st_load(Task *task) { } /* STUB 0x8C02C7D8 1404 bytes */
 void battle_st_intro(void * p0) { } /* STUB 0x8C02CD54 32 bytes */
 void battle_st_round_start(void * p0) { } /* STUB 0x8C02CD74 22 bytes */
 void battle_st_turn_start(void * p0) { } /* STUB 0x8C02CD8A 170 bytes */
@@ -252,7 +282,7 @@ void battle_02d9ec(void) { } /* STUB 0x8C02D9EC 484 bytes */
 void battle_02dbd0(void) { } /* STUB 0x8C02DBD0 1112 bytes */
 void battle_02e028(void) { } /* STUB 0x8C02E028 112 bytes */
 void battle_02e098(void) { } /* STUB 0x8C02E098 534 bytes */
-void battle_02e2ae(void) { } /* STUB 0x8C02E2AE 218 bytes */
+Task *battle_02e2ae(BattleTask *w) { return 0; } /* STUB 0x8C02E2AE 218 bytes */
 void battle_02e388(void) { } /* STUB 0x8C02E388 44 bytes */
 void battle_02e3b4(void) { } /* STUB 0x8C02E3B4 104 bytes */
 void battle_02e41c(void) { } /* STUB 0x8C02E41C 1806 bytes */
