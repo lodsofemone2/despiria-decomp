@@ -564,17 +564,16 @@ s32 battle_03c480(void)
     found = 0;
     u = g_battle_units;
     for (i = 0; i < 6; i++) {
-        if (g_battle_units[i].state == 4 || g_battle_units[i].f_0BA == 1) {
-            if (g_battle_units[i].state == 25) { found = 1; break; }
-            if (g_battle_units[i].state == 4) { found = 1; break; }
-            if (g_battle_units[i].state == 23) { found = 1; break; }
-            if (g_battle_units[i].state == 26) { found = 1; break; }
-            if (g_battle_units[i].state == 19) { found = 1; break; }
-            if (g_battle_units[i].pending_hit != 0) { found = 1; break; }
-            if (g_battle_units[i].rage != 0) { found = 1; break; }
-            if (g_battle_units[i].power_down != 0) { found = 1; break; }
-            if (g_battle_units[i].f_16E != 0) { found = 1; break; }
-        }
+        if (g_battle_units[i].state != 4 && g_battle_units[i].f_0BA != 1) continue;
+        if (g_battle_units[i].state == 25) { found = 1; break; }
+        if (g_battle_units[i].state == 4) { found = 1; break; }
+        if (g_battle_units[i].state == 23) { found = 1; break; }
+        if (g_battle_units[i].state == 26) { found = 1; break; }
+        if (g_battle_units[i].state == 19) { found = 1; break; }
+        if (g_battle_units[i].pending_hit != 0) { found = 1; break; }
+        if (g_battle_units[i].rage != 0) { found = 1; break; }
+        if (g_battle_units[i].power_down != 0) { found = 1; break; }
+        if (g_battle_units[i].f_16E != 0) { found = 1; break; }
     }
     if (found) return 0;
     if (u->phase == 2) return 0;
@@ -1832,17 +1831,16 @@ s32 battle_03fbbc(s32 idx)
     found = 0;
     u = &g_battle_units[idx];
     for (i = 0; i < 6; i++) {
-        if (g_battle_units[i].state == 4 || g_battle_units[i].f_0BA == 1) {
-            if (g_battle_units[i].state == 25) { found = 1; break; }
-            if (g_battle_units[i].state == 4) { found = 1; break; }
-            if (g_battle_units[i].state == 23) { found = 1; break; }
-            if (g_battle_units[i].state == 26) { found = 1; break; }
-            if (g_battle_units[i].state == 19) { found = 1; break; }
-            if (g_battle_units[i].pending_hit != 0) { found = 1; break; }
-            if (g_battle_units[i].rage != 0) { found = 1; break; }
-            if (g_battle_units[i].power_down != 0) { found = 1; break; }
-            if (g_battle_units[i].f_16E != 0) { found = 1; break; }
-        }
+        if (g_battle_units[i].state != 4 && g_battle_units[i].f_0BA != 1) continue;
+        if (g_battle_units[i].state == 25) { found = 1; break; }
+        if (g_battle_units[i].state == 4) { found = 1; break; }
+        if (g_battle_units[i].state == 23) { found = 1; break; }
+        if (g_battle_units[i].state == 26) { found = 1; break; }
+        if (g_battle_units[i].state == 19) { found = 1; break; }
+        if (g_battle_units[i].pending_hit != 0) { found = 1; break; }
+        if (g_battle_units[i].rage != 0) { found = 1; break; }
+        if (g_battle_units[i].power_down != 0) { found = 1; break; }
+        if (g_battle_units[i].f_16E != 0) { found = 1; break; }
     }
     if (found) return 0;
     if (u->phase == 2) return 0;
@@ -2891,7 +2889,81 @@ Task *battle_0438b0(s32 x, s32 y, s32 spr, s32 delay)
     w->delay0 = delay;
     return t;
 }
-void battle_043960(void) { } /* STUB 0x8C043960 1248 bytes */
+s32 battle_043960(s32 idx)
+{
+    BattleUnit *u;
+    s32 i;
+    s32 found;
+
+    u = &g_battle_units[idx];
+    found = 0;
+    for (i = 0; i < 6; i++) {
+        if (g_battle_units[i].state != 4 && g_battle_units[i].f_0BA != 1) continue;
+        if (g_battle_units[i].state == 25) { found = 1; break; }
+        if (g_battle_units[i].state == 4) { found = 1; break; }
+        if (g_battle_units[i].state == 23) { found = 1; break; }
+        if (g_battle_units[i].state == 26) { found = 1; break; }
+        if (g_battle_units[i].state == 19) { found = 1; break; }
+        if (g_battle_units[i].pending_hit != 0) { found = 1; break; }
+        if (g_battle_units[i].rage != 0) { found = 1; break; }
+        if (g_battle_units[i].power_down != 0) { found = 1; break; }
+    }
+    if (found) return 0;
+    for (i = 1; i < 3; i++) {
+        if (g_battle_units[i].state == 21 || g_battle_units[i].state == 19) return 0;
+    }
+    for (i = 4; i < 6; i++) {
+        if (g_battle_units[i].state == 21 || g_battle_units[i].state == 19) return 0;
+    }
+    battle_status_tick_b(u);
+    battle_status_tick_c(u);
+    if (u->status & 1) {
+        if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
+            && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
+            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            battle_b_8C2EC664++;
+            battle_033630();
+            u->f_0C0 = 0;
+            u->f_0CA = 0;
+            u->f_030 = 0;
+            g_battle_units[0].f_030 = 0;
+            return 1;
+        }
+    } else if (u->status & 8) {
+        if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
+            && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
+            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            battle_b_8C2EC664++;
+            battle_033630();
+            u->f_0C0 = 0;
+            u->f_0CA = 0;
+            u->f_030 = 0;
+            g_battle_units[0].f_030 = 0;
+            return 1;
+        }
+    }
+    if (u->state == 9 || u->state == 18) return 0;
+    if (u->phase == 0) {
+        u->state = 9;
+        u->f_0CA = 1;
+    } else if (u->phase == 3 || u->state == 27) {
+        u->f_000 = 0;
+        if (battle_b_8C2EC7AE == 0 && battle_b_8C2EB9B0[0] == 0 && battle_b_8C2EB9B0[1] == 0
+            && battle_b_8C2EB9B0[2] == 0 && battle_b_8C2EB9B0[3] == 0 && battle_b_8C2EB9B0[4] == 0
+            && battle_b_8C2EBA50 != 0 && battle_b_8C2EB9B0[7] == 0 && battle_b_8C2EB9C0 == 0
+            && B_8C2EBA5C == 0 && battle_b_8C2EBA5C[1] == 0 && battle_b_8C2EBA5C[2] == 0) {
+            battle_b_8C2EC664++;
+            battle_033630();
+            u->f_0C0 = 0;
+            u->f_0CA = 0;
+            u->f_030 = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
 void battle_043e40(s32 n) { } /* STUB 0x8C043E40 88 bytes */
 void battle_043e98(void) { } /* STUB 0x8C043E98 448 bytes */
 s32 battle_044058(BattleUnit *p0, s32 p1) { return 0; } /* STUB 0x8C044058 80 bytes */
