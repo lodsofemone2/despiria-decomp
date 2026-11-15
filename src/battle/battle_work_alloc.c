@@ -356,6 +356,7 @@ extern s8 D_8C08A88C[4][4];                    /* element multiplier x10 */
 extern s8 D_8C08A89C[4][4];                    /* element hit rate % */
 int battle_03c1bc();                           /* other worker's range */
 void battle_034acc(s16 kind, s16 target);
+extern BattleUnit *battle_b_8C2EC790[];      /* target units, 0-ended */
 /* ability definition record (only what this file touches) */
 typedef struct BtlAbility {
     u8    unk_00[0x3A];
@@ -4126,7 +4127,136 @@ void battle_034a40(BattleUnit *u, s16 a, s16 item)
     }
     battle_034acc(g_abidata[g_itemdata[item].abil].f_3A, a);
 }
-void battle_034acc(s16 kind, s16 target) { } /* STUB 0x8C034ACC 1292 bytes */
+/* NEAR 11: in the final loop the ROM builds &battle_b_8C2EC790[k] in r2 and the unit address in
+ * r3, ours in r3/r1. Tried g_battle_units + i, `>= 6`, `< 6` with swapped branches, a struct. */
+void battle_034acc(s16 kind, s16 target)
+{
+    s32 k;
+    s32 n;
+    s32 idx;
+
+    n = 0;
+    if (target == 0) {
+        switch (kind) {
+        case 3:
+            g_battle_targets[n++] = 0;
+            idx = 1;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 2:
+            idx = 1;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            if (n == 0) {
+                g_battle_targets[n++] = 0;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 13:
+            g_battle_targets[n++] = 3;
+            idx = 4;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 12:
+            idx = 4;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            if (n == 0) {
+                g_battle_targets[n++] = 3;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        default:
+            break;
+        }
+    } else {
+        switch (kind) {
+        case 3:
+            g_battle_targets[n++] = 3;
+            idx = 4;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 2:
+            idx = 4;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            if (n == 0) {
+                g_battle_targets[n++] = 3;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 13:
+            g_battle_targets[n++] = 0;
+            idx = 1;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        case 12:
+            idx = 1;
+            for (k = 0; k < 2; k++) {
+                if (g_battle_units[idx].f_0BA == 1 && !(g_battle_units[idx].status & 1)) {
+                    g_battle_targets[n++] = idx;
+                }
+                idx++;
+            }
+            if (n == 0) {
+                g_battle_targets[n++] = 0;
+            }
+            g_battle_targets[n] = -1;
+            break;
+        default:
+            break;
+        }
+    }
+    k = 0;
+    while (g_battle_targets[k] != -1) {
+        if (g_battle_targets[k] < 0) {
+            k++;
+        } else if (g_battle_targets[k] > 5) {
+            k++;
+        } else {
+            battle_b_8C2EC790[k] = &g_battle_units[g_battle_targets[k]];
+            battle_b_8C2EC790[k]->f_046 = battle_party_slot_unit(g_battle_targets[k]);
+            k++;
+        }
+    }
+    battle_b_8C2EC790[k] = 0;
+}
 void battle_034fd8(void) { } /* STUB 0x8C034FD8 2488 bytes */
 void battle_035990(void) { } /* STUB 0x8C035990 152 bytes */
 void battle_035a28(void) { } /* STUB 0x8C035A28 1584 bytes */
