@@ -2794,3 +2794,4 @@ void func_8c05e37a(void) { } /* STUB 0x8C05E37A 30 bytes */
 void menu_05e398(Task *task) { } /* STUB 0x8C05E398 108 bytes */
 void menu_05e404(Task *task) { } /* STUB 0x8C05E404 72 bytes */
 void menu_05e44c(Task *task) { } /* STUB 0x8C05E44C 388 bytes */
+int party_get_member(MenuSlot *list, int kind) { return 0; } /* STUB 0x8C05E5D0 688 bytes */

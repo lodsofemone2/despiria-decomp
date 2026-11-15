@@ -20,11 +20,10 @@
   initialised local arrays (menu_draw_mind_card colour table 8C07992C, menu_05b038 icon/text tables
   8C079980/8C079990) in one section, so the C file uses literals throughout (SHC merges duplicates).
 
-## TU split
+## bsr vs jsr (no split)
 
-* **party_get_member (0x8C05E5D0) starts a new TU** (proposed join cut between menu_05e44c and
-  party_get_member). Evidence: menu_05d5b0 (0x8C05D60E) calls it with `jsr` although it is only 0xFC2
-  bytes ahead (in bsr range). Experiment: with party_get_member defined in dennou_create.c the call
-  compiles to `bsr` and menu_05d5b0 is NEAR 87; with it only declared (file ends at menu_05e44c),
-  menu_05d5b0 MATCHes (`match.py menu_05d5b0 --src <file without the party_get_member stub>`).
-  The branch's dennou_create.c no longer contains party_get_member (match.py lists it MISSING).
+* menu_05d5b0 calls party_get_member with `jsr` (0xFC2 bytes ahead) while menu_05de0c calls it with
+  `bsr` (0x766 ahead): both are in this TU; SHC switches to `jsr` somewhere below the 4 KB bsr range,
+  measured on the real code size. A first-pass "split before party_get_member" was wrong: with stubs
+  for the functions in between, the distance is short and SHC emits `bsr`, so menu_05d5b0 only matches
+  once everything up to party_get_member is real C (or with party_get_member left out for the test).
