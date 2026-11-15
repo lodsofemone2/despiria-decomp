@@ -266,7 +266,66 @@ int util_073780(int n)
     }
     return r;
 }
-void util_0737c0(void) { } /* STUB 0x8C0737C0 584 bytes */
+typedef struct Pos16 {
+    short x;
+    short y;
+} Pos16;
+
+/* NEAR 2: in `pos->y = 480 + y` the original loads the 480 pool constant before y; every
+ * operand order / cast tried loads y first. */
+void util_0737c0(int mode, Pos16 *pos)
+{
+    int x;
+    int y;
+
+    x = pos->x;
+    y = pos->y;
+    switch (mode) {
+    case 0:
+        pos->x = rand() % 576 + 32;
+        pos->y = rand() % 432 + 24;
+        break;
+    case 1:
+        pos->x = rand() % 576 + 32;
+        break;
+    case 2:
+        pos->y = rand() % 432 + 24;
+        break;
+    case 3:
+        break;
+    case 4:
+        pos->x = rand() % 576 + 32;
+        if (pos->x < 128.0f || pos->x > 512.0f) {
+            pos->y = rand() % 432 + 24;
+        } else {
+            y = rand() % 48;
+            y -= 24.0f;
+            if (y > 0) {
+                y += 24;
+            } else {
+                y += 456;
+            }
+            pos->y = y;
+        }
+        pos->x += 12;
+        pos->y += 12;
+        break;
+    case 5:
+        pos->x = rand() % 832 + -96.0f;
+        if (pos->x < 0 || pos->x > 640) {
+            pos->y = rand() % 576 + -48.0f;
+        } else {
+            y = rand() % 48;
+            y -= 24.0f;
+            if (y > 0) {
+                pos->y = 480 + y;
+            } else {
+                pos->y = y;
+            }
+        }
+        break;
+    }
+}
 void func_8c073a08(void) { } /* STUB 0x8C073A08 34 bytes */
 void util_073a2a(void) { } /* STUB 0x8C073A2A 18 bytes */
 void util_073a3c(void) { } /* STUB 0x8C073A3C 56 bytes */
