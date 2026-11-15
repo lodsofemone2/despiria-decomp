@@ -2644,7 +2644,103 @@ void draw_line(int x0, int y0, int x1, int y1, float z, Uint32 c0, Uint32 c1)
     attr = 64;
     njDrawLine2D(&pc, pc.num, z, attr);
 }
-void draw_window_frame(u32 p0, s32 * p1, s32 p2, s32 p3) { } /* STUB 0x8C017780 1044 bytes */
+/* the eight 16-pixel border pieces around r, from row `style` of texture 7 */
+void draw_window_frame(Rect *r, int style, float z, int col)
+{
+    float v0;
+    float u;
+    float du;
+    float v1;
+    SprQuad q;
+    int tex;
+
+    du = 0.125f;
+    v1 = 0.125f;
+    u = 0.0f;
+    v0 = style * v1;
+    v1 += v0;
+    tex = 7;
+    q.x0 = r->x0 - 16;
+    q.y0 = r->y0 - 16;
+    q.x1 = r->x0;
+    q.y1 = r->y0;
+    q.u0 = u;
+    q.v0 = v0;
+    u += du;
+    q.u1 = u;
+    q.v1 = v1;
+    draw_sprite_uv_c(&q, tex, z, col);
+    q.x0 = r->x0;
+    q.y0 = r->y0 - 16;
+    q.x1 = r->x1;
+    q.y1 = r->y0;
+    q.u0 = u;
+    q.v0 = v0;
+    u += du;
+    q.u1 = u;
+    q.v1 = v1;
+    draw_sprite_uv_c(&q, tex, z, col);
+    q.x0 = r->x1;
+    q.y0 = r->y0 - 16;
+    q.x1 = r->x1 + 16;
+    q.y1 = r->y0;
+    q.u0 = u;
+    q.v0 = v0;
+    u += du;
+    q.u1 = u;
+    q.v1 = v1;
+    draw_sprite_uv_c(&q, tex, z, col);
+    q.x0 = r->x0 - 16;
+    q.y0 = r->y1;
+    q.x1 = r->x0;
+    q.y1 = r->y1 + 16;
+    q.u0 = u;
+    q.v0 = v0;
+    u += du;
+    q.u1 = u;
+    q.v1 = v1;
+    draw_sprite_uv_c(&q, tex, z, col);
+    q.x0 = r->x0;
+    q.y0 = r->y1;
+    q.x1 = r->x1;
+    q.y1 = r->y1 + 16;
+    q.u0 = u;
+    q.v0 = v0;
+    u += du;
+    q.u1 = u;
+    q.v1 = v1;
+    draw_sprite_uv_c(&q, tex, z, col);
+    q.x0 = r->x1;
+    q.y0 = r->y1;
+    q.x1 = r->x1 + 16;
+    q.y1 = r->y1 + 16;
+    q.u0 = u;
+    q.v0 = v0;
+    u += du;
+    q.u1 = u;
+    q.v1 = v1;
+    draw_sprite_uv_c(&q, tex, z, col);
+    q.x0 = r->x0 - 16;
+    q.y0 = r->y0;
+    q.x1 = r->x0;
+    q.y1 = r->y1;
+    q.u0 = u;
+    q.v0 = v0;
+    u += du;
+    q.u1 = u;
+    q.v1 = v1;
+    draw_sprite_uv_c(&q, tex, z, col);
+    q.x0 = r->x1;
+    q.y0 = r->y0;
+    q.x1 = r->x1 + 16;
+    q.y1 = r->y1;
+    q.u0 = u;
+    q.v0 = v0;
+    u += du;
+    q.u1 = u;
+    q.v1 = v1;
+    draw_sprite_uv_c(&q, tex, z, col);
+}
 void draw_window_frame_inset(u32 p0, s32 * p1, s32 p2, s32 p3) { } /* STUB 0x8C017B94 70 bytes */
 void sprite_anim_update2(s32 p0) { } /* STUB 0x8C017BDA 106 bytes */
 void draw_ascii_char(u32 p0, s8 p1, s32 p2, s32 p3, s32 p4, s32 p5) { } /* STUB 0x8C017C44 266 bytes */
