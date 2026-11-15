@@ -78,6 +78,30 @@ extern int B_8C2F0428[];
 extern int B_8C2F049C[];
 extern int D_8C08C97C[];
 
+typedef struct SysTexRef {
+    int f_00;
+    int f_04;
+    int *dst;                   /* 0x08 */
+} SysTexRef;
+
+/* texture memory list entry as the game indexes it: 20 bytes (R10.1 NJS_TEXMEMLIST is 68) */
+typedef struct TexMemEnt {
+    int globalIndex;            /* 0x00 */
+    int f_04[4];
+} TexMemEnt;
+
+extern int D_8C08B9EC[];
+extern int D_8C0C496C[];
+extern SysTexRef D_8C08BA60[];
+extern int D_8C0C493C[12];
+extern int B_8C6F4898;
+extern int B_8C6F489C;
+extern TexMemEnt *D_8C16B5FC;
+extern Uint32 D_8C16B600;
+
+int movie_072db8(int v);
+
+
 /* from src/pad/pad_065726.c */
 extern int B_8C555CFC;
 extern int B_8C555CE0;
@@ -559,9 +583,56 @@ void sys_066000(void)
 {
     int unused[6];
 }
-void sys_066008(void) { } /* STUB 0x8C066008 192 bytes */
-void sys_0660c8(void) { } /* STUB 0x8C0660C8 192 bytes */
-void sys_0660fa(void) { } /* STUB 0x8C0660FA 142 bytes */
+void sys_066008(void)
+{
+    int i;
+    int v;
+    SysTexRef *p;
+
+    for (i = 0; i < 29; i++) {
+        if (D_8C08B9EC[i]) {
+            v = D_8C0C496C[i];
+            B_8C2F0428[i] = v;
+            B_8C2F049C[i] = movie_072db8(v);
+        }
+    }
+    p = D_8C08BA60;
+    for (i = 0; i < sizeof(D_8C0C493C) / sizeof(D_8C0C493C[0]); i++) {
+        *p->dst = D_8C0C493C[i];
+        p++;
+    }
+    movie_072db8(B_8C6F4898);
+    movie_072db8(B_8C6F489C);
+}
+char *sys_0660c8(char *p)
+{
+    int unused;
+
+    p += 4;
+    p += *(int *)p + 4;
+    p += 4;
+    p += *(int *)p + 4;
+    return p;
+}
+void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
+{
+    TexMemEnt *t;
+    int found;
+    unsigned int i;
+
+    found = -1;
+    for (i = 0; i < D_8C16B600; i++) {
+        if (found < 0) {
+            if (D_8C16B5FC[i].globalIndex == -1) {
+                found = i;
+            }
+        }
+    }
+    t = &D_8C16B5FC[found];
+    t->globalIndex = gidx;
+    njGetTexSurface((NJS_TEXMEMLIST *)t, surface);
+    njSetTextureParam((NJS_TEXMEMLIST *)t);
+}
 void tex_upload_from_file(void *buf, int type, int a, int b) { } /* STUB 0x8C066188 508 bytes */
 s32 afs_find_by_name(s32 p0) { return 0; } /* STUB 0x8C066384 246 bytes */
 void sys_06647a(void) { } /* STUB 0x8C06647A 26 bytes */
