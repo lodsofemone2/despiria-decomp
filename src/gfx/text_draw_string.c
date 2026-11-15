@@ -5,6 +5,7 @@
 
 #include "types.h"
 #include <ninja.h>
+#include "task.h"
 
 extern char sprite_d_8C0810A4[];
 void nj_set_texture(void *texlist);
@@ -46,7 +47,11 @@ typedef struct Glyph {
 
 
 typedef struct Font {
-    char pad00[0x54];
+    char pad00[0x18];
+    Vec3 pos;                /* 0x18 */
+    Vec3 rot;                /* 0x24 */
+    Vec3 scale;              /* 0x30 */
+    char pad3c[0x18];
     int tex;                 /* 0x54 */
     char pad58[0x0C];
     char *text;              /* 0x64 */
@@ -659,7 +664,64 @@ void text_render_glyphs(char *s, TextDesc *desc, int max)
     text_draw_string(&font, pos, sc);
     return;
 }
-void msg_glyph_update(void * p0) { } /* STUB 0x8C012A0C 592 bytes */
+typedef struct Rgba {
+    unsigned char r, g, b, a;
+} Rgba;
+
+typedef struct MsgGlyph {
+    int *state;              /* 0x00: 0 fade in, 1 fade out, 2 kill */
+    float speed;             /* 0x04 */
+    float alpha;             /* 0x08 */
+    Rgba c0;                 /* 0x0C: colour at alpha 0 */
+    Rgba c1;                 /* 0x10: colour at alpha 1 */
+    Task *ref;               /* 0x14: position/scale are relative to it */
+    Vec3 pos;                /* 0x18 */
+    Vec3 scale;              /* 0x24 */
+} MsgGlyph;
+
+void msg_glyph_update(Task *t)
+{
+    MsgGlyph *w;
+    Font *o;
+
+    w = t->work;
+    o = t->obj;
+    switch (*w->state) {
+    case 0:
+        w->alpha += w->speed;
+        break;
+    case 1:
+        w->alpha -= w->speed;
+        if (w->alpha <= 0.0f) {
+            task_kill(t);
+        }
+        break;
+    case 2:
+        task_kill(t);
+    }
+    if (w->alpha > 1.0f) {
+        w->alpha = 1.0f;
+    }
+    if (w->alpha < 0.0f) {
+        w->alpha = 0.0f;
+    }
+    o->color.c.r = w->c1.r * w->alpha + w->c0.r * (1.0f - w->alpha);
+    o->color.c.g = w->c1.g * w->alpha + w->c0.g * (1.0f - w->alpha);
+    o->color.c.b = w->c1.b * w->alpha + w->c0.b * (1.0f - w->alpha);
+    o->color.c.a = w->c1.a * w->alpha + w->c0.a * (1.0f - w->alpha);
+    t->pos.x = w->pos.x;
+    t->pos.y = w->pos.y;
+    t->pos.z = w->pos.z;
+    t->pos.x += w->ref->pos.x;
+    t->pos.y += w->ref->pos.y;
+    t->pos.z += w->ref->pos.z;
+    t->scale.x = w->scale.x;
+    t->scale.y = w->scale.y;
+    t->scale.z = w->scale.z;
+    t->scale.x += w->ref->scale.x;
+    t->scale.y += w->ref->scale.y;
+    t->scale.z += w->ref->scale.z;
+}
 s32 msg_glyph_spawn(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9, s32 p10) { return 0; } /* STUB 0x8C012C5C 694 bytes */
 void func_8c012f12(void) { } /* STUB 0x8C012F12 188 bytes */
 void msgwin_destroy(void * p0) { } /* STUB 0x8C012FCE 86 bytes */
