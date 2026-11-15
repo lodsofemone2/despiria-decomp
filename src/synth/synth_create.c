@@ -27,6 +27,20 @@ typedef struct SynPoint3Col {
     u32    num;
 } SynPoint3Col;
 
+/* sprite placement block (built, not passed on) */
+typedef struct SynSprite {
+    float x, y, z;
+    s32   a, b;
+    s32   pad;
+} SynSprite;
+
+/* menu panel rectangle (16 bytes), menu_d_8C08B4E4[] */
+typedef struct MenuRect {
+    s16   x, y, w, h;
+    s16   ox, oy;
+    s16   pad[2];
+} MenuRect;
+
 /* bank list entry */
 typedef struct SynBank {
     s32   slot;
@@ -93,6 +107,7 @@ typedef struct SynRank {
 extern SynWork *g_synth_work;            /* 8C2EF51C */
 extern MindRecord g_minds[66];           /* 8C2EE086 */
 extern s32 D_8C08B3B0[];
+extern MenuRect menu_d_8C08B4E4[];       /* panel rects */
 extern float D_8C08B414;                 /* gene orb ring radius */
 extern SynGameData menu_b_8C2EDFB0;      /* 8C2EDFB0 */
 extern u32 menu_b_8C555CE8;              /* frame counter */
@@ -631,7 +646,64 @@ void synth_052864(void)
         }
     }
 }
-void synth_052c64(void) { } /* STUB 0x8C052C64 664 bytes */
+void synth_052c64(s32 rect)
+{
+    s32 i;
+    s32 n;
+    s32 sel;
+    s32 unused;
+    s32 cx;
+    s32 cy;
+    s32 z;
+    s32 sx;
+    s32 sy;
+    s32 sz;
+    float rad;
+    float ang;
+    float scale;
+    float pos;
+    SynSprite spr;
+    s32 cur;
+    s32 tgt;
+
+    cx = menu_d_8C08B4E4[rect].x;
+    cy = menu_d_8C08B4E4[rect].y;
+    z = -30;
+    n = 4;
+    spr.x = cx;
+    spr.y = cy;
+    spr.z = -10.0f;
+    spr.a = 1;
+    spr.b = -1;
+    sel = g_synth_work->cursor[0];
+    tgt = g_synth_work->cursor_target[0];
+    cur = g_synth_work->cursor[0];
+    if (cur == 3 && tgt == 0) {
+        cur = -1;
+    }
+    if (cur == 0 && tgt == 3) {
+        cur = 4;
+    }
+    pos = ((float)cur - (float)tgt) * g_synth_work->menu_anim + (float)tgt;
+    rad = dennou_05824e();
+    ang = 90.0f - pos * 90.0f;
+    scale = 72.0f;
+    for (i = 0; i < 4; i++) {
+        sx = cx - njCos(ang * 65536.0f / 360.0f) * scale * rad * 1.6f;
+        sy = cy - njSin(ang * 65536.0f / 360.0f) * scale * rad;
+        if (sel == i) {
+            sz = z + 5;
+        } else {
+            sz = z;
+        }
+        sprite_create_a(26, i, sx, sy, sz);
+        if (sel == i && g_synth_work->menu_anim == 0.0f) {
+            sprite_create_a(26, i + 5, sx, sy, sz + 1);
+        }
+        ang += 90.0f;
+    }
+    sprite_create_a(26, 4, cx, cy - scale * rad, z + 10);
+}
 void synth_052efc(void) { } /* STUB 0x8C052EFC 820 bytes */
 void synth_053230(void) { } /* STUB 0x8C053230 1884 bytes */
 void synth_05398c(void) { } /* STUB 0x8C05398C 596 bytes */
