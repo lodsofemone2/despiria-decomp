@@ -26,7 +26,7 @@ C_FUNCS    := config/c_functions.txt
 ELF        := $(BUILD)/1ST_READ.elf
 OUT        := $(BUILD)/1ST_READ.BIN
 
-.PHONY: all check split clean distclean baserom-check objdiff progress
+.PHONY: all check split clean distclean baserom-check objdiff progress match
 
 all: check
 
