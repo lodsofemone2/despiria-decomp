@@ -164,6 +164,9 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+int util_0740d6(int id);
+int util_0741fc(int id);
+void bgm_stop(int ch);
 void util_073b74(int a, int n, void *list);
 void draw_gauge(GaugeDesc *g);
 void menu_058cb8(float x, float y, float z, float val, int idx, int color);
@@ -788,9 +791,64 @@ int menu_058dd4(MindSort *list, int mode)
     return n;
 }
 
-void menu_059176(void) { } /* STUB 0x8C059176 70 bytes */
-int menu_0591bc(int id) { return 0; } /* STUB 0x8C0591BC 172 bytes */
-void menu_059268(Task *task) { } /* STUB 0x8C059268 132 bytes */
+int menu_059176(int one)
+{
+    int ret;
+
+    ret = 0;
+    if (B_8C2EF608.cur->pressed & PAD_A) {
+        if (one == 0) {
+            ret = 1;
+        } else {
+            ret = 2;
+        }
+    }
+    if (B_8C2EF608.cur->pressed & PAD_B) {
+        ret = 2;
+    }
+    return ret;
+}
+
+int menu_0591bc(int id)
+{
+    int kind;
+
+    switch (kind = util_0740d6(id)) {
+    case 10:
+        return 12;
+    case 11:
+        return 13;
+    case 12:
+        return 14;
+    case 13:
+        return 15;
+    case 6:
+        return 20;
+    case 0:
+        return 18;
+    case 1:
+        return 16;
+    }
+    if ((util_0741fc(id) & 1 | 2) == 2) {
+        return 17;
+    }
+    return 18;
+}
+
+void menu_059268(Task *task)
+{
+    sound_06f278(0, 0);
+    sound_06f278(1, 0);
+    bgm_stop(2);
+    tex_slot_free(32);
+    tex_slot_free(31);
+    *(int *)task->user_ptr = 1;
+    if (g_menu_work->fx != 0) {
+        task_kill(g_menu_work->fx);
+        ((DennouFx *)g_menu_work->fx->obj)->busy = 0;
+    }
+}
+
 void menu_0592ec(void) { } /* STUB 0x8C0592EC 76 bytes */
 void menu_059338(void) { } /* STUB 0x8C059338 76 bytes */
 void menu_059384(void) { } /* STUB 0x8C059384 80 bytes */
