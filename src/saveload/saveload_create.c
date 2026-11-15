@@ -927,6 +927,9 @@ void saveload_060368(Task *task)
         }
     }
 }
+/* NEAR 17: in the `else if (g_pad->pressed & 2)` branch the original reloads &g_pad from a new
+ * pool word (r2), ours reuses r3 from the first test; the rest is pool offsets. Same pattern in
+ * saveload_06004c. Tried: else { if }, g_pad[0], explicit != 0. */
 void save_check_file(Task *task)
 {
     int x;
