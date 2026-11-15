@@ -12,10 +12,31 @@ typedef struct MenuPos {
 } MenuPos;                       /* 16 bytes */
 
 /* Menu2Work: 0x9E8 bytes, task work of menu2_060750; pointer at 8C2EF53C */
+typedef struct M2Slot {
+    int id;
+    int num;
+} M2Slot;
+
+typedef struct M2Name {
+    char name[36];
+} M2Name;
+
+typedef struct TextDesc {
+    float x, y, z;
+    int flags;                   /* 0x0C */
+    int color;                   /* 0x10 */
+} TextDesc;
+
 typedef struct M2Work {
-    char pad000[0x968];
+    M2Slot items[301];           /* 0x000 */
     int cursor;                  /* 0x968 */
-    char pad96c[0x9BC - 0x96C];
+    int row;                     /* 0x96C */
+    char pad970[0x97C - 0x970];
+    int top;                     /* 0x97C */
+    char pad980[0x9A8 - 0x980];
+    M2Name *names;               /* 0x9A8 */
+    char pad9ac[0x9B8 - 0x9AC];
+    int count;                   /* 0x9B8 */
     int msg_font;                /* 0x9BC */
     char pad9c0[0x9DC - 0x9C0];
     TaskFunc prev;               /* 0x9DC */
@@ -43,6 +64,15 @@ void menu_05861c(int item, int *x, int *y);
 void menu_058c00(int x, int y, int w, int h);
 extern char *D_8C08B904[];
 extern char *D_8C08B908[];
+extern char D_8C079F88[];         /* "%3d/%3d" */
+extern char D_8C079F6C[];         /* placeholder dashes */
+int sprintf(char *buf, const char *fmt, ...);
+unsigned long strlen(const char *s);
+void draw_ascii_string(char *s, int x, int y, int z, int color);
+void menu_058680(int x, int y, int w, int top, int count, int rows);
+int gamedata_04df68(int id);
+int gamedata_04dfc2(int id);
+void text_render_desc(char *text, TextDesc *desc, float scale);
 
 Task *menu2_060750(int *result)
 {
@@ -121,7 +151,69 @@ void menu2_060904(int item)
         print_text_c(D_8C08B908[i], x, i * 24 + y, 1, -1);
     }
 }
-void menu2_0609d8(void) { } /* STUB 0x8C0609D8 736 bytes */
+void menu2_0609d8(int item)
+{
+    int i;
+    int ok;
+    int id;
+    int unused1;
+    int top;
+    int color;
+    int unused2;
+    int x;
+    int y;
+    int unused3;
+    int unused4;
+    int off;
+    float scale;
+    char buf[16];
+    int unused5;
+    TextDesc desc;
+    int ox;
+
+    menu_05861c(item, &x, &y);
+    sprintf(buf, D_8C079F88, g_menu2_work->top + 1, g_menu2_work->count);
+    draw_ascii_string(buf, x + 168, y - 24, -20, -1);
+    color = -1;
+    if (g_menu2_work->cursor == 0) {
+        off = 0;
+    } else {
+        off = 180;
+    }
+    menu_058c00(x, y + g_menu2_work->row * 24, 288, 24);
+    top = g_menu2_work->top - g_menu2_work->row;
+    menu_058680(x + 288, y, 360, top, g_menu2_work->count, 15);
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 0;
+    desc.color = color;
+    for (i = 0; i < 15; i++) {
+        id = g_menu2_work->items[i + top].id;
+        ok = gamedata_04df68(id + off);
+        desc.y = i * 24 + y;
+        scale = 1.0f;
+        if (ok) {
+            ox = -((int)strlen(g_menu2_work->names[id].name) / 2.0f / 2.0f * scale * 24.0f) + 144.0f;
+            if (gamedata_04dfc2(id + off)) {
+                color = 0xFFD8D880;
+            } else {
+                color = -1;
+            }
+            if (i != g_menu2_work->row) {
+                color -= 0x505050;
+            }
+            desc.x = x + ox;
+            desc.color = color;
+            text_render_desc(g_menu2_work->names[id].name, &desc, scale);
+        } else {
+            desc.x = x;
+            desc.color = 0xFFA0A0A0;
+            text_render_desc(D_8C079F6C, &desc, scale);
+        }
+    }
+    return;
+}
 void menu2_060cb8(void) { } /* STUB 0x8C060CB8 632 bytes */
 void menu2_060f30(void) { } /* STUB 0x8C060F30 492 bytes */
 void menu2_06111c(void) { } /* STUB 0x8C06111C 944 bytes */
