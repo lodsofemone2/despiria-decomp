@@ -4650,6 +4650,8 @@ void battle_status_tick_c(BtlUnit *u)
 void battle_status_update(BtlUnit *p0, s32 p1) { } /* STUB 0x8C027DE2 1040 bytes */
 void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
 /* part 3 declarations */
+Task *field_0466e8(void);   /* field file: defined void, its r0 (the task) is used here */
+Task *battle_get_unit_task(s32 slot);
 extern s16 battle_b_8C2EDB58;
 
 void battle_unit_set_dead(BtlUnit *u)
@@ -4786,7 +4788,17 @@ s16 battle_get_unit_pos(s16 slot, Vec3f *pos, s16 side)
     }
     return res;
 }
-void battle_spawn_hit_fx(s16 p0) { } /* STUB 0x8C02AFD8 92 bytes */
+void battle_spawn_hit_fx(s16 index)
+{
+    Task *fx;
+    Task *t;
+
+    fx = field_0466e8();
+    t = battle_get_unit_task(index);
+    fx->pos.x = t->pos.x;
+    fx->pos.y = t->pos.y;
+    fx->pos.z = t->pos.z + 5.0f;
+}
 s32 battle_build_target_list(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02B034 988 bytes */
 s16 battle_effect_tex_cache(s32 p0) { return 0; } /* STUB 0x8C02B410 192 bytes */
 void battle_gauge_anim_update(Task * p0) { } /* STUB 0x8C02B4D0 216 bytes */
