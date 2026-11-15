@@ -508,8 +508,6 @@ void saveload_draw_header(int x, int y)
         print_text_desc(msg, &desc);
     }
 }
-/* NEAR 11: register rotation off by one from `if (B_8C2EF538 == 1 && stat == 0)` (orig r3/r2,
- * ours r2/r3). Tried: nested ifs, else-if return chain. */
 int save_load_file(void)
 {
     int i;
@@ -540,8 +538,7 @@ int save_load_file(void)
     }
     if (stat == -1) {
         return 0;
-    }
-    if (B_8C2EF538 == 1 && stat == 0) {
+    } else if (B_8C2EF538 == 1 && stat == 0) {
         B_8C2EF534->rec[B_8C2EF534->load_slot - 1] = *(SlRecord *)((char *)B_8C2EF534->buf + 128);
         if (saveload_05ebb0(&B_8C2EF534->rec[B_8C2EF534->load_slot - 1]) == 0) {
             B_8C2EF534->status[B_8C2EF534->load_slot - 1] = 3;
