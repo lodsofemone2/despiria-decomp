@@ -2859,7 +2859,72 @@ end:
         battle_03af3c(u->index);
     }
 }
-s32 battle_enemy_create(s32 p0) { return 0; } /* STUB 0x8C022274 724 bytes */
+/* 12-byte HUD box (battle_b_8C2EBA70 / 8C2EBA7C, defaults D_8C08ABF0 / D_8C08ABFC) */
+typedef struct BtlBox {
+    s16   x, y;
+    s16   w, h;
+    s16   f8, fa;
+} BtlBox;
+
+extern BtlBox battle_b_8C2EBA70[];
+extern BtlBox battle_b_8C2EBA7C[];
+extern BtlBox D_8C08ABF0;
+extern BtlBox D_8C08ABFC;
+extern s8 D_8C08A624[];
+
+Task *battle_enemy_create(BtlUnit *u)
+{
+    Task *t;
+    BtlAluaState *gauge;
+
+    gauge = &B_8C2EBA6A;
+    if ((t = task_create(5, 0, battle_enemy_update, 0, 1, 36, 3, 0)) == 0) {
+        return 0;
+    }
+    t->user_ptr = u;
+    u->state = 5;
+    u->anim_speed = 0.15f;
+    ((BtlModel *)t->obj)->visible = 1;
+    t->pos.x = 320.0f;
+    t->pos.y = 480.0f;
+    t->pos.z = -100.0f;
+    u->f_0EC = 320.0f;
+    u->f_0F0 = 240.0f;
+    u->f_0F4 = 0.0f;
+    if (battle_b_8C2EB9E0 == 42) {
+        t->scale.x = 1.8f;
+        t->scale.y = 1.8f;
+        t->scale.z = 1.0f;
+    } else {
+        t->scale.x = 1.8f;
+        t->scale.y = 1.8f;
+        t->scale.z = 1.0f;
+    }
+    ((BtlModel *)t->obj)->scale.x = ((BtlModel *)t->obj)->scale.y = ((BtlModel *)t->obj)->scale.z = 0.0f;
+    ((BtlModel *)t->obj)->alpha = 1.0f;
+    u->f_10E = t->pos.z;
+    u->f_10F = -40;
+    if (!u->f_122) {
+        u->icon_x = battle_d_8C08A5AC[u->index].x;
+        u->icon_y = battle_d_8C08A5AC[u->index].y;
+        u->f_118 = battle_d_8C08A5AC[u->index].z;
+        memcpy(battle_b_8C2EBA70, &D_8C08ABF0, 12);
+        memcpy(battle_b_8C2EBA7C, &D_8C08ABFC, 12);
+        battle_b_8C2EBA70[0].y += 32;
+        battle_b_8C2EBA7C[0].y += 32;
+    } else {
+        u->icon_x = battle_d_8C08A5AC[u->index].f4;
+        u->icon_y = battle_d_8C08A5AC[u->index].f6;
+        u->f_118 = battle_d_8C08A5AC[u->index].z;
+        memcpy(battle_b_8C2EBA70, &D_8C08ABF0, 12);
+        memcpy(battle_b_8C2EBA7C, &D_8C08ABFC, 12);
+    }
+    battle_icons_hide(u);
+    gauge->f4 = 4;
+    gauge->f2 = 70;
+    t->pos.x += D_8C08A624[battle_b_8C2EB9E0];
+    return t;
+}
 void battle_enemy_model_update(Task * p0) { } /* STUB 0x8C022548 8628 bytes */
 Task *battle_enemy_model_create(BtlUnit *p0, s32 p1, s32 p2, Vec3f p3) { return 0; } /* STUB 0x8C0246FC 516 bytes */
 void battle_effect_update(Task * p0) { } /* STUB 0x8C024900 460 bytes */
