@@ -101,6 +101,13 @@ extern char *D_8C08B964[];       /* option menu title + item help lines */
 extern char *D_8C08B980[];       /* option menu items */
 extern char D_8C07A044[];
 extern char D_8C07A04C[];
+extern char *D_8C08B98C[];       /* key names of the button config */
+extern char D_8C07A078[];
+extern u8 B_8C2EDF90[];          /* button config */
+
+typedef struct M3Rect {
+    int x0, y0, x1, y1;
+} M3Rect;
 extern char D_8C07A020[];
 
 extern M3Work *B_8C2EF540;
@@ -136,6 +143,9 @@ void menu3_0633b4(int item);
 void print_text_desc(char *text, TextDesc *desc);
 unsigned long strlen(const char *s);
 void menu_058c26(int x, int y, int z, int w, int h);
+void draw_rect_4color(M3Rect *rect, float z, u32 c0, u32 c1, u32 c2, u32 c3);
+void menu_058c00(int x, int y, int w, int h);
+void draw_ascii_string(char *s, int x, int y, int z, int color);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
@@ -707,8 +717,58 @@ void menu3_0633d8(int item)
     menu3_0633b4(item);
     menu_058c26(x, B_8C2EF548->cursor * 24 + y, -40, 216, 24);
 }
-void menu3_0635c8(void) { } /* STUB 0x8C0635C8 208 bytes */
-void menu3_063698(void) { } /* STUB 0x8C063698 324 bytes */
+void menu3_0635c8(void)
+{
+    int i;
+    int w;
+    int h;
+    int x;
+    int y;
+    char *s;
+    M3Rect rect;
+    int pad;
+    TextDesc desc;
+
+    y = 360;
+    rect.x0 = 0;
+    rect.y0 = y - 8;
+    rect.x1 = 640;
+    rect.y1 = y + 32;
+    draw_rect_4color(&rect, -30.0f, 0xC0020202, 0xC0020202, 0xC0020202, 0xC0020202);
+    s = D_8C08B964[B_8C2EF548->cursor + 1];
+    x = 320 - (int)strlen(s) / 2 * 24 / 2;
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    print_text_desc(s, &desc);
+}
+
+void menu3_063698(int item)
+{
+    int x;
+    int y;
+    char buf[16];
+    u8 *base;
+    int i;
+    int n;
+    int offs[9] = { 8, 3, 2, 1, 0, 7, 6, 5, 4 };
+
+    x = D_8C08B4E4[item].x;
+    y = D_8C08B4E4[item].y;
+    x += 12;
+    y += 12;
+    menu_058c00(x, y + B_8C2EF548->f04 * 24, 168, 24);
+    n = 9;
+    base = B_8C2EDF90;
+    for (i = 0; i < n; i++) {
+        draw_ascii_string(D_8C08B98C[i], x, i * 24 + y, -20, -1);
+        sprintf(buf, D_8C07A078, base[offs[i]]);
+        draw_ascii_string(buf, x + 128, i * 24 + y, -20, -1);
+    }
+    menu3_0633b4(item);
+}
 void menu3_0637dc(Task *p0) { } /* STUB 0x8C0637DC 256 bytes */
 void menu3_0638dc(void) { } /* STUB 0x8C0638DC 548 bytes */
 void menu3_063b00(void) { } /* STUB 0x8C063B00 384 bytes */
