@@ -242,6 +242,10 @@ typedef struct BtlEntry {
 extern BtlEntry *g_battle_work;
 extern s8 B_8C2EDB5A;
 extern s8 B_8C2EDD55;
+extern s8 B_8C2EDD57;
+extern s32 battle_b_8C2EDD58;
+extern s32 B_8C2EDD5C;
+extern char D_8C08AEED[];                /* SJIS "Choose a Mind" */
 extern s8 battle_b_8C2EDD56;
 extern s16 battle_b_8C2EDB58;
 extern Task *battle_b_8C2EBCE4;
@@ -315,6 +319,7 @@ s32 battle_03e066(void);
 s32 battle_menu_recover(void);
 s16 battle_044138(s32 a, s32 b, s32 c);
 s32 battle_menu_prompt_mind(void);
+s32 battle_menu_select_mind(void);
 void battle_043e40(s32 n);
 s32 battle_044058(BattleUnit *units, s32 slot);
 void battle_044614(s32 x, s32 y, s32 w, s32 h, s32 sel);
@@ -1263,7 +1268,41 @@ s32 battle_menu_recover(void)
     battle_03b29c(3, 0);
     return 0;
 }
-s32 battle_menu_prompt_mind(void) { return 0; } /* STUB 0x8C03EDB4 224 bytes */
+s32 battle_menu_prompt_mind(void)
+{
+    s32 r;
+
+    switch (B_8C2EDD57) {
+    case 0:
+        B_8C2EDD57++;
+        battle_b_8C2EDD58 = 640;
+        B_8C2EDD5C = 44;
+        break;
+    case 1:
+        if (battle_b_8C2EDD58 > 200) {
+            battle_b_8C2EDD58 -= B_8C2EDD5C;
+        } else {
+            B_8C2EDD57++;
+        }
+        if (battle_b_8C2EDD58 < 200) battle_b_8C2EDD58 = 200;
+        print_text(D_8C08AEED, battle_b_8C2EDD58, 312, 1);
+        break;
+    case 2:
+        r = battle_menu_select_mind();
+        if (r == 1) {
+            B_8C2EDD57 = 0;
+            return 1;
+        } else if (r == 2) {
+            B_8C2EDD57 = 0;
+            return 2;
+        }
+        break;
+    case 3:
+        B_8C2EDD57 = 0;
+        break;
+    }
+    return 0;
+}
 s32 battle_menu_select_mind(void) { return 0; } /* STUB 0x8C03EE94 2300 bytes */
 void battle_03f790(void) { } /* STUB 0x8C03F790 184 bytes */
 void battle_03f848(void) { } /* STUB 0x8C03F848 884 bytes */
