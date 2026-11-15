@@ -1859,8 +1859,32 @@ s32 battle_02f8b0(s32 mode, s32 who)
     battle_b_8C2EC7B0 = 1;
     return 0;
 }
-BattleUnit *battle_02ff8e(int cur) { return 0; } /* STUB 0x8C02FF8E 104 bytes */
-void battle_02fff6(void) { } /* STUB 0x8C02FFF6 42 bytes */
+BattleUnit *battle_02ff8e(int cur)
+{
+    switch (cur) {
+    case 0:
+        return &g_battle_units[4];
+    case 1:
+        return &g_battle_units[3];
+    case 2:
+        return &g_battle_units[5];
+    case 3:
+        return &g_battle_units[1];
+    case 4:
+        return &g_battle_units[0];
+    case 5:
+        return &g_battle_units[2];
+    }
+}
+void battle_02fff6(s16 *a, s16 *b)
+{
+    s16 t;
+    s16 unused;
+
+    t = *a;
+    *a = *b;
+    *b = t;
+}
 void battle_030020(void) { } /* STUB 0x8C030020 1904 bytes */
 void battle_load_party(void) { } /* STUB 0x8C030790 1820 bytes */
 void battle_030eac(void) { } /* STUB 0x8C030EAC 3120 bytes */
