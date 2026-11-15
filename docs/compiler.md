@@ -18,7 +18,11 @@ shc -cpu=sh4 -division=cpu -endian=little -fpu=single -round=nearest -pic=0 -mac
 These are `Sample/dc.inc`'s `C_OPTS` plus what its `DEBUG=TRUE` branch adds (`-size -debug`), with
 `OPTIMIZE=0`. In other words, the game was built with the SDK sample makefile settings, in debug
 mode, with optimisation off. `-debug` and `-show=` do not change `.text`. The flag set lives in
-`tools/match.py` (`SHC_FLAGS`).
+`tools/tu.py` (`SHC_FLAGS`). One file differs: the LZSS decoder util_073e6c (3 functions,
+0x8C073E6C-0x8C074004) is `-optimize=1` code (no parameter spills, filled delay slots, r8-r14
+locals; util_073e9e compiles to the original only at -optimize=1). A TU file states such flags
+with a directive comment `/* shc: -optimize=1 */` (tools/tu.py `file_flags`; match.py, the link
+and objdiff honour it).
 
 ### How the flags were pinned down
 
@@ -201,32 +205,85 @@ Each line: the form that matches, what the other form does, where it was found.
   usually needs its real predecessor in the file (or starts a file): test with
   `match.py <fn> --prefix '...'` and with the real neighbour's C (`--src` with both).
 
+### Source forms that decide a match (batch 2, deduplicated with batch 1)
+
+* **Globals that are struct members reload their address at every access.** For a plain
+  `extern T *g;` SHC keeps the pool address (and often the value) of `g` in a register across
+  statements and branches; for a member of an extern struct (`S.cur`) it reloads the pool word at
+  every access. Where the ROM re-fetches a global's pool word in an `else if` test or between two
+  consecutive statements, the original declared it as a struct member. Settled for the pad
+  pointer: `g_pad_work.cur` (include/pad.h `PadWork` = the pad file's globals at 8C2EF550:
+  `state[2]`, `cur` = g_pad, `port_init`) turns menu2_061cf8, menu3_0628dc, menu3_0637dc,
+  pad_0645f8, game_frame, save_check_file and five shop functions into MATCHes (map pass 2: a
+  struct holding only `cur`, at 8C2EF608, gives the same; `volatile`, an array element and a
+  second alias name do not reproduce all of them). Also found: master's 40-byte struct at
+  8C2EDF68 (g_master_state, g_field_task, ...), g_mode_bits/g_play_time, gamedata's `GdFlags`
+  (g_gvars/g_items/g_bitflags16 match only as members, not as separate arrays). Not universal:
+  the debug cursor D_8C08BAF4..FC and B_8C386508 (sys_0664b4) get worse as members.
+* **No `<string.h>`.** The original declared strcpy/strcmp/strlen/memset itself: SHC's
+  `<string.h>` maps them to builtins (inline code). Declare them by hand in the TU file.
+* **`for (;;)` vs `while (1)`.** `for (;;)` emits the entry `bra` to a bottom `bra top`
+  (file_065dac, tex_upload_from_file match only with it).
+* **`do {} while (c)` vs `while (c) {}`.** `while` emits `bra cond; nop` (an empty pool-dump
+  point) before the loop, `do-while` does not (sys_0664d6 = do-while, save_vmu_info = while).
+* **Empty then-branch.** `if (f & 1) { } else { ... }` gives `bt else; bra end` plus a pool dump
+  (script_op_command).
+* **Dead code is compiled.** `if (1) { ... } else { ... }` keeps the else branch's code in the ROM
+  (menu3_062164 debug switch); `return; call();` still makes SHC save pr (file_065f88).
+* **Explicit `default: break;`** produces the switch's dead `bra` + its dispatch target
+  (master_st_field; still NEAR 1 there, see the note in master_create.c).
+* **Nested `if` vs `&&`** compile differently (different block order): menu2_06185c needs nested
+  ifs. **Case bodies in source order**: SHC emits the bodies in the order written, the dispatch
+  in case-value order.
+* **Operand order is visible**: `y + a * 24` and `a * 24 + y` differ (dennou_create).
+* **Float to colour byte**: `(Uint32)(f * 255.0f) & 0xFF` (objdraw_04e104); **int to float in a
+  difference**: `((float)a.x - a.x0) * f + a.x0` (shop_04eafc).
+* **Char store from `int` vs `long`**: `buf[11] = i + '0'` loads an `int i` with `mov.b`
+  (narrowed), a `long`/`Sint32 i` with `mov.l` (save_vmu_info).
+* **Unsigned 16-bit compare without extu**: `u16 > u16` is `mov.w; mov.w; cmp/hi` with no
+  `extu.w` (PadState.f_030/f_032, pad_read_port); an s16 operand adds extu and a signed compare.
+  Uint32 loop counters against Sint32 fields compare with `cmp/hs`, `unsigned int` with `cmp/ge`
+  (func_8c065e32).
+* **Named fields vs array (again)**: `PadState.saved` as five named fields (`mov #72,r0;
+  mov.l rN,@(r0,rB)`), not `u32 saved[5]` (`add #72` first) (pad_064f0c, pad_read_port).
+* **Index folding (again)**: `v[(int)(i + 1)]` keeps the `+1` in the index where `v[i + 1]` folds
+  it into the displacement; in shop_0507a0 the cast also makes SHC reload g_shop_work after the
+  `&&`, so it stays NEAR 6 with the folded form.
+
 ### Open problems
 
 1. **Pointer-global compare in mem.c / task code.** `blk != D_8C08C29C`, `t != g_task_list`:
    the original emits pool address -> value -> local with the address in r1 and the LOCAL in r3
    (allocated first, emitted last): mem_alloc at 0x8C070062 `mov.l pool,r1; mov.l @r1,r2;
-   mov.l @r15,r3; cmp/eq r2,r3`; ours gives r3/r2/r1. Tried and ruled out: loop forms, operand
-   swap, void*/int/char* casts, volatile, array and `*&` global forms, `(a!=b)!=0`, five
-   stand-in predecessors, flags -loop -speed -case -goptimize -rtnext -noinline; in the map pass
-   also: the real predecessors (sound_06ff60..sound_06ffe0 before mem_alloc: those three match,
-   mem_alloc stays NEAR 8, so it is not a file-boundary / predecessor effect), the global as a
-   constant-address macro `(*(MemBlock **)0x8C08C29C)`, as a struct member `MEM.head`,
-   `register` local, `b - G == 0`. **Finding:** the ROM has this exact sequence (`mov.l pool,rA;
-   mov.l @rA,rB; mov.l @(local),rC; cmp/eq`) 16 times in all game code and the pool address is
-   never r3 (15x r1, 1x r2); 15 of the 16 are in mem_alloc, func_8c070184, mem_0701ea,
-   sys_070ed0, task_run_all, task_create, func_8c0718e0, sys_071988 (0x8C06FFF8-0x8C0719E0, the
-   mem and task files) and one in sc_msg_close. Our SHC never emits this order for the forms
-   above, and no matched function contains the construct, so the mem/task files were most likely
-   built differently (another SHC release or option set); game_frame and draw_dialog_box have a
-   related reload difference (`&g_pad` reloaded from a new pool word). Unsolved.
+   mov.l @r15,r3; cmp/eq r2,r3`; ours gives r3/r2/r1, i.e. the original allocates ascending
+   where our SHC allocates descending. Ruled out (batch 1 + map passes): loop forms, operand swap,
+   void*/int/char* casts, volatile, array and `*&` forms, `(a!=b)!=0`, stand-in and real
+   predecessors (sound_06ff60..sound_06ffe0 match before it), a constant-address macro,
+   `register`, `b - G == 0`, the head as a struct member at offset 0 (NEAR 11), **as a member at
+   offset 0x10 of the neighbouring data (D_8C08C28C, NEAR 11), at offset 0 of a larger struct
+   (NEAR 11), as element [4] of an array (NEAR 14), volatile member**, and per-file flags
+   `-cpu=sh2/sh3/sh3e`, `-fpu=double`, `-string=data`, `-speed` (map pass 2). The ROM has the
+   sequence 16 times (15 in mem/task code 0x8C06FFF8-0x8C0719E0, 1 in sc_msg_close); the head is
+   an initialised `.data` pointer (D_8C08C29C = &sentinel in BSS), not BSS like g_pad. Unsolved;
+   the mem/task files may have been built with another SHC release or option set.
+   The **g_pad variant** of this problem (game_frame, draw_dialog_box, the `else if (g_pad->...)`
+   reloads) is solved: see struct-member globals above. draw_dialog_box's NEAR 17 is a separate
+   r1/r2/r3 rotation.
 2. **Empty pool-dump point before a switch** (saveload_06004c): the original has `bra next; nop`
    with an empty dump right before the switch and keeps r0 = &B_8C2EF534 across it; ours has
    none. Tried default first/last, do-while(0), goto label.
 3. **encounter_check: an address reload** (NEAR 2 in substance; match.py counts 22 halfwords
    because the extra instruction shifts the pools): the original reloads a pool address for a
    second test where ours reuses the register. Tried &&/|| inversions, nested if with goto,
-   if/else, casts.
+   if/else, casts, (map pass 2: not the struct-member form, no pad global involved).
+4. **Value reuse across a conditional branch** (pad batch 2): sys_066c78 (15), script_task_update
+   (15), script_run (6), script_op_command (8), func_8c0669c8 (7 after the g_pad fix): after a
+   `tst; bt` the original reloads a value it had in a register (a loaded pointer or address);
+   ours reuses it. Many other else-if chains match. The struct-member form makes the two tried
+   here worse (D_8C08BAF4.., B_8C386508).
+5. **-optimize=1 register allocation** (util_073e6c, the LZSS decoder): control flow, pools and
+   loop shapes match, the register assignment does not (util_073e6c NEAR 13, pos_parse NEAR 120);
+   declaration order, parameter use and `-speed` do not move it.
 
 ## Tools
 

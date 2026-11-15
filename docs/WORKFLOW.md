@@ -39,15 +39,25 @@ code that the split does not list as a function, propose it (address + evidence)
 
 * `#include "types.h"` always; `"task.h"`, `"globals.h"` (all game structs + named globals) as needed.
 * SDK headers work: `#include <ninja.h>` / `<shinobi.h>` / `<kamui2.h>` (NJS_POINT2COL, NJS_COLOR,
-  njDrawPolygon2D, ...). SHC's own `<string.h>`, `<stdlib.h>` for the crt functions.
+  njDrawPolygon2D, ...). Do **not** include SHC's `<string.h>`: its strcpy/strcmp/... are macros
+  for builtins, the original declared them itself (`char *strcpy(char *, const char *);` etc. in
+  the TU file).
 * Do not include `functions.h` in a TU file whose own prototypes differ from it (its signatures
   are Ghidra guesses); declare what the TU calls locally and propose the fix (below).
-* Globals: `extern` only, under any name `symbols.txt` knows (primary name or alias column, e.g.
-  `g_pad` or `B_8C2EF608`). Never define globals or `static` variables; string literals and
-  `const` tables are fine (they are placed where their bytes are in the original).
+* Globals: `extern` only, under any name `symbols.txt` knows (primary name or alias column).
+  Never define globals or `static` variables; string literals and `const` tables are fine (they
+  are placed where their bytes are in the original).
+* **Struct-member globals**: when the ROM re-fetches a global's pool word at each access (an
+  `else if` test, two consecutive statements), the original declared it as a member of a struct;
+  a plain `extern T *g` keeps the address in a register. The pad pointer is `g_pad_work.cur`
+  (include/pad.h), never `g_pad`. Other known structs: see docs/compiler.md (batch 2 forms).
 * No `static` functions (SHC drops their symbols; the tools need every function).
 
 ## Inner loop
+
+Compiler flags are SHC_FLAGS (docs/compiler.md) for every file. A file built differently states
+its flags once, in a directive comment: `/* shc: -optimize=1 */` (util_073e6c, the LZSS decoder);
+match.py, the link and objdiff use them.
 
     python3 tools/match.py <function>    # one function in TU context; prints a diff when it differs
     python3 tools/match.py <tu>          # every function of the TU + what is linkable
@@ -78,8 +88,10 @@ Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), 
 7. `char` parameters/fields: signed; `mov #-96` for a colour byte means `char`, not `Uint8`.
 8. A function that only matches as the first function of a file starts a TU: propose the split.
 9. Before more tries on a NEAR function, check docs/compiler.md "Source forms that decide a match"
-   and "Open problems" (the `local != pointer-global` register order in the mem/task files is
-   known and unsolved: do not spend tries on it).
+   (batch 1 and 2) and "Open problems" (the `local != pointer-global` register order in the
+   mem/task files is known and unsolved: do not spend tries on it).
+10. Hidden empty functions: an unreached `rts; nop` that is not a dead epilogue is a function of
+   its own (`void f(void) {}`); tools/split.py finds them (find_hidden, tier `empty`).
 
 ## Done
 
@@ -106,7 +118,10 @@ Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), 
   functions in `config/hidden_functions.csv`, names in `config/name_aliases.csv` (aliases: C may
   use them for references, definitions keep the primary name), prototypes in
   `include/functions.h` via `tools/verified_protos.py` (from linked C only: lines marked
-  `verified`; the other lines are still Ghidra guesses).
+  `verified`; the other lines are still Ghidra guesses). A re-cut that would move the boundary of
+  a TU someone is rewriting goes to `config/tu_pending.csv` (with its evidence) until that merges.
+* After a re-cut: `tools/tu_map.py`, then split the C file (one file per new TU, the functions
+  of the other TUs removed, prototypes for what they still call) and prove it with a link.
 * TU experiments worth proposing: a head that only matches as the first function of a file (or
   only after its real predecessor's C); a function whose final pool the combined file defers
   into the next function (EQUIV) but that MATCHes when the file ends after it. Run them with
