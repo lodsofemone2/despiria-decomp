@@ -1,7 +1,7 @@
 /* battle_02e3b4.c -- translation unit battle_02e3b4 (battle), 0x8C02E3B4-0x8C03C480, 105 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: battle_032ae0 */
+/* link: battle_03b7f8 */
 
 #include "types.h"
 #include "task.h"
@@ -2202,11 +2202,8 @@ int battle_032ae0(int n, char *buf)
     }
     return 0;
 }
-/* NEAR 12: only the `case 4: if (units[pos] != 0)` test: in some loops the ROM loads in place
- * (`mov.l @(16,r15),r1; add r3,r1; mov.b @r1,r1`), in others like ours (r2 -> r1), with the
- * same source text (032ba8: loops 3-4, 032f14: all four, 033280: three), so probably SHC state,
- * not source. Tried `if (units[pos])`, `== 0` break-first forms, unbraced/braced case bodies,
- * `!dir`, int/short pos, while loops. */
+/* The dead `break;` after `return ids[pos];` (loops 3-4 here, every loop in 032f14 / 033280)
+ * is in the ROM: it moves the register choice of the following `case 4` block (r1 instead of r2). */
 s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode)
 {
     s32 n;
@@ -2288,6 +2285,7 @@ s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
+                        break;
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2315,6 +2313,7 @@ s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
+                        break;
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2333,11 +2332,6 @@ s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode)
     }
     return -1;
 }
-/* NEAR 24: only the `case 4: if (units[pos] != 0)` test: in some loops the ROM loads in place
- * (`mov.l @(16,r15),r1; add r3,r1; mov.b @r1,r1`), in others like ours (r2 -> r1), with the
- * same source text (032ba8: loops 3-4, 032f14: all four, 033280: three), so probably SHC state,
- * not source. Tried `if (units[pos])`, `== 0` break-first forms, unbraced/braced case bodies,
- * `!dir`, int/short pos, while loops. */
 s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
 {
     s32 n;
@@ -2361,6 +2355,7 @@ s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
+                        break;
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2388,6 +2383,7 @@ s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
+                        break;
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2419,6 +2415,7 @@ s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
+                        break;
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2446,6 +2443,7 @@ s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
+                        break;
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2464,11 +2462,6 @@ s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode)
     }
     return -1;
 }
-/* NEAR 18: only the `case 4: if (units[pos] != 0)` test: in some loops the ROM loads in place
- * (`mov.l @(16,r15),r1; add r3,r1; mov.b @r1,r1`), in others like ours (r2 -> r1), with the
- * same source text (032ba8: loops 3-4, 032f14: all four, 033280: three), so probably SHC state,
- * not source. Tried `if (units[pos])`, `== 0` break-first forms, unbraced/braced case bodies,
- * `!dir`, int/short pos, while loops. */
 s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
 {
     s32 n;
@@ -2492,6 +2485,7 @@ s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
+                        break;
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2519,6 +2513,7 @@ s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
+                        break;
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2550,6 +2545,7 @@ s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
+                        break;
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
@@ -2577,6 +2573,7 @@ s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode)
                     case 3:
                     case 6:
                         return ids[pos];
+                        break;
                     case 4:
                         if (units[pos] != 0) {
                             return ids[pos];
