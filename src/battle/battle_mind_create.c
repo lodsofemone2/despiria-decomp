@@ -4651,6 +4651,8 @@ void battle_status_tick_c(BtlUnit *u)
 void battle_status_update(BtlUnit *p0, s32 p1) { } /* STUB 0x8C027DE2 1040 bytes */
 void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
 /* part 3 declarations */
+extern char battle_b_8C2EBC5A[];          /* 50-byte message line */
+extern char D_8C08A55D[];
 int abs(int);
 /* message slots (8C2EB9B0): in-use flags and the next slot */
 typedef struct BtlMsgSlots {
@@ -5115,7 +5117,55 @@ void battle_gauge_step(BtlUnit *u, BtlAluaState *st)
     }
     u->f_10A = sum;
 }
-s32 battle_check_morale(BtlUnit *p0) { return 0; } /* STUB 0x8C02B9DC 498 bytes */
+s32 battle_check_morale(BtlUnit *u)
+{
+    s32 i;
+    s32 n;
+    s32 start;
+    s32 chance;
+    s32 roll;
+    s16 rank[4];
+    s16 ids[4];
+
+    if (!u->morale_mark && !(u->status & 2)) {
+        if (u->index <= 2) {
+            start = 4;
+        } else {
+            start = 1;
+        }
+        memset(rank, 0, 8);
+        memset(ids, -1, 8);
+        for (i = start, n = 0; i < start + 2; i++) {
+            if (g_battle_units[i].element == 15 && !(g_battle_units[i].status & 1) && g_battle_units[i].f_0BA == 1) {
+                ids[n] = i;
+                rank[n++] = g_battle_units[i].rank;
+            }
+        }
+        if (rank[0] == 0 && rank[1] == 0) {
+            u->morale_mark = 1;
+            return 0;
+        }
+        memset(battle_b_8C2EBC5A, 0, 50);
+        if (rank[0] > rank[1]) {
+            chance = rank[0] * 100 / 195;
+            strcpy(battle_b_8C2EBC5A, g_battle_units[ids[0]].name);
+        } else {
+            chance = rank[1] * 100 / 195;
+            strcpy(battle_b_8C2EBC5A, g_battle_units[ids[1]].name);
+        }
+        strcat(battle_b_8C2EBC5A, D_8C08A55D);
+        roll = battle_rand_percent(0, 100);
+        if (roll < chance) {
+            u->morale_mark = 10000;
+            battle_03c3f4(2);
+            return 1;
+        } else {
+            memset(battle_b_8C2EBC5A, 0, 50);
+            u->morale_mark = 1;
+        }
+    }
+    return 0;
+}
 s32 battle_status_message(BtlUnit *p0) { return 0; } /* STUB 0x8C02BBCE 502 bytes */
 void battle_model_set_pos(BtlModel *obj, BtlUnit *u)
 {
