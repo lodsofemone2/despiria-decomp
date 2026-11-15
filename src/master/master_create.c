@@ -4,6 +4,8 @@
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
 
+/* link: master_st_field_init */
+
 #include "types.h"
 #include "globals.h"
 #include "task.h"
@@ -22,6 +24,14 @@ extern int B_8C2EDF8C;
 extern unsigned int B_8C2EDF90;   /* ARGB colours */
 extern unsigned int B_8C2EDF94;
 extern char B_8C2EDF98;
+extern volatile unsigned int B_8C2EF3E8;   /* g_play_time: compared unsigned */
+extern int B_8C2EBA24;
+extern int B_8C2EBA28;
+extern int B_8C2EBA30;
+extern int B_8C2EBA34;
+extern int B_8C2EB9E0;
+extern int B_8C2EDFA0;
+extern int B_8C2EDFA4;
 extern char D_8C07930C[];
 extern char D_8C079314[];
 
@@ -36,6 +46,17 @@ void nop_13ecc(void);
 void gamedata_04b4b4(void);
 void field_046534(void);
 void sys_066bf8(void);
+int movie_0724f0(int a);
+int movie_072550(int a);
+int encounter_check(void);
+int encounter_pick(int a);
+void script_0674b0(void);
+void script_068040(void);
+void bgm_stop(int a);
+void sound_06f22c(int a);
+int sound_06f342(int a);
+Task *battle_start(void);
+int se_play(short id);
 void master_st_boot(Task *task);
 void master_st_field_init(Task *task);
 void master_st_field_load(Task *task);
@@ -95,6 +116,8 @@ void master_st_field_init(Task *task)
     work->battle = 0;
 }
 
+/* NEAR 2: case 5 loads &B_8C2EDF8C into r0 in the original, r2 here. Tried: default before
+ * case 5, early break, unsigned mask. */
 void master_st_field_load(Task *task)
 {
     switch (g_master_state) {
@@ -130,7 +153,68 @@ int master_047fac(void)
     return g_master_state;
 }
 
-void master_st_field(Task * p0) { } /* STUB 0x8C047FBC 450 bytes */
+/* NEAR 59: two diffs. (1) at 0x8C048078 the original reloads &g_master_state from a new pool
+ * word for the `== 3` test, ours keeps it in r0 (shifts registers in the rest of the chain);
+ * (2) the closing switch's default goes straight to the epilogue in the original, but the
+ * dead `bra` over the pool (0x8C04813E) only appears with an explicit default here. Tried:
+ * ++ / += 1 / = +1, cast vs unsigned alias, volatile master state, default ;, trailing return. */
+void master_st_field(Task *task)
+{
+    MasterWork *work;
+    int i;
+    int j;
+
+    work = task->work;
+    B_8C2EF3E8++;
+    if (B_8C2EF3E8 >= 10800000) {
+        B_8C2EF3E8 = 10799999;
+    }
+    if (g_master_state == 0) {
+        if ((g_mode_bits & 5) == 0 && movie_0724f0(0) == 1 && movie_072550(0) == 0
+            && encounter_check() == 1) {
+            B_8C2EBA28 = 0;
+            g_master_state = 1;
+            B_8C2EBA30 = 0;
+            B_8C2EB9E0 = encounter_pick(B_8C2EBA24);
+            B_8C2EBA34 = 1;
+        }
+    } else if (g_master_state == 3) {
+        script_0674b0();
+        work->battle = 0;
+        g_master_state = 0;
+        bgm_stop(2);
+        if (B_8C2EDFA0 >= 0) {
+            sound_06f22c(0);
+        }
+        if (B_8C2EDFA4 >= 0) {
+            sound_06f22c(1);
+        }
+    } else if (g_master_state == 1) {
+        script_068040();
+        g_master_state = 2;
+        work->battle = battle_start();
+        if (B_8C2EBA34 == 1) {
+            se_play(0x85);
+        }
+        B_8C2EDFA0 = -1;
+        B_8C2EDFA4 = -1;
+        if (sound_06f342(0) == 2) {
+            B_8C2EDFA0 = 1;
+        }
+        if (sound_06f342(1) == 2) {
+            B_8C2EDFA4 = 1;
+        }
+    }
+    switch (work->active) {
+    case 0:
+        task->update = master_st_field_init;
+        break;
+    case 1:
+        break;
+    default:
+        break;
+    }
+}
 void master_04817e(int v)
 {
     B_8C2EDF7C = v;
