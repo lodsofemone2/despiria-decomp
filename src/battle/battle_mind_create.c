@@ -196,7 +196,7 @@ typedef struct BtlPopup {
     s32   value;                 /* 0x14 */
     u8    r, g, b;               /* 0x18 */
     u8    a;                     /* 0x1B */
-    u8    unk_1c[4];
+    s32   blink;                 /* 0x1C: 0/1 toggle, colour on odd frames */
     s16   f20, f22, f24;         /* 0x20 */
     s16   slot;                  /* 0x26 */
     s16   f28;                   /* 0x28 */
@@ -4158,7 +4158,217 @@ Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos,
     w->vol = battle_d_8C08A5F6[target];
     return t;
 }
-void battle_damage_popup_update(Task *p0) { } /* STUB 0x8C02557E 3946 bytes */
+/* message slots (8C2EB9B0): in-use flags and the next slot */
+typedef struct BtlMsgSlots {
+    s16   used[5];
+    u16   cur;                   /* 0x0A */
+} BtlMsgSlots;
+extern BtlMsgSlots battle_b_8C2EB9B0;
+s16 battle_032774(char *s, s16 x, s16 w, s16 size);
+f32 njCos(s32 ang);
+extern char D_8C078AC4[];                 /* "Pow" */
+extern char D_8C078AC8[];                 /* "Def" */
+extern char D_8C078ACC[];                 /* "Spd" */
+extern char D_8C078AD0[];                 /* "LIMIT" */
+extern char D_8C078AD8[];                 /* "%d" */
+extern char D_8C078ADC[];                 /* "MAX" */
+extern char D_8C078AE0[];                 /* "MISS" */
+extern char *D_8C08A4E0[];                /* stat raised lines */
+extern char *D_8C08A4EC[];                /* stat lowered lines */
+
+/* the rising, wobbling number: text width, height clamp, cosine bounce, colour on odd frames */
+#define POPUP_DRAW(str)                                                             \
+    wid = battle_032774(str, 0, 120, 16);                                           \
+    x = w->pos.x + wid;                                                             \
+    y = w->pos.y - w->t * 40.0f - 32.0f;                                            \
+    if (y < w->pos.y - 30.0f) {                                                     \
+        y = w->pos.y - 30.0f;                                                       \
+    }                                                                               \
+    y += njCos(w->t * 144179200.0f / 360.0f) * (1.0f - w->t) * 10.0f;              \
+    if (w->blink > 0) {                                                             \
+        battle_03bf78(str, x, y, 0.0f, w->r, w->g, w->b, w->a, 1);                  \
+    } else {                                                                        \
+        battle_03bf78(str, x, y, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1);                  \
+    }
+
+void battle_damage_popup_update(Task *t)
+{
+    BtlPopup *w;
+    char num[50];
+    char stat[50];
+    char line[50];
+    f32 x;
+    f32 y;
+    s16 wid;
+    s16 kind;
+    s16 cx;
+
+    w = t->work;
+    if (--w->f24 > 0) {
+        return;
+    }
+    w->t += w->speed;
+    if (w->t >= 1.0f) {
+        task_kill(t);
+        battle_b_8C2EB9B0.used[w->slot] = 0;
+        return;
+    }
+    memset(num, 0, 50);
+    memset(stat, 0, 50);
+    memset(line, 0, 50);
+    if (w->value >= 0) {
+        switch (w->f22) {
+        case 1:
+            kind = -1;
+            break;
+        case 2:
+            kind = -1;
+            break;
+        case 4:
+            strcpy(stat, D_8C078AC4);
+            kind = 0;
+            break;
+        case 5:
+            strcpy(stat, D_8C078AC8);
+            kind = 1;
+            break;
+        case 6:
+            strcpy(stat, D_8C078ACC);
+            kind = 2;
+            break;
+        case -1:
+            kind = -1;
+            break;
+        case 8:
+            kind = 6;
+            break;
+        case 9:
+            kind = 8;
+            break;
+        default:
+            break;
+        }
+        if (w->f22 == 10) {
+            memset(line, 0, 50);
+            strcpy(line, D_8C08A4E0[13]);
+            cx = text_center_x(line, 0, 640, 24);
+            print_text_ex(line, cx, 312, -2, 1, -1);
+        } else if (kind >= 6) {
+            if (w->value <= 0) {
+                strcpy(num, D_8C078AD0);
+                POPUP_DRAW(num)
+            } else {
+                memset(line, 0, 50);
+                switch (kind) {
+                case 6:
+                    if (w->f20 == 0) {
+                        if (g_battle_units[w->idx].f_104 >= 60) {
+                            strcpy(line, D_8C08A4E0[16]);
+                        } else if (g_battle_units[w->idx].f_104 >= 30) {
+                            strcpy(line, D_8C08A4E0[15]);
+                        } else {
+                            strcpy(line, D_8C08A4E0[14]);
+                        }
+                    } else {
+                        if (g_battle_units[w->idx].f_104 >= 60) {
+                            strcpy(line, D_8C08A4E0[19]);
+                        } else if (g_battle_units[w->idx].f_104 >= 30) {
+                            strcpy(line, D_8C08A4E0[18]);
+                        } else {
+                            strcpy(line, D_8C08A4E0[17]);
+                        }
+                    }
+                    break;
+                case 8:
+                    if (w->f20 == 0) {
+                        if (g_battle_units[w->idx].stat_resist >= 60) {
+                            strcpy(line, D_8C08A4E0[22]);
+                        } else if (g_battle_units[w->idx].stat_resist >= 30) {
+                            strcpy(line, D_8C08A4E0[21]);
+                        } else {
+                            strcpy(line, D_8C08A4E0[20]);
+                        }
+                    } else {
+                        if (g_battle_units[w->idx].stat_resist >= 60) {
+                            strcpy(line, D_8C08A4E0[25]);
+                        } else if (g_battle_units[w->idx].stat_resist >= 30) {
+                            strcpy(line, D_8C08A4E0[24]);
+                        } else {
+                            strcpy(line, D_8C08A4E0[23]);
+                        }
+                    }
+                    break;
+                }
+                cx = text_center_x(line, 0, 640, 24);
+                print_text_ex(line, cx, 312, -2, 1, -1);
+            }
+        } else {
+            sprintf(line, D_8C078AD8, w->value);
+            if (w->f22 == 4 || w->f22 == 5 || w->f22 == 6) {
+                if (w->value <= 0) {
+                    strcpy(num, D_8C078AD0);
+                    POPUP_DRAW(num)
+                } else {
+                    if (kind > -1) {
+                        if (w->f20 == 0) {
+                            num[0] = '}';
+                        } else {
+                            num[0] = '{';
+                        }
+                        strcat(num, stat);
+                    }
+                    strcat(num, line);
+                    POPUP_DRAW(num)
+                    if (kind > -1) {
+                        memset(line, 0, 50);
+                        if (w->f28 == 1) {
+                            strcpy(line, battle_b_8C2EBC46);
+                            strcat(line, D_8C08A4E0[11]);
+                        } else if (w->f28 == 2) {
+                            strcpy(line, D_8C08A4E0[12]);
+                        } else if (w->f20 == 0) {
+                            strcpy(line, D_8C08A4EC[kind]);
+                        } else {
+                            strcpy(line, D_8C08A4E0[kind]);
+                        }
+                        cx = text_center_x(line, 0, 640, 24);
+                        print_text_ex(line, cx, 312, -2, 1, -1);
+                    }
+                }
+            } else if (w->value == 999) {
+                strcpy(num, D_8C078ADC);
+                POPUP_DRAW(num)
+            } else {
+                if (kind > -1) {
+                    if (w->f20 == 0) {
+                        num[0] = '}';
+                    } else {
+                        num[0] = '{';
+                    }
+                    strcat(num, stat);
+                }
+                strcat(num, line);
+                POPUP_DRAW(num)
+                if (kind > -1) {
+                    memset(line, 0, 50);
+                    if (w->f20 == 0) {
+                        strcpy(line, D_8C08A4EC[kind]);
+                    } else {
+                        strcpy(line, D_8C08A4E0[kind]);
+                    }
+                    cx = text_center_x(line, 0, 640, 24);
+                    print_text_ex(line, cx, 312, -2, 1, -1);
+                }
+            }
+        }
+    } else {
+        strcpy(num, D_8C078AE0);
+        POPUP_DRAW(num)
+    }
+    if (++w->blink > 1) {
+        w->blink = 0;
+    }
+}
 /* NEAR in TU context only (entry registers + pool alignment after the 3946-byte stub before it):
  * MATCHes in a hand-cut file after a 4-byte-multiple stand-in (proposals/tu/battle1b-batch4.md). */
 Task *battle_damage_popup(s32 value, u8 r, u8 g, u8 b, f32 scale, Vec3f pos, u8 a, s16 c, s16 d, s16 e, s16 f, s16 idx)
@@ -5619,12 +5829,6 @@ void battle_033630(void);
 extern char battle_b_8C2EBC5A[];          /* 50-byte message line */
 extern char D_8C08A55D[];
 int abs(int);
-/* message slots (8C2EB9B0): in-use flags and the next slot */
-typedef struct BtlMsgSlots {
-    s16   used[5];
-    u16   cur;                   /* 0x0A */
-} BtlMsgSlots;
-extern BtlMsgSlots battle_b_8C2EB9B0;
 void model_set_pos(BtlModel *obj, f32 x, f32 y, f32 z);
 /* effect texture cache (8C2EBA88): slots, the effect each holds, round-robin cursor, count */
 typedef struct BtlTexCache {
