@@ -636,10 +636,7 @@ void pad_064800(Task *task)
     }
 }
 
-/* NEAR 49: the roster exts.w is gone (struct members, map pass 3). Left: `g_minds[id].hp =
- * g_minds[id].hp_max` -- the ROM computes the destination index into r3 and reloads #62 for the
- * source index (r2); ours keeps 62 in r3 and indexes through r1 (also in the `dead == 0` test).
- * g_minds as menu_b_8C2EDFB0.minds gives the same. */
+/* `id >= 0` and the `dead` test as nested ifs (one `&&` chain rotates r1/r3 and reuses #62). */
 void pad_064938(Task *task)
 {
     int cost;
@@ -660,9 +657,11 @@ void pad_064938(Task *task)
         menu_b_8C2EDFB0.flags = 0;
         for (i = 0; i < menu_b_8C2EDFB0.mem_size; i++) {
             id = menu_b_8C2EDFB0.roster[i];
-            if (id >= 0 && g_minds[id].dead == 0) {
-                g_minds[id].hp = g_minds[id].hp_max;
-                g_minds[id].mp = g_minds[id].mp_max;
+            if (id >= 0) {
+                if (g_minds[id].dead == 0) {
+                    g_minds[id].hp = g_minds[id].hp_max;
+                    g_minds[id].mp = g_minds[id].mp_max;
+                }
             }
         }
         gd_money_add(-cost);
