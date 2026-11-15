@@ -1432,7 +1432,7 @@ end:
         battle_03af3c(u->index);
     }
 }
-extern BtlAluaState B_8C2EBA64;
+extern BtlAluaState B_8C2EBA64[];
 
 void battle_alua_update(Task *t);
 
@@ -1442,7 +1442,7 @@ Task *battle_alua_create(BtlUnit *u, Vec3f pos)
     BtlAluaState *st;
     s32 unused;
 
-    st = &B_8C2EBA64;
+    st = &B_8C2EBA64[0];
     if ((t = task_create(5, 0, battle_alua_update, 0, 7, 2, 3, 0)) == 0) {
         return 0;
     }
@@ -1479,7 +1479,7 @@ void battle_alua_update(Task *t)
 
     hud = battle_b_8C2EBCE4->work;
     u = g_battle_units;
-    st = &B_8C2EBA64;
+    st = &B_8C2EBA64[0];
     s10 = 0;
     s8 = 0;
     s6 = 0;
@@ -4470,7 +4470,8 @@ typedef struct BtlPanel {
     f32   t, step;               /* 0x10 */
     s16   a, b, c, d;            /* 0x18 */
     s16   e, f, g, h;            /* 0x20 */
-    u8    unk_28[6];
+    s16   dx, dy;                /* 0x28: shake offset */
+    s16   flip;                  /* 0x2C */
     s16   kind;                  /* 0x2E */
     s16   x, y, z;               /* 0x30 */
     u8    unk_36[2];
@@ -4506,7 +4507,77 @@ Task *battle_status_panel_create(s16 kind, BtlUnit *u, s16 a, s16 b, Vec3f pos, 
     w->z = battle_d_8C08A5AC[u->index].z;
     return t;
 }
-void battle_status_panel_update(Task *p0) { } /* STUB 0x8C026EDC 3352 bytes */
+void battle_status_panel_update(Task *t)
+{
+    BtlPanel *w;
+    char buf[32];
+    s32 l8;
+    BtlUnit *u;
+    BtlAluaState *g;
+
+    w = t->work;
+    u = w->u;
+    w->t += w->step;
+    if (w->t >= 1.0f) {
+        task_kill(t);
+        return;
+    }
+    w->flip ^= 1;
+    if (w->flip) {
+        w->dx = 8;
+        w->dy = -4;
+    } else {
+        w->dx = -8;
+        w->dy = 4;
+    }
+    battle_draw_status_icons(w->u, w->u->status, w->x + w->dx, w->y + w->dy, w->z);
+    if (!w->kind) {
+        g = &B_8C2EBA64[u->index];
+        battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 2.0f, 88, 16, -3, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
+        print_text_ex(w->u->name, w->pos.x + w->dx, w->pos.y + w->dy + 2.0f, -2, 3, (w->u->hud_alpha << 24) | 0xFFFF00);
+        battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 20.0f, 88, 16, -5, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
+        battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 28.0f, 88, 4, -4, 0x40FF0000, 0x40FF0000, 0x40FF0000, 0x40FF0000);
+        battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 28.0f, (s32)w->u->f_0F8, 4, -3, 0xFF006400, 0xFF006400, 0xFF006400, 0xFF006400);
+        battle_033cca(w->u->hp, w->u->hp_max, 30, &w->a, &w->b, &w->c);
+        battle_03bf78(D_8C078A7C, w->pos.x + w->dx, w->pos.y + w->dy + 20.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
+        sprintf(buf, battle_d_8C078A80, w->u->hp);
+        if (w->u->hp <= 0) {
+            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 20.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->d, 1);
+        } else {
+            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 20.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
+        }
+        battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 40.0f, 120, 16, -5, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
+        battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 48.0f, 120, 16, -4, 0x40FF0000, 0x40FF0000, 0x40FF0000, 0x40FF0000);
+        battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 48.0f, w->u->f_0FC, 16, -3, (g->f0 << 16) | (g->f0 << 8) | 0x7F0000FF, (g->f0 << 16) | (g->f0 << 8) | 0x7F0000FF,
+            (g->f0 << 16) | (g->f0 << 8) | 0x7F0000FF, (g->f0 << 16) | (g->f0 << 8) | 0x7F0000FF);
+        battle_03bf78(D_8C078AAC, w->pos.x + w->dx, w->pos.y + w->dy + 40.0f, -2.0f, 1.0f, 1.0f, 1.0f, w->d, 1);
+    } else {
+        battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 2.0f, 88, 16, -3, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
+        print_text_ex(w->u->name, w->pos.x + w->dx, w->pos.y + w->dy + 2.0f, -2, 3, (w->u->hud_alpha << 24) | 0xFFFF00);
+        battle_033cca(w->u->hp, w->u->hp_max, 30, &w->a, &w->b, &w->c);
+        battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 20.0f, 88, 16, -5, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
+        battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 28.0f, 88, 4, -4, 0x40FF0000, 0x40FF0000, 0x40FF0000, 0x40FF0000);
+        battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 28.0f, w->u->f_0F8, 4, -3, 0xFF006400, 0xFF006400, 0xFF006400, 0xFF006400);
+        battle_03bf78(D_8C078A7C, w->pos.x + w->dx, w->pos.y + w->dy + 22.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
+        sprintf(buf, battle_d_8C078A80, w->u->hp);
+        if (w->u->hp <= 0) {
+            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->d, 1);
+        } else {
+            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
+        }
+        battle_033cca(w->u->mp, w->u->mp_max, 30, &w->e, &w->f, &w->g);
+        battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 40.0f, 88, 16, -5, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
+        battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 48.0f, 88, 4, -4, 0x40FF0000, 0x40FF0000, 0x40FF0000, 0x40FF0000);
+        battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 48.0f, w->u->f_0FC, 4, -3, 0xFF007F7F, 0xFF007F7F, 0xFF007F7F, 0xFF007F7F);
+        battle_03bf78(D_8C078A84, w->pos.x + w->dx, w->pos.y + w->dy + 42.0f, -2.0f, w->e, w->f, w->g, w->h, 1);
+        sprintf(buf, battle_d_8C078A80, w->u->mp);
+        if (w->u->mp <= 0) {
+            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 42.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->h, 1);
+        } else {
+            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 42.0f, -2.0f, w->e, w->f, w->g, w->h, 1);
+        }
+    }
+}
 void battle_status_tick_a(BtlUnit *p0) { } /* STUB 0x8C027BF4 144 bytes */
 void battle_status_tick_b(BtlUnit *p0) { } /* STUB 0x8C027C84 160 bytes */
 void battle_status_tick_c(s32 p0) { } /* STUB 0x8C027D24 190 bytes */
