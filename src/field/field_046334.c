@@ -10,6 +10,8 @@
 
 float njCos(int ang);
 float njSin(int ang);
+Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
+void task_kill(Task *task);
 
 /* 0x24-byte object record: table field_d_8C08A3CC[], also the head of the light work */
 typedef struct FieldObj {
@@ -24,7 +26,10 @@ typedef struct LightWork {
     FieldObj obj;               /* 0x00 */
     u8 pad24[0x80 - 0x24];
     f32 prm[4];                 /* 0x80 slot, radius, speed, angle */
-    u8 pad90[0xCC - 0x90];
+    u8 pad90[0xC0 - 0x90];
+    f32 f_C0;                   /* 0xC0 */
+    f32 f_C4;                   /* 0xC4 */
+    f32 f_C8;                   /* 0xC8 */
     s32 step;                   /* 0xCC */
 } LightWork;
 
@@ -89,9 +94,51 @@ void field_046370(Task *task)
         break;
     }
 }
-void field_046534(void) { } /* STUB 0x8C046534 38 bytes */
-void field_04655a(void) { } /* STUB 0x8C04655A 398 bytes */
-void field_0466e8(void) { } /* STUB 0x8C0466E8 56 bytes */
+void field_046534(void)
+{
+    task_create(2, sizeof(LightWork), field_046370, 0, 9, 0, 3, 0);
+}
+void field_04655a(Task *task)
+{
+    LightWork *w;
+    FieldObj *o;
+    float rate;
+    int slot;
+
+    w = task->work;
+    o = (FieldObj *)w;
+    switch (w->step) {
+    case 0:
+        o->type = 3;
+        o->r = o->g = o->b = 0.8f;
+        w->prm[0] = 3.0f;
+        w->prm[1] = 1.0f / 30.0f;
+        w->prm[2] = 15.0f;
+        w->f_C0 = w->f_C4 = w->f_C8 = 0.0f;
+        w->prm[3] = 1.0f;
+        w->step = 1;
+    case 1:
+        slot = w->prm[0];
+        rate = w->prm[1];
+        o->x = task->pos.x;
+        o->y = task->pos.y;
+        o->z = task->pos.z;
+        o->f_1C = w->prm[2] * w->prm[3];
+        o->f_20 = o->f_1C * 1.5f;
+        field_d_8C08A3CC[slot] = *o;
+        w->prm[3] -= w->prm[1];
+        if (w->prm[3] <= 0.0f) {
+            field_d_8C08A3CC[slot].type = 0;
+            task_kill(task);
+        }
+        break;
+    }
+}
+void field_0466e8(void)
+{
+    task_create(2, sizeof(LightWork), field_04655a, 0, 9, 0, 3, 0);
+    return;
+}
 void field_046720(void) { } /* STUB 0x8C046720 588 bytes */
 void func_8c04696c(void) { } /* STUB 0x8C04696C 352 bytes */
 void field_046acc(void) { } /* STUB 0x8C046ACC 444 bytes */
