@@ -70,6 +70,24 @@ typedef struct MRect {
     int x0, y0, x1, y1;
 } MRect;
 
+/* gauge layout table at 8C08B828: 16 bytes per entry */
+typedef struct GaugeDef {
+    int f_00, f_04, f_08, f_0C;
+} GaugeDef;
+
+/* draw_gauge request, 0x28 bytes */
+typedef struct GaugeDesc {
+    int x, y, z;             /* 0x00 */
+    int f_0C;
+    int f_10;
+    float val;               /* 0x14 */
+    int f_18;
+    int color;               /* 0x1C */
+    int bg;                  /* 0x20 */
+    int f_24;
+} GaugeDesc;
+
+extern GaugeDef D_8C08B828[];
 extern MenuPanel menu_d_8C08B4E4[];
 extern MenuWork *g_menu_work;
 /* pad globals: g_pad is the first member of a struct (address reloaded per access) */
@@ -114,6 +132,8 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void draw_gauge(GaugeDesc *g);
+void menu_058cb8(float x, float y, float z, float val, int idx, int color);
 void menu_058b38(int x, int y, int z, int w, int h);
 int menu_058770(int *val, int flags, int min, int max, int mode, int se, int step);
 void util_073e6c(void *src, int size, void *dst, int work);
@@ -623,10 +643,54 @@ void menu_058c26(int x, int y, int z, int w, int h)
     menu_058b38(x, y, z, w, h);
 }
 
-void menu_058c4c(void) { } /* STUB 0x8C058C4C 108 bytes */
-void menu_058cb8(void) { } /* STUB 0x8C058CB8 148 bytes */
-void menu_058d4c(void) { } /* STUB 0x8C058D4C 68 bytes */
-void menu_058d90(void) { } /* STUB 0x8C058D90 68 bytes */
+void menu_058c4c(int *tex, int *cur, int id, int kind)
+{
+    int unused;
+    int type;
+
+    switch (kind) {
+    case 0:
+        type = 2;
+        break;
+    case 1:
+        type = 1;
+        break;
+    }
+    if (id >= 0 && *tex == 0 && id != *cur) {
+        *tex = tex_slot_load_afs(type, id, 32);
+        *cur = id;
+    }
+}
+
+void menu_058cb8(float x, float y, float z, float val, int idx, int color)
+{
+    GaugeDesc g;
+    GaugeDef *p;
+
+    p = &D_8C08B828[idx];
+    g.x = x;
+    g.y = y;
+    g.z = z;
+    g.f_0C = p->f_00;
+    g.f_10 = p->f_04;
+    g.f_24 = p->f_08;
+    g.val = val;
+    g.color = color;
+    g.bg = 0xFF701030;
+    g.f_18 = p->f_0C;
+    draw_gauge(&g);
+}
+
+void menu_058d4c(float x, float y, float z, float val, int idx)
+{
+    menu_058cb8(x, y, z, val, idx, 0xFF30A030);
+}
+
+void menu_058d90(float x, float y, float z, float val, int idx)
+{
+    menu_058cb8(x, y, z, val, idx, 0xFF3030A0);
+}
+
 void menu_058dd4(void) { } /* STUB 0x8C058DD4 930 bytes */
 void menu_059176(void) { } /* STUB 0x8C059176 70 bytes */
 int menu_0591bc(int id) { return 0; } /* STUB 0x8C0591BC 172 bytes */
