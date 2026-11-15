@@ -1,6 +1,7 @@
 /* battle_02dbd0.c -- translation unit battle_02dbd0 (battle), 0x8C02DBD0-0x8C02E3B4, 5 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
+/* link: islands */
 
 #include "types.h"
 #include "task.h"

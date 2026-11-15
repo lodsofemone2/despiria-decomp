@@ -3,7 +3,7 @@
  * Workflow: docs/WORKFLOW.md.
  * The 0x37C counters are an int array (work[]): constant-index elements reuse a register that
  * already holds the scaled index (portrait_load `work[1] = ...` adds r3 = 4). */
-/* link: script_get_string */
+/* link: islands */
 
 #include "types.h"
 #include "task.h"

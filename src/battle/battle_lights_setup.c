@@ -8,7 +8,7 @@
  * Linked through battle_enemy_create: the next function, battle_enemy_model_update, is the first
  * genuine NEAR (104, one literal-pool dump position; see the note above it). Everything after it
  * MATCHes in TU context and links once it does. */
-/* link: battle_enemy_create */
+/* link: islands */
 
 #include "types.h"
 #include <ninja.h>

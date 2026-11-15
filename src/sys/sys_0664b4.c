@@ -1,7 +1,7 @@
 /* sys_0664b4.c -- translation unit sys_0664b4 (sys), 0x8C0664B4-0x8C06810C, 55 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: func_8c06685c */
+/* link: islands */
 
 
 #include "types.h"
