@@ -2038,13 +2038,76 @@ int sprite_anim_bind(int unused, char *name, int slot)
     }
     return 1;
 }
-s32 sprite_anims_bind_a(s32 p0) { return 0; } /* STUB 0x8C016170 236 bytes */
-s32 sprite_anims_bind_b(s32 p0) { return 0; } /* STUB 0x8C01625C 236 bytes */
+/* fixed animation sets per slot, D_8C08978C[12] and D_8C08981C[6] */
+typedef struct AnimSlot {
+    int slot;
+    NJS_TEXANIM *anim;
+    int count;
+} AnimSlot;
+
+extern AnimSlot D_8C08978C[];
+extern AnimSlot D_8C08981C[];
+
+int sprite_anims_bind_a(int tex)
+{
+    int j;
+    int s;
+    int unused;
+    int n;
+    int i;
+    AnimSlot *e = D_8C08978C;
+
+    n = 12;
+    for (i = 0; i < n; i++) {
+        s = e->slot;
+        g_tex_slots[s].anims[0] = e->anim;
+        g_tex_slots[s].counts[0] = e->count;
+        for (j = 0; j < g_tex_slots[s].counts[0]; j++) {
+            g_tex_slots[s].anims[0][j].texid = tex;
+        }
+        g_tex_slots[s].f08 = tex;
+        g_tex_slots[s].loaded = 1;
+        e++;
+    }
+    return 1;
+}
+
+int sprite_anims_bind_b(int tex)
+{
+    int j;
+    int s;
+    int unused;
+    int n;
+    int i;
+    AnimSlot *e = D_8C08981C;
+
+    n = 6;
+    for (i = 0; i < n; i++) {
+        s = e->slot;
+        g_tex_slots[s].anims[0] = e->anim;
+        g_tex_slots[s].counts[0] = e->count;
+        for (j = 0; j < g_tex_slots[s].counts[0]; j++) {
+            g_tex_slots[s].anims[0][j].texid = tex;
+        }
+        g_tex_slots[s].f08 = tex;
+        g_tex_slots[s].loaded = 1;
+        e++;
+    }
+    return 1;
+}
 int anim_frame_count(int anim, int frame)
 {
     return B_8C17A618[anim][frame];
 }
-s32 tex_slot_ready(s32 p0) { return 0; } /* STUB 0x8C016378 84 bytes */
+int tex_slot_ready(int slot)
+{
+    if (g_tex_slots[slot].f26) {
+        return 1;
+    } else if (g_tex_slots[slot].loaded) {
+        return 1;
+    }
+    return 0;
+}
 s32 sprite_create(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4) { return 0; } /* STUB 0x8C0163CC 188 bytes */
 void func_8c016488(void) { } /* STUB 0x8C016488 244 bytes */
 s32 sprite_create_scaled(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6) { return 0; } /* STUB 0x8C01657C 228 bytes */
