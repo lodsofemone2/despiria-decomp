@@ -4649,8 +4649,67 @@ void battle_status_tick_c(BtlUnit *u)
 }
 void battle_status_update(BtlUnit *p0, s32 p1) { } /* STUB 0x8C027DE2 1040 bytes */
 void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
-void battle_unit_set_dead(BtlUnit *p0) { } /* STUB 0x8C02ABE6 86 bytes */
-void battle_pick_targets(void) { } /* STUB 0x8C02AC3C 512 bytes */
+/* part 3 declarations */
+extern s16 battle_b_8C2EDB58;
+
+void battle_unit_set_dead(BtlUnit *u)
+{
+    u->phase = 3;
+    u->state = 4;
+    u->hp = 0;
+    u->status |= 1;
+    u->anim_speed = 0.0f;
+    u->sealed_ability = -1;
+    u->poison_dose = 0;
+    battle_b_8C2EC7AE = 0;
+}
+
+void battle_pick_targets(void)
+{
+    int i;
+    s32 l80;
+    int n;
+    s32 l72;
+    int r;
+    int r2;
+    s16 idx[8];
+    s16 rest[8];
+    BtlUnit *units;
+    BtlUnit *list[7];
+
+    units = g_battle_units;
+    battle_b_8C2EBA60 = battle_b_8C2EBA62 = -1;
+    for (i = 0, n = 0; i < battle_b_8C2EDB58; i++) {
+        if (units->f_0A4[i] != -1) {
+            if (!(g_battle_reserve_party[i].status & 1)) {
+                list[n] = &g_battle_reserve_party[i];
+                idx[n] = i;
+                n++;
+            }
+        }
+    }
+    list[n] = 0;
+    idx[n] = -1;
+    if (list[0]) {
+        if (list[1]) {
+            r = battle_rand_percent(0, n);
+            battle_b_8C2EBA60 = idx[r];
+            for (i = n = 0; idx[i] != -1; i++) {
+                if (idx[i] != battle_b_8C2EBA60) {
+                    rest[n++] = idx[i];
+                }
+            }
+            rest[n] = -1;
+            r2 = battle_rand_percent(0, n);
+            battle_b_8C2EBA62 = rest[r2];
+            g_battle_reserve_party[battle_b_8C2EBA60].state = 17;
+            g_battle_reserve_party[battle_b_8C2EBA62].state = 17;
+        } else {
+            battle_b_8C2EBA60 = idx[0];
+            g_battle_reserve_party[battle_b_8C2EBA60].state = 17;
+        }
+    }
+}
 s16 battle_unit_targets_mask(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02AE3C 160 bytes */
 s16 battle_get_unit_pos(s16 p0, Vec3f *p1, s16 p2) { return 0; } /* STUB 0x8C02AEDC 252 bytes */
 void battle_spawn_hit_fx(s16 p0) { } /* STUB 0x8C02AFD8 92 bytes */
