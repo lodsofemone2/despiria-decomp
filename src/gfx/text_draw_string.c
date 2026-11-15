@@ -1197,11 +1197,91 @@ void text_measure(unsigned short *s, int *width, int *height)
     *width = max;
     *height = lines;
 }
-s32 font_glyph_uv(s32 p0, s32 p1, s32 p2) { return 0; } /* STUB 0x8C013B14 396 bytes */
-void gfx_013c08(void) { } /* STUB 0x8C013C08 152 bytes */
-void gfx_init(void) { } /* STUB 0x8C013CA0 116 bytes */
-void gfx_013cde(void) { } /* STUB 0x8C013CDE 54 bytes */
-void gfx_clear_flag(void) { } /* STUB 0x8C013D14 24 bytes */
+/* one texture-font sheet, D_8C081088[] */
+typedef struct TexFont {
+    char *chars;             /* 0x00: the characters in sheet order */
+    int w;                   /* 0x04 */
+    int h;                   /* 0x08 */
+    int cols;                /* 0x0C */
+    int f10;                 /* 0x10 */
+    int cw;                  /* 0x14 */
+    int ch;                  /* 0x18 */
+} TexFont;
+
+extern TexFont D_8C081088[];
+extern Sint8 B_8C17D020[];
+extern NJS_TEXMEMLIST B_8C17AF70[];
+extern Uint32 B_8C29D040[];
+extern int B_8C29D020;
+
+int util_0733e0(char *chars, char *c);
+
+int font_glyph_uv(int font, char *c, SprQuad *q)
+{
+    int n;
+    int unused0;
+    float du;
+    float dv;
+    int unused1[2];
+    TexFont *f;
+
+    if ((n = util_0733e0(D_8C081088[font].chars, c)) == -1) {
+        return 0;
+    }
+    f = &D_8C081088[font];
+    du = 1.0f / f->w * f->cw;
+    dv = 1.0f / f->h * f->ch;
+    q->u0 = (n % f->cols) * du;
+    q->u1 = q->u0 + du;
+    q->v0 = (n / f->cols) * dv;
+    q->v1 = q->v0 + dv;
+    return 1;
+}
+
+/* MATCHes once draw_sprite_uv_c (0x8C017514) is out of bsr range: with the stubs in between it is
+ * still close enough for a bsr (checked with the stub removed: gfx_013c08..gfx_clear_flag MATCH). */
+void gfx_013c08(char *s, DigitPos *pos, int tex)
+{
+    SprQuad q;
+    int size;
+    int font;
+
+    size = 36;
+    font = 0;
+    q.x0 = pos->x;
+    q.y0 = pos->y;
+    q.y1 = q.y0 + size;
+    while (*s != 0) {
+        if (font_glyph_uv(font, s, &q) == 1) {
+            q.x1 = q.x0 + size;
+            draw_sprite_uv_c(&q, tex, pos->z, pos->attr);
+        }
+        q.x0 += size;
+        s += 2;
+    }
+}
+
+void gfx_init(void)
+{
+    int unused;
+
+    njInitTextureBuffer(B_8C17D020, 0x120000);
+    njInitTexture(B_8C17AF70, 123);
+    njSetVertexBuffer(B_8C29D040, 0x4E554);
+    njInitVertexBuffer(80000, 0, -200000, 0, 0);
+}
+
+Sint8 *gfx_013cde(void)
+{
+    return B_8C17D020;
+}
+
+void gfx_clear_flag(void)
+{
+    if (B_8C29D020 == 1) {
+        B_8C29D020 = 0;
+    }
+}
 void debug_show_memory(void) { } /* STUB 0x8C013D2C 140 bytes */
 void tex_slots_init(void) { } /* STUB 0x8C013DB8 216 bytes */
 void gfx_reset(void) { } /* STUB 0x8C013E90 60 bytes */
