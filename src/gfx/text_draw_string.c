@@ -1,7 +1,7 @@
 /* text_draw_string.c -- translation unit text_draw_string (gfx), 0x8C011408-0x8C0194DC, 128 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: text_draw_char_ex */
+/* link: text_render_at */
 
 #include "types.h"
 #include <ninja.h>
@@ -53,7 +53,7 @@ typedef struct Font {
     int base_tex;            /* 0x68 */
     int search;              /* 0x6C: 1 = look in the upper range first */
     int len;                 /* 0x70 */
-    unsigned int color;      /* 0x74 */
+    Argb color;              /* 0x74 */
     Argb shadow;             /* 0x78 */
     Vec3 adv;                /* 0x7C */
     int shadow_ofs;          /* 0x88 */
@@ -265,7 +265,7 @@ int text_draw_char(char *s, Font *font, Vec3 pos, Vec3 scale)
         gcopy.v -= 21;
         font->tex = 4;
     }
-    color = font->color;
+    color = font->color.argb;
     shcol = font->shadow.argb;
     nj_set_texture_num(font->tex);
     ofs = font->shadow_ofs;
@@ -533,7 +533,50 @@ void print_text_wrapped0(char *s, int x, int y, int color, int f10, int n)
 {
     print_text_wrapped(s, x, y, 0, color, f10, n);
 }
-void text_render(char *s, TextDesc *desc, float scale, int flag) { } /* STUB 0x8C012526 478 bytes */
+void text_render(char *s, TextDesc *desc, float scale, int flag)
+{
+    Font font;
+    int i;
+    Vec3 sc;
+    Vec3 unused0;
+    Vec3 pos;
+    int unused1;
+
+    i = 0;
+    sc.x = scale;
+    sc.y = scale;
+    sc.z = scale;
+    pos.x = desc->x;
+    pos.y = desc->y;
+    pos.z = desc->z;
+    for (i = 0; s[i] != 0; i++) {
+    }
+    font.base_tex = desc->color;
+    font.text = s;
+    font.len = i;
+    font.color.argb = desc->f10;
+    font.shadow.argb = (font.color.c.a << 24) + 0x20202;
+    font.search = 0;
+    font.flags = flag;
+    if (desc->color == 3) {
+        font.shadow_ofs = sc.x * 16.0f;
+        font.adv.x = sc.x * 16.0f;
+        font.adv.y = 0.0f;
+        font.adv.z = 0.0f;
+    } else if (desc->color == 2) {
+        font.shadow_ofs = sc.x * 20.0f;
+        font.adv.x = sc.x * 20.0f;
+        font.adv.y = 0.0f;
+        font.adv.z = 0.0f;
+    } else {
+        font.adv.x = sc.x * 24.0f;
+        font.adv.y = 0.0f;
+        font.adv.z = 0.0f;
+        font.shadow_ofs = sc.x * 24.0f;
+    }
+    text_draw_string(&font, pos, sc);
+    return;
+}
 void text_render_desc(char *s, TextDesc *desc, float scale)
 {
     text_render(s, desc, scale, 0);
