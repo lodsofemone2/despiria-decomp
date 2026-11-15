@@ -2944,9 +2944,9 @@ Task *battle_enemy_create(BtlUnit *u)
     t->pos.x += D_8C08A624[battle_b_8C2EB9E0];
     return t;
 }
-/* NEAR: instruction stream identical up to the post-switch poison block (see the note there);
- * literal pools in the case-1 skill block are dumped later than in the original (same issue as
- * battle_mind_update, docs/compiler.md open problem 2). */
+/* NEAR: with the callees at their real distance only one literal-pool dump differs: in the
+ * case-1 skill block the original dumps at the inner `for` entry, ours after the loop (and the
+ * pool offsets after it shift). The poison block's nesting is what the pool placement asked for. */
 void battle_enemy_model_update(Task *t)
 {
     BtlHud *hud;
@@ -3648,18 +3648,22 @@ dead:
     default:
         break;
     }
-    /* NEAR: the original branches from the first test to `end` with a long `bra` (its size
-     * estimate for this block is larger than ours) and then allocates r2/r3 the other way. */
-    if (u->status & 16 && !u->f_0C8 && g_battle_units[0].hp > 0) {
-        if (!battle_msg_slot_any() && u->state == 27 && u->phase == 3) {
-            if (u->hit_damage <= 0 && !(g_battle_units[3].status & 1)) {
-                u->hp -= u->poison_dose;
-                battle_damage_popup(u->poison_dose, 255, 0, 255, 1.0f / 15.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, 0, u->index);
-                if (u->hp <= 0) {
-                    model_set_motion(obj, 6);
+    if (u->status & 16) {
+        if (!u->f_0C8) {
+            if (g_battle_units[0].hp > 0) {
+                if (!battle_msg_slot_any() && u->state == 27 && u->phase == 3) {
+                    if (u->hit_damage <= 0) {
+                        if (!(g_battle_units[3].status & 1)) {
+                            u->hp -= u->poison_dose;
+                            battle_damage_popup(u->poison_dose, 255, 0, 255, 1.0f / 15.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, 0, u->index);
+                            if (u->hp <= 0) {
+                                model_set_motion(obj, 6);
+                            }
+                        }
+                    }
+                    u->f_0C8 = 1;
                 }
             }
-            u->f_0C8 = 1;
         }
     }
 end:
