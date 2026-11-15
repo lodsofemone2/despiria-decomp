@@ -1,5 +1,9 @@
 # battle2b-batch4 proposals (battle_work_alloc TU, part 3: 0x8C036058-0x8C03C480)
 
+**Merged into main (battle core merge):** one file became three TUs (battle_work_alloc,
+battle_02dbd0, battle_02e3b4; config/tu_overrides.csv); final verdicts, idioms and the open
+NEARs are in docs/compiler.md (batch 4 section, open problem 6). The status below is the branch's.
+
 ## Status
 
 The 51 functions from battle_036058 to battle_03c452 are written. 49 MATCH, judged with

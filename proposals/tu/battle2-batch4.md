@@ -1,5 +1,9 @@
 # battle2-batch4 proposals (battle_work_alloc TU)
 
+**Merged into main (battle core merge):** one file became three TUs (battle_work_alloc,
+battle_02dbd0, battle_02e3b4; config/tu_overrides.csv); final verdicts, idioms and the open
+NEARs are in docs/compiler.md (batch 4 section, open problem 6). The status below is the branch's.
+
 ## TU splits (evidence)
 
 1. **File split after battle_02e388 / new file at battle_02e3b4.** battle_02e388's literal pool

@@ -311,6 +311,56 @@ Each line: the form that matches, what the other form does, where it was found.
   sprite_draw); a float parameter before an int one is spilled first (`model_create(float, int,
   Vec3)`).
 
+### Source forms that decide a match (battle core, batch 4: battle_work_alloc / battle_02dbd0 / battle_02e3b4)
+
+* **Nested `if` per test group** is the most productive single fix of the batch: where the ROM
+  reloads a base pointer or keeps a pool address between groups of an `&&` chain, the source had
+  a nested `if` there (Ghidra's parenthesisation of the chain hints where the groups are).
+  battle_034fd8 (`status`/`user` tests, then `poison_dose < hit_damage`: NEAR 410 -> MATCH in two
+  steps), battle_035a28 (`category == 0`, then `B_8C2EC83E == side` around battle_039ce6),
+  battle_036058 (the hp test after `!powered`), 038f68, 03936a, 039ce6, 03a6e4, 03a39c.
+* **`if (c) { k++; continue; }` instead of `else if`** in the target-list loops (`k < 0`, `k > 5`,
+  then the store): the else-if chain gives the same control flow with r1/r2/r3 rotated
+  (0389a4, 0398c0, 03a39c, and in the merge battle_034acc / battle_035a28).
+* **Struct-member globals, the other way round.** battle_load_enemies (NEAR 287) keeps
+  `&battle_b_8C6F4880` (enemy table pointer) in r3 across ten statements and loads the battle id's
+  address into r8 each time; that only happens when the id (8C2EB9E0) is a struct member
+  (`battle_b_8C2EB9E0.id`) and the table pointer a plain extern. As two plain globals SHC evicts
+  r3 and reloads both. So a re-fetched pool word marks the struct member, and the *other* global
+  staying in a register is a symptom of the same declaration.
+* **`for (i = powered = 0; ...)`** stores `powered` then `i` from one zero register; `powered = 0;
+  for (i = 0; ...)` loads a second zero (battle_036058). `for (i = start, n = 0; ...)` stores i
+  then n (03a08c).
+* **`if (!g)` vs `if (g == 0)`** on a short global changes the register choice in the then-block
+  (battle_02dbd0: the `task->obj->f4C += c` fold went away, NEAR 77 -> 53). Same family as
+  `if (x)` vs `if (x != 0)` (02e41c, swap_failed_msg, 030020: an integer-pool float constant
+  `mov.l; lds; fsts` instead of `mova` just means r0 was busy).
+* **`int` vs `s32` (long) index**: with `int i` SHC folds `p[i + 1]` into `@(1,rN)`, with a long
+  index it does not (text_center_x).
+* **`x = e; if (x >= c)` vs `if ((x = e) >= c)`**: the separate statement keeps exts.w value
+  tracking and a different constant register (battle_033e00).
+* **`if ((err += dx) >= dy)`** reuses the sum; a separate statement reloads it (03a08c).
+  A `default:` holding an if/else + `break` gives the extra `bra next; nop` (03a39c).
+* **Statements duplicated in both branches stay duplicated** (no tail merging at -O0;
+  battle_02e41c's `g_battle_targets[1] = -1;`).
+* **Late-file NEARs**: NEAR 1-2 register swaps measured with a stub-filled or cut file
+  (02e41c, 02eb2a, 02f8b0) vanished once the file was complete through its real last function;
+  re-judge in the finished file before spending tries.
+* Struct-shaped globals found: `B_8C2EC784..8C` is one Vec3f (camera target; only the member form
+  reloads after the branch in battle_02e098); `B_8C2EBA38` is an array of 4-byte structs
+  (battle_start); `battle_d_8C08AD4C[0].field` (message box rect); `u32 D_8C08AC38[2]` as an
+  array, not two scalars (battle_03b7f8). Unused `s16` holes between float temporaries in the
+  three damage functions (0340e0, 0342ec, 034490).
+* **Data of a linked prefix**: a prefix whose `.rodata` is too short to be unique in the game
+  data (battle_02e3b4 through text_center_x holds only the 9-byte "Alua" literal, 3 hits) is
+  placed through the whole TU file's section, which starts with the same bytes
+  (tools/objects.py `place_prefix_data`).
+* **File boundaries by experiment** (battle core): a head that is NEAR as a file head but MATCHes
+  after its real predecessor's C proves "same file" (battle_036058 NEAR 13 / MATCH; 035990,
+  033dd4, 03b6f4..03bb14); a join where both the left function MATCHes as a file end and the right
+  one as a file head, with no bsr or pool across it, stays undecided (20 such joins inside
+  battle_02e3b4; the file is kept whole, 105 functions, 57.5 KB).
+
 ### Open problems
 
 0. **Literal-pool placement (the "switch default" family; map pass 3).** master_st_field (NEAR
@@ -361,6 +411,16 @@ Each line: the form that matches, what the other form does, where it was found.
 5. **-optimize=1 register allocation** (util_073e6c, the LZSS decoder): control flow, pools and
    loop shapes match, the register assignment does not (util_073e6c NEAR 13, pos_parse NEAR 120);
    declaration order, parameter use and `-speed` do not move it.
+6. **Battle core leftovers (batch 4).** (a) battle_032700: in `while (s[i] != 0 && s[i + 1] != 0)`
+   the ROM loads the index before the pointer (`mov.l @(4),r3; mov.l @(12),r0; mov.b @(r0,r3)`,
+   then `add r3,r0; mov.b @(1,r0)`); text_center_x, same source form, loads the pointer first and
+   MATCHes. ~15 forms tried (pointer arithmetic, casts, index types, K&R definition). It blocks the
+   link of battle_02e3b4 after text_center_x. (b) battle_032ba8 / 032f14 / 033280: textually
+   identical `case 4: if (units[pos] != 0)` blocks compile in place (`mov.b @r1,r1`) in some loops
+   and via r2 in others, varying by position (032ba8 loops 3-4, 032f14 all four, 033280 three):
+   probably compiler state, like problem 1. (c) battle_02dbd0: `g_battle_units[3].f_087 |= 1` is
+   value-first (`mov.b @(r0,r3),r0; or #1,r0`, store address recomputed) in the ROM; ours keeps
+   the address. (d) battle_03b93c: `x + cx + n * 24` evaluates `x + cx` first in the ROM.
 
 ## Tools
 
