@@ -243,18 +243,22 @@ extern int battle_b_8C2EB9D0;
 extern int B_8C2EB9D4;
 extern int battle_b_8C2EB9D8;    /* enemy group */
 extern void *B_8C2EB9DC;         /* enemy message text */
-extern short battle_b_8C452950[]; /* AI candidate lists, -1 terminated */
-extern short battle_b_8C45295C[];
-extern short B_8C452962[];
-extern short B_8C452968[];
-extern short B_8C452976[];
-extern short B_8C452984[];
-extern short B_8C452992[];
-extern short B_8C4529A0;         /* list lengths */
-extern short B_8C4529A2;
-extern short B_8C4529A4;
-extern short B_8C4529A6;
-extern short B_8C4529A8;
+/* AI candidate lists (-1 terminated) and their lengths: one struct at 8C452950 */
+typedef struct AiLists {
+    short l950[6];
+    short l95c[3];
+    short l962[3];
+    short l968[7];
+    short l976[7];
+    short l984[7];
+    short l992[7];
+    short n9a0;
+    short n9a2;
+    short n9a4;
+    short n9a6;
+    short n9a8;
+} AiLists;
+extern AiLists battle_b_8C452950;
 extern char *D_8C08C058[];       /* AI command names (from 130) */
 extern char *D_8C08C244[];       /* AI error messages */
 extern short B_8C2EC6F8;         /* battle turn */
@@ -2997,50 +3001,50 @@ void battle_ai_06ced2(void)
     grp = sound_06e740(id);
     for (i = 0; i < 5; i++) {
         if ((c = sound_06e768(id, i)) >= 0 && util_074382(c, grp) == 1) {
-            battle_b_8C452950[n++] = c;
+            battle_b_8C452950.l950[n++] = c;
         }
     }
-    battle_b_8C452950[n] = -1;
-    B_8C4529A0 = n;
+    battle_b_8C452950.l950[n] = -1;
+    battle_b_8C452950.n9a0 = n;
     cntA = cntB = 0;
     n = 0;
     for (i = lim = sound_06e65a(id) + 5; i < lim + 8; i++) {
         if (sound_06e7bc(i) == 1) {
-            B_8C452968[n++] = i;
-            B_8C452984[cntA++] = i;
+            battle_b_8C452950.l968[n++] = i;
+            battle_b_8C452950.l984[cntA++] = i;
         }
     }
-    B_8C452968[n] = -1;
-    B_8C4529A6 = n;
+    battle_b_8C452950.l968[n] = -1;
+    battle_b_8C452950.n9a6 = n;
     n = 0;
     for (i = lim = sound_06e682(id) + 5; i < lim + 8; i++) {
         if (sound_06e7bc(i) == 1) {
-            B_8C452976[n++] = i;
-            B_8C452992[cntB++] = i;
+            battle_b_8C452950.l976[n++] = i;
+            battle_b_8C452950.l992[cntB++] = i;
         }
     }
-    B_8C452976[n] = -1;
-    B_8C4529A8 = n;
+    battle_b_8C452950.l976[n] = -1;
+    battle_b_8C452950.n9a8 = n;
     n = 0;
     for (i = lim = sound_06e65a(id) + 1; i < lim + 2; i++) {
         if (sound_06e7bc(i) == 1) {
-            battle_b_8C45295C[n++] = i;
-            B_8C452984[cntA++] = i;
+            battle_b_8C452950.l95c[n++] = i;
+            battle_b_8C452950.l984[cntA++] = i;
         }
     }
-    battle_b_8C45295C[n] = -1;
-    B_8C4529A2 = n;
+    battle_b_8C452950.l95c[n] = -1;
+    battle_b_8C452950.n9a2 = n;
     n = 0;
     for (i = lim = sound_06e682(id) + 1; i < lim + 2; i++) {
         if (sound_06e7bc(i) == 1) {
-            B_8C452962[n++] = i;
-            B_8C452992[cntB++] = i;
+            battle_b_8C452950.l962[n++] = i;
+            battle_b_8C452950.l992[cntB++] = i;
         }
     }
-    B_8C452962[n] = -1;
-    B_8C4529A4 = n;
-    B_8C452984[cntA] = -1;
-    B_8C452992[cntB] = -1;
+    battle_b_8C452950.l962[n] = -1;
+    battle_b_8C452950.n9a4 = n;
+    battle_b_8C452950.l984[cntA] = -1;
+    battle_b_8C452950.l992[cntB] = -1;
 }
 
 void battle_ai_06d18c(Task *t)
@@ -3160,7 +3164,7 @@ void sc_ai_random_candidate(Script *sc)
     short *p;
     short *list;
 
-    p = list = battle_b_8C452950;
+    p = list = battle_b_8C452950.l950;
     n = 0;
     while (*p++ != -1) {
         n++;
@@ -3176,16 +3180,16 @@ void sc_ai_candidates(Script *sc)
 
     switch (sc->args[0]) {
     case 0:
-        p = list = battle_b_8C45295C;
+        p = list = battle_b_8C452950.l95c;
         break;
     case 1:
-        p = list = B_8C452962;
+        p = list = battle_b_8C452950.l962;
         break;
     case 2:
-        p = list = B_8C452968;
+        p = list = battle_b_8C452950.l968;
         break;
     case 3:
-        p = list = B_8C452976;
+        p = list = battle_b_8C452950.l976;
         break;
     }
     n = 0;
@@ -3384,22 +3388,22 @@ void sc_ai_query_value(Script *sc)
     mode = sc->args[0];
     switch (mode) {
     case 102:
-        v = B_8C4529A2;
+        v = battle_b_8C452950.n9a2;
         break;
     case 103:
-        v = B_8C4529A6;
+        v = battle_b_8C452950.n9a6;
         break;
     case 104:
-        v = B_8C4529A2 + B_8C4529A6;
+        v = battle_b_8C452950.n9a2 + battle_b_8C452950.n9a6;
         break;
     case 106:
-        v = B_8C4529A4;
+        v = battle_b_8C452950.n9a4;
         break;
     case 107:
-        v = B_8C4529A8;
+        v = battle_b_8C452950.n9a8;
         break;
     case 108:
-        v = B_8C4529A4 + B_8C4529A8;
+        v = battle_b_8C452950.n9a4 + battle_b_8C452950.n9a8;
         break;
     }
     sc->var[9] = v;
@@ -3504,7 +3508,7 @@ void sc_ai_select_target(Script *sc)
             x = sound_06e682(sound_06e902());
             break;
         case 102:
-            battle_ai_06d3d4(sc, battle_b_8C45295C);
+            battle_ai_06d3d4(sc, battle_b_8C452950.l95c);
             return;
         default:
             x = sound_06e902();
@@ -3582,7 +3586,7 @@ void sc_ai_find_unit(Script *sc)
     int v;
     short *p;
 
-    p = battle_b_8C452950;
+    p = battle_b_8C452950.l950;
     best = -1;
     for (;;) {
         c = *p++;
@@ -3613,7 +3617,7 @@ void sc_ai_count_state(Script *sc)
 
     state = sc->args[0];
     if (state == 100) {
-        sc->var[9] = B_8C4529A0;
+        sc->var[9] = battle_b_8C452950.n9a0;
         return;
     }
     n = 0;
@@ -3788,10 +3792,10 @@ int battle_ai_06e334(int set, AiCand *dst)
     } else if (set == 120) {
         n = 0;
         for (i = 0; ; ) {
-            if (battle_b_8C452950[i] == -1) {
+            if (battle_b_8C452950.l950[i] == -1) {
                 break;
             }
-            dst->id = battle_b_8C452950[i++];
+            dst->id = battle_b_8C452950.l950[i++];
             dst++;
             n++;
         }
@@ -3799,40 +3803,40 @@ int battle_ai_06e334(int set, AiCand *dst)
         n = 0;
         if (set == 102 || set == 104) {
             for (i = 0; ; ) {
-                if (battle_b_8C45295C[i] == -1) {
+                if (battle_b_8C452950.l95c[i] == -1) {
                     break;
                 }
-                dst->id = battle_b_8C45295C[i++];
+                dst->id = battle_b_8C452950.l95c[i++];
                 dst++;
                 n++;
             }
         }
         if (set == 103 || set == 104) {
             for (i = 0; ; ) {
-                if (B_8C452968[i] == -1) {
+                if (battle_b_8C452950.l968[i] == -1) {
                     break;
                 }
-                dst->id = B_8C452968[i++];
+                dst->id = battle_b_8C452950.l968[i++];
                 dst++;
                 n++;
             }
         }
         if (set == 106 || set == 108) {
             for (i = 0; ; ) {
-                if (B_8C452962[i] == -1) {
+                if (battle_b_8C452950.l962[i] == -1) {
                     break;
                 }
-                dst->id = B_8C452962[i++];
+                dst->id = battle_b_8C452950.l962[i++];
                 dst++;
                 n++;
             }
         }
         if (set == 107 || set == 108) {
             for (i = 0; ; ) {
-                if (B_8C452976[i] == -1) {
+                if (battle_b_8C452950.l976[i] == -1) {
                     break;
                 }
-                dst->id = B_8C452976[i++];
+                dst->id = battle_b_8C452950.l976[i++];
                 dst++;
                 n++;
             }
