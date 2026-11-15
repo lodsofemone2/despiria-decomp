@@ -12,6 +12,14 @@ typedef struct TextDesc {
     int color;               /* 0x10 */
 } TextDesc;
 
+/* text descriptor with a scale (print_text_wrapped_desc) */
+typedef struct TextDescS {
+    float x, y, z;
+    int flags;               /* 0x0C */
+    int color;               /* 0x10 */
+    float scale;             /* 0x14 */
+} TextDescS;
+
 /* sort entry used by the Mind lists: id + sort key */
 typedef struct MindSort {
     int id;
@@ -233,6 +241,10 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+char *util_0742a2(int id);
+short util_0742c8(int id);
+short util_0742ea(int id);
+void print_text_wrapped_desc(char *text, TextDescS *desc, int lines);
 void gamedata_04d232(char *a, int item);
 void util_074bf6(short *v);
 void menu_05ca18(int a, int x, int y, int oldv, int newv);
@@ -2306,7 +2318,67 @@ void menu_05cb6c(int item)
     menu_059724(item);
 }
 
-void menu_05cd8c(void) { } /* STUB 0x8C05CD8C 736 bytes */
+void menu_05cd8c(int item, Mind *mind)
+{
+    int x;
+    int y;
+    int w;
+    int h;
+    int i;
+    int unused0;
+    int id;
+    int line;
+    char buf[16];
+    int color;
+    int unused1;
+    TextDescS desc;
+    int unused2;
+
+    menu_d_8C08B4E4[item + 1] = menu_d_8C08B4E4[item];
+    x = menu_d_8C08B4E4[item].x;
+    y = menu_d_8C08B4E4[item].y;
+    w = menu_d_8C08B4E4[item].w;
+    h = menu_d_8C08B4E4[item].h;
+    item += 1;
+    menu_05861c(item, &x, &y);
+    x += 12;
+    y += 12;
+    line = 24;
+    color = -1;
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    desc.scale = 1.0f;
+    for (i = 0; i < 5; i++) {
+        id = mind->abilities[i];
+        if (id < 0) {
+            break;
+        }
+        menu_0584d8(x, y + 4, -20.0f, battle_03baa0(id));
+        desc.x = x + 12;
+        desc.y = y;
+        print_text_desc(util_07427a(id), (TextDesc *)&desc);
+        desc.x = x;
+        desc.y = y + line;
+        print_text_wrapped_desc(util_0742a2(id), &desc, 8);
+        desc.color = battle_target_scope_text(util_0742c8(id), buf);
+        desc.x = x + 204;
+        desc.y = y + line;
+        print_text_desc(buf, (TextDesc *)&desc);
+        desc.color = -1;
+        sprintf(buf, "MP%3d", util_0742ea(id));
+        desc.x = x + 216;
+        desc.y = line * 2 + y;
+        draw_ascii_string_desc(buf, (TextDesc *)&desc);
+        menu_059724(item);
+        y += 78;
+        menu_d_8C08B4E4[item].y += 78;
+        menu_d_8C08B4E4[item].y0 += 78;
+    }
+}
+
 void menu_05d06c(void) { } /* STUB 0x8C05D06C 40 bytes */
 void menu_05d094(void) { } /* STUB 0x8C05D094 272 bytes */
 void menu_05d1a4(void) { } /* STUB 0x8C05D1A4 108 bytes */
