@@ -61,12 +61,43 @@ typedef struct GdStats {
     short f12;                   /* 0x0C */
 } GdStats;
 
+/* mind definition record (80 bytes), util_b_8C6F4884[] */
+typedef struct MindDef {
+    short id;                    /* 0x00 */
+    char  pad02[18];
+    short f14;                   /* 0x14 */
+    short f16;                   /* 0x16 */
+    short f18;                   /* 0x18 */
+    short f1a;                   /* 0x1A */
+    short f1c;                   /* 0x1C */
+    short f1e;                   /* 0x1E */
+    short f20;                   /* 0x20 */
+    short pad22;
+    short v[5];                  /* 0x24 */
+    short eq[12];                /* 0x2E */
+    short f46;                   /* 0x46 */
+    short f48;                   /* 0x48 */
+    char  pad4a[6];
+} MindDef;                       /* 0x50 */
+
+/* equipment bonus totals, util_074b42 / util_074bf6 */
+typedef struct GdBonus {
+    short a, b, c, d, e;
+    short pad[3];
+} GdBonus;
+
 extern GameData B_8C2EDFB0;
+extern MindDef *util_b_8C6F4884;
+
+char util_074498(int id);
+void util_074b42(GdBonus *b, short *eq);
+void util_074bf6(GdBonus *b);
 extern unsigned char g_story_flags[];
 extern unsigned short D_8C0793C8[];
 
 void gd_item_add(int id, int n);
 void gamedata_04bd34(int slot, int id);
+void gamedata_04c73c(int id);
 int gamedata_04ded4(int id);
 int gamedata_04d200(void);
 
@@ -184,7 +215,56 @@ int gamedata_04b7c2(void)
     }
     return D_8C0793C8[lv - 1];
 }
-void gamedata_04b7fa(void) { } /* STUB 0x8C04B7FA 454 bytes */
+void gamedata_04b7fa(int slot, int id, short *eq)
+{
+    GdChar *c;
+    MindDef *r;
+    int i;
+    GdBonus st;
+
+    c = &B_8C2EDFB0.chars[slot];
+    r = &util_b_8C6F4884[id];
+    gamedata_04c73c(id);
+    c->id = r->id;
+    c->f02 = r->f14;
+    c->f04 = r->f16;
+    c->f06 = r->f18;
+    c->mpmax = r->f1c;
+    c->hpmax = r->f1a;
+    c->f10 = r->f1e;
+    c->f12 = r->f20;
+    c->f36 = r->f46;
+    c->f38 = r->f48;
+    c->f3a = 0;
+    c->f3c = util_074498(r->id);
+    for (i = 0; i < 12; i++) {
+        c->eq[i] = eq[i];
+    }
+    for (i = 0; i < 5; i++) {
+        c->v[i] = r->v[i];
+    }
+    util_074b42(&st, eq);
+    st.a += r->f14;
+    if (st.a < 0) {
+        st.a = 0;
+    }
+    st.b += r->f16;
+    if (st.b < 0) {
+        st.b = 0;
+    }
+    st.c += r->f18;
+    if (st.c < 0) {
+        st.c = 0;
+    }
+    st.d += r->f1a;
+    st.e += r->f1c;
+    util_074bf6(&st);
+    c->f02 = st.a;
+    c->f04 = st.b;
+    c->f06 = st.c;
+    c->hp = c->hpmax = st.d;
+    c->mp = c->mpmax = st.e;
+}
 void gamedata_04b9c0(void) { } /* STUB 0x8C04B9C0 390 bytes */
 void gamedata_04bb46(void) { } /* STUB 0x8C04BB46 494 bytes */
 void gamedata_04bd34(int slot, int id) { } /* STUB 0x8C04BD34 44 bytes */
@@ -233,7 +313,7 @@ void gamedata_04c672(void) { } /* STUB 0x8C04C672 88 bytes */
 void gamedata_04c6ca(void) { } /* STUB 0x8C04C6CA 38 bytes */
 void gamedata_04c6f0(void) { } /* STUB 0x8C04C6F0 32 bytes */
 void gamedata_04c710(void) { } /* STUB 0x8C04C710 44 bytes */
-void gamedata_04c73c(void) { } /* STUB 0x8C04C73C 68 bytes */
+void gamedata_04c73c(int id) { } /* STUB 0x8C04C73C 68 bytes */
 void gamedata_04c780(void) { } /* STUB 0x8C04C780 72 bytes */
 void gamedata_04c7c8(void) { } /* STUB 0x8C04C7C8 400 bytes */
 void gamedata_04c832(void) { } /* STUB 0x8C04C832 294 bytes */
