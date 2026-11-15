@@ -231,6 +231,11 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void draw_sprite_rect(MRect *rect, float z, int color);
+int gamedata_04c6f0(int id);
+float gamedata_04c410(int id);
+float gamedata_04c44c(int id);
+void draw_string_small(char *text, TextDesc *desc);
 int battle_03baa0(int id);
 char *util_07427a(int id);
 void menu_0584d8(float x, float y, float z, int color);
@@ -1696,7 +1701,83 @@ void menu_05b038(int item)
     }
 }
 
-void menu_05b1a0(void) { } /* STUB 0x8C05B1A0 992 bytes */
+void menu_05b1a0(int item)
+{
+    int i;
+    int id;
+    int line;
+    int valx;
+    PlayerStatus *st;
+    char buf[32];
+    int x;
+    int y;
+    int color;
+    float scale;
+    int zero;
+    int gap;
+    int unused0;
+    TextDesc desc1;
+    int unused1;
+    TextDesc desc2;
+    MRect rect;
+
+    st = &menu_b_8C2EDFB0;
+    menu_05861c(item, &x, &y);
+    menu_059724(item);
+    x += 12;
+    y += 12;
+    line = 24;
+    color = -1;
+    gap = 20;
+    scale = gap / 24.0f;
+    valx = gap * 7 + 68;
+    zero = 0;
+    y += (6 - st->mem_size) * 24;
+    desc1.x = x;
+    desc1.y = y;
+    desc1.z = -20.0f;
+    desc1.flags = 1;
+    desc1.color = color;
+    desc2.x = valx + x;
+    desc2.y = y;
+    desc2.z = -20.0f;
+    desc2.flags = 5;
+    desc2.color = color;
+    for (i = 0; i < st->mem_size; i++) {
+        id = st->roster[i];
+        if (id >= 0) {
+            if (gamedata_04bfbe(id) >= 0) {
+                rect.x0 = desc1.x;
+                rect.y0 = desc1.y;
+                rect.x1 = desc1.x + gap * 7;
+                rect.y1 = desc1.y + gap;
+                draw_sprite_rect(&rect, desc1.z, 0xFF505050);
+            }
+            if (gamedata_04c6f0(id) == 1) {
+                desc1.color = 0xFFFF6666;
+            } else {
+                desc1.color = -1;
+            }
+            text_render_desc(util_0743ca(st->minds[id].id), &desc1, scale);
+            menu_058d4c(gap * 7 + x + 4, y, -20.0f, gamedata_04c410(id), 1);
+            sprintf(buf, "%3d", st->minds[id].hp);
+            desc2.x = valx + x;
+            desc2.y = y - 2;
+            draw_string_small(buf, &desc2);
+            menu_058d90(gap * 7 + x + 4, y + 12, -20.0f, gamedata_04c44c(id), 1);
+            sprintf(buf, "%3d", st->minds[id].mp);
+            desc2.x = valx + x;
+            desc2.y = y + 10;
+            draw_string_small(buf, &desc2);
+        } else {
+            desc1.color = -1;
+            text_render_desc(D_8C08B480[17], &desc1, scale);
+        }
+        desc1.y += line;
+        y += line;
+    }
+}
+
 void menu_05b580(int item)
 {
     int i;
