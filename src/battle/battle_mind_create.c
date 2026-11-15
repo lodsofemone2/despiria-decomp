@@ -4743,7 +4743,49 @@ s16 battle_unit_targets_mask(BtlUnit *u, s16 a, s16 b)
     }
     return res;
 }
-s16 battle_get_unit_pos(s16 p0, Vec3f *p1, s16 p2) { return 0; } /* STUB 0x8C02AEDC 252 bytes */
+s16 battle_get_unit_pos(s16 slot, Vec3f *pos, s16 side)
+{
+    s16 res;
+
+    if (side == 3) {
+        switch (slot -= 4) {
+        case 0:
+            pos->x = battle_b_8C2EC6FC[0].x;
+            pos->y = battle_b_8C2EC6FC[0].y;
+            pos->z = battle_b_8C2EC6FC[0].z;
+            res = 0;
+            break;
+        case 1:
+            pos->x = battle_b_8C2EC6FC[1].x;
+            pos->y = battle_b_8C2EC6FC[1].y;
+            pos->z = battle_b_8C2EC6FC[1].z;
+            res = 1;
+            break;
+        default:
+            res = -1;
+            break;
+        }
+    } else {
+        switch (slot) {
+        case 1:
+            pos->x = battle_b_8C2EC6FC[2].x;
+            pos->y = battle_b_8C2EC6FC[2].y;
+            pos->z = battle_b_8C2EC6FC[2].z;
+            res = 2;
+            break;
+        case 2:
+            pos->x = battle_b_8C2EC6FC[3].x;
+            pos->y = battle_b_8C2EC6FC[3].y;
+            pos->z = battle_b_8C2EC6FC[3].z;
+            res = 3;
+            break;
+        default:
+            res = -1;
+            break;
+        }
+    }
+    return res;
+}
 void battle_spawn_hit_fx(s16 p0) { } /* STUB 0x8C02AFD8 92 bytes */
 s32 battle_build_target_list(BtlUnit *p0, s16 p1, s16 p2) { return 0; } /* STUB 0x8C02B034 988 bytes */
 s16 battle_effect_tex_cache(s32 p0) { return 0; } /* STUB 0x8C02B410 192 bytes */
