@@ -619,11 +619,58 @@ int gamedata_04c3cc(void)
     }
     return n;
 }
-void gamedata_04c410(void) { } /* STUB 0x8C04C410 60 bytes */
-void gamedata_04c44c(void) { } /* STUB 0x8C04C44C 60 bytes */
-void gamedata_04c488(void) { } /* STUB 0x8C04C488 72 bytes */
-void gamedata_04c4d0(void) { } /* STUB 0x8C04C4D0 86 bytes */
-void gamedata_04c526(void) { } /* STUB 0x8C04C526 146 bytes */
+float gamedata_04c410(int slot)
+{
+    return (float)B_8C2EDFB0.chars[slot].hp / B_8C2EDFB0.chars[slot].hpmax;
+}
+float gamedata_04c44c(int slot)
+{
+    return (float)B_8C2EDFB0.chars[slot].mp / B_8C2EDFB0.chars[slot].mpmax;
+}
+void gamedata_04c488(int slot, GdBonus *out)
+{
+    GdChar *c;
+
+    c = &B_8C2EDFB0.chars[slot];
+    out->a = c->f02;
+    out->b = c->f04;
+    out->c = c->f06;
+    out->d = c->hpmax;
+    out->e = c->mpmax;
+}
+int gamedata_04c4d0(int slot)
+{
+    int i;
+    int n;
+    GdChar *c;
+
+    c = &B_8C2EDFB0.chars[slot];
+    n = 0;
+    for (i = 0; i < 5; i++) {
+        if (c->v[i] >= 0) {
+            n++;
+        }
+    }
+    return n;
+}
+void gamedata_04c526(int slot)
+{
+    int i;
+    int n;
+    GdChar *src;
+    GdChar *dst;
+
+    dst = src = &B_8C2EDFB0.chars[slot];
+    n = 0;
+    for (i = 0; i < 5; i++) {
+        if (src->v[i] >= 0) {
+            dst->v[n++] = src->v[i];
+        }
+    }
+    for (i = n; i < 5; i++) {
+        dst->v[i] = -1;
+    }
+}
 void gamedata_04c5b8(void) { } /* STUB 0x8C04C5B8 186 bytes */
 void gamedata_04c672(void) { } /* STUB 0x8C04C672 88 bytes */
 void gamedata_04c6ca(void) { } /* STUB 0x8C04C6CA 38 bytes */
