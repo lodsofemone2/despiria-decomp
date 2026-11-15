@@ -53,6 +53,8 @@ void gdFsClose(void *gdfs);
 void *gdFsOpen(char *name, void *dir);
 int gdFsGetFileSize(void *gdfs, int *size);
 int gdFsRead(void *gdfs, int nsct, void *buf);
+int gdFsGetFileSctSize(void *gdfs, int *nsct);
+int movie_072e0e(int bits, int a, int b);
 void lib_8c0c6ab8(int adxf);
 void file_065fb0(void);
 void file_065f88(int afs);
@@ -393,12 +395,43 @@ int file_open(int afs, char *name, void *dest, int size)
     bit = 1 << g_file_ring_head;
     return bit;
 }
-void file_065ad8(void) { } /* STUB 0x8C065AD8 184 bytes */
-void file_065b5c(void) { } /* STUB 0x8C065B5C 52 bytes */
-void file_065b90(void) { } /* STUB 0x8C065B90 52 bytes */
-void file_065bc4(void) { } /* STUB 0x8C065BC4 52 bytes */
-void func_8c065bf8(void) { } /* STUB 0x8C065BF8 42 bytes */
-s32 file_load_get_ptr(s32 p0) { return 0; } /* STUB 0x8C065C22 58 bytes */
+void *file_065ad8(char *name, int *psize)
+{
+    void *buf;
+    void *h;
+    int n;
+
+    h = gdFsOpen(name, 0);
+    if (psize) {
+        gdFsGetFileSize(h, &n);
+        *psize = n;
+    }
+    gdFsGetFileSctSize(h, &n);
+    buf = sys_malloc(n << 11);
+    gdFsRead(h, n, buf);
+    gdFsClose(h);
+    return buf;
+}
+void file_065b5c(int req, int v)
+{
+    g_file_ring[movie_072e0e(req, 0, 1)].is_afs = v;
+}
+void file_065b90(int req, int v)
+{
+    g_file_ring[movie_072e0e(req, 0, 1)].packed = v;
+}
+void file_065bc4(int req, int v)
+{
+    g_file_ring[movie_072e0e(req, 0, 1)].f_068 = v;
+}
+void func_8c065bf8(int req, int v)
+{
+    g_file_ring[movie_072e0e(req, 0, 1)].entry = v;
+}
+void *file_load_get_ptr(int req)
+{
+    return g_file_ring[movie_072e0e(req, 0, 1)].data;
+}
 void file_065c5c(void) { } /* STUB 0x8C065C5C 52 bytes */
 void file_065c90(void) { } /* STUB 0x8C065C90 52 bytes */
 void file_load_set_slot(s32 p0, s32 p1, s32 p2) { } /* STUB 0x8C065CC4 68 bytes */
