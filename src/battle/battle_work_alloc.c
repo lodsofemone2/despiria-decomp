@@ -3215,7 +3215,85 @@ void battle_038d88(AbilDef *ab, BattleUnit *a)
         break;
     }
 }
-void battle_038f68(void) { } /* STUB 0x8C038F68 1026 bytes */
+void battle_038f68(AbilDef *ab, BattleUnit *a)
+{
+    s32 i;
+    s32 n;
+    s32 start;
+    s16 dose;
+    BattleUnit *list[4];
+
+    if (a->index == 0) {
+        start = 3;
+    } else {
+        start = 0;
+    }
+    for (i = start, n = 0; i < start + 3; i++) {
+        if (g_battle_units[i].f_0BA == 1 && !(g_battle_units[i].status & 1)) {
+            list[n] = &g_battle_units[i];
+            n++;
+        }
+    }
+    list[n] = 0;
+    for (i = 0; list[i] != 0; i++) {
+        switch (ab->kind) {
+        case 65:
+            if (list[i]->index != 0 && list[i]->index != 3) {
+                if (!(list[i]->status & 8) && !(list[i]->status & 1)) {
+                    if (list[i]->hp > 0) {
+                        list[i]->hit_delay = battle_03bf4e(ab->f_3C);
+                        list[i]->status = 16;
+                        list[i]->f_0C8 = 1;
+                        list[i]->sealed_ability = -1;
+                        dose = battle_0348a0(a);
+                        if (list[i]->poison_dose < list[i]->hit_damage) {
+                            list[i]->poison_dose = list[i]->hit_damage;
+                        }
+                    }
+                }
+            }
+            break;
+        case 66:
+            if (!(list[i]->status & 8) && !(list[i]->status & 1) && !(list[i]->status & 16)) {
+                if (list[i]->hp > 0) {
+                    list[i]->hit_delay = battle_03bf4e(ab->f_3C);
+                    list[i]->confuse_turns = 0;
+                    list[i]->sealed_ability = -1;
+                    if (list[i]->index != 0 && list[i]->index != 3) {
+                        list[i]->status = 2;
+                    } else {
+                        list[i]->status |= 2;
+                    }
+                }
+            }
+            break;
+        case 67:
+            if (list[i]->index != 0 && list[i]->index != 3) {
+                if (!(list[i]->status & 1)) {
+                    if (list[i]->hp > 0) {
+                        list[i]->hit_delay = battle_03bf4e(ab->f_3C);
+                        list[i]->status = 8;
+                        list[i]->sealed_ability = -1;
+                        list[i]->stun_turns = 0;
+                    }
+                }
+            }
+            break;
+        case 68:
+            if (list[i]->index != 0 && list[i]->index != 3) {
+                if (!(list[i]->status & 8) && !(list[i]->status & 1) && !(list[i]->status & 2)
+                    && !(list[i]->status & 16)) {
+                    if (list[i]->hp > 0) {
+                        list[i]->hit_delay = battle_03bf4e(ab->f_3C);
+                        list[i]->status = 4;
+                        battle_0387a8(list[i]);
+                    }
+                }
+            }
+            break;
+        }
+    }
+}
 void battle_03936a(void) { } /* STUB 0x8C03936A 1366 bytes */
 void battle_0398c0(void) { } /* STUB 0x8C0398C0 264 bytes */
 void battle_0399c8(void) { } /* STUB 0x8C0399C8 176 bytes */
