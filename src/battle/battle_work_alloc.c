@@ -2667,7 +2667,110 @@ void battle_036058(BattleUnit *caster, AbilDef *ab)
     }
     battle_gauge_anim(&caster->f_0FC, ab->mp_cost, caster->mp_max, 0, 88);
 }
-void battle_0373b4(BattleUnit *t, BattleUnit *caster, AbilDef *ab) { } /* STUB 0x8C0373B4 910 bytes */
+void battle_0373b4(BattleUnit *t, BattleUnit *caster, AbilDef *ab)
+{
+    s32 unused;
+    s32 roll;
+    s32 chance;
+
+    chance = ab->hit - t->f_104;
+    if (chance < 0) {
+        chance = 0;
+    }
+    roll = battle_rand_percent(0, 100);
+    if (t->f_162) {
+        roll = 100;
+    }
+    switch (ab->kind) {
+    case 20:
+        if (roll < chance) {
+            t->pending_hit = -1;
+            t->hit_damage = battle_0348a0(caster);
+            if (t->poison_dose < t->hit_damage) {
+                if (t->index != 0 && t->index != 3) {
+                    if (!(t->status & 8) && !(t->status & 1)) {
+                        t->f_09C = 16;
+                        t->poison_dose = t->hit_damage;
+                        battle_b_8C2EC7AE = 1;
+                        t->sealed_ability = -1;
+                        t->f_0C8 = 1;
+                    }
+                } else {
+                    t->pending_hit = -1;
+                    t->hit_damage = battle_034490(t, t, ab);
+                }
+            }
+        } else {
+            t->pending_hit = -1;
+            t->hit_damage = -1;
+        }
+        break;
+    case 23:
+        if (roll < chance) {
+            if (t->index != 0 && t->index != 3) {
+                if (!(t->status & 8) && !(t->status & 1) && !(t->status & 2) && !(t->status & 16)) {
+                    t->pending_hit = -1;
+                    t->hit_damage = battle_034490(t, t, ab);
+                    battle_b_8C2EC7AE = 1;
+                    t->f_09C = 4;
+                    battle_0387a8(t);
+                } else {
+                    t->pending_hit = -1;
+                    t->hit_damage = battle_034490(t, t, ab);
+                }
+            } else {
+                t->pending_hit = -1;
+                t->hit_damage = -1;
+            }
+        } else {
+            t->pending_hit = -1;
+            t->hit_damage = -1;
+        }
+        break;
+    case 21:
+        if (roll < chance) {
+            if (!(t->status & 8) && !(t->status & 1) && !(t->status & 16)) {
+                t->pending_hit = -1;
+                t->hit_damage = battle_034490(t, t, ab);
+                battle_b_8C2EC7AE = 1;
+                t->f_09C = 2;
+                t->confuse_turns = 0;
+                t->sealed_ability = -1;
+            } else {
+                t->pending_hit = -1;
+                t->hit_damage = battle_034490(t, t, ab);
+            }
+        } else {
+            t->pending_hit = -1;
+            t->hit_damage = -1;
+        }
+        break;
+    case 22:
+        if (roll < chance) {
+            if (t->index != 0 && t->index != 3) {
+                if (!(t->status & 1)) {
+                    t->pending_hit = -1;
+                    t->hit_damage = battle_034490(t, t, ab);
+                    battle_b_8C2EC7AE = 1;
+                    t->f_09C = 8;
+                    t->sealed_ability = -1;
+                    t->poison_dose = 0;
+                    t->stun_turns = 0;
+                } else {
+                    t->pending_hit = -1;
+                    t->hit_damage = battle_034490(t, t, ab);
+                }
+            } else {
+                t->pending_hit = -1;
+                t->hit_damage = -1;
+            }
+        } else {
+            t->pending_hit = -1;
+            t->hit_damage = -1;
+        }
+        break;
+    }
+}
 void battle_037742(void) { } /* STUB 0x8C037742 394 bytes */
 void battle_status_effects_update(BattleUnit *u) { } /* STUB 0x8C0378CC 3804 bytes */
 void battle_0387a8(BattleUnit *u) { } /* STUB 0x8C0387A8 140 bytes */
