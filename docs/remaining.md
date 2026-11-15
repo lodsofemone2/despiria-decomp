@@ -1,14 +1,14 @@
 # Remaining non-matching functions (handoff)
 
-State: map pass 5 (2026-11-15), `main`. `make progress`: 1,264 of 1,372 game functions MATCH and are
-linked from C (93.06 % of bytes). This file lists the 25 functions in TU files that do not MATCH. The
+State: map pass 5 + permuter (2026-11-15), `main`. `make progress`: 1,269 of 1,372 game functions MATCH and
+are linked from C (93.85 % of bytes). This file lists the 20 functions in TU files that do not MATCH. The
 83 functions without a TU file are not game C: 81 of the 82 C runtime (`crt`) functions are now linked
 from the SDK's `sh4nlfzn.lib` members (`make progress` column *library*, docs/library.md *Runtime
 link*); still asm: `crt_075114` (atan2 or atan2f: byte-identical members, undecidable) and
 `gfx_010000` (startup stub from strt1.obj + shinobi ov_main_ sections; no whole-member link). Both
 are documented there, not here.
 
-**Compiler release ruled out** (docs/compiler-versions.md, 2026-11-15): none of these 25 functions
+**Compiler release ruled out** (docs/compiler-versions.md, 2026-11-15): none of these functions (25 at the time)
 improves with any of 10 other SHC releases (5.0 r10-r32, 5.1 r01-r13); 5.1 r04/r08 give the same
 bytes as our r11 for every file, the others are worse. Do not spend tries on per-file compilers.
 
@@ -22,25 +22,20 @@ bytes as our r11 for every file, the others are worse. Do not spend tries on per
 * **iii** register-only difference later in the function.
 * **iv** other: EQUIV by bsr displacement only (another function changes size).
 
-Counts: i 4, ii 7, iii 12, iv 2 (23 NEAR, 2 EQUIV, 15,388 bytes). The **cause** column says what really differs when the first
+Counts: i 4, ii 6, iii 10 (20 NEAR, 12,024 bytes). The **cause** column says what really differs when the first
 difference is only a knock-on. Open problems referenced: docs/compiler.md *Open problems*.
 
 | file | function | address | size | verdict | class | cause (first real difference) |
 |---|---|---|---|---|---|---|
 | src/battle/battle_03c480.c | battle_03f848 | 0x8C03F848 | 884 | NEAR 3 | iii | `B_8C2EBA30 = 0;` in case 1 takes r2/r3 where the ROM has r0/r2 (switch case entry state). |
-| src/battle/battle_03c480.c | battle_0402d6 | 0x8C0402D6 | 486 | NEAR 24 | iii | `status & 0x11E` in case 12: ROM address r1 / mask r3 / value r2, ours r3/r2/r1. |
 | src/battle/battle_03c480.c | battle_menu_abilities | 0x8C0404BC | 4328 | NEAR 66 | ii | Five battle_draw_bar calls: ROM copies the cursor rect y (`mov r0,r2; add r2,r5`), ours adds r0 directly; first diff is the pool shift this causes. |
 | src/battle/battle_03c480.c | battle_st_exp_wait | 0x8C0430DC | 32 | NEAR 5 | i | r1/r2 swapped from the second allocation: carried-in state. |
 | src/battle/battle_03c480.c | battle_st_exp | 0x8C0430FC | 64 | NEAR 6 | i | Same state as battle_st_exp_wait (follows it). |
 | src/dennou/dennou_create.c | menu_05ba20 | 0x8C05BA20 | 900 | NEAR 24 | ii | `240 + x - wob + 12` folds to `x - wob + 252`; first diff is the branch shift. |
 | src/dennou/dennou_create.c | menu_05c600 | 0x8C05C600 | 880 | NEAR 22 | ii | Same constant fold as menu_05ba20. |
-| src/dennou/dennou_create.c | menu_05da10 | 0x8C05DA10 | 1020 | NEAR 54 | ii | At `case 2:` the ROM reloads the g_menu_work pool address, ours reuses r3 from the dispatch. |
-| src/dennou/dennou_create.c | menu_05de0c | 0x8C05DE0C | 484 | EQUIV | iv | bsr displacement only (a function between caller and callee differs in size). |
-| src/dennou/dennou_create.c | menu_05dff0 | 0x8C05DFF0 | 664 | EQUIV | iv | bsr displacement only. |
 | src/saveload/saveload_create.c | saveload_06004c | 0x8C06004C | 484 | NEAR 2 | ii | The ROM keeps r0 = &B_8C2EF534 across its `bra next; nop`; ours reloads. |
 | src/sys/sys_0664b4.c | script_run | 0x8C067860 | 444 | NEAR 5 | iii | g_field_task reload in case 62 restarts at r3, the ROM continues to r1. |
 | src/sys/sys_0664b4.c | script_decode_operand | 0x8C067A1C | 98 | NEAR 6 | i | r2/r3 swapped from the first scratch use: carried-in state from script_run. |
-| src/script/script_get_string.c | script_msg_show | 0x8C068132 | 710 | NEAR 7 | iii | case 2 `sc->work[0]--`: ROM keeps sc in r0 (offset r2, value r3), ours sc in r3, offset in r0. |
 | src/script/script_get_string.c | sc_msg_close | 0x8C068B2C | 338 | NEAR 11 | iii | Open problem 1: `t != g_task_list` loop condition (ROM pool r1 ... local r3). |
 | src/mem/mem_alloc.c | mem_alloc | 0x8C06FFF8 | 162 | NEAR 8 | iii | Loop condition `blk != D_8C08C29C` and the test after the loop: ROM (pool,value,local) = (1,2,3)/(2,1,3), ours (3,2,1)/(1,3,2). |
 | src/mem/mem_alloc.c | func_8c070184 | 0x8C070184 | 102 | NEAR 4 | iii | Loop condition registers only (problem 1). |
@@ -60,9 +55,6 @@ difference is only a knock-on. Open problems referenced: docs/compiler.md *Open 
 * **battle_03f848** (NEAR 3, iii): first difference `8C03F9C0: mov #0,r0 \|\| mov #0,r2`.
   Tried: s8 array read for D_8C08A85B (fixed the pool), braced case 0, `else` around the counter, case 0 unbraced + case 1 braced, `if (1) break;`, goto/break at case 0 ends, `s32 *work`, `(x & 32) != 0`.
   Hypothesis: The registers SHC treats as busy at a case label follow the previous case's structure; the ROM needs r3 AND r1 live at case 1. Look for a case-0 shape (macro?) that leaves both busy.
-* **battle_0402d6** (NEAR 24, iii): first difference `8C0403C0: mov.l 0x8c04044c,r1 \|\| mov.l 0x8c04044c,r3`.
-  Tried: `a && (b && c)`, nested ifs both ways, `!= 0`, `(s & 0x11E) != 0`, operand swaps (fix2/battle).
-  Hypothesis: Same reversed-order family as open problem 1 (allocation runs the other way); possibly a macro for the status test.
 * **battle_menu_abilities** (NEAR 66, ii): first difference `8C040CEC: mov.w 0x8c040dda,r2 \|\| mov.w 0x8c040dd8,r2`.
   Tried: `y + i * 24`, `(s32)` cast, `->y`, plain struct global, s16 params; colour pushes fixed with 16 scalar u8 globals (529 -> 66).
   Hypothesis: The y operand is a separate temporary in the original (a local or a macro argument evaluated into a variable).
@@ -77,18 +69,10 @@ difference is only a knock-on. Open problems referenced: docs/compiler.md *Open 
 * **menu_05ba20** (NEAR 24, ii): first difference `8C05BA5C: bf 0x8c05bb14 \|\| bf 0x8c05bb12`.
   Tried: ~35 forms: parens, casts, long/Sint32, unsigned (keeps the constants apart but loads 240 first, NEAR 3).
   Hypothesis: Open problem 2; maybe a macro with its own temporaries (`240 + x` computed into a local).
+  Permuter pass: wob as a block-local of the `if (active == 1)` block (menu_05da10's fix): unchanged.
 * **menu_05c600** (NEAR 22, ii): first difference `-:  \|\| mov.l @r15,r3`.
-  Tried: as menu_05ba20
+  Tried: as menu_05ba20; wob block-local in a `{ }` around the two sprite calls: unchanged
   Hypothesis: as menu_05ba20
-* **menu_05da10** (NEAR 54, ii): first difference `8C05DB2C: bra 0x8c05ddf8 \|\| bra 0x8c05ddfc`.
-  Tried: g_menu_work as struct member (whole fn NEAR 240, case 2 only 61), braces on cases 1/2, `(&g)[0]`, `g[0].`.
-  Hypothesis: A label-binding construct at `case 2:` that ends register tracking (`do { } while (0)` idiom, fix2) is untried here.
-* **menu_05de0c** (EQUIV, iv): first difference `bsr displacement only (1 bsr): a function between caller and callee differs in size`.
-  Tried: -
-  Hypothesis: MATCHes once menu_05ba20/05c600/05da10 have their sizes.
-* **menu_05dff0** (EQUIV, iv): first difference `bsr displacement only (1 bsr): a function between caller and callee differs in size`.
-  Tried: -
-  Hypothesis: as menu_05de0c
 ### src/saveload/saveload_create.c
 
 * **saveload_06004c** (NEAR 2, ii): first difference `8C06013C: mov.l @r0,r0 \|\| `.
@@ -104,9 +88,6 @@ difference is only a knock-on. Open problems referenced: docs/compiler.md *Open 
   Hypothesis: Fix script_run first (its last allocation decides this entry).
 ### src/script/script_get_string.c
 
-* **script_msg_show** (NEAR 7, iii): first difference `8C06834E: mov.l @(r0,r15),r0 \|\| mov.l @(r0,r15),r3`.
-  Tried: ~35 forms: `(&x[0])[0]--`, `(*sc).work[0]--`, `work[(int)0]`, `-= 1U`, casts, temporaries.
-  Hypothesis: A macro for the counter decrement, or a differently typed work array.
 * **sc_msg_close** (NEAR 11, iii): first difference `8C068C10: mov.l 0x8c068c4c,r1 \|\| mov.l 0x8c068c4c,r3`.
   Tried: struct-member g_task_list, block-scoped t/next (11), do-while-in-if (32); map pass 5: file head and +1/+3 predecessors leave (3,2,1).
   Hypothesis: Open problem 1.
@@ -169,3 +150,42 @@ difference is only a knock-on. Open problems referenced: docs/compiler.md *Open 
   everything else in the TU unchanged): no cut gains a MATCH anywhere. Caveat: a file cut before
   a same-file callee turns its `bsr` into `jsr`, so "end-after" is meaningless for functions that
   call later functions of their file (task_run_all, mem_alloc, script_run, ...).
+
+## Permuter results (tools/permute.py, 2026-11-15; docs/permuter.md)
+
+Best score per function (0 = MATCH; candidates in `build/permute/<fn>/`, not committed unless MATCH).
+Score = NEAR halfwords + size difference, summed over the scored functions.
+
+| function | baseline | best | minutes | result |
+|---|---|---|---|---|
+| script_msg_show | 7 | 0 | 1.6 | MATCH, committed: braced case 1 body |
+| battle_0402d6 | 24 | 0 | 2.7 | MATCH, committed: case 12 `f_0BA != 0` + nested `if (status & 0x11E)` (each alone: 24) |
+| menu_05da10 | 58 | 0 | 1.6 | MATCH, committed: `int cnt` block-local in braced case 1 + no `break;` after the last case (each alone: 54 / 14); menu_05de0c, menu_05dff0 MATCH with it |
+| battle_03f848 | 3 | 2 | 15.6 | not committed |
+| sc_msg_close | 11 | 4 | 12.8 | not committed; lead below |
+| func_8c0718e0 | 4 | 3 | 13.7 | not committed; lead below |
+| menu_05c600 | 22 | 10 | 14.4 | not committed |
+| menu_05ba20 | 24 | 13 | 21.2 | not committed |
+| battle_st_exp_wait (+ battle_st_exp) | 11 | 10 | 12.0 | not committed (exp MATCH but exp_wait NEAR 8 + 4 bytes) |
+| pos_parse | 96 | 41 | 18.2 | not committed (NEAR 39, 4 bytes short) |
+| saveload_06004c | 2 | 2 | 12.0 | no gain |
+| script_run (+ script_decode_operand) | 11 | 11 | 12.0 | no gain |
+| mem_alloc | 8 | 8 | 12.0 | no gain |
+| func_8c070184 | 4 | 4 | 12.0 | no gain |
+| sys_070ed0 | 4 | 4 | 12.0 | no gain |
+| battle_menu_abilities | 68 | 68 | 12.0 | no gain |
+
+Not run: mem_0701ea, task_run_all, task_create, sys_071952, sys_071988.
+
+Hand transfers of the two new fixes (one try each, all unchanged or worse): menu_05ba20 / menu_05c600
+with wob block-local (24 / 22); battle_03f848 `f_11C != 0` (3); battle_menu_abilities explicit
+`!= 0` on the four flag tests (66 -> 252); battle_st_exp_wait `B_8C2EDB80 != 0` (5).
+
+List-head leads (open problem 1, minimised best candidates):
+
+* **sc_msg_close** 11 -> 4: the only mutation left is the loop condition rewritten as
+  `g_task_list != (int)t` (head on the left, local cast to int); not committed (score 4, cast is odd).
+* **func_8c0718e0** 4 -> 3: only from an absurd rewrite (the loop wrapped in a dead `if ((0) && 1)`,
+  turned into `do { } while (&t[0] != &g_task_list[0])`); the plausible `if (t != g_task_list) do
+  { ... } while (t != g_task_list);` alone is NEAR 13. Not a lead beyond "loop-label state".
+

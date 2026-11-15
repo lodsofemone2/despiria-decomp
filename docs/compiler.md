@@ -263,7 +263,8 @@ Each line: the form that matches, what the other form does, where it was found.
   increment gives the other order (sprite_draw_3d).
 * **A braced case body** (`case 0: { ... break; }`) ends SHC's register tracking from the switch
   head: the next case reloads what it needs (pool word / register), as the original does
-  (shop_load case 0, title_update case 11; map pass 3).
+  (shop_load case 0, title_update case 11; map pass 3; script_msg_show case 1, found by
+  tools/permute.py).
 * **Array elements are not reused.** `d[1] * d[1]` loads the element twice; `fx * fx` with a
   scalar local reuses the register (objdraw_04e104's sqrt term, map pass 3). Likewise a pointer
   to a struct (`p->state`) vs `int *p; p[1]`: the struct pointer is reloaded after a `!= 0` test
@@ -530,6 +531,19 @@ Each line: the form that matches, what the other form does, where it was found.
   (pos_parse): `mask = N - 1;` assigned before the util_073a2a call lives in r14 as in the ROM,
   `bit = 256;` after the header loads takes the ROM's spilled stack slot.
 
+### Source forms that decide a match (permuter, 2026-11-15)
+
+* **A block-local in a braced case, and no `break;` after the last case** (menu_05da10, NEAR 54 ->
+  MATCH): `case 1: { int cnt; cnt = 0; ... break; }` instead of a function-level `cnt`, and the
+  last case ending without `break;`. Both are needed (each alone: NEAR 54 / 14); with them the
+  next case reloads the g_menu_work pool address as the ROM does. Moving a local into a block does
+  not help where no case/label boundary is involved (menu_05ba20's wob: unchanged).
+* **`b != 0` in the outer test plus a nested `if` for the last term** (battle_0402d6, NEAR 24 ->
+  MATCH): `if (!(s & 1) && u.f_0BA != 0) { if (s & 0x11E) x = 1; }` gives the ROM's (address,
+  mask, value) = (r1, r3, r2); `a && b && c`, `a && b != 0 && c`, or the nested form with a plain
+  `b` all give r3/r2/r1. Explicit `!= 0` elsewhere is not a general fix (battle_menu_abilities
+  66 -> 252).
+
 ### Open problems
 
 Per-function detail, class of the first difference and what was tried: docs/remaining.md (map
@@ -537,12 +551,13 @@ pass 5; `python3 tools/nonmatch_classes.py` re-derives the classes). Solved sinc
 battle_02dbd0 (array member), movie_072ac0 / movie_072db8 / movie_072e7e (TU split, Rgba8),
 pad_065208 (whole TU), script_portrait_load, script_06cb16, battle_ai_update, battle_ai_06ced2,
 sc_choice_run, script_op_command, script_task_update, script_system_create, battle_enemy_model_update,
-battle_ai_post_cmd + 8 EQUIVs after it (TU split at battle_ai_06d3d4: a file end, map pass 5).
+battle_ai_post_cmd + 8 EQUIVs after it (TU split at battle_ai_06d3d4: a file end, map pass 5);
+permuter (2026-11-15): script_msg_show, battle_0402d6, menu_05da10 (+ menu_05de0c, menu_05dff0).
 
 **Not the compiler release** (2026-11-15, docs/compiler-versions.md): 10 other SHC releases
 (5.0 r10-r32, 5.1 r01-r13) were swept over every TU file. None gains a function anywhere;
 5.1 r04/r08/r11 give byte-identical objects, all others lose MATCHes, and none of the 25
-functions below improves under any release. Per-file compilers are ruled out for these
+functions then open improves under any release. Per-file compilers are ruled out for these
 families: the causes are in the C (or the carried-in state), not the compiler version.
 
 1. **List-head compare (mem / task / sc_msg_close).** `blk != D_8C08C29C`, `t != g_task_list` at a
@@ -559,11 +574,13 @@ families: the causes are in the C (or the carried-in state), not the compiler ve
    never (1,2,3). The lens does not explain this family; the state at the loop-condition label is
    set inside the function. Holds mem_alloc 8, func_8c070184 4, mem_0701ea 23, sys_070ed0 4,
    task_run_all 32, task_create 36, func_8c0718e0 4, sys_071988 12, sc_msg_close 11.
+   Permuter lead (docs/remaining.md): sc_msg_close drops to NEAR 4 with the condition written
+   `g_task_list != (int)t` (head first, local cast to int); not a MATCH, not committed.
 2. **The unfolded constant** (dennou_create: menu_05ba20 NEAR 24, menu_05c600 NEAR 22): the ROM
    keeps `240 + x` and `+ 12` apart where our SHC re-associates the constants; unsigned arithmetic
-   separates them but loads 240 first (NEAR 3). ~35 forms, none natural. menu_05de0c / menu_05dff0
-   are EQUIV (bsr displacement) until these and menu_05da10 (54, g_menu_work reload at `case 2:`)
-   match.
+   separates them but loads 240 first (NEAR 3). ~35 forms, none natural; the permuter reached
+   NEAR 13 / 10 with no plausible form. (menu_05da10, menu_05de0c, menu_05dff0 match since the
+   permuter pass.)
 3. **pos_parse at -optimize=1** (util_073e6c, NEAR 94): s gets a scratch register (ROM r13) and
    left a callee-saved one (ROM r5); declaration order and `register` do not reproduce the ROM's
    priority order.
@@ -572,10 +589,9 @@ families: the causes are in the C (or the carried-in state), not the compiler ve
    `a = b + c;`, or a dead two-assignment block at rewards_items' end that costs it a 4-byte bra);
    not a file head. script_decode_operand 6 follows script_run (5: g_field_task reload in case 62
    restarts at r3, ROM continues to r1); task_run_all 32 follows sys_070ed0 (problem 1).
-5. **Other residuals**: battle_03f848 3 / battle_0402d6 24 (switch case entry state, `status &
-   0x11E` operand registers), battle_menu_abilities 66 (cursor y via `mov r0,r2; add r2,r5`),
-   saveload_06004c 2 (r0 kept across the ROM's `bra next`), script_msg_show 7 (`sc->work[0]--` with
-   sc in r0), sys_071952 2 (pool/rts layout).
+5. **Other residuals**: battle_03f848 3 (switch case entry state), battle_menu_abilities 66
+   (cursor y via `mov r0,r2; add r2,r5`), saveload_06004c 2 (r0 kept across the ROM's `bra next`),
+   sys_071952 2 (pool/rts layout).
 
 ## Tools
 

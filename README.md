@@ -111,15 +111,15 @@ halfword-swapped, equally on both sides). `objdiff-cli` 3.8.3 goes in `~/.local/
     chmod +x ~/.local/bin/objdiff-cli
     objdiff-cli diff -p . -u gfx/obj_color_init draw_hgradient
 
-## Status (map pass 5, 2026-11-15)
+## Status (map pass 5 + permuter, 2026-11-15)
 
-`make progress`: **1,264 of 1,372 game functions match and are linked from C (397,464 of 427,112
-bytes, 93.06 %)**; 46 TU files, 38 of them linked whole, 8 with asm islands (`/* link: islands */`).
+`make progress`: **1,269 of 1,372 game functions match and are linked from C (400,828 of 427,112
+bytes, 93.85 %)**; 46 TU files, 38 of them linked whole, 8 with asm islands (`/* link: islands */`).
 `make` rebuilds the original byte for byte (sha1 above).
 
-What is left (108 functions, 29,648 bytes, not decompiled; 27 of them, 15,596 bytes, still assembly):
+What is left (103 functions, 26,284 bytes, not decompiled; 22 of them, 12,232 bytes, still assembly):
 
-* 25 functions (15,388 bytes) in TU files: 23 NEAR, 2 EQUIV. Every one is listed in
+* 20 functions (12,024 bytes) in TU files, all NEAR. Every one is listed in
   [docs/remaining.md](docs/remaining.md) with its class (first difference: entry register, pool
   position, later register choice, other), what was tried and the best hypothesis; the open
   problems behind them are in [docs/compiler.md](docs/compiler.md) (*Open problems*).
@@ -129,8 +129,8 @@ What is left (108 functions, 29,648 bytes, not decompiled; 27 of them, 15,596 by
   docs/library.md *Runtime link*); `make progress` counts them as *library*, never as matched C.
   Still asm: `crt_075114` (atan2/atan2f, byte-identical members) and the startup stub `gfx_010000`.
 
-`make progress` ALL line by link category: C (decompiled) 1,264 functions / 397,464 bytes (93.06 %),
-library (SDK objects) 81 / 14,052 (3.29 %), asm 27 / 15,596 (3.65 %).
+`make progress` ALL line by link category: C (decompiled) 1,269 functions / 400,828 bytes (93.85 %),
+library (SDK objects) 81 / 14,052 (3.29 %), asm 22 / 12,232 (2.86 %).
 
 ## Phases
 
