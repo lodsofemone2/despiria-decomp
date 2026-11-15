@@ -2189,13 +2189,12 @@ void sc_set_gvars(Script *sc)
 }
 void sc_get_gvars(Script *sc)
 {
-    int v;
     int i;
+    int v;
 
     v = 9;
-    for (i = 0; i < sc->argc; i++) {
+    for (i = 0; i < sc->argc; i++, v--) {
         sc->var[v] = gd_var_get(sc->args[i]);
-        v--;
     }
 }
 
