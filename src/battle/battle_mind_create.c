@@ -4650,6 +4650,23 @@ void battle_status_tick_c(BtlUnit *u)
 void battle_status_update(BtlUnit *p0, s32 p1) { } /* STUB 0x8C027DE2 1040 bytes */
 void battle_execute_action(BtlUnit *p0, s32 p1) { } /* STUB 0x8C0281F2 10740 bytes */
 /* part 3 declarations */
+/* effect texture cache (8C2EBA88): slots, the effect each holds, round-robin cursor, count */
+typedef struct BtlTexCache {
+    s16   slot[8];
+    s16   effect[8];             /* 0x10 */
+    s16   cur;                   /* 0x20 */
+    s16   n;                     /* 0x22 */
+} BtlTexCache;
+extern BtlTexCache battle_b_8C2EBA88;
+void tex_slot_free(int slot);
+/* gauge animation task work (12 bytes); task->user_ptr = the f32 gauge value */
+typedef struct BtlGauge {
+    f32   remain;
+    f32   step;                  /* 0x04 */
+    s16   dir;                   /* 0x08: 0 = down, else up */
+    s16   max;                   /* 0x0A */
+} BtlGauge;
+f32 battle_03a340(s16 a, s16 b, s16 c);
 typedef struct BtlEntry {
     s32   id, key;
 } BtlEntry;
@@ -4918,9 +4935,82 @@ s32 battle_build_target_list(BtlUnit *u, s16 kind, s16 side)
     }
     return 0;
 }
-s16 battle_effect_tex_cache(s16 p0) { return 0; } /* STUB 0x8C02B410 192 bytes */
-void battle_gauge_anim_update(Task * p0) { } /* STUB 0x8C02B4D0 216 bytes */
-s32 battle_gauge_anim(void *p0, s16 p1, s16 p2, s16 p3, s16 p4) { return 0; } /* STUB 0x8C02B5A8 184 bytes */
+s16 battle_effect_tex_cache(s16 effect)
+{
+    s32 i;
+    s16 slot;
+
+    for (i = 0; i < battle_b_8C2EBA88.n; i++) {
+        if (effect == battle_b_8C2EBA88.effect[i]) {
+            break;
+        }
+    }
+    if (i == battle_b_8C2EBA88.n) {
+        if (battle_b_8C2EBA88.cur >= battle_b_8C2EBA88.n) {
+            battle_b_8C2EBA88.cur = 0;
+        }
+        tex_slot_free(battle_b_8C2EBA88.slot[battle_b_8C2EBA88.cur]);
+        slot = battle_b_8C2EBA88.slot[battle_b_8C2EBA88.cur];
+        battle_b_8C2EBA88.effect[battle_b_8C2EBA88.cur] = effect;
+        battle_b_8C2EBA88.cur++;
+    } else {
+        slot = battle_b_8C2EBA88.slot[i];
+    }
+    return slot;
+}
+void battle_gauge_anim_update(Task *t)
+{
+    f32 *v;
+    BtlGauge *g;
+    s16 done;
+
+    v = t->user_ptr;
+    g = t->work;
+    done = 0;
+    if (!g->dir) {
+        if (g->remain > 0.0f) {
+            *v -= g->step;
+        } else {
+            done = 1;
+        }
+    } else {
+        if (g->remain > 0.0f) {
+            *v += g->step;
+        } else {
+            done = 1;
+        }
+    }
+    g->remain -= g->step;
+    if (*v < 0.0f) {
+        *v = 0.0f;
+    }
+    if (*v < 1.0f && *v > 0.0f) {
+        *v = 1.0f;
+    }
+    if (*v > g->max) {
+        *v = g->max;
+    }
+    if (done) {
+        task_kill(t);
+    }
+}
+s32 battle_gauge_anim(void *gauge, s16 delta, s16 max, s16 dir, s16 width)
+{
+    Task *t;
+    BtlGauge *g;
+
+    t = task_create(4, 12, battle_gauge_anim_update, 0, 9, 0, 3, 0);
+    if (t == 0) {
+        return 0;
+    }
+    t->user_ptr = gauge;
+    g = t->work;
+    g->remain = battle_03a340(delta, max, width);
+    g->step = g->remain / 30.0f;
+    g->dir = dir;
+    g->max = width;
+    return (s32)t;
+}
 s16 battle_msg_slot_alloc(void) { return 0; } /* STUB 0x8C02B660 76 bytes */
 s32 battle_msg_slot_any(void) { return 0; } /* STUB 0x8C02B6AC 72 bytes */
 void battle_gauge_step(BtlUnit *p0, BtlAluaState *p1) { } /* STUB 0x8C02B6F4 744 bytes */
