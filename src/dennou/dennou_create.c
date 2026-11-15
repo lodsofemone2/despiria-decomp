@@ -233,6 +233,9 @@ void bgm_set_volume(int ch, int vol);
 void menu_05854c(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
+void gamedata_04d232(char *a, int item);
+void util_074bf6(short *v);
+void menu_05ca18(int a, int x, int y, int oldv, int newv);
 void draw_ascii_char1(int ch, int x, int y, int z, int color);
 int tex_slot_ready(int slot);
 char *util_0740ac(int id);
@@ -2258,7 +2261,51 @@ void menu_05ca18(int a, int x, int y, int oldv, int newv)
     draw_ascii_string(buf, w * 5 + x, y, z, color);
 }
 
-void menu_05cb6c(void) { } /* STUB 0x8C05CB6C 544 bytes */
+void menu_05cb6c(int item)
+{
+    char b8[8];
+    int x;
+    int y;
+    int w;
+    int gap;
+    char b16[16];
+    short cur[8];
+    short nxt[8];
+    int unused0;
+    int unused1;
+    TextDesc desc;
+
+    menu_05861c(item, &x, &y);
+    x += 12;
+    y += 12;
+    gamedata_04d1be(b16);
+    gamedata_04d10a(b8);
+    gamedata_04d45a(b8, cur);
+    gamedata_04d232(b8, g_menu_work->items[g_menu_work->scroll[3]].id);
+    gamedata_04d45a(b8, nxt);
+    util_074bf6(cur);
+    util_074bf6(nxt);
+    w = 48;
+    gap = 24;
+    desc.x = x;
+    desc.y = y;
+    desc.z = -20.0f;
+    desc.flags = 1;
+    desc.color = -1;
+    draw_ascii_string_desc("Atk", &desc);
+    menu_05ca18(1, desc.x + w, desc.y, cur[0], nxt[0]);
+    desc.y += gap;
+    draw_ascii_string_desc("Def", &desc);
+    menu_05ca18(1, desc.x + w, desc.y, cur[1], nxt[1]);
+    desc.y += gap;
+    draw_ascii_string_desc("Spd", &desc);
+    menu_05ca18(1, desc.x + w, desc.y, cur[2], nxt[2]);
+    desc.y += gap;
+    draw_ascii_string_desc("VP", &desc);
+    menu_05ca18(101, x + w, desc.y, cur[3], nxt[3]);
+    menu_059724(item);
+}
+
 void menu_05cd8c(void) { } /* STUB 0x8C05CD8C 736 bytes */
 void menu_05d06c(void) { } /* STUB 0x8C05D06C 40 bytes */
 void menu_05d094(void) { } /* STUB 0x8C05D094 272 bytes */
