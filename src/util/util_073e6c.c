@@ -55,12 +55,12 @@ int util_073e9e(void)
     return B_8C6F4864;
 }
 
-/* NEAR 9 (was 90): the original's use pattern, derived from the ROM register table: the ring
+/* NEAR 5 (was 90): the original's use pattern, derived from the ROM register table: the ring
  * buffer and the Lzss state are addressed through the globals (SHC keeps their addresses in r4 /
  * r13), `left--;` is a statement of its own in all three paths (ROM left in r5, not callee-saved),
  * the flag byte goes through c (Okumura's `flags = c | 0xff00`, ROM r7), n++ after the ring store
- * in all three paths. Left: the (j & 0x0F) + 2 / i + j scheduling (4 halfwords) and the header
- * load order of r and left (2 x 2). */
+ * in all three paths, r loaded before flags (header order now matters). Left: the scheduling of
+ * j = (j & 0x0F) + 2 against i + j (ROM: and/or first, add #2 late; 4 halfwords + 1). */
 int pos_parse(void)
 {
     int k, c, j, r, left;
@@ -74,9 +74,9 @@ int pos_parse(void)
 
     mask = N - 1;
     util_073a2a();
-    n = 0;
-    flags = B_8C6F4858.flags;
     r = B_8C6F4858.r;
+    flags = B_8C6F4858.flags;
+    n = 0;
     left = B_8C6F4858.left;
     src = (char *)B_8C6F4858.src;
     dst = B_8C6F4858.dst;
