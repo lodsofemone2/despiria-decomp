@@ -595,6 +595,44 @@ Each line: the form that matches, what the other form does, where it was found.
   * No effect or worse: `register` on any local (130-200), `u8 *src` (adds extu.b), `r = (r + 1) &
     mask`, no `bit` local (77), `mask` as a constant (88), inverted wrap test (63).
 
+### Literal pool budget dumps (round 4, 2026-11-15)
+
+SHC dumps the literal pool (behind a `bra next; nop`) not only at the 1020-byte `mov.l` range limit
+but also at a **size budget** counted from the function start. Numbers are **approximate**
+(measured on saveload_06004c test files; FPU and `mova` costs not measured, frames over 127 bytes
+not tested):
+
+* Cost per instruction: 2 bytes; an r15-relative (stack) access 12; a `bt`/`bf` 14; a `bsr` 4; a
+  `mov #d,r0` used only to address the stack 0.
+* First budget dump at about 350 from the function start, later ones every 445-480, but only while
+  stack accesses or `mov.w` literals are pending. With only `mov.l` literals pending there is no
+  budget dump, just the 1020-byte range. An `rts` resets the count.
+* A budget dump **flushes every pending literal and keeps register tracking** across its `bra`.
+  This explains draw_rect_color's two dumps with no source construct (r1 reused after them).
+* So a ROM `bra next` that does NOT flush the pending literals (saveload_06004c: `_B` and others
+  stay pending until 0x180; 8 tests, budget dumps always flush) is not a budget dump but a source
+  construct. Padding the function with 8 stack statements puts a budget dump at the ROM spot, but it
+  flushes the pool (rejected).
+
+### Source forms that decide a match (round 4, 2026-11-15)
+
+* **RESIDUE idiom `if (0) { } else { S }`** (saveload_06004c NEAR 2 -> MATCH): emits `bra next`
+  and **keeps register tracking** across it (the ROM's r0 = &B_8C2EF534 survives); `if (0) ; else S`
+  matches too. Every label-binding form (`while (0) { }`, `goto l; l:`, `if (1) { } else { }`, ...)
+  emits the same bra but resets tracking. Most likely a compiled-out debug macro (our inference, not
+  proven). Tag it `/* RESIDUE: */`. It is not a general fix: around battle_03f848's case-1 stores
+  the extra `bra` gives NEAR 157.
+* **Register state at a case label is decided by what immediately precedes `case N:`**
+  (battle_03f848, many test compiles): a closing `}`, a label, `return`, `goto` or fall-through give
+  one state (case 1 stores in value/address 2,3 | 1,0); a statement followed by `break;` gives
+  another (1,2 | 0,1, the same as right after the switch dispatch). The content of the previous case
+  otherwise does not matter (25+ shapes).
+* **An r0-only immediate operator gives its operand r0 even when the operation folds away**:
+  `100 | (B = 0)`, `(B = 0) | 100`, `100 ^ (B = 0)` put the zero in r0 (`or #imm` / `xor #imm` need
+  r0); `100 - (B = 0)`, `(B = 0) + 100`, `100 * (B = 0 + 1)` and the comma form do not (100 in a register first does
+  not matter either: `100 - (B = 0)` keeps the old registers). Constant expressions (`&= 0`,
+  `*= 0`, `^=` on a constant) fold before allocation and get no r0.
+
 ### Open problems
 
 Per-function detail, class of the first difference and what was tried: docs/remaining.md (map
@@ -605,7 +643,8 @@ sc_choice_run, script_op_command, script_task_update, script_system_create, batt
 battle_ai_post_cmd + 8 EQUIVs after it (TU split at battle_ai_06d3d4: a file end, map pass 5);
 permuter (2026-11-15): script_msg_show, battle_0402d6, menu_05da10 (+ menu_05de0c, menu_05dff0);
 round 2 (2026-11-15): problems 1 and 2 below (11 functions), sys_071952 (map fix);
-round 3 (2026-11-15): problems 3 and 4 below and battle_menu_abilities (problem 5): 6 functions.
+round 3 (2026-11-15): problems 3 and 4 below and battle_menu_abilities (problem 5): 6 functions;
+round 4 (2026-11-15): saveload_06004c (`if (0) { } else { switch }`).
 
 **Not the compiler release** (2026-11-15, docs/compiler-versions.md): 10 other SHC releases
 (5.0 r10-r32, 5.1 r01-r13) were swept over every TU file. None gains a function anywhere;
@@ -639,9 +678,10 @@ families: the causes are in the C (or the carried-in state), not the compiler ve
    bytes); script_decode_operand followed script_run's fix (nested if + struct member). The earlier
    stand-in results ("two rotation steps past rewards_items") were the symptom.
 5. **Other residuals**: battle_menu_abilities SOLVED (round 3: real battle_draw_bar prototype +
-   `p.y + i * 24`). Open: battle_03f848 3 (switch case entry state; case 0's shape decides case 1's
-   registers, case 1's own form does not), saveload_06004c 2 (r0 kept across the ROM's `bra next`,
-   probably an empty pool dump SHC emits by itself; trigger unknown). Detail: docs/remaining.md.
+   `p.y + i * 24`). saveload_06004c SOLVED (round 4: `if (0) { } else { switch }`; the `bra next`
+   was a source construct, not a budget pool dump). Open, the last game function: battle_03f848 3
+   (break state before `case 1:` + an r0 preference on the zero value; byte-exact only with the
+   implausible `100 | (B_8C2EBA30 = 0)`). Detail: docs/remaining.md.
 
 ## Tools
 

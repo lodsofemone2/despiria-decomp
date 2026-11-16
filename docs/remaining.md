@@ -1,14 +1,16 @@
 # Remaining non-matching functions (handoff)
 
-State: round 3 (2026-11-15), `main`. `make progress`: 1,287 of 1,372 game functions MATCH and
-are linked from C (96.34 % of bytes). This file lists the 2 functions in TU files that do not MATCH. The
+State: round 4 (2026-11-15), `main`. `make progress`: 1,288 of 1,372 game functions MATCH and
+are linked from C (96.45 % of bytes). This file lists the 1 function in a TU file that does not MATCH,
+battle_03f848: the only game function left. The
 83 functions without a TU file are not game C: 81 of the 82 C runtime (`crt`) functions are linked
 from the SDK's `sh4nlfzn.lib` members (`make progress` column *library*, docs/library.md *Runtime
 link*); still asm: `crt_075114` (atan2 or atan2f: byte-identical members, undecidable) and
 `gfx_010000` (startup stub from strt1.obj + shinobi ov_main_ sections; no whole-member link). Both
 are documented there, not here.
 
-Round 3 solved six: battle_st_exp_wait + battle_st_exp (real s16 prototype of battle_03b93c in
+Round 4 solved saveload_06004c (`if (0) { } else { switch }`: docs/compiler.md *round 4*; the
+file links whole, 30/30). Round 3 solved six: battle_st_exp_wait + battle_st_exp (real s16 prototype of battle_03b93c in
 scope), battle_menu_abilities (real s16 battle_draw_bar prototype + `p.y + i * 24`), script_run +
 script_decode_operand (nested if + struct-member global in case 62), pos_parse (-optimize=1
 register priority: use pattern per statement, globals direct, `int i` first). sys_0664b4 (55/55) and
@@ -26,34 +28,44 @@ target), **iii** register-only difference later in the function, **iv** EQUIV by
 
 | file | function | address | size | verdict | class | cause (first real difference) |
 |---|---|---|---|---|---|---|
-| src/battle/battle_03c480.c | battle_03f848 | 0x8C03F848 | 884 | NEAR 3 | iii | `B_8C2EBA30 = 0;` in case 1 takes r2/r3 where the ROM has r0/r2 (switch case entry state). |
-| src/saveload/saveload_create.c | saveload_06004c | 0x8C06004C | 484 | NEAR 2 | ii | The ROM keeps r0 = &B_8C2EF534 across its `bra next; nop`; ours reloads. |
+| src/battle/battle_03c480.c | battle_03f848 | 0x8C03F848 | 884 | NEAR 3 | iii | `B_8C2EBA30 = 0;` in case 1 takes r2/r3 where the ROM has r0/r2: break state before `case 1:` + r0 preference on the zero. |
 
 ## Tried and best hypothesis, per function
 
 * **battle_03f848** (NEAR 3, iii): first difference `8C03F9C0: mov #0,r0 \|\| mov #0,r2`.
-  Rounds 1-2: s8 array read for D_8C08A85B (fixed the pool); braced/unbraced cases, `else` around the
-  counter, `if (1) break;`, goto/break at case 0's end, `s32 *work`, `(x & 32) != 0`, `++`/`+= 1`,
-  double braces, dead `if (0)` probes, zero-literal and cast forms, `(&B)[0]`, `*&B`, `&= 0`,
-  condition forms, block-local `x` (26), early `break` in case 0 (4). Permuter 15.5 + 12 min: NEAR 2
-  only via implausible forms (case-1 `do { ... } while (0);`).
-  Round 3: **case 0 decides case 1's registers**; case 1's own form does not (10 forms: expression
-  statements, `&&`, `?:`, comma, chained: same registers). Case 0 empty gives (r2,r3), any single
-  unbraced statement (r1,r2); a closing `}` after case 0's `break;` (r2,r3), do-while label (r3,r2).
-  `work` as s32 / char* / u32 or removed: no effect. text_center_x's real s16 prototype: no effect.
-  Hypothesis: the ROM's (r0,r2) needs r1 busy during case 1's first store; look for a case-0 shape
-  (macro?) that leaves it busy.
-* **saveload_06004c** (NEAR 2, ii): first difference `8C06013C: mov.l @r0,r0 \|\| `.
-  Tried (NEAR in brackets): `while (0) { }` / `if (1) {} else {}` / `goto sw; sw:` for the bra
-  (102 -> 2), braced cases 1/2, unreferenced label, `{ }`, `;`, `do { } while (0);`,
-  `for(;;){break;}` / `while(1){break;}` 51, `do{break;}while(1)` 2, `switch(0){}` 54,
-  `switch(1){...}` 53, `do{store; break;}while(0)` 35, `if(0){return;}` 2, `while(0){break;}` 49,
-  `if(1){}else{return;}` 51, store in the switch head 106; permuter 10 min: no gain. Round 3: 8 more
-  constant if/else / loop forms (all 2), 3 `?:` forms (102), dead-call blocks (29, 53).
-  Hypothesis: **the `bra next` is probably an empty pool dump by SHC**, not a source construct:
-  draw_rect_color (MATCH) gets two with no construct and register tracking survives them (r1 is
-  reused); a duplicated statement moves the first dump one statement earlier; `;`, `{}` and casts do
-  not move it; a frame over 127 bytes removes both. Trigger unknown (what SHC counts to dump).
+  * **ROM, case 1 then-part:** `mov #0,r0; mov.l pool,r2; mov.l r0,@r2; mov #100,r1; mov.l pool,r0;
+    mov.l r1,@r0` (value, address | value, address = 0,2 | 1,0). Plain `mov.l` stores, nothing that
+    forces r0; pool words are the exact addresses 0x8C2EBA30 / 0x8C2EDD64. The flag D_8C08A85B is the
+    top byte of the 0x38-byte object battle_d_8C08A824; r0 last held it, dead after `tst #32`.
+  * **Proven cause:** the registers follow what precedes `case 1:` (docs/compiler.md *round 4*):
+    `}` / label / `return` / `goto` / fall-through give 2,3 | 1,0 (the current file); a statement +
+    `break;` (unbraced case 0) gives the break state 1,2 | 0,1. The ROM is the break state plus an
+    **r0 preference on the zero value**.
+  * **Known byte-exact but implausible form (NOT committed):** case 0 unbraced and
+    `battle_b_8C2EDD64 = 100 | (B_8C2EBA30 = 0);` gives MATCH (file 57/57); `(B = 0) | 100` and
+    `100 ^ (B = 0)` too (`or`/`xor #imm` need r0; the operation folds away). Wanted: a plausible
+    form (macro?) whose zero feeds an r0-only immediate (`or`/`xor`/`and`/`tst`/`cmp/eq #imm`) and
+    folds away.
+  * **Tried, rounds 1-4 (NEAR in brackets; no gain unless noted):**
+    * Flag: s8 array read for D_8C08A85B (fixed the pool, kept); struct member, 2D array, cast,
+      base+55 forms; 17 condition forms incl. `(x & 32) != 0`.
+    * Case 0: braced/unbraced, `else` around the counter, `if (1) break;`, early `break` (4),
+      goto/return/loops/nested switch/`if (1)`/`if (0)` breaks/dead code after break/do-while with
+      inner break at its end, block-local `x` (26), double braces; 25+ shapes give only the two
+      states above. A do-while label before case 1 gives 3,2 | 1,0 (NEAR 2).
+    * Case 1: 10+ forms (expression statements, `&&` (NEAR 2), `?:`, comma, chained), `++` / `+= 1`,
+      zero-literal and cast forms, `(&B)[0]`, `*&B`, `&= 0`, `*= 0`, `^=`, constant-expression zeros
+      (fold before allocation); `G2 = G1 | 100` after `G1 = 0` (reloads G1); bitfield, float,
+      pointer, volatile declarations (volatile cast swaps the store order); unused block-local;
+      `100 - (B = 0)`, `(B = 0) + 100`, `100 * (B = 0 + 1)`, comma `D = (B = 0, 100)` (5); 100 in a
+      function / block / `do`-local (stack code, 156-235); reversed store order (11);
+      `if (0) { } else { stores }` (157, extra `bra`); case-1 `do { ... } while (0);` (2).
+    * Elsewhere: `s32 *work` / s32 / char* / u32 / removed, pre-switch forms of the `work` load,
+      switch operand casts, a struct for the escape globals (worse), `f_11C != 0`, text_center_x's
+      real s16 prototype, dead `if (0)` probes. Permuter 15.5 + 12 min: NEAR 2 via implausible forms.
+    * 100 appears four times in the ROM function (rand argument, case 0 clamp and `f_11C` override,
+      this store): no evidence of a shared local.
+  * Fast experiments: `tools/experiments/f848/` (small test compiles, under a second each).
 
 ## Map pass 5 experiments (entry-register lens)
 
@@ -94,7 +106,7 @@ Score = NEAR halfwords + size difference, summed over the scored functions.
 | menu_05ba20 | 24 | 13 | 21.2 | not committed |
 | battle_st_exp_wait (+ battle_st_exp) | 11 | 10 | 12.0 | superseded: MATCH by hand in round 3 (prototype) |
 | pos_parse | 96 | 41 | 18.2 | superseded: round 3 permuter from the NEAR 9 hand form found `int i` first: MATCH |
-| saveload_06004c | 2 | 2 | 12.0 | no gain |
+| saveload_06004c | 2 | 2 | 12.0 | no gain; MATCH by hand in round 4 |
 | script_run (+ script_decode_operand) | 11 | 11 | 12.0 | no gain; MATCH by hand in round 3 |
 | mem_alloc | 8 | 8 | 12.0 | no gain |
 | func_8c070184 | 4 | 4 | 12.0 | no gain |
