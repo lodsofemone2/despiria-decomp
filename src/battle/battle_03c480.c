@@ -422,7 +422,7 @@ void battle_044d0c(s16 kind);
 void *memcpy(void *d, const void *s, unsigned long n);
 s16 battle_03b6f4(s32 x, s32 y, s32 w, s32 h, s32 z, char *s);
 void battle_03b7f8(s32 x, s32 y, s32 w, s32 h, s32 z, char *s, char *unit);
-void battle_03b93c(s32 x, s32 y, s32 w, s32 h, s32 z, char *s, char *unit);
+s16 battle_03b93c(s16 x, s16 y, s16 w, s16 h, s16 z, char *s, char *suffix);
 void battle_st_exp(Task *t);
 void battle_st_exp_wait(Task *t);
 void battle_st_fadeout(Task *t);
@@ -2700,14 +2700,9 @@ void battle_st_rewards_items(Task *t)
     }
     battle_03b93c(battle_b_8C2EDEDC, B_8C2EDEDE, 352, 34, -4, battle_b_8C2EDE73, B_8C2EDEB7);
 }
-/* NEAR 5 (and battle_st_exp NEAR 6): r1/r2 swapped from the first instruction -- the register
- * state SHC carries in from the previous function. EQUIV after a stand-in predecessor
- * `extern char g1; void f(void) { g1++; }`; not reproduced by battle_st_rewards_items (MATCH).
- * Map pass 5: not a file head (NEAR 5 as one). Both MATCH after the stand-in
- * `extern int a, b, c; void f(void) { a = b + c; }`, and after battle_st_rewards_items ending in a
- * dead `if (0) { x = 0; i = 0; }` / `while (0) { x = 0; i = 0; }` -- which costs rewards_items a
- * 4-byte bra (NEAR 41). Code-free forms (`0 && (x = 0, i = 0);`, `?:`) do not advance the
- * rotation. So the entry state is two rotation steps past rewards_items' last allocation. */
+/* battle_st_exp_wait and battle_st_exp MATCH only with battle_03b93c's real prototype (s16
+ * parameters and return, as defined in battle_02e3b4.c): the s32/void form leaves another register
+ * state at the end of battle_st_rewards_items with the same bytes. */
 void battle_st_exp_wait(Task *t)
 {
     if (B_8C2EDB80) t->update = battle_st_end;
