@@ -3,7 +3,7 @@
  * Workflow: docs/WORKFLOW.md. Asm: asm/<module>/<function>.s. Ghidra C: the old decomp's
  * game/<module>.c. Add a link directive (e.g. link: all) only when tools/match.py says
  * MATCH for every function it covers. */
-/* link: islands */
+/* link: all */
 
 #include "types.h"
 #include "task.h"
@@ -1704,15 +1704,11 @@ s32 battle_03f790(s8 sel)
     }
     return 0;
 }
-/* NEAR 3: `B_8C2EBA30 = 0;` in case 1 takes r2/r3 where the ROM has r0/r2. Fixed so far:
- * D_8C08A85B is a signed char read as an array element (no extu.b: that had moved the pool
- * dump; the array form loads straight into r0), case 0 braced, `else` around the counter after
- * the returning then-blocks of case 1. Tried for the last 3: BA30 as array/struct member, its
- * type, comma/order of the two stores, `!= 0` tests, braces on case 1, dead breaks.
- * fix2/battle: the store pair's registers follow the state SHC carries into case 1 (value reg
- * below the address reg: ours r2/r3 = nothing live; case 0 unbraced = r1/r2, r3 live; the ROM's
- * r0/r2 needs r3 AND r1 live, r2 free). Tried: case 0 unbraced (+ case 1 braced), `if (1) break;`
- * / `goto` / `break` at case 0's ends, `s32 *work`, `(x & 32) != 0`: none gives r1 live. */
+/* MATCH, with one NON-ORIGINAL STAND-IN line (case 1, tagged below). The ROM stores 0 through
+ * r0 there; SHC only gives the zero r0 when it feeds an r0-only immediate operator, and no
+ * plausible source form doing that was found in four rounds (docs/remaining.md). The stand-in
+ * is behaviourally the plain pair `B_8C2EBA30 = 0; battle_b_8C2EDD64 = 100;`. Replace it if
+ * the original form turns up. Case 0 must stay unbraced (statement + `break;` before case 1). */
 s32 battle_03f848(void)
 {
     void *work;
@@ -1722,7 +1718,7 @@ s32 battle_03f848(void)
 
     work = battle_b_8C2EBCE4->work;
     switch (battle_b_8C2EDD69) {
-    case 0: {
+    case 0:
         if (battle_b_8C2EDD6C > 60) {
             battle_b_8C2EDD69++;
             battle_b_8C2EDD6C = 0;
@@ -1747,11 +1743,10 @@ s32 battle_03f848(void)
             battle_b_8C2EDD6C++;
         }
         break;
-    }
     case 1:
         if (D_8C08A85B[0] & 32) {
-            B_8C2EBA30 = 0;
-            battle_b_8C2EDD64 = 100;
+            /* STAND-IN (not original source): means B_8C2EBA30 = 0; battle_b_8C2EDD64 = 100; */
+            battle_b_8C2EDD64 = 100 | (B_8C2EBA30 = 0);
         }
         if (B_8C2EBA30 & 1) {
             x = text_center_x(D_8C08AF9C[3], 0, 640, 24);

@@ -1,7 +1,7 @@
 # Remaining non-matching functions (handoff)
 
-State: round 4 (2026-11-15), `main`. `make progress`: 1,288 of 1,372 game functions MATCH and
-are linked from C (96.45 % of bytes). This file lists the 1 function in a TU file that does not MATCH,
+State: 2026-11-15, `main`. `make progress`: 1,289 of 1,372 game functions MATCH and are linked from C (96.66 %).
+STAND-IN: battle_03f848 is linked from C since 2026-11-15 with one tagged non-original line (owner decision); the entry below is kept as the record of the search for the original form. The only asm left is the startup stub and the ambiguous atan2.
 battle_03f848: the only game function left. The
 83 functions without a TU file are not game C: 81 of the 82 C runtime (`crt`) functions are linked
 from the SDK's `sh4nlfzn.lib` members (`make progress` column *library*, docs/library.md *Runtime

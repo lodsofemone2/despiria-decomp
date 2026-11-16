@@ -113,8 +113,8 @@ halfword-swapped, equally on both sides). `objdiff-cli` 3.8.3 goes in `~/.local/
 
 ## Status (round 4, 2026-11-15)
 
-`make progress`: **1,288 of 1,372 game functions match and are linked from C (411,968 of 427,112
-bytes, 96.45 %)**; 46 TU files, 45 of them linked whole, 1 with asm islands (`/* link: islands */`).
+`make progress`: **1,289 of 1,372 game functions match and are linked from C (412,852 of 427,112
+bytes, 96.66 %)**; 46 TU files, all 46 linked whole (one line in battle_03f848 is a tagged non-original stand-in).
 `make` rebuilds the original byte for byte (sha1 above).
 
 What is left (84 functions, 15,144 bytes, not decompiled; 3 of them, 1,092 bytes, still assembly):
@@ -129,7 +129,7 @@ What is left (84 functions, 15,144 bytes, not decompiled; 3 of them, 1,092 bytes
   docs/library.md *Runtime link*); `make progress` counts them as *library*, never as matched C.
   Still asm: `crt_075114` (atan2/atan2f, byte-identical members) and the startup stub `gfx_010000`.
 
-`make progress` ALL line by link category: C (decompiled) 1,288 functions / 411,968 bytes (96.45 %),
+`make progress` ALL line by link category: C (decompiled) 1,289 functions / 412,852 bytes (96.66 %),
 library (SDK objects) 81 / 14,052 (3.29 %), asm 3 / 1,092 (0.26 %).
 
 ## Phases
