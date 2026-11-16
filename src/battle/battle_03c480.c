@@ -388,7 +388,7 @@ int se_play(int id);
 void print_text(char *text, int x, int y, int flags);
 void print_text_small(unsigned short *s, int x, int y, int a, unsigned int color);
 void draw_color_quad_f(char *s, float x, float y, float z, float r, float g, float b, float a);
-void battle_draw_bar(s32 x, s32 y, s32 w, s32 h, s16 z, s32 c0, s32 c1, s32 c2, s32 c3);
+void battle_draw_bar(s16 x, s16 y, s16 w, s16 h, s16 e, u32 c0, u32 c1, u32 c2, u32 c3);
 u32 battle_03baa0(s32 ability);
 void battle_037742(s32 kind, char *out);
 void battle_03b29c(s32 a, s32 b);
@@ -1971,10 +1971,9 @@ s16 battle_0402d6(s16 idx)
     if (i >= 5) i = 5;
     return i;
 }
-/* NEAR 66: the colour pushes match with scalar colour globals (fix2/battle); left: in the five
- * battle_draw_bar calls the ROM copies the cursor rect's y to a register (`mov r0,r2; add r2,r5`)
- * where ours adds r0 directly. Tried: `y + i * 24`, `(s32)` cast, `->y`, plain struct global,
- * s16 parameters, `unsigned int`/`int i`. */
+/* MATCH needs the real battle_draw_bar prototype (s16 x, y, w, h, e; from battle_02e3b4.c) and the
+ * cursor y written `p.y + i * 24`: the s16 parameter makes SHC compute i * 24 first and copy the y
+ * load out of r0 (`mov r0,r2; add r2,r5`). Colour pushes need the 16 scalar u8 globals. */
 s32 battle_menu_abilities(s32 idx, s8 sel)
 {
     char desc[40];
@@ -2142,7 +2141,7 @@ draw:
             } else {
                 print_text_small(util_07427a(u->abilities[i]), 44, i * 24 + 48, 1, 0xFF323232);
             }
-            battle_draw_bar(battle_d_8C08ADD0[0].x, i * 24 + battle_d_8C08ADD0[0].y,
+            battle_draw_bar(battle_d_8C08ADD0[0].x, battle_d_8C08ADD0[0].y + i * 24,
                             battle_d_8C08ADD0[0].w, battle_d_8C08ADD0[0].h, battle_d_8C08ADD0[0].z,
                             ARGB(0), ARGB(1),
                             ARGB(2), ARGB(3));
@@ -2166,13 +2165,13 @@ draw:
         if (battle_b_8C2EDD89) {
             B_8C2EDD8A = 1;
             if (B_8C2EDD8A) {
-                battle_draw_bar(battle_d_8C08ADD0[0].x, i * 24 + battle_d_8C08ADD0[0].y,
+                battle_draw_bar(battle_d_8C08ADD0[0].x, battle_d_8C08ADD0[0].y + i * 24,
                                 battle_d_8C08ADD0[0].w, battle_d_8C08ADD0[0].h, battle_d_8C08ADD0[0].z,
                                 ARGB(0), ARGB(1),
                                 ARGB(2), ARGB(3));
             }
         } else {
-            battle_draw_bar(battle_d_8C08ADD0[0].x, i * 24 + battle_d_8C08ADD0[0].y,
+            battle_draw_bar(battle_d_8C08ADD0[0].x, battle_d_8C08ADD0[0].y + i * 24,
                             battle_d_8C08ADD0[0].w, battle_d_8C08ADD0[0].h, battle_d_8C08ADD0[0].z,
                             ARGB(0), ARGB(1),
                             ARGB(2), ARGB(3));
@@ -2184,13 +2183,13 @@ draw:
         print_text_small((unsigned short *)D_8C08B014[0], 44, (i + 1) * 24 + 48, 1, 0xFFD0D0D0);
         if (battle_b_8C2EDD89) {
             if (B_8C2EDD8A ^= 1) {
-                battle_draw_bar(battle_d_8C08ADD0[0].x, (i + 1) * 24 + battle_d_8C08ADD0[0].y,
+                battle_draw_bar(battle_d_8C08ADD0[0].x, battle_d_8C08ADD0[0].y + (i + 1) * 24,
                                 battle_d_8C08ADD0[0].w, battle_d_8C08ADD0[0].h, battle_d_8C08ADD0[0].z,
                                 ARGB(0), ARGB(1),
                                 ARGB(2), ARGB(3));
             }
         } else {
-            battle_draw_bar(battle_d_8C08ADD0[0].x, (i + 1) * 24 + battle_d_8C08ADD0[0].y,
+            battle_draw_bar(battle_d_8C08ADD0[0].x, battle_d_8C08ADD0[0].y + (i + 1) * 24,
                             battle_d_8C08ADD0[0].w, battle_d_8C08ADD0[0].h, battle_d_8C08ADD0[0].z,
                             ARGB(0), ARGB(1),
                             ARGB(2), ARGB(3));
