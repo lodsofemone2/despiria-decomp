@@ -27,7 +27,7 @@ extern Lzss B_8C6F4858;
 extern int B_8C6F4854;
 extern int B_8C6F4864;
 void util_073a2a(void);
-int util_073a3c(void);
+unsigned int util_073a3c(void);
 
 /* `register int size` puts size in r5 (the original's; plain int gives r1/r5 swapped). */
 void util_073e6c(int *src, int unused, u8 *dst, int limit)
@@ -55,49 +55,47 @@ int util_073e9e(void)
     return B_8C6F4864;
 }
 
-/* NEAR 90 over 0x8C073EA4..0x8C073FF6 (94 before util_073ff6 was split off; docs/leads/pos_parse_near71.c is NEAR 67): `mask` (N - 1, set before the util_073a2a call so it lives in r14 as in the
- * ROM) and `bit` (256, set after the header loads: the ROM's stack slot @(12,r15)) are locals; the
- * pools of util_073e6c/util_073e9e then match. Left: s is a scratch register here (ROM r13) and
- * left a callee-saved one (ROM r5); s assigned before the call gets r14 instead; declaration
- * order, `register` (worse), s->limit via the global do not give the ROM's priority order. */
+/* MATCH (was NEAR 90): the use pattern derived from the ROM register table. The ring buffer and
+ * the Lzss state are addressed through the globals (SHC keeps their addresses in r4 / r13),
+ * `left--;` is a statement of its own in all three paths (ROM left in r5), the flag byte goes
+ * through c (Okumura's `flags = c | 0xff00`, ROM r7), n++ follows the ring store in all three
+ * paths, r is loaded before flags, and `int i` is declared first (scheduling of the i/j block). */
 int pos_parse(void)
 {
+    int i;
     int k, c, j, r, left;
-    u8 *ring;
     char *src;
     int n;
     u8 *dst;
-    int i;
-    Lzss *s;
     unsigned short flags;
     int mask;
     int bit;
 
     mask = N - 1;
     util_073a2a();
-    s = &B_8C6F4858;
+    r = B_8C6F4858.r;
+    flags = B_8C6F4858.flags;
     n = 0;
-    flags = s->flags;
-    ring = B_8C6F3840;
-    r = s->r;
-    left = s->left;
-    src = (char *)s->src;
-    dst = s->dst;
+    left = B_8C6F4858.left;
+    src = (char *)B_8C6F4858.src;
+    dst = B_8C6F4858.dst;
     bit = 256;
     for (;;) {
         if (((flags >>= 1) & bit) == 0) {
-            flags = *src++ | 0xFF00;
+            c = *src++;
+            flags = c | 0xFF00;
         }
         if (flags & 1) {
             c = *src++;
             *dst++ = c;
-            if (--left < 0) {
+            left--;
+            if (left < 0) {
                 goto end;
             }
-            n++;
-            ring[r++] = c;
+            B_8C6F3840[r++] = c;
             r &= mask;
-            if (n > s->limit) {
+            n++;
+            if (n > B_8C6F4858.limit) {
                 break;
             }
         } else {
@@ -107,33 +105,35 @@ int pos_parse(void)
             j = (j & 0x0F) + THRESHOLD;
             if (i + j >= mask || j + r >= mask) {
                 for (k = 0; k <= j; k++) {
-                    c = ring[i++ & (mask)];
+                    c = B_8C6F3840[i++ & mask];
                     *dst++ = c;
-                    if (--left < 0) {
+                    left--;
+                    if (left < 0) {
                         goto end;
                     }
-                    ring[r++] = c;
+                    B_8C6F3840[r++] = c;
                     r &= mask;
                     n++;
                 }
             } else {
                 for (k = 0; k <= j; k++) {
-                    c = ring[i++];
+                    c = B_8C6F3840[i++];
                     *dst++ = c;
-                    if (--left < 0) {
+                    left--;
+                    if (left < 0) {
                         goto end;
                     }
+                    B_8C6F3840[r++] = c;
                     n++;
-                    ring[r++] = c;
                 }
             }
         }
     }
-    s->r = r;
-    s->flags = flags;
-    s->src = (u8 *)src;
-    s->dst = dst;
-    s->left = left;
+    B_8C6F4858.r = r;
+    B_8C6F4858.flags = flags;
+    B_8C6F4858.src = (u8 *)src;
+    B_8C6F4858.dst = dst;
+    B_8C6F4858.left = left;
     return 0;
 end:
     *dst = 0;
