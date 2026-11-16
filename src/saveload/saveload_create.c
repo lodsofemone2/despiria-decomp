@@ -1,7 +1,7 @@
 /* saveload_create.c -- translation unit saveload_create (saveload), 0x8C05E880-0x8C060750, 30 functions.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
-/* link: islands */
+/* link: all */
 
 
 #include "types.h"
@@ -784,13 +784,11 @@ void save_overwrite_prompt(Task *task)
         break;
     }
 }
-/* NEAR 2 (was 102): the `bra next; nop` before the switch is a source construct here, an empty
- * `while (0) { }` (an `if (1) { } else { }` or `goto sw; sw:` gives the same); braced bodies on
- * cases 2 and 1 make cases 1 and 0 reload B_8C2EF534 as the original does. Left: the original
- * keeps r0 = &B_8C2EF534 from the store across that bra (`mov.l @r0,r0`); every source form
- * tried binds a label there, which ends SHC's register tracking (ours reloads into r2). Tried also
- * `if (1) { store } else { }`, `for (; 0;) { }`; fix2/sys: `{ }`, `;`, `do { } while (0);`, an
- * unreferenced label (no bra), `if (0) { }`, `while (0) { ; }` (same as now). */
+/* The `bra next; nop` before the switch is a constant-false if with the switch in its else
+ * branch (RESIDUE: probably a disabled debug test, `if (DEBUG) { } else { ... }`): the jump to
+ * the else label keeps SHC's register tracking (r0 = &B_8C2EF534 from the store), unlike the
+ * label-binding forms (`while (0) { }`, `goto l; l:`, `if (1) { } else { }`: NEAR 2). Braced
+ * bodies on cases 2 and 1 make cases 1 and 0 reload B_8C2EF534 as the original does. */
 void saveload_06004c(Task *task)
 {
     int x;
@@ -820,31 +818,32 @@ void saveload_06004c(Task *task)
     saveload_05f464(x, y);
     if (g_pad_work.cur->pressed & 4) {
         D_8C08B8A4[11] = B_8C2EF534->cursor + '0';
-        while (0) { /* RESIDUE: while (0) { } -- an empty bra next; nop */
-        }
-        switch (B_8C2EF534->status[B_8C2EF534->cursor]) {
-        case 3:
-            se_play(0x83);
-            break;
-        case 2: {
-            sound_06ff2a(13);
-            se_play(0x83);
-            break;
-        }
-        case 1: {
-            B_8C2EF534->choice = 1;
-            se_play(0x81);
-            saveload_05ecde(3);
-            task->update = save_overwrite_prompt;
-            break;
-        }
-        case 0: {
-            B_8C2EF534->choice = 0;
-            se_play(0x81);
-            saveload_05ecde(4);
-            task->update = save_overwrite_prompt;
-            break;
-        }
+        if (0) { /* RESIDUE: constant-false test, the switch is its else branch */
+        } else {
+            switch (B_8C2EF534->status[B_8C2EF534->cursor]) {
+            case 3:
+                se_play(0x83);
+                break;
+            case 2: {
+                sound_06ff2a(13);
+                se_play(0x83);
+                break;
+            }
+            case 1: {
+                B_8C2EF534->choice = 1;
+                se_play(0x81);
+                saveload_05ecde(3);
+                task->update = save_overwrite_prompt;
+                break;
+            }
+            case 0: {
+                B_8C2EF534->choice = 0;
+                se_play(0x81);
+                saveload_05ecde(4);
+                task->update = save_overwrite_prompt;
+                break;
+            }
+            }
         }
     } else if (g_pad_work.cur->pressed & 2) {
         se_play(0x82);
