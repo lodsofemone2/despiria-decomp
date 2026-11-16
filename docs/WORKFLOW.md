@@ -78,6 +78,9 @@ parallel (shared Wine prefix, tested 5 x 10 concurrent runs; the tool retries Wi
 Diagnostics: `--asm` (SHC listing), `--prefix 'C text'` (stand-in predecessor), `-d` (all diffs),
 `--src FILE` (try a variant without touching the TU file). objdiff: `make objdiff`, then
 `objdiff-cli diff -p . -u <module>/<tu> <function>` (one unit per TU; `match.py` is the judge).
+Small test compiles (a 15-line snippet with `extern` stand-ins) through `tools/tu.py`
+`compile_text(..., listing=True)` reproduce a file's register patterns in under a second; examples
+in `tools/experiments/f848/` (`python3 tools/experiments/f848/micro.py tools/experiments/f848/m1.c`).
 
 ## Code-generation idioms that matter most (details: docs/compiler.md)
 
