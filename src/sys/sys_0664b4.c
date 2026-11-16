@@ -8,6 +8,7 @@
 #include <shinobi.h>
 #include "task.h"
 #include "pad.h"
+#include "gvars.h"
 
 /* file request ring entry (include/file.h FileRequest, with the field types this file needs) */
 typedef struct FileRequest {
@@ -224,7 +225,6 @@ typedef struct ScriptSys {
     int f_14[5];            /* 0x14: B_8C386520 */
 } ScriptSys;
 extern ScriptSys g_script_ctx;
-extern Task *g_field_task;
 
 typedef struct FieldWork {
     int state;              /* 0x00: 3 battle requested, 4 battle running */
@@ -840,7 +840,7 @@ void script_battle_hook(ScVm *vm)
 {
     FieldWork *fw;
 
-    fw = g_field_task->work;
+    fw = B_8C2EDF68.field_task->work;
     if (fw->state == 3) {
         vm->flags = 0;
         vm->pc = *vm->entry;
@@ -928,10 +928,9 @@ void script_free(ScVm *vm)
         sys_free(vm->data);
     }
 }
-/* NEAR 5: case 62 falls into `default: break;` (the ROM's dispatch default targets that bra; was
- * NEAR 6). Left: the g_field_task reload in case 62 takes r1 (rotation continues from the test)
- * where ours restarts at r3. Tried: nested if, `!= 0`, `||`/empty-then, early breaks, FieldWork
- * member store, Sint32 / [0] store, a Task * local, B_8C2EDF68.field_task (gvars.h member). */
+/* case 62 falls into `default: break;` (the ROM's dispatch default targets that bra). The field
+ * task test is a nested if on the gvars.h member: the then-part re-fetches the pool word (member
+ * access) without resetting the register rotation, which also fixes script_decode_operand. */
 void script_run(ScVm *vm)
 {
     unsigned char op;
@@ -977,8 +976,10 @@ void script_run(ScVm *vm)
             case 62:
                 vm->pc += 2;
                 vm->flags = 10;
-                if (vm->id != 999 && g_field_task) {
-                    *(int *)g_field_task->work = 1;
+                if (vm->id != 999) {
+                    if (B_8C2EDF68.field_task) {
+                        *(int *)B_8C2EDF68.field_task->work = 1;
+                    }
                 }
             default:
                 break;
@@ -986,8 +987,6 @@ void script_run(ScVm *vm)
         }
     }
 }
-/* NEAR 6: r2/r3 swapped from the first instruction on (zero init, vm loads): register state
- * inherited from the predecessor (script_run is NEAR). */
 void script_decode_operand(ScVm *vm, ScOperand *opnd)
 {
     unsigned char b;
