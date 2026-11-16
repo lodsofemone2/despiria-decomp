@@ -560,6 +560,41 @@ Each line: the form that matches, what the other form does, where it was found.
 * **Unused static functions are dropped** (also `#pragma inline` ones): they emit nothing and leave
   the register state of the next function unchanged; a non-static stand-in does change it.
 
+### Source forms that decide a match (round 3, 2026-11-15)
+
+* **A callee's prototype in scope must equal its real definition** (battle_menu_abilities,
+  battle_st_exp_wait / battle_st_exp). s16 vs s32 parameters change the argument evaluation order
+  at the call: with an s16 parameter, `p.y + i * 24` computes `i * 24` into the argument register
+  first and copies the late y load out of r0 (`mov r0,rN; add rN,r5`); with s32 the y loads first.
+  They also change the register state the CALLER leaves behind without changing the caller's bytes:
+  battle_st_rewards_items compiles identically with the Ghidra `s32` prototype of battle_03b93c and
+  with the real `s16` one, but only the real one gives battle_st_exp_wait / battle_st_exp the ROM's
+  entry registers (the s16 parameters count; the return type does not). **Check every callee
+  prototype in the file against its definition before chasing carried-in (class i) state.**
+  Correcting prototypes that already match changes nothing (battle_03b6f4, battle_03b7f8,
+  text_center_x, util_073a3c returning `unsigned int`).
+* **Nested if + struct-member global together** (script_run case 62):
+  `if (vm->id != 999) { if (B_8C2EDF68.field_task) { *(int *)B_8C2EDF68.field_task->work = 1; } }`.
+  The nested if keeps the register rotation going (an `&&` then-part restarts it at r3); the struct
+  member re-fetches the pool word as the ROM does. A nested if with a plain `extern Task *` reuses
+  the test's address register (NEAR 27); either change alone does not match.
+* **-optimize=1 register priority** (pos_parse, util_073e6c; the only -optimize=1 file, so the rule
+  is inferred from experiments, not a formula):
+  * Priority follows the **use pattern per statement**: `left--;` as its own statement (not folded
+    into the loop test) moves left from a callee-saved register to the ROM's scratch r5; so does
+    where an increment sits (`n++` after the ring store).
+  * **A global used through its address gets a held register** (r13 = &B_8C6F4858, r4 =
+    &B_8C6F3840, also r8 = constant 0): the ROM's "pointer locals" `s` and `ring` were not locals but
+    direct global accesses.
+  * Okumura's form for the flag byte (`c = *src++; flags = c | 0xFF00;`) and the header read order
+    (r before flags) count.
+  * **Declaration order decides the last halfwords** once the use pattern is right (`int i` declared
+    first: NEAR 9 -> MATCH via the permuter). This corrects the earlier note "declaration / header
+    order has no effect, allocation follows the use pattern only": that held only while the use
+    pattern was still wrong.
+  * No effect or worse: `register` on any local (130-200), `u8 *src` (adds extu.b), `r = (r + 1) &
+    mask`, no `bit` local (77), `mask` as a constant (88), inverted wrap test (63).
+
 ### Open problems
 
 Per-function detail, class of the first difference and what was tried: docs/remaining.md (map
@@ -569,7 +604,8 @@ pad_065208 (whole TU), script_portrait_load, script_06cb16, battle_ai_update, ba
 sc_choice_run, script_op_command, script_task_update, script_system_create, battle_enemy_model_update,
 battle_ai_post_cmd + 8 EQUIVs after it (TU split at battle_ai_06d3d4: a file end, map pass 5);
 permuter (2026-11-15): script_msg_show, battle_0402d6, menu_05da10 (+ menu_05de0c, menu_05dff0);
-round 2 (2026-11-15): problems 1 and 2 below (11 functions), sys_071952 (map fix).
+round 2 (2026-11-15): problems 1 and 2 below (11 functions), sys_071952 (map fix);
+round 3 (2026-11-15): problems 3 and 4 below and battle_menu_abilities (problem 5): 6 functions.
 
 **Not the compiler release** (2026-11-15, docs/compiler-versions.md): 10 other SHC releases
 (5.0 r10-r32, 5.1 r01-r13) were swept over every TU file. None gains a function anywhere;
@@ -596,16 +632,16 @@ families: the causes are in the C (or the carried-in state), not the compiler ve
    (NEAR 3: no fold, but 240 loads first), unary plus on x / wob / 12, `(char *)240`, `sizeof(char[240])`,
    comma, `* 1`, `/ 1`, `<< 0`, `| 0`, `~~`, `-(-...)`, `1 ? ... : 0` (all fold), a `const int`
    local (stored to the stack), a `#pragma inline` helper (parameters spilled).
-3. **pos_parse at -optimize=1** (util_073e6c, NEAR 90 since map fix B): s gets a scratch register (ROM
-   r13) and left a callee-saved one (ROM r5); declaration order and `register` do not reproduce the
-   ROM's priority order. Best hand form NEAR 67 (docs/leads/pos_parse_near71.c, docs/remaining.md).
-4. **Carried-in entry state without a boundary** (class i): battle_st_exp_wait 5 / battle_st_exp 6
-   MATCH only two rotation steps past battle_st_rewards_items' last allocation (stand-in
-   `a = b + c;`, or a local store at rewards_items' end, which costs it bytes); not a file head.
-   script_decode_operand 6 follows script_run (5: g_field_task reload in case 62 restarts at r3, ROM
-   continues to r1).
-5. **Other residuals**: battle_03f848 3 (switch case entry state), battle_menu_abilities 66
-   (cursor y via `mov r0,r2; add r2,r5`), saveload_06004c 2 (r0 kept across the ROM's `bra next`).
+3. **pos_parse at -optimize=1**: **SOLVED (round 3).** Use pattern per statement, globals direct
+   (not via `s` / `ring` locals), `int i` declared first: see *round 3* above. (Was NEAR 90.)
+4. **Carried-in entry state without a boundary** (class i): **SOLVED (round 3).** battle_st_exp_wait
+   / battle_st_exp needed the real s16 prototype of battle_03b93c (the caller's exit state, same
+   bytes); script_decode_operand followed script_run's fix (nested if + struct member). The earlier
+   stand-in results ("two rotation steps past rewards_items") were the symptom.
+5. **Other residuals**: battle_menu_abilities SOLVED (round 3: real battle_draw_bar prototype +
+   `p.y + i * 24`). Open: battle_03f848 3 (switch case entry state; case 0's shape decides case 1's
+   registers, case 1's own form does not), saveload_06004c 2 (r0 kept across the ROM's `bra next`,
+   probably an empty pool dump SHC emits by itself; trigger unknown). Detail: docs/remaining.md.
 
 ## Tools
 
