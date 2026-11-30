@@ -130,16 +130,14 @@ in `tools/experiments/f848/` (`python3 tools/experiments/f848/micro.py tools/exp
 
 * Branch `tu/<module>-<tu>` in `~/Work/wt-despiria-<module>`; one commit per TU or per matched
   function, message `<module>/<tu>: <what>`. No push (the weekly job does that).
-* Do **not** edit: `symbols.txt`, `tools/`, `Makefile`, `include/`, `config/` (tu.csv, tu_joins.csv,
-  tu_overrides.csv, symbol tables). Append proposed changes instead to
-  `proposals/tu/<module>-<tu>.md` (one file per branch): header fixes (prototype, struct field
-  type/name with the evidence), symbol names, TU splits/merges with the experiment that shows it.
-  Where these land: TU joins in `config/tu_overrides.csv` (experiment as evidence), hidden
-  functions in `config/hidden_functions.csv`, names in `config/name_aliases.csv` (aliases: C may
-  use them for references, definitions keep the primary name), prototypes in
-  `include/functions.h` via `tools/verified_protos.py` (from linked C only: lines marked
-  `verified`; the other lines are still Ghidra guesses). A re-cut that would move the boundary of
-  a TU someone is rewriting goes to `config/tu_pending.csv` (with its evidence) until that merges.
+* Shared files (`symbols.txt`, `tools/`, `Makefile`, `include/`, `config/`): keep edits to
+  `src/<module>/<tu>.c` separate from shared metadata changes. Where shared updates land: TU joins
+  in `config/tu_overrides.csv` (experiment as evidence), hidden functions in
+  `config/hidden_functions.csv`, names in `config/name_aliases.csv` (aliases: C may use them for
+  references, definitions keep the primary name), prototypes in `include/functions.h` via
+  `tools/verified_protos.py` (from linked C only: lines marked `verified`; the other lines are
+  still Ghidra guesses). A re-cut that would move the boundary of a TU someone is rewriting goes to
+  `config/tu_pending.csv` (with its evidence) until that merges.
 * After a re-cut: `tools/tu_map.py`, then split the C file (one file per new TU, the functions
   of the other TUs removed, prototypes for what they still call) and prove it with a link.
 * TU experiments worth proposing: a head that only matches as the first function of a file (or
@@ -147,7 +145,7 @@ in `tools/experiments/f848/` (`python3 tools/experiments/f848/micro.py tools/exp
   into the next function (EQUIV) but that MATCHes when the file ends after it. Run them with
   `match.py <fn> --src <file with exactly those functions>`; `tu_joins.csv` shows `endpool` where
   the asm hints at the second case (a hint only: as common inside files as at file ends).
-* Only your own `src/<module>/<tu>.c` (+ the proposals file) should appear in your diff.
+* Keep TU commits scoped to `src/<module>/<tu>.c`.
 
 ## How linking works (for reference)
 

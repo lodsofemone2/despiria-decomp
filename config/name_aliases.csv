@@ -1,4 +1,4 @@
-# Descriptive names proposed with evidence (proposals/tu/*.md), added by tools/split.py as aliases
+# Descriptive names proposed with evidence, added by tools/split.py as aliases
 # of the current primary name in symbols.txt (C may use either; definitions keep the primary name).
 # symbol = current primary name (or 0xADDRESS); alias = the new name; evidence = why.
 symbol,alias,evidence
