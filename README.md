@@ -4,12 +4,16 @@ Matching decompilation of deSPIRIA (Atelier Double, Dreamcast, 2000, Japan), mai
 `1ST_READ.BIN` (SH-4 little-endian, loaded at `0x8C010000`, 1,484,260 bytes,
 sha1 `87820e867f693ed27ac325431f05715c499a8616`).
 
-The repo holds tooling, names and the linker script only. `asm/`, `build/` and the binary are
-generated or local, and gitignored.
+The repo holds the decompiled C source (`src/`, `include/`), tooling, symbol/TU tables and the
+linker script. Currently **1,289 of 1,372** game functions (**412,852 / 427,112 bytes, 96.66%**)
+match and are linked from C across 46 translation units, **81** C runtime functions
+(**14,052 bytes, 3.29%**) are linked from the SDK runtime library, and **2** functions
+(**208 bytes, 0.05%**) remain as assembly (`make progress`). `asm/`, `build/`, `baserom/` and the
+game binary are generated or local, and gitignored.
 
 ## Setup
 
-1. **Toolchain**: GNU binutils 2.46.1 for `sh-elf` in `~/.local/opt/sh-elf` (no sudo needed):
+1. **Toolchain**: Python 3 and GNU binutils 2.46.1 for `sh-elf` in `~/.local/opt/sh-elf` (no sudo needed):
 
        curl -LO https://ftp.gnu.org/gnu/binutils/binutils-2.46.1.tar.xz
        tar xf binutils-2.46.1.tar.xz && mkdir build-sh && cd build-sh
@@ -17,34 +21,65 @@ generated or local, and gitignored.
            --disable-nls --disable-werror --disable-gdb --disable-sim --disable-gprofng
        make -j16 && make install
 
-   Another location can be passed with `make CROSS=/path/to/sh-elf-`.
+   Another location can be passed with `CROSS=/path/to/sh-elf-`.
 2. **Base ROM**: `1ST_READ.BIN` from the Redump `deSPIRIA (Japan)` GD-ROM, not the English-patched
-   one. To get it from track 3 of the disc image (ISO9660, LBA 45000):
+   one (not included). To extract it from track 3 of the disc image (ISO9660, LBA 45000):
 
        python3 tools/extract_baserom.py "deSPIRIA (Japan) (Track 3).bin" /somewhere/1ST_READ.BIN
        mkdir -p baserom && ln -s /somewhere/1ST_READ.BIN baserom/1ST_READ.BIN
 
-   Use `BASEROM=path` for any other location.
-3. **Katana SDK R10.1** (not in the repo; `KATANA_SDK=<dir holding Lib/ Include/ Utl/>`, default
-   in `tools/shc/hitachi`) and Wine: `make` compiles the C with its Hitachi SHC 5.1 and takes the C
-   runtime from its `Lib/sh4nlfzn.lib` (members converted with its `elfcnv` into `build/lib/`).
+   Use `BASEROM=/path/to/1ST_READ.BIN` for any other location.
+3. **Katana SDK R10.1** (not included in this repository) and Wine: you need a local copy of
+   **Katana SDK R10.1** containing its `Include/`, `Lib/`, and `Utl/` folders, plus Wine to run
+   the SDK's Hitachi SHC 5.1 compiler and `elfcnv` tool (`tools/shc/hitachi`). `make` compiles
+   the C source with SHC 5.1 and links the C runtime from `Lib/sh4nlfzn.lib` (members converted
+   with `elfcnv` into `build/lib/`).
+
+### Environment variables and local config
+
+Tools read external paths exclusively from environment variables (no machine-specific defaults):
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `KATANA_SDK` | Yes (build / match) | Path to the **Katana SDK R10.1** root containing `Include/`, `Lib/`, `Utl/` |
+| `WINEPREFIX` | Yes (build / match) | Dedicated Wine prefix directory for the Hitachi tools (created on first run; `K:` is linked to `KATANA_SDK`) |
+| `WINE` | Optional | Path to the `wine` binary (default: `wine` from `PATH`) |
+| `BASEROM` | Optional | Path to `1ST_READ.BIN` (default: `baserom/1ST_READ.BIN`) |
+| `CROSS` | Optional | `sh-elf-` binutils prefix (default: `$HOME/.local/opt/sh-elf/bin/sh-elf-`) |
+| `SHC_DIR` | Optional | Directory of an alternate Hitachi SHC release (`docs/compiler-versions.md`); unset uses the SDK's SHC 5.1 Release 11 |
+| `SHC_VERSIONS_DIR` | Optional | Directory holding `shc-v<release>` folders (required only by `tools/compiler_versions.py`) |
+| `DESPIRIA_GHIDRA` | Optional | Directory of Ghidra pseudo-C `.c` files (required only by `tools/gen_headers.py`) |
+
+`Makefile` includes a gitignored `config.local.mk` if present, so you can set these once in Make
+syntax (do not wrap paths containing spaces in shell quotes) instead of passing them on every
+command:
+
+```makefile
+KATANA_SDK := /path/to/katana-sdk-r10.1
+WINEPREFIX := /path/to/wineprefix-shc
+# WINE := /path/to/wine
+# BASEROM := /path/to/1ST_READ.BIN
+```
 
 ## Build
 
+After configuring the environment variables (or creating `config.local.mk`) and placing/pointing
+`BASEROM`:
+
     make split   # asm/, linkers/1ST_READ.ld, symbols.txt from the base ROM (+ build/split_report.json)
-    make         # build/1ST_READ.BIN, checked against the original sha1
+    make -j4     # build/1ST_READ.BIN, verified per function and against the original sha1
     make clean   # removes build/;  make distclean also removes asm/
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `config/functions.csv`, `config/names_all.json` | function list + names from the static analysis (`despiria-decomp/`, NOTES.md) |
+| `config/functions.csv`, `config/names_all.json` | function list + names from the static analysis |
 | `tools/split.py` | traces control flow per function, classifies code / literal pools / jump tables, writes the sources |
 | `asm/<module>/<function>.s` | one file per function: global symbol, `.type`, `.size`, its trailing literal pool |
 | `asm/lib_text.s`, `lib_text2.s` | library code regions; they `.include` the functions in address order (one assembly unit per region) |
 | `asm/game_functions.tsv` | game functions (one object each): name, module, start, end, symbol offset in its section |
-| `include/macro.inc` | `xbsr`/`xbra`: branches out of a per-function object as `.word` + explicit `R_SH_IND12W` |
+| `include/*.h`, `include/macro.inc` | game structs, globals, prototypes; `xbsr`/`xbra` macros for cross-object branches (`R_SH_IND12W`) |
 | `config/tu.csv`, `config/tu_joins.csv`, `config/tu_overrides.csv` | translation units (original source files) and the evidence per function join (`tools/tu_map.py`, `make tumap`) |
 | `src/<module>/<tu>.c` | one file per TU: real C + `/* STUB */` one-liners, in original order; `/* link: ... */` links it ([docs/WORKFLOW.md](docs/WORKFLOW.md)) |
 | `tools/tu.py`, `tools/match.py` | TU helpers + SHC compile (`cc`, `new`, `info`, `linked`); judge functions in TU context |
@@ -67,7 +102,7 @@ build stays byte-identical.
 
 ## Per-function objects (phase 3)
 
-Every game function (`8C010000-8C078468`, 1,329 functions) is its own object
+Every game function (`8C010000-8C078468`, 1,372 functions) is its own object
 `build/asm/<module>/<fn>.o` with its own section `.text.<fn>`; the library stays in region units.
 `build/game_text.ld` (INCLUDEd by `linkers/1ST_READ.ld`) gives each function an output section
 at its original address. Touching one `.s` reassembles only that object and relinks.
@@ -111,26 +146,25 @@ halfword-swapped, equally on both sides). `objdiff-cli` 3.8.3 goes in `~/.local/
     chmod +x ~/.local/bin/objdiff-cli
     objdiff-cli diff -p . -u gfx/obj_color_init draw_hgradient
 
-## Status (round 4, 2026-11-15)
+## Status
 
 `make progress`: **1,289 of 1,372 game functions match and are linked from C (412,852 of 427,112
-bytes, 96.66 %)**; 46 TU files, all 46 linked whole (one line in battle_03f848 is a tagged non-original stand-in).
-`make` rebuilds the original byte for byte (sha1 above).
+bytes, 96.66 %)**; 46 TU files, all 46 linked whole (one line in `battle_03f848` is a tagged
+non-original stand-in, documented in [docs/remaining.md](docs/remaining.md) and
+[docs/compiler.md](docs/compiler.md) *Open problems*). `make` rebuilds the original byte for byte
+(sha1 above).
 
-What is left (84 functions, 15,144 bytes, not decompiled; 3 of them, 1,092 bytes, still assembly):
+The remaining 83 functions (14,260 bytes) without a TU file are not game C — they are the C runtime
+(`crt`, 82 functions: `_divls`, `memset`, `sprintf`, ...) and the startup stub `gfx_010000`:
 
-* 1 function (884 bytes) in a TU file, the only game function left: battle_03f848 NEAR 3, in
-  [docs/remaining.md](docs/remaining.md) with its class (first difference: entry register, pool
-  position, later register choice, other), what was tried and the best hypothesis; the open
-  problem behind it is in [docs/compiler.md](docs/compiler.md) (*Open problems*).
-* 83 functions (14,260 bytes) without a TU file, not game C: the C runtime (`crt`, 82: `_divls`,
-  `memset`, `sprintf`, ...) and `gfx_010000`. **81 of them (14,052 bytes) are linked from the
-  compiler's runtime library** (`sh4nlfzn.lib` members via elfcnv, `config/crt_lib.csv`,
-  docs/library.md *Runtime link*); `make progress` counts them as *library*, never as matched C.
-  Still asm: `crt_075114` (atan2/atan2f, byte-identical members) and the startup stub `gfx_010000`.
+* **81 functions (14,052 bytes, 3.29 %)** are linked from the compiler's runtime library
+  (`sh4nlfzn.lib` members via `elfcnv`, `config/crt_lib.csv`, `docs/library.md` *Runtime link*);
+  `make progress` counts them as *library*, never as matched C.
+* **2 functions (208 bytes, 0.05 %)** remain as assembly: `crt_075114` (80 bytes, `atan2`/`atan2f`,
+  byte-identical library members) and the startup stub `gfx_010000` (128 bytes).
 
 `make progress` ALL line by link category: C (decompiled) 1,289 functions / 412,852 bytes (96.66 %),
-library (SDK objects) 81 / 14,052 (3.29 %), asm 3 / 1,092 (0.26 %).
+library (SDK objects) 81 / 14,052 (3.29 %), asm 2 / 208 (0.05 %).
 
 ## Phases
 
