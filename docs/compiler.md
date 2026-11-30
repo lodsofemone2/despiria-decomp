@@ -686,11 +686,12 @@ families: the causes are in the C (or the carried-in state), not the compiler ve
 ## Tools
 
 * `tools/shc/hitachi <tool> args…` runs any SDK tool (`shc`, `elfcnv`, `sbver`, `asmsh`, `lnk`…)
-  under Proton's wine. `tools/shc/shc` and `tools/shc/elfcnv` are shortcuts. The SDK comes from
-  `KATANA_SDK` (default: the R10.1 path on tforce), mapped as drive `K:` in the prefix
-  `WINEPREFIX=/mnt/tforce/despiria/wineprefix-shc`. Linux paths are translated. **SHC rejects any
-  `-` in a path** ("Invalid command parameter"), so the wrapper reaches each directory through a
-  hyphen-free symlink in a per-call temp dir. File names themselves must not contain `-`.
+  under Wine (`WINE`, default `wine` from `PATH`). `tools/shc/shc` and `tools/shc/elfcnv` are
+  shortcuts. The SDK comes from `KATANA_SDK` (required, `<katana-sdk>/` holding `Include/`, `Lib/`,
+  `Utl/`), mapped as drive `K:` in the prefix `WINEPREFIX` (required). Linux paths are translated.
+  **SHC rejects any `-` in a path** ("Invalid command parameter"), so the wrapper reaches each
+  directory through a hyphen-free symlink in a per-call temp dir. File names themselves must not
+  contain `-`.
 * `tools/match.py <fn|tu>` (rewritten in the integration step): compiles the function's whole TU
   file `src/<module>/<tu>.c` (real C + one-line stubs, `tools/tu.py`) and prints MATCH / EQUIV /
   NEAR n per function. Workflow: `docs/WORKFLOW.md`. Strict since map pass 4: MATCH = every

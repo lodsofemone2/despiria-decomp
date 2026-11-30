@@ -35,6 +35,8 @@ def fmt(v):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]
     md = '--md' in sys.argv
+    if not args and not T.SHC_VERSIONS_DIR:
+        sys.exit('SHC_VERSIONS_DIR is not set (set it to the directory holding shc-v<release> folders)')
     rels = args or sorted(os.path.basename(d)[len('shc-v'):] for d in
                           glob.glob(os.path.join(T.SHC_VERSIONS_DIR, 'shc-v*')) if os.path.isdir(d))
     base = verdicts(None)

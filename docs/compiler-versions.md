@@ -13,10 +13,10 @@ therefore not introduced (no `shc-version` directive).
 
 ## Releases
 
-From the decomp.me compilers repository (`/mnt/tforce/despiria/downloads/shc-versions/`,
-tarball checksums in MANIFEST.sha256, SOURCE.txt). Every release keeps its executables in `bin/`
-(file names in mixed case: SHC.EXE / shc.exe); none ships a usable C include directory (5.1r13's
-`bin/include` has C++ headers only), so all use the SDK's `Include/SHC`. sha1 prefixes:
+Tested from local release directories under `$SHC_VERSIONS_DIR` (`shc-v<release>/`). Every release
+keeps its executables in `bin/` (file names in mixed case: SHC.EXE / shc.exe); none ships a usable
+C include directory (5.1r13's `bin/include` has C++ headers only), so all use the SDK's
+`Include/SHC`. sha1 prefixes:
 
 | release | files | shc.exe | shcmdl | shcgen | shcpep | elfcnv | runs |
 |---|---|---|---|---|---|---|---|
@@ -32,7 +32,7 @@ tarball checksums in MANIFEST.sha256, SOURCE.txt). Every release keeps its execu
 | 5.1r11 | 14 | a621276a | 0f53698d | 92519d0b | ef53e558 | 70eb6e88 | yes |
 | 5.1r13 | 36 | c47824af | af9ce591 | 42c7d1aa | 36c90785 | 70eb6e88 | yes |
 
-* decomp.me's 5.1r11 is the SDK's compiler: all 11 executables it ships (shc, shcmdl, shcgen,
+* The standalone 5.1r11 archive is the SDK's compiler: all 11 executables it ships (shc, shcmdl, shcgen,
   shcprm, shcfrt, shcpep, shctil, shcasm, shcprep, elfcnv, asmsh) have the same sha1 as the SDK's
   `Utl/Dev/Hitachi` copies, and its whole-game verdicts equal the default's exactly (46 files,
   1,289 verdicts incl. NEAR counts).
@@ -122,7 +122,7 @@ makes the identical result of r04/r08/r11 and the zero gain everywhere meaningfu
 
 ## How to select a release
 
-    SHC_DIR=/mnt/tforce/despiria/downloads/shc-versions/shc-v5.0r32 python3 tools/match.py mem_alloc
+    SHC_DIR=$SHC_VERSIONS_DIR/shc-v5.0r32 python3 tools/match.py mem_alloc
     SHC_DIR=... make progress           # whole game; cache in build/versions/shc-v<rel>/
     python3 tools/compiler_versions.py [5.1r13 ...] [--md]   # the tables above (all releases by default)
 
@@ -131,12 +131,12 @@ makes the identical result of r04/r08/r11 and the zero gain everywhere meaningfu
 include dir with string.h). Unset, everything is the SDK compiler as before. tools/tu.py,
 match.py and progress.py inherit it; progress.py keeps a separate cache per release
 (`build/versions/<release>/progress_cache.json`, the default cache is untouched).
-`SHC_VERSIONS_DIR` (default the path above) is where tools/compiler_versions.py looks for
+`SHC_VERSIONS_DIR` (required by `tools/compiler_versions.py`) is where it looks for
 `shc-v<release>` directories.
 
 ## Not verified
 
-* Releases 5.1r05-r07, r09, r10, r12 and anything after r13 (not in the decomp.me set).
+* Releases 5.1r05-r07, r09, r10, r12 and anything after r13 (not in the tested set).
 * Whether the game's own SDK headers were R10.1 (5.0's failure on sg_pdkbd.h is about R10.1's
   header, not evidence about the game).
 * `make` / linking with another release (only judging was swept; the link always uses the default).

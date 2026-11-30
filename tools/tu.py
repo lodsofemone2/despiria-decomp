@@ -46,8 +46,7 @@ GAME_END = 0x8C078468
 DATA_END = 0x8C0C4A00
 SHC = os.path.join(ROOT, 'tools', 'shc', 'shc')
 ELFCNV = os.path.join(ROOT, 'tools', 'shc', 'elfcnv')
-KATANA_SDK = os.environ.get('KATANA_SDK', '/mnt/tforce/despiria/downloads/katana-sdk-r10.1/repo/SDK/EXES/'
-                                          'INSTALL KATANA SDK/INPUT/R10.1_000518')
+KATANA_SDK = os.environ.get('KATANA_SDK', '')
 OBJDUMP = os.environ.get('OBJDUMP', os.path.expanduser('~/.local/opt/sh-elf/bin/sh-elf-objdump'))
 
 # The flag set that reproduces the game code (docs/compiler.md): the Katana SDK's dc.inc C_OPTS
@@ -58,11 +57,17 @@ SHC_FLAGS = ['-cpu=sh4', '-division=cpu', '-endian=little', '-fpu=single', '-rou
 SHC_DEFINES = ['_NINJA_', '__SET4__', '__SET5__', '__KATANA__', '_CLX_', '_CLX2_', '_STRICT_UNION_', '__SHC__']
 
 
+def katana_sdk():
+    if not KATANA_SDK:
+        raise CompileError('KATANA_SDK is not set (set it to the Katana SDK R10.1 root holding Include/, Lib/, Utl/)')
+    return KATANA_SDK
+
+
 def include_dirs():
     """Game headers first, then the SDK's (Ninja/Shinobi/Kamui...). SHC's own <string.h> etc.
     come from SHC_INC (set by tools/shc/hitachi)."""
     dirs = [os.path.join(ROOT, 'include')]
-    sdk = os.path.join(KATANA_SDK, 'Include')
+    sdk = os.path.join(katana_sdk(), 'Include')
     if os.path.isdir(sdk):
         dirs.append(sdk)
     return dirs
@@ -92,11 +97,13 @@ def shc_flags(extra=()):
     return out
 
 
-SHC_VERSIONS_DIR = os.environ.get('SHC_VERSIONS_DIR', '/mnt/tforce/despiria/downloads/shc-versions')
+SHC_VERSIONS_DIR = os.environ.get('SHC_VERSIONS_DIR', '')
 
 
 def release_dir(version):
     """The directory of SHC release `version` (e.g. 5.0r32) under SHC_VERSIONS_DIR."""
+    if not SHC_VERSIONS_DIR:
+        raise CompileError('SHC_VERSIONS_DIR is not set (set it to the directory holding shc-v<release> folders)')
     d = os.path.join(SHC_VERSIONS_DIR, 'shc-v' + version)
     if not os.path.isdir(d):
         raise CompileError('SHC release %s: no directory %s (SHC_VERSIONS_DIR)' % (version, d))
@@ -355,12 +362,13 @@ def readable(out, name):
     global _MSGS
     if _MSGS is None:
         _MSGS = {}
-        p = os.path.join(KATANA_SDK, 'Utl', 'Dev', 'Hitachi', 'shcerr.msg')
-        if os.path.exists(p):
-            lines = open(p, encoding='latin-1').read().splitlines()
-            for i, l in enumerate(lines[:-1]):
-                if re.fullmatch(r'\d{4}', l.strip()):
-                    _MSGS[l.strip()] = lines[i + 1].strip()
+        if KATANA_SDK:
+            p = os.path.join(KATANA_SDK, 'Utl', 'Dev', 'Hitachi', 'shcerr.msg')
+            if os.path.exists(p):
+                lines = open(p, encoding='latin-1').read().splitlines()
+                for i, l in enumerate(lines[:-1]):
+                    if re.fullmatch(r'\d{4}', l.strip()):
+                        _MSGS[l.strip()] = lines[i + 1].strip()
     res = []
     for l in out.splitlines():
         l = l.rstrip()
@@ -461,7 +469,7 @@ _ROM = None
 def rom():
     global _ROM
     if _ROM is None:
-        _ROM = open(os.path.join(ROOT, 'baserom', '1ST_READ.BIN'), 'rb').read()
+        _ROM = open(os.environ.get('BASEROM') or os.path.join(ROOT, 'baserom', '1ST_READ.BIN'), 'rb').read()
     return _ROM
 
 

@@ -5,6 +5,8 @@
 # make objdiff progress   objdiff.json / progress report (see README)
 # make check-headers tumap  header checks (gcc + SHC) / regenerate the TU map
 
+-include config.local.mk
+
 BASEROM    ?= baserom/1ST_READ.BIN
 TARGET_SHA := 87820e867f693ed27ac325431f05715c499a8616
 TARGET_SIZE:= 1484260
@@ -15,6 +17,26 @@ LD         := $(CROSS)ld
 OBJCOPY    := $(CROSS)objcopy
 OBJDUMP    := $(CROSS)objdump
 PY         ?= python3
+
+export BASEROM OBJDUMP OBJCOPY
+ifneq ($(KATANA_SDK),)
+export KATANA_SDK
+endif
+ifneq ($(WINEPREFIX),)
+export WINEPREFIX
+endif
+ifneq ($(WINE),)
+export WINE
+endif
+ifneq ($(SHC_DIR),)
+export SHC_DIR
+endif
+ifneq ($(SHC_VERSIONS_DIR),)
+export SHC_VERSIONS_DIR
+endif
+ifneq ($(DESPIRIA_GHIDRA),)
+export DESPIRIA_GHIDRA
+endif
 
 # --no-pad-sections: per-function sections must keep their exact size (no tail padding)
 ASFLAGS    := -little --isa=sh4 --no-pad-sections -I . -I $(dir $(BASEROM))

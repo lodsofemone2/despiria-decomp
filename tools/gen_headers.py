@@ -18,12 +18,14 @@ import csv, json, os, re, struct, sys
 from collections import defaultdict, Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GHIDRA = os.environ.get('DESPIRIA_GHIDRA', '/mnt/tforce/despiria/despiria/decomp/despiria-decomp/game')
+GHIDRA = os.environ.get('DESPIRIA_GHIDRA', '')
+if not GHIDRA:
+    sys.exit('DESPIRIA_GHIDRA is not set (set it to the directory of Ghidra pseudo-C .c files)')
 BASE = 0x8C010000
 
 acc = json.load(open(os.path.join(ROOT, 'build', 'access.json')))
 ACCESS = acc['access']
-ROM = open(os.path.join(ROOT, 'baserom', '1ST_READ.BIN'), 'rb').read()
+ROM = open(os.environ.get('BASEROM') or os.path.join(ROOT, 'baserom', '1ST_READ.BIN'), 'rb').read()
 
 SYMS = {}
 SYMKIND = {}

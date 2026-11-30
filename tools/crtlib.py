@@ -27,7 +27,7 @@ import tu as T  # noqa: E402
 
 ROOT = T.ROOT
 LIBNAME = 'sh4nlfzn'
-LIB = os.path.join(T.KATANA_SDK, 'Lib', LIBNAME + '.lib')
+LIB = os.path.join(T.KATANA_SDK, 'Lib', LIBNAME + '.lib') if T.KATANA_SDK else ''
 OUT = os.path.join('build', 'lib', LIBNAME)
 CONF = os.path.join('config', 'crt_lib.csv')
 CODE = (T.BASE, T.GAME_END)            # game code range (crt sits at its end)
@@ -76,6 +76,8 @@ def members(blob):
 
 
 def lib_members():
+    if not T.KATANA_SDK:
+        sys.exit('KATANA_SDK is not set (set it to the Katana SDK R10.1 root holding Include/, Lib/, Utl/)')
     if not os.path.exists(LIB):
         sys.exit('%s not found (set KATANA_SDK to the SDK root holding Lib/%s.lib)' % (LIB, LIBNAME))
     return members(open(LIB, 'rb').read())

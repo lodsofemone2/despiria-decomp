@@ -5,29 +5,36 @@
 # name an existing file/dir (or whose parent dir exists), and the values of the
 # -object= -list= -include= -preinclude= -subcommand= -output= options.
 # Environment:
-#   KATANA_SDK   SDK root (the dir holding Utl/, Include/, Lib/); mapped as drive K:
-#   WINE         wine binary            (default: Proton Experimental's)
-#   WINEPREFIX   prefix used for the tools (default: /mnt/tforce/despiria/wineprefix-shc)
-#   SHC_DIR      another SHC release (docs/compiler-versions.md): a directory holding the Hitachi
-#                executables, directly or in bin/ (e.g. the decomp.me builds under
-#                /mnt/tforce/despiria/downloads/shc-versions/shc-v5.0r32). Tools it lacks come from
-#                the SDK; headers stay the SDK's Include/SHC unless the release has include/ with
-#                string.h. Unset (default): the Katana SDK's SHC 5.1 Release 11.
+#   KATANA_SDK   (required) SDK root (the dir holding Include/, Lib/, Utl/); mapped as drive K:
+#   WINEPREFIX   (required) Wine prefix directory used for the tools
+#   WINE         wine binary (default: wine from PATH)
+#   SHC_DIR      (optional) another SHC release (docs/compiler-versions.md): a directory holding
+#                the Hitachi executables, directly or in bin/. Tools it lacks come from the SDK;
+#                headers stay the SDK's Include/SHC unless the release has include/ with string.h.
+#                Unset (default): the Katana SDK's SHC 5.1 Release 11.
 # Concurrency: parallel calls share the prefix and its wineserver; each call has its own temp
 # dir (SHC_TMP) and path links, so several workers can compile at once (tested with 5 x 10 runs). A call that starts while the
 # wineserver is shutting down can fail with 'wine client error'; tools/tu.py retries those.
 set -euo pipefail
 
-KATANA_SDK="${KATANA_SDK:-/mnt/tforce/despiria/downloads/katana-sdk-r10.1/repo/SDK/EXES/INSTALL KATANA SDK/INPUT/R10.1_000518}"
-WINE="${WINE:-$HOME/.local/share/Steam/steamapps/common/Proton - Experimental/files/bin/wine}"
-export WINEPREFIX="${WINEPREFIX:-/mnt/tforce/despiria/wineprefix-shc}"
-export WINEDEBUG=-all
-unset DISPLAY WAYLAND_DISPLAY
-
 [ $# -ge 1 ] || { echo "usage: $0 <tool> [args...]" >&2; exit 2; }
 tool="$1"; shift
+
+: "${KATANA_SDK:=}"
+[ -n "$KATANA_SDK" ] || { echo "KATANA_SDK is not set (set it to the Katana SDK R10.1 root holding Include/, Lib/, Utl/)" >&2; exit 2; }
 [ -d "$KATANA_SDK/Utl/Dev/Hitachi" ] || { echo "KATANA_SDK not found: $KATANA_SDK" >&2; exit 2; }
-[ -x "$WINE" ] || { echo "wine not found: $WINE" >&2; exit 2; }
+
+: "${WINEPREFIX:=}"
+[ -n "$WINEPREFIX" ] || { echo "WINEPREFIX is not set (set it to a Wine prefix directory for SHC)" >&2; exit 2; }
+export WINEPREFIX
+
+WINE="${WINE:-wine}"
+WINE_BIN="$(command -v "$WINE" 2>/dev/null || true)"
+[ -n "$WINE_BIN" ] && [ -x "$WINE_BIN" ] || { echo "WINE not found: $WINE (install wine or set WINE to your wine binary)" >&2; exit 2; }
+WINE="$WINE_BIN"
+
+export WINEDEBUG=-all
+unset DISPLAY WAYLAND_DISPLAY
 
 # First use creates the prefix; afterwards keep drive K: pointing at the SDK.
 if [ ! -d "$WINEPREFIX/dosdevices" ]; then

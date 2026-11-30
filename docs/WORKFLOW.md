@@ -7,10 +7,10 @@ so C is written, judged and linked **per TU, in original order**.
 
 ## Setup (once per worker)
 
-    cd ~/Work/despiria-decomp
-    git worktree add -b tu/<module>-<tu> ~/Work/wt-despiria-<module> main
-    cd ~/Work/wt-despiria-<module>
-    mkdir -p baserom && ln -s ~/Work/despiria-decomp/baserom/1ST_READ.BIN baserom/
+    cd /path/to/despiria-decomp
+    git worktree add -b tu/<module>-<tu> ../wt-despiria-<module> main
+    cd ../wt-despiria-<module>
+    mkdir -p baserom && ln -s /path/to/despiria-decomp/baserom/1ST_READ.BIN baserom/
     make split && make            # asm/ + byte-identical build (sha1 OK), ~5 s
 
 ## Pick a TU
@@ -32,7 +32,7 @@ code that the split does not list as a function, propose it (address + evidence)
 
 * asm: `asm/<module>/<function>.s` (pools, `xbsr` = call into the same TU, `.word ... /* insn */`
   = load from a neighbour's pool).
-* Ghidra pseudo-C: `/mnt/tforce/despiria/despiria/decomp/despiria-decomp/game/<module>.c`
+* Ghidra pseudo-C (optional): `$DESPIRIA_GHIDRA/<module>.c`
   (argument lists are often wrong: struct arguments passed by value show up as several params).
 * `docs/compiler.md` (idioms), `docs/structs.md`, `docs/library.md` (SDK names).
 
@@ -128,8 +128,8 @@ in `tools/experiments/f848/` (`python3 tools/experiments/f848/micro.py tools/exp
 
 ## Commits and shared files
 
-* Branch `tu/<module>-<tu>` in `~/Work/wt-despiria-<module>`; one commit per TU or per matched
-  function, message `<module>/<tu>: <what>`. No push (the weekly job does that).
+* Branch `tu/<module>-<tu>`; one commit per TU or per matched function, message
+  `<module>/<tu>: <what>`.
 * Shared files (`symbols.txt`, `tools/`, `Makefile`, `include/`, `config/`): keep edits to
   `src/<module>/<tu>.c` separate from shared metadata changes. Where shared updates land: TU joins
   in `config/tu_overrides.csv` (experiment as evidence), hidden functions in

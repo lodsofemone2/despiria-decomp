@@ -11,3 +11,7 @@ __pycache__/
 src/**/_prefix_tmp.c
 src/**/_try.c
 /objdiff.json
+# local machine configuration and notes
+/config.local.mk
+/.gemini/
+/HANDOFF.md
