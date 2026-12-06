@@ -1,0 +1,32 @@
+address,old_name,new_name,confidence,evidence
+0x8c04e800,shop_04e800,shop_set_message,high,stores the prompt string pointer into g_shop_work->f90c (plus 3 unused ints f910..f918); read by shop_04f50c
+0x8c04e99a,shop_04e99a,shop_change_state,high,"saves task->update as prev and next state in g_shop_work, sets task->update to shop_04e9e4, and starts slide-out via dennou_058230"
+0x8c04e9e4,shop_04e9e4,shop_st_transition,high,advances dennou_058270 each frame to slide out prev and slide in next before setting task->update = next
+0x8c04eaa0,shop_04eaa0,shop_draw_scaled_box,high,draws shop_d_8C08B2A4[i] as a style-3 framed box scaled by dennou_05824e via menu_059518; called by shop_04ece4
+0x8c04eafc,shop_04eafc,shop_get_panel_pos,high,"interpolates shop_d_8C08B2A4[i] from (x0, y0) to (x, y) by dennou_05824e; called by all shop panel drawers"
+0x8c04eb9c,shop_04eb9c,shop_draw_active_glow,high,"draws a cosine-pulsing highlight sprite in slot 31 over the focused panel header (sell list 3, buy list 4, or qty box 5)"
+0x8c04ece4,shop_04ece4,shop_draw_panel_frame,high,draws the border sprites and dark fill rect (or scaled window via shop_04eaa0) for shop panel k (0..10)
+0x8c04f190,shop_04f190,shop_draw_digits,high,"renders an ASCII number string as green 16 px digit sprites in texture slot 31; called for prices, money, and counts"
+0x8c04f214,shop_04f214,shop_filter_sellable,high,filters a -1-terminated ShopItem list in place to items with sellable flag (util_0741fc & 4) and returns the count
+0x8c04f284,shop_04f284,shop_draw_item_info,high,"draws panel 7 with wrapped item description, target scope text, and buy or half-price sell unit cost"
+0x8c04f41c,shop_04f41c,shop_draw_top_menu,high,draws panel 0 with cursor bar menu_058c00 and the 3 top-level shop command labels D_8C08B388; called by shop_load
+0x8c04f50c,shop_04f50c,shop_draw_message_bar,high,draws the full-width translucent banner at rect k and centers g_shop_work->f90c with print_text_c
+0x8c04f614,shop_04f614,shop_draw_money,high,draws purse panel 2 and formats player money menu_b_8C2EDFB0.money with shop_04f190
+0x8c04f67c,shop_04f67c,shop_draw_total_price,high,"draws panel 10 with selected item price * quantity (adjusted for buy rate or half-price sell, capped at 9999999)"
+0x8c04f778,shop_04f778,shop_draw_buy_list,high,"draws buy stock panel 4 with menu_058c00 cursor bar, item icons via menu_0591bc, and item names via util_074088"
+0x8c04f8a0,shop_04f8a0,shop_draw_qty_panel,high,draws panel 5 with selected quantity (optionally blinking) and current inventory count gd_item_get(id)
+0x8c04f97c,shop_04f97c,shop_draw_buy_qty,high,"forwards (k, blink) to shop_04f8a0; called by the buy states shop_050154, shop_050334, shop_0504b8, and shop_0505d0"
+0x8c04f994,shop_04f994,shop_draw_yesno,high,draws confirmation panel 6 with cursor bar at f8c0[5] and YES/NO strings D_8C079464 and D_8C07946C
+0x8c04fa8c,shop_04fa8c,shop_draw_sell_yesno,high,forwards panel index to shop_04f994; called by sell confirmation state shop_0507a0
+0x8c04faa0,shop_04faa0,shop_draw_equip_preview,high,computes current vs trial-equipped stats via gamedata_04d232/04d45a and draws 4 comparison rows in panel 9 with menu_05ca18
+0x8c04fc7c,shop_04fc7c,shop_draw_sell_qty,high,"forwards (k, blink) to shop_04f8a0; called by the sell states shop_0507a0, shop_050a08, and shop_050d0c"
+0x8c04fc94,shop_04fc94,shop_draw_sell_categories,high,draws sell category panel 8 with cursor bar at f8c0[4] and the two category labels D_8C08B374[0..1]
+0x8c04fd80,shop_04fd80,shop_draw_sell_list,high,"draws 6-row scrollable sell list panel 3 with scroll arrows menu_058680, item icons, equipped badge sprite 19, and names"
+0x8c050154,shop_050154,shop_st_buy_list,high,"buy list task state: moves stock cursor f8c0[1], draws buy panels, checks money and 99-item cap on A, and enters shop_0505d0"
+0x8c050334,shop_050334,shop_st_buy_confirm,high,"buy confirm task state: polls YES/NO via menu_059176, adds items and deducts money on YES, and offers equip prompt for gear"
+0x8c0504b8,shop_0504b8,shop_st_equip_prompt,high,post-purchase equip prompt task state: polls YES/NO and equips bought gear via gamedata_04d140 before returning to shop_050154
+0x8c0505d0,shop_0505d0,shop_st_buy_qty,high,"buy quantity task state: adjusts f8c0[3] up to min(g_money / price, 99 - have) and advances to shop_050334 on A"
+0x8c0507a0,shop_0507a0,shop_st_sell_confirm,high,"sell confirm task state: polls YES/NO, removes sold items, unequips depleted gear via gamedata_04d28c, adds money, and refreshes list"
+0x8c050a08,shop_050a08,shop_st_sell_qty,high,"sell quantity task state: adjusts f8c0[3] in 1..have, flags selling-equipped in f924 on A, and advances to shop_0507a0"
+0x8c050bb4,shop_050bb4,shop_st_sell_category,high,"sell category task state: picks items or gear (f8c0[4]), builds and filters sellable list via shop_04f214, and enters shop_050d0c"
+0x8c050d0c,shop_050d0c,shop_st_sell_list,high,"sell list task state: scrolls sellable items with menu_0589e4, draws sell panels, and enters quantity state shop_050a08 on A"
