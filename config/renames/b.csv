@@ -30,3 +30,39 @@ address,old_name,new_name,confidence,evidence
 0x8c050a08,shop_050a08,shop_st_sell_qty,high,"sell quantity task state: adjusts f8c0[3] in 1..have, flags selling-equipped in f924 on A, and advances to shop_0507a0"
 0x8c050bb4,shop_050bb4,shop_st_sell_category,high,"sell category task state: picks items or gear (f8c0[4]), builds and filters sellable list via shop_04f214, and enters shop_050d0c"
 0x8c050d0c,shop_050d0c,shop_st_sell_list,high,"sell list task state: scrolls sellable items with menu_0589e4, draws sell panels, and enters quantity state shop_050a08 on A"
+0x8c058490,menu_058490,menu_draw_screen_dim,high,draws a 640x480 translucent dark rect (0xC0010101 at z = -90) via draw_rect_4color; called by the system menu in menu3_0632e0.c
+0x8c0584d8,menu_0584d8,menu_draw_color_swatch,high,"draws a solid 10x16 color rect at (x, y, z) via draw_rect_4color; used for ability element swatches in menu_05ae08 and menu_05cd8c"
+0x8c05854c,menu_05854c,menu_panels_init_slide,high,"initializes offscreen slide-in start (x0, y0) for all 52 entries in menu_d_8C08B4E4; called by menu_create, synth_create, and party_menu_create"
+0x8c0585b6,menu_0585b6,menu_panel_lerp_pos,high,"linearly interpolates a MenuPanel position from (x0, y0) to (x, y) by factor t; called by menu_05861c"
+0x8c05861c,menu_05861c,menu_get_panel_pos,high,"computes slid (x, y) of menu_d_8C08B4E4[item] at g_dennou_slide via menu_0585b6; called by menu, menu2, and synth panel drawers"
+0x8c05864c,menu_05864c,menu_get_panel_base_pos,high,"reads static target (x, y) from menu_d_8C08B4E4[item] without slide interpolation; called by synth_create.c"
+0x8c058680,menu_058680,menu_draw_scroll_arrows,high,draws bobbing up/down arrow glyphs (0x9481/0x9581) via print_number when a list has items above top or below top + rows
+0x8c05873c,menu_05873c,menu_cursor_step_back,high,"decrements both row and scroll indices when positive; used after removing the last list entry in menu, shop, and synth"
+0x8c058770,menu_058770,menu_cursor_move_ex,high,steps *val along the D-pad axis in flags (clamped or wrapped to min..max) using pressed/repeat or held input and plays se on change
+0x8c05890c,menu_05890c,menu_cursor_move,high,"calls menu_058770 with pressed/repeat mode, SE 0x80, and step 1; standard 1D cursor helper across menu, shop, saveload, synth, and battle"
+0x8c058942,menu_058942,menu_cursor_move_se,high,"calls menu_058770 with pressed/repeat mode, custom sound effect se, and step 1; called in synth_create.c"
+0x8c058976,menu_058976,menu_cursor_move_step,high,"calls menu_058770 with pressed/repeat mode, SE 0x80, and custom repeat step; called for gene editing in synth_create.c"
+0x8c0589ae,menu_0589ae,menu_cursor_move_held,high,"calls menu_058770 in continuous held-button mode with no sound (se = -1, step = 1); called by debug color editor menu3_0638dc"
+0x8c0589e4,menu_0589e4,menu_scroll_cursor_move,high,moves list index *cur in cmin..cmax and visible row *top in tmin..tmax on repeat (or held with L trigger) with SE 0x80
+0x8c058af0,menu_058af0,menu_reset_cursor_slot,high,"zeroes g_menu_work->cursor[i], scroll[i], and f_B70[i]; called when entering pages or changing category tabs"
+0x8c058b38,menu_058b38,menu_draw_cursor_rect,high,"draws the green cosine-pulsing gradient cursor bar at (x, y + 2) of size w x h and depth z via draw_rect_4color"
+0x8c058c00,menu_058c00,menu_draw_cursor_bar,high,"calls menu_058b38 at default depth z = -25; standard highlight bar across menu, menu2, menu3, shop, and field"
+0x8c058c26,menu_058c26,menu_draw_cursor_bar_z,high,"forwards (x, y, z, w, h) to menu_058b38 for callers needing explicit cursor bar depth (saveload, synth, menu3)"
+0x8c058c4c,menu_058c4c,menu_load_preview_tex,high,starts async tex_slot_load_afs into slot 32 from ITEMGRP (kind 0) or DICGRP (kind 1) when id >= 0 and id != *cur
+0x8c058cb8,menu_058cb8,menu_draw_gauge,high,populates a GaugeDesc from D_8C08B828[idx] with fill color and 0xFF701030 background and calls draw_gauge
+0x8c058d4c,menu_058d4c,menu_draw_vp_gauge,high,"calls menu_058cb8 with green fill 0xFF30A030; used for all VP gauges in menu_status_page, menu_draw_mind_card, menu_05b1a0, and menu_05beb4"
+0x8c058d90,menu_058d90,menu_draw_mp_gauge,high,"calls menu_058cb8 with blue fill 0xFF3030A0; used for all MP gauges in menu_draw_mind_card, menu_05b1a0, and menu_05beb4"
+0x8c058dd4,menu_058dd4,menu_build_mind_list,high,collects owned g_minds (excluding roster when mode & 0x1000) and sorts them by mode 0..7 via util_073b74; called by synth_create.c
+0x8c059176,menu_059176,menu_poll_yesno,high,"reads PAD_A and PAD_B for a 0=YES/1=NO cursor, returning 1 on confirm YES, 2 on NO or B cancel, and 0 otherwise"
+0x8c0591bc,menu_0591bc,menu_item_icon_frame,high,"maps an item's type (util_0740d6) and flags (util_0741fc) to sys_icon sprite frame 12..20; used by menu, shop, and battle"
+0x8c059268,menu_059268,menu_destroy,high,"destroy callback of menu_create: resumes BGM ch 0/1, stops ch 2, frees tex slots 31/32, sets *user_ptr = 1, and kills backdrop fx"
+0x8c0592ec,menu_0592ec,menu_draw_framed_rect,high,draws MRect fill at z = -40 via draw_rect_4color and white inset window frame at z = -30 via draw_window_frame_inset
+0x8c059338,menu_059338,menu_draw_framed_rect_z,high,draws MRect fill at z via draw_rect_4color and white inset window frame at z + 1 via draw_window_frame_inset
+0x8c059384,menu_059384,menu_draw_framed_rect_tint,high,draws MRect fill at z and tinted inset window frame (color frame) at z + 1 via draw_window_frame_inset
+0x8c0593d4,menu_0593d4,menu_draw_framed_box,high,"converts MBox {x, y, w, h} to MRect and draws it via menu_0592ec; called by script_get_string.c"
+0x8c059414,menu_059414,menu_draw_scaled_box_z,high,scales MBox around its center by scale (clamped to >= 16x16) and draws a framed rect at depth z via menu_059338
+0x8c059518,menu_059518,menu_draw_scaled_box,high,"calls menu_059414 at default depth z = -40; used for animated window panels in shop, saveload, synth, and party_menu_create"
+0x8c059540,menu_059540,menu_draw_framed_quad,high,"draws a 4-corner colored rect (x, y, w, h) at z = -40 with white inset window frame at z = -30"
+0x8c0595a8,menu_0595a8,menu_draw_corner_lines_ex,high,draws horizontal and vertical gradient accent lines in menu_b_8C2EDF90 colors for tab[item] corner style 0..3
+0x8c059724,menu_059724,menu_draw_corner_lines,high,calls menu_0595a8 on menu_d_8C08B4E4[item] with g_dennou_slide; draws panel accent lines across menu and menu2
+0x8c059748,menu_059748,menu_draw_playtime_panel,high,"formats g_play_time with format_playtime, draws HH:MM:SS at slid panel item, and adds corner lines via menu_059724"
