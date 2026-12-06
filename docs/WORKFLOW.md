@@ -155,21 +155,25 @@ Placeholder names (`menu_059e02` = module + address) are replaced from rename ta
 
     python3 tools/rename.py --dry-run config/renames/*.csv   # problems + replacements per file
     python3 tools/rename.py config/renames/*.csv             # apply, then make split + make tumap
+    make                                                     # must still print build/1ST_READ.BIN: OK
 
 `--allow NAME` accepts a new name that `src/` or `include/` already mention, after checking by hand
 that the mention is a comment about this very function (the 2026-12-06 pass needed
-`--allow pad_init`). The tables themselves are never rewritten: they stay the record of old name
-and evidence. Names in `tools/*.py` comments are outside the tool and were updated by hand.
-    make                                                     # must still print build/1ST_READ.BIN: OK
+`--allow pad_init`); the output lists the files it overrides. It never covers a name that is in the
+SDK headers; when `KATANA_SDK` is unknown the output says that the SDK headers were not searched.
+The tables themselves are never rewritten: they stay the record of old name and evidence. Names
+in `tools/*.py` comments are outside the tool and are updated by hand.
 
 * Validation comes first and is all-or-nothing: `address`/`old_name` must be a game function of
   `config/functions.csv`, or for a function the split found itself (`func_8c......`,
   `<module>_<hex>`: in `symbols.txt`, not in `functions.csv`) its primary name in `symbols.txt`
-  (split.py takes such a function's new name from `config/renamed.csv`); `new_name` must be a C identifier of at most 40 characters, not a
-  keyword, not starting with `_`, not a name or alias of another address anywhere in
-  `symbols.txt` or the `config/` name tables, not an identifier already used in `src/`,
-  `include/` or the SDK headers, and given only once across the tables. Any problem: exit 1,
-  nothing written.
+  (split.py takes such a function's new name from `config/renamed.csv`); `new_name` must be a C
+  identifier of at most 40 characters, not a keyword, not starting with `_`, not
+  placeholder-shaped (`tools/split.py` `GENERIC_NAME`, which an SDK guess would overwrite), not a
+  name or alias of another address anywhere in `symbols.txt` or the `config/` name tables, not an
+  identifier already used in `src/`, `include/` or the SDK headers, and given only once across the
+  tables. An old name that is also a struct field or variable in C is refused too (the
+  replacement is textual). Any problem: exit 1, nothing written.
 * What it rewrites: the old name as a whole identifier in `config/` tables, `src/`, `include/`,
   `tools/experiments/`, `docs/` and `README.md`. Generated files are regenerated instead:
   `symbols.txt` and `asm/` by `make split`, `config/tu.csv` and `tu_joins.csv` by `make tumap`
@@ -181,10 +185,21 @@ and evidence. Names in `tools/*.py` comments are outside the tool and were updat
   alias of the same address (`config/name_aliases.csv`) is promoted and its alias row dropped.
 * TU ids and file names do not change when a TU's head function is renamed: `tools/tu_map.py`
   keeps the name of a TU whose start address is unchanged, so `src/sys/sys_0664b4.c` (TU
-  `sys_0664b4`) may begin with a function of another name. Paths, `TU <id>`, `translation unit
-  <id>` and the `blocked_by` column of `config/tu_pending.csv` keep the TU id.
-* A second run with the same tables is a no-op; after merging a branch that still uses old
-  names, re-running the tables rewrites the leftovers.
+  `sys_0664b4`) may begin with a function of another name.
+* Code and prose are told apart. In code (C outside comments, CSV name columns) every occurrence
+  is renamed. In prose (docs, comments, the `evidence`/`note` columns) the tool leaves paths and
+  file names (`name.c`, `src/<module>/name`), TU mentions (`TU <id>`, `` `<id>` TU ``,
+  `translation unit <id>`, also across backticks and line breaks) and, once a rename is applied,
+  any prose mention of an old name that is a TU id (the dry run counts these per file). C string
+  literals, the TU-id columns (`tu`, `blocked_by`) and doc regions between
+  `<!-- rename.py: keep -->` and `<!-- rename.py: end -->` (verbatim program output) are never
+  touched. Still read the diff of the prose: whether a name means the function or its file is
+  not always visible from the text.
+* A second run with the same tables is a no-op, also after a later table renames a function
+  again (A -> B, then B -> C); after merging a branch that still uses old names, re-running the
+  tables rewrites the leftovers to the current name.
+* `tools/split.py` reserves the old names of `config/renamed.csv` for their address before it
+  applies SDK and data names, and stops if one cannot become an alias.
 
 ## How linking works (for reference)
 

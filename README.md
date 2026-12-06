@@ -28,9 +28,9 @@ What to expect before you build on it:
 - **Library code is not decompiled.** Graphics, files, pads, sound and movies go through the Sega
   Katana SDK (Ninja, Kamui2, Shinobi, CRI ADX / Sofdec). The game calls it by SDK name where the
   function was identified and as `lib_8c......` where it was not ([docs/library.md](docs/library.md)).
-- **Names.** 1,276 of the 1,287 game functions outside the C runtime have descriptive names. 801
+- **Names.** 1,279 of the 1,290 game functions outside the C runtime have descriptive names. 804
   of them were named in one pass on 2026-12-06 by reading the code; `config/renames/*.csv` records
-  each with a confidence (785 high, 16 medium) and one sentence of evidence to check it against,
+  each with a confidence (788 high, 16 medium) and one sentence of evidence to check it against,
   and the old address names stay as aliases in `symbols.txt` (`config/renamed.csv`). The 11 left
   as `<module>_<address>` or `func_8c......` are empty or unreferenced functions. Still
   address-named: most data and BSS symbols, some struct fields (`f_050`), and 27 of the 46 source
