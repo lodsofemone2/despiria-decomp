@@ -90,3 +90,57 @@ address,old_name,new_name,confidence,evidence
 0x8c06710a,sys_06710a,vmu_get_op,high,returns VmuDrive.op (current backup operation) for drive
 0x8c067148,sys_067148,vmu_set_op,high,sets VmuDrive.op = op on B_8C386228[drive]
 0x8c067168,sys_067168,script_set_start_event,high,stores initial event file and entry index into B_8C386538 and B_8C38653C for script_system_create
+0x8c06e542,sound_06e542,battle_ai_score_candidates,high,"computes sort keys list->d for a -1-terminated AiCand list (HP%, MP%, damage_taken, or ability power)"
+0x8c06e638,sound_06e638,battle_ai_unit_status,high,returns BattleUnit.status for AI unit index id via battle_0327ce
+0x8c06e65a,sound_06e65a,battle_ai_own_leader,high,"returns the AI unit index of x's own side leader (13 for enemy side x >= 13, 0 for party side)"
+0x8c06e682,sound_06e682,battle_ai_opp_leader,high,"returns the AI unit index of x's opposing side leader (0 for x >= 13, 13 for party side)"
+0x8c06e6a4,sound_06e6a4,battle_ai_unit_hp_pct,high,returns u->hp * 100 / u->hp_max for AI unit index id
+0x8c06e6e0,sound_06e6e0,battle_ai_unit_mp_pct,high,returns u->mp * 100 / u->mp_max for AI unit index id
+0x8c06e71c,sound_06e71c,battle_ai_unit_damage_taken,high,returns accumulated damage u->f_0E0 for AI unit index id
+0x8c06e740,sound_06e740,battle_ai_unit_mp,high,returns current MP u->mp for AI unit index id
+0x8c06e768,sound_06e768,battle_ai_usable_ability,high,"returns u->abilities[slot] if usable (battle_0399c8 == 1) for AI unit id, else -1"
+0x8c06e7bc,sound_06e7bc,battle_ai_unit_is_alive,high,returns 1 if AI unit id is present (f_0E8 != 0) and neither dead (status & 1) nor removed (status & 32)
+0x8c06e832,sound_06e832,battle_ai_unit_is_dead,high,returns 1 if AI unit id is present (f_0E8 != 0) and has ST_DEAD set (status & 1)
+0x8c06e902,sound_06e902,battle_ai_get_actor,high,"returns battle_b_8C2EB9D8, the AI unit index of the currently acting unit"
+0x8c06e918,sound_06e918,battle_ai_set_action_kind,high,stores the selected AI action kind into B_8C2EB9C4; called from sc_ai_do_action
+0x8c06e92c,sound_06e92c,battle_ai_set_action_target,high,stores the resolved AI target unit index into B_8C2EB9CC; called from sc_ai_do_action
+0x8c06e940,sound_06e940,battle_ai_set_action_args,high,stores AI action slot/argument and extra parameter into battle_b_8C2EB9D0 and B_8C2EB9D4; called from sc_ai_do_action
+0x8c06e960,sound_06e960,se_port_start,high,"sets bank, no, and state = 1 on SePort[port] and clears vol, pan, pitch, and dirty flags; called from se_play_on"
+0x8c06e9c0,sound_06e9c0,se_find_free_port,high,"returns the index of the first idle SePort (state == 0) in sound_b_8C452A40[0..7], or -1 if none; called from se_play"
+0x8c06ea08,sound_06ea08,se_open_ports,high,"calls sdShotResetAllPrm, zeros the 8 SePort entries in sound_b_8C452A40, and opens each port with sdShotOpenPort"
+0x8c06ea6c,sound_06ea6c,se_update,high,"per-frame SE port update over sound_b_8C452A40[0..7]: starts state-1 shots via sdShotPlay, applies dirty vol/pan/pitch, and steps repeats"
+0x8c06ec88,sound_06ec88,se_close_ports,high,closes open sdShot handles across sound_b_8C452A40[0..7] via sdShotClosePort
+0x8c06ed00,sound_06ed00,se_play_pan,high,plays SE no on a free port via se_play and sets SePort.pan[0] = pan
+0x8c06ee1c,sound_06ee1c,se_set_repeat,high,sets repeat = n - 1 and interval/timer on SePort[port]
+0x8c06ee54,sound_06ee54,se_set_random_pan,high,"sets pan_min, pan_max, and random-pan dirty bit 8 on SePort[port]"
+0x8c06ee98,sound_06ee98,se_set_random_pitch,high,"sets pitch_min, pitch_max, and random-pitch dirty bit 16 on SePort[port]"
+0x8c06eedc,sound_06eedc,se_clamp_s8,high,"clamps int v to the signed MIDI parameter range [-128, 127] for se_set_pan and se_set_vol"
+0x8c06ef06,sound_06ef06,se_set_pan,high,"clamps pan to [-128, 127], stores pan[0..1] on SePort[port], and sets dirty bit 2"
+0x8c06ef5c,sound_06ef5c,se_set_vol,high,"clamps vol to [-128, 127], stores vol[0..1] on SePort[port], and sets dirty bit 1"
+0x8c06efb0,sound_06efb0,se_set_pitch,high,stores pitch[0..1] on SePort[port] and sets dirty bit 4 when pitch changes
+0x8c06eff4,sound_06eff4,bgm_create_all,high,initializes all 3 BgmChan entries and creates their ADXT handles via ADXT_Create
+0x8c06f058,sound_06f058,bgm_chan_reset_vol,high,"zeros vol, f0C, and f10 on BgmChan[ch]; called from bgm_chan_init and bgm_load"
+0x8c06f08c,sound_06f08c,bgm_chan_init,high,"clears BgmChan[ch], sets defaults (no = -1, rate = 44100), and assigns its track buffer"
+0x8c06f1fc,sound_06f1fc,bgm_play_reload,high,"resets BgmChan[ch].no = -1 to force track reload from disc and calls bgm_play(no, ch)"
+0x8c06f22c,sound_06f22c,bgm_start_mem,high,"starts playback of BgmChan[ch]'s in-memory track buffer via ADXT_StartMem, applies b->vol, and sets state = 2"
+0x8c06f278,sound_06f278,bgm_pause,high,"pauses or resumes BgmChan[ch] via ADXT_Pause(b->adxt, sw)"
+0x8c06f342,sound_06f342,bgm_get_state,high,returns BgmChan[ch].state
+0x8c06f444,sound_06f444,bgm_update,high,per-frame update of BgmChan[0..2]: starts ADXT_StartMem once file_load_done succeeds and steps volume fades
+0x8c06f558,sound_06f558,bgm_vol_to_db,high,converts linear volume 0..255 to ADXT attenuation (v - 255) / 1.02f - 30.0f
+0x8c06f64c,sound_06f64c,bgm_destroy_all,high,destroys the ADXT handles of all 3 BGM channels via ADXT_Destroy
+0x8c06f694,sound_06f694,bgm_set_out_vol,high,clamps vol <= -280 to -999 and calls ADXT_SetOutVol (lib_8c0c55ee)
+0x8c06f8e8,sound_06f8e8,sound_ports_init,high,opens the 8 SE ports (se_open_ports) and creates the 3 BGM channels (bgm_create_all); called from game_reset_init
+0x8c06f8fc,sound_06f8fc,sound_update,high,per-frame sound tick calling se_update and bgm_update; called from game_frame
+0x8c06f920,sound_06f920,sound_set_stereo,high,stores stereo/mono flag into B_8C2EDF78 and sets driver pan mode via sdSndSetPanMode
+0x8c06fa9c,sound_06fa9c,sb_init_gdfs,high,"retries gdFsInit up to 8 times with gdfswork/gdfscurdir, exits via sbExitSystem + syBtExit on failure, and registers the GDFS error callback"
+0x8c06fb26,sound_06fb26,sb_init_heap,high,initializes the Shinobi heap via syMallocInit from 32-byte-aligned _BSG32_BGN up to end of RAM
+0x8c06fb7c,sound_06fb7c,sbInitSystem,high,"Katana SDK sbinit.c sbInitSystem sequence: initializes hardware, heap, Ninja, Maple peripherals, RTC, and GDFS"
+0x8c06fc00,sound_06fc00,sbExitSystem,high,"Katana SDK sbinit.c sbExitSystem sequence: shuts down GDFS, RTC, peripherals, Ninja, syMalloc, and hardware"
+0x8c06fc50,sound_06fc50,error_clear,high,clears error code B_8C555C70 and message pointer B_8C555C74 (paired with error_report and error_display)
+0x8c06fd04,sound_06fd04,sys_msg_clear,high,clears active pop-up system message id B_8C555C78 to 0
+0x8c06fd1c,sound_06fd1c,sys_msg_size,high,computes max full-width glyph count and line count of up to 3 strings in D_8C07AAC4[id]
+0x8c06fd9c,sound_06fd9c,sys_msg_draw,high,"draws the centered modal message box from D_8C07AAC4[B_8C555C78], dismisses on A/B/Start/X/Y, and suspends pad input"
+0x8c06ff2a,sound_06ff2a,sys_msg_show,high,sets active pop-up system message id B_8C555C78 = id
+0x8c06ff50,sound_06ff50,sys_msg_get_id,high,returns active pop-up system message id B_8C555C78
+0x8c06ff60,sound_06ff60,mem_init,high,initializes the mem_d_8C08C29C doubly-linked heap sentinel and places one free MemBlock of size bytes at 16-byte-aligned heap
+0x8c06ffe0,sound_06ffe0,,,stripped no-op body (zeros three local variables and returns); sits after mem_init and is called per frame in game_frame
