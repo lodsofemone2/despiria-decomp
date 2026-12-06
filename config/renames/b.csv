@@ -102,3 +102,39 @@ address,old_name,new_name,confidence,evidence
 0x8c05e398,menu_05e398,menu_st_database_wait,high,spawns Database task menu2_060750(&task->user_int) and slides back to menu_05d35c once user_int becomes 1
 0x8c05e404,menu_05e404,menu_st_map_wait,high,"waits for map task menu3_062164 to set task->user_int == 1, then slides back to menu_05d35c"
 0x8c05e44c,menu_05e44c,menu_st_mind_detail,high,"Mind detail screen state: draws release effect, ability cards, and name, spawns 3D model when loaded, and returns to menu_05dff0 on B/Y"
+0x8c05ea6c,saveload_05ea6c,saveload_change_state,high,"stores prev and next state in B_8C2EF534, sets task->update = saveload_05eab8, and starts slide-out via dennou_058230"
+0x8c05eab8,saveload_05eab8,saveload_st_transition,high,saveload slide transition state: runs prev while sliding out and next while sliding in before setting task->update = next
+0x8c05eb74,saveload_05eb74,saveload_get_savepoint_event,high,"reads save-point table D_8C079C04[i] into (*event, *entry + 29); called after loading a save in field_set_view_range.c and sc_load_menu"
+0x8c05ebb0,saveload_05ebb0,saveload_validate_record,high,"returns 1 if SlRecord level is in 1..99 and save-point index is in 0..17, else 0; called by saveload and sys_0664b4.c"
+0x8c05ecde,saveload_05ecde,saveload_set_message,high,sets header prompt pointer B_8C2EF534->msg = D_8C08B8B4[msg] for saveload_draw_header
+0x8c05ed04,saveload_05ed04,saveload_get_drive,high,returns selected VMU drive index B_8C2EF534->base + page * 4
+0x8c05ed1a,saveload_05ed1a,saveload_set_grid_cursor,high,sets 2x2 file-grid coordinates col = n % 2 and row = n / 2 in B_8C2EF534
+0x8c05ed9e,saveload_05ed9e,saveload_draw_socket_row,high,prints VMU socket label D_8C08B8EC[drive] in white when sys_066500(drive)->ready == 1 or gray otherwise
+0x8c05ee1c,saveload_05ee1c,saveload_draw_socket_box,high,"draws the scaled VMU socket box via menu_059518, two socket rows via saveload_05ed9e, and pulsing red selection outline"
+0x8c05ef9a,saveload_05ef9a,saveload_draw_file_panel,high,"draws one 240x120 VMU slot panel with staggered scale-in and Unused, In Use, Corrupted, or save-point/Lv/playtime text"
+0x8c05f464,saveload_05f464,saveload_draw_file_grid,high,draws all 4 VMU file panels via saveload_05ef9a and a pulsing red outline around B_8C2EF534->cursor
+0x8c05f97c,saveload_05f97c,saveload_st_pick_socket,high,"VMU socket-picker state: selects port A socket 0/1, probes VMU via sys_0670e8 and save_write on A, and enters scan state"
+0x8c05fb8c,saveload_05fb8c,saveload_st_save_scan,high,Save-mode header scan state: polls save_load_file and transitions to saveload_06004c at slot master_0481a4 when done
+0x8c05fc24,saveload_05fc24,saveload_st_save_wait,high,"polls buStat(drive) during VMU save write, advancing to saveload_05fdd4 on completion or returning to socket picker on error/timeout"
+0x8c05fdd4,saveload_05fdd4,saveload_st_save_done,high,"counts down the 14-frame header flash after saving, then returns to saveload_05f97c on button press"
+0x8c06004c,saveload_06004c,saveload_st_save_select,high,"Save 2x2 file-slot picker state: moves col/row cursor, rejects corrupt or full slots on A, and enters save_overwrite_prompt"
+0x8c060230,saveload_060230,saveload_max_playtime_slot,high,returns the index (0..3) of the valid save slot with the largest play time rec[i].f_00; called by saveload_0602a2
+0x8c0602a2,saveload_0602a2,saveload_st_load_scan,high,"Load-mode header scan state: polls save_load_file, pre-selects saveload_060230(), and transitions to save_check_file"
+0x8c060368,saveload_060368,saveload_st_load_wait,high,"polls VMU file read, verifies image with buAnalyzeBackupFileImage, restores state via gamedata_04db0c, and enters saveload_0606a4"
+0x8c0606a4,saveload_0606a4,saveload_st_load_done,high,finishes load after flash countdown by setting task->user_int = 2 and killing task (or returns to save_check_file on error)
+0x8c060750,menu2_060750,database_create,high,"creates the Database task (M2Work, update menu2_0615b8, destroy menu2_0607e0) and zeroes *result; called by menu_05e398"
+0x8c0607c4,menu2_0607c4,database_st_close,high,calls task_kill(task); passed as post-slide-out state to menu2_0607fe when exiting the Database
+0x8c0607e0,menu2_0607e0,database_destroy,high,destroy callback of menu2_060750: writes 1 to *task->user_ptr so the parent menu resumes
+0x8c0607fe,menu2_0607fe,database_change_state,high,"stores prev and next in g_menu2_work, sets task->update = menu2_060848, and starts panel slide-out via dennou_058230"
+0x8c060848,menu2_060848,database_st_transition,high,Database slide transition state: runs prev while sliding out (-1/6) and next while sliding in (+1/9) until reaching 1.0
+0x8c060904,menu2_060904,database_draw_top_menu,high,"draws Database top panel 25 with header D_8C08B904[0], cursor bar, and 3 category labels D_8C08B908[0..2]"
+0x8c0609d8,menu2_0609d8,database_draw_entry_list,high,"draws 15-row Characters/Terminology list panel 30 with index counter, scroll arrows, and centered entry names or locked dashes"
+0x8c060cb8,menu2_060cb8,database_draw_entry_text,high,"draws Database article panel 31: renders entry glyphs via text_render_glyphs, pulsing unread prompt, or NO DATA"
+0x8c060f30,menu2_060f30,database_draw_entry_pic,high,loads the unlocked Character entry's DICGRP texture via menu_058c4c and draws a 256x256 quad in panel 32 when ready
+0x8c06111c,menu2_06111c,database_draw_mind_grid,high,"draws the 4x17 MIND List grid with alternating vertical column slide-in, family gradient bars, and 66 discovered/locked names"
+0x8c0614cc,menu2_0614cc,database_draw_mind_name,high,draws Mind species name util_0743ca(g_menu2_work->msg_font) and corner lines in panel 26 during 3D Mind viewing
+0x8c061554,menu2_061554,database_sort_entries,high,populates list[0..n-1] with M2Name sort keys and sorts them via util_073b74; called by menu2_0615b8
+0x8c0615b8,menu2_0615b8,database_st_top,high,"Database top-menu state: initializes dictionary tables, moves 3-row cursor, and enters Characters, Terminology, or MIND List"
+0x8c06185c,menu2_06185c,database_st_entries,high,"Characters/Terminology browser state: handles row and 15-row page scrolling, clears unread flag via gamedata_04dfe0 on A, and draws panels"
+0x8c061b44,menu2_061b44,database_st_mind_grid,high,"MIND List grid state: moves 2D cursor over 66 Minds, loads discovered Mind model via model_slot_load0 on A/Y, and enters menu2_061cf8"
+0x8c061cf8,menu2_061cf8,database_st_mind_viewer,high,"3D Mind viewer state: orbits/zooms camera via movie_072bfc, cycles 5 motions on A, toggles stat overlays on Y, and frees model on B"
