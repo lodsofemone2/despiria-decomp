@@ -481,7 +481,7 @@ void stat7_clamp(Stat7 *s)
         s->v4 = 999;
     }
 }
-int crt_074caa(int i)
+int item_type_se(int i)
 {
     int r;
 
@@ -501,11 +501,11 @@ int crt_074caa(int i)
     }
     return r;
 }
-int crt_074cf8(int i)
+int gene_color(int i)
 {
     return D_8C07B3AC[i];
 }
-int crt_074d10(int i)
+int gene_family_color(int i)
 {
     return D_8C07B3DC[i];
 }

@@ -208,7 +208,7 @@ void objdraw_panorama_set_color(u32 color);
 int file_load_done(int h);
 s32 sprite_anim_bind(const char *a, const char *b, s32 slot);
 void model_apply_transform(Task *t);
-s32 crt_074cf8(s32 i);
+s32 gene_color(s32 i);
 void argb_to_floats(s32 m, float *x, float *y, float *z, float *w);
 void model_set_pos(void *obj, float x, float y, float z);
 void tex_slot_free(s32 slot);
@@ -302,7 +302,7 @@ void menu_get_panel_base_pos(int item, int *x, int *y);
 s32 gd_mind_gene_capacity(void);
 Task *sprite_create_child_a(s32 slot, s32 id, float x, float y, float z, u32 color);
 char *gene_get_name(s32 gene);
-s32 crt_074d10(s32 family);
+s32 gene_family_color(s32 family);
 void menu_draw_framed_rect_tint(s32 *r, float z, s32 style, s32 color, u32 color2);
 unsigned long strlen(const char *s);
 void menu_draw_scaled_box(Rect *r, s32 style, u32 color, float t);
@@ -406,7 +406,7 @@ void synth_update(Task *task)
             obj->pos.z = z;
             obj->rot.y = i * 30;
             ((ModelObj *)obj->obj)->visible = 1;
-            argb_to_floats(crt_074cf8(i), &px, &py, &pz, &pw);
+            argb_to_floats(gene_color(i), &px, &py, &pz, &pw);
             model_set_pos(((ModelObj *)obj->obj), px + off, py + off, pz + off);
             g_synth_work->obj_tasks[i + 1] = obj;
         }
@@ -1022,7 +1022,7 @@ void synth_draw_gene_editor(s32 rect)
         col = -1 - shift;
         draw_ascii_string(buf, (float)(i * sp) + base + 12.0f, y + lh + 24, z, col);
         col = -1 - shift;
-        c = crt_074d10(g / 3) - shift;
+        c = gene_family_color(g / 3) - shift;
         r.x = desc.x - 12.0f;
         r.y = desc.y;
         r.w = desc.x + 40.0f;

@@ -2,9 +2,9 @@
 # status link: tools/objects.py links the member here (asm objects of `functions` dropped);
 # status asm: stays split asm (evidence = why). member - = no member matches; a|b = byte-identical members, undecided
 member,section,address,size,end,functions,status,evidence
--,-,0x8C074CAA,78,0x8C074CF8,crt_074caa,asm,no sh4nlfzn member matches here (masked byte search over the game code range)
--,-,0x8C074CF8,24,0x8C074D10,crt_074cf8,asm,no sh4nlfzn member matches here (masked byte search over the game code range)
--,-,0x8C074D10,36,0x8C074D34,crt_074d10,asm,no sh4nlfzn member matches here (masked byte search over the game code range)
+-,-,0x8C074CAA,78,0x8C074CF8,item_type_se,asm,no sh4nlfzn member matches here (masked byte search over the game code range)
+-,-,0x8C074CF8,24,0x8C074D10,gene_color,asm,no sh4nlfzn member matches here (masked byte search over the game code range)
+-,-,0x8C074D10,36,0x8C074D34,gene_family_color,asm,no sh4nlfzn member matches here (masked byte search over the game code range)
 __divls,.text,0x8C074D34,180,0x8C074DE8,_divls,link,whole member byte-identical after relocation
 __modls,.text,0x8C074DE8,200,0x8C074EB0,_modls,link,whole member byte-identical after relocation
 __modlu,.text,0x8C074EB0,184,0x8C074F68,_modlu,link,whole member byte-identical after relocation

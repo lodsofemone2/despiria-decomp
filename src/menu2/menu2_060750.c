@@ -113,7 +113,7 @@ void menu_load_preview_tex(int *handle, int *buf, int file, int a);
 int tex_slot_ready(int tex);
 void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
 void draw_vgradient(M2Rect *rect, float z, int col0, int col1);
-int crt_074d10(int c);
+int gene_family_color(int c);
 int gd_found_test(int id);
 extern M2Colors D_8C079FA0;
 extern char D_8C079F90[];
@@ -478,7 +478,7 @@ void database_draw_mind_grid(void)
     for (j = 0; j < 4; j++) {
         colors = D_8C079FA0;
         rect.x0 = j * colw + x0, rect.y0 = ys[j & 1], rect.x1 = j * colw + x0 + w, rect.y1 = ys[j & 1] + rowh * 17;
-        col = crt_074d10(colors.c[j]) & 0x00FFFFFF | 0x80000000;
+        col = gene_family_color(colors.c[j]) & 0x00FFFFFF | 0x80000000;
         draw_vgradient(&rect, -40.0f, 0x20303030, col);
     }
     desc.x = x0;

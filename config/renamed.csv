@@ -802,3 +802,6 @@ address,old_name,new_name
 0x8c074ade,util_074ade,stat5_sub
 0x8c074b42,util_074b42,gene_calc_stat_bonuses
 0x8c074bf6,util_074bf6,stat7_clamp
+0x8c074caa,crt_074caa,item_type_se
+0x8c074cf8,crt_074cf8,gene_color
+0x8c074d10,crt_074d10,gene_family_color

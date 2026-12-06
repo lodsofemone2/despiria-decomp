@@ -166,7 +166,7 @@ void shop_st_buy_confirm(Task *task);
 void shop_st_sell_confirm(Task *task);
 void shop_st_sell_qty(Task *task);
 void menu_scroll_cursor_move(int *a, int *b, int c, int d, int e, int f, int g, int h);
-int crt_074caa(int id);
+int item_type_se(int id);
 extern char D_8C079460[];
 extern char D_8C079464[];
 extern char D_8C07946C[];
@@ -953,7 +953,7 @@ void shop_st_equip_prompt(Task *task)
     }
     switch (r = menu_poll_yesno(B_8C2EF514->f8c0[5])) {
     case 1:
-        se_play(crt_074caa(id));
+        se_play(item_type_se(id));
         gd_equip_set(id);
         task->update = shop_st_buy_list;
         break;

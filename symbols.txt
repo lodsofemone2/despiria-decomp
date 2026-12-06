@@ -1287,9 +1287,9 @@
 0x8C074ADE stat5_sub func util util_074ade
 0x8C074B42 gene_calc_stat_bonuses func util util_074b42
 0x8C074BF6 stat7_clamp func util util_074bf6
-0x8C074CAA crt_074caa func crt
-0x8C074CF8 crt_074cf8 func crt
-0x8C074D10 crt_074d10 func crt
+0x8C074CAA item_type_se func crt crt_074caa
+0x8C074CF8 gene_color func crt crt_074cf8
+0x8C074D10 gene_family_color func crt crt_074d10
 0x8C074D34 _divls func crt __divls
 0x8C074DE8 _modls func crt __modls
 0x8C074EB0 _modlu func crt __divlu

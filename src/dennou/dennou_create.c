@@ -285,7 +285,7 @@ int gd_field_pair_first_free(void);
 int model_slot_load0(int id, int b);
 void menu_st_mind_detail(Task *task);
 int gd_equip_toggle(int id);
-int crt_074caa(int id);
+int item_type_se(int id);
 void menu_draw_equip_list(int item);
 void menu_draw_equipped_slots(int item);
 void menu_draw_equip_specs(int item);
@@ -2852,7 +2852,7 @@ void menu_st_equip(Task *task)
         if (B_8C2EF608.cur->pressed & PAD_A) {
             id = g_menu_work->items[g_menu_work->scroll[3]].id;
             if (gd_equip_toggle(id) == 1) {
-                snd = crt_074caa(id);
+                snd = item_type_se(id);
             } else {
                 snd = 103;
             }

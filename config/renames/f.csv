@@ -1,0 +1,4 @@
+address,old_name,new_name,confidence,evidence
+0x8c074caa,crt_074caa,item_type_se,high,"maps item_get_type(i) 10 / 11 / 12-13 to sound effect 100 / 101 / 102 and anything else to 0; shop_04e800.c passes the result to se_play"
+0x8c074cf8,crt_074cf8,gene_color,high,"returns entry i of the 12-entry ARGB table D_8C07B3AC; synth_create.c converts it with argb_to_floats for each of its 12 ring objects (rot.y = i * 30)"
+0x8c074d10,crt_074d10,gene_family_color,high,"returns entry i of the 4-entry ARGB table D_8C07B3DC; synth_create.c declares the argument as family and indexes it with gene / 3"

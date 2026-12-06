@@ -178,7 +178,7 @@ void shop_st_buy_confirm(Task *task);
 void shop_st_sell_confirm(Task *task);
 void shop_st_sell_qty(Task *task);
 void menu_scroll_cursor_move(int *a, int *b, int c, int d, int e, int f, int g, int h);
-int crt_074caa(int id);
+int item_type_se(int id);
 extern char D_8C079460[];
 extern char D_8C079464[];
 extern char D_8C07946C[];

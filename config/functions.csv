@@ -1190,9 +1190,9 @@ address,name,module,kind,lines,callers,callees
 0x8c074ade,stat5_sub,util,game,10,1,0
 0x8c074b42,gene_calc_stat_bonuses,util,game,20,3,1
 0x8c074bf6,stat7_clamp,util,game,41,6,0
-0x8c074caa,crt_074caa,crt,game,21,2,1
-0x8c074cf8,crt_074cf8,crt,game,5,1,0
-0x8c074d10,crt_074d10,crt,game,5,2,0
+0x8c074caa,item_type_se,crt,game,21,2,1
+0x8c074cf8,gene_color,crt,game,5,1,0
+0x8c074d10,gene_family_color,crt,game,5,2,0
 0x8c074d34,__divls,crt,game,1028,15,0
 0x8c074de8,__modls,crt,game,1040,2,0
 0x8c074eb0,__divlu,crt,game,842,1,0
