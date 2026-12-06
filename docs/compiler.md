@@ -20,7 +20,7 @@ shc -cpu=sh4 -division=cpu -endian=little -fpu=single -round=nearest -pic=0 -mac
 These are `Sample/dc.inc`'s `C_OPTS` plus what its `DEBUG=TRUE` branch adds (`-size -debug`), with
 `OPTIMIZE=0`. In other words, the game was built with the SDK sample makefile settings, in debug
 mode, with optimisation off. `-debug` and `-show=` do not change `.text`. The flag set lives in
-`tools/tu.py` (`SHC_FLAGS`). One file differs: the LZSS decoder lzss_init (3 functions,
+`tools/tu.py` (`SHC_FLAGS`). One file differs: the LZSS decoder util_073e6c (3 functions,
 0x8C073E6C-0x8C074004) is `-optimize=1` code (no parameter spills, filled delay slots, r8-r14
 locals; lzss_get_size compiles to the original only at -optimize=1). A TU file states such flags
 with a directive comment `/* shc: -optimize=1 */` (tools/tu.py `file_flags`; match.py, the link
@@ -54,10 +54,10 @@ of each flag variant. Only `-size -optimize=0` (± `-debug`, `-macsave`, `-loop`
 | mem_free | 74 | src/mem/mem.c | |
 | color_rgba_to_argb | 44 | src/util/color.c | |
 | color_lerp_bytes | 204 | src/util/color.c | struct passed by value on the stack |
-| shop_draw_sell_yesno | 20 | src/shop/shop_draw_sell_yesno.c | |
-| shop_draw_equip_preview | 476 | src/shop/shop_draw_equip_preview.c | |
-| dict_has_alt_image | 30 | src/gamedata/dict_has_alt_image.c | |
-| battle_unit_model_slot | 76 | src/battle/battle_unit_model_slot.c | `switch` → compare chain |
+| shop_draw_sell_yesno | 20 | src/shop/shop_04fa8c.c | |
+| shop_draw_equip_preview | 476 | src/shop/shop_04faa0.c | |
+| dict_has_alt_image | 30 | src/gamedata/gamedata_04dfa4.c | |
+| battle_unit_model_slot | 76 | src/battle/battle_03264a.c | `switch` → compare chain |
 | draw_digit | 200 | src/sprite/draw_digit.c | reproduces an uninitialised-variable bug |
 | movie_play_file | 590 | src/movie/movie_play_file.c | block-scoped locals, vtable calls, r8 |
 | sc_nop5e | 10 | src/script/sc_choice_begin.c | |
@@ -221,7 +221,7 @@ Each line: the form that matches, what the other form does, where it was found.
   second alias name do not reproduce all of them). Also found: master's 40-byte struct at
   8C2EDF68 (g_master_state, g_field_task, ...), g_mode_bits/g_play_time, gamedata's `GdFlags`
   (g_gvars/g_items/g_bitflags16 match only as members, not as separate arrays). Not universal:
-  the debug cursor D_8C08BAF4..FC and B_8C386508 (vmu_init) get worse as members.
+  the debug cursor D_8C08BAF4..FC and B_8C386508 (sys_0664b4) get worse as members.
 * **No `<string.h>`.** The original declared strcpy/strcmp/strlen/memset itself: SHC's
   `<string.h>` maps them to builtins (inline code). Declare them by hand in the TU file.
 * **`for (;;)` vs `while (1)`.** `for (;;)` emits the entry `bra` to a bottom `bra top`
@@ -231,7 +231,7 @@ Each line: the form that matches, what the other form does, where it was found.
 * **Empty then-branch.** `if (f & 1) { } else { ... }` gives `bt else; bra end` plus a pool dump
   (script_op_command).
 * **Dead code is compiled.** `if (1) { ... } else { ... }` keeps the else branch's code in the ROM
-  (map_create debug switch); `return; call();` still makes SHC save pr (file_set_dir_noop).
+  (menu3_062164 debug switch); `return; call();` still makes SHC save pr (file_set_dir_noop).
 * **Explicit `default: break;`** produces the switch's dead `bra` + its dispatch target
   (master_st_field; solved with `if (1) { break; } break;`, see the fix-branch idioms below).
 * **Nested `if` vs `&&`** compile differently (different block order): database_st_entries needs nested
@@ -314,7 +314,7 @@ Each line: the form that matches, what the other form does, where it was found.
   sprite_draw); a float parameter before an int one is spilled first (`model_create(float, int,
   Vec3)`).
 
-### Source forms that decide a match (battle core, batch 4: battle_work_alloc / battle_swirl_update / battle_target_cursor_reset)
+### Source forms that decide a match (battle core, batch 4: battle_work_alloc / battle_02dbd0 / battle_02e3b4)
 
 * **Nested `if` per test group** is the most productive single fix of the batch: where the ROM
   reloads a base pointer or keeps a pool address between groups of an `&&` chain, the source had
@@ -362,9 +362,9 @@ Each line: the form that matches, what the other form does, where it was found.
   after its real predecessor's C proves "same file" (battle_resolve_ability NEAR 13 / MATCH; 035990,
   033dd4, 03b6f4..03bb14); a join where both the left function MATCHes as a file end and the right
   one as a file head, with no bsr or pool across it, stays undecided (20 such joins inside
-  battle_target_cursor_reset; the file is kept whole, 105 functions, 57.5 KB).
+  battle_02e3b4; the file is kept whole, 105 functions, 57.5 KB).
 
-### Source forms that decide a match (battle scene file, batch 4 + map pass 4: battle_lights_setup / battle_turn_alua)
+### Source forms that decide a match (battle scene file, batch 4 + map pass 4: battle_lights_setup / battle_03c480)
 
 * **Nesting moves literal-pool dump points**, not only registers: same instructions, but SHC's
   size estimate for the pending pool differs. battle_mind_update NEAR 72 with `if (a && b && c)`,
@@ -382,7 +382,7 @@ Each line: the form that matches, what the other form does, where it was found.
   (battle_menu_main `if (DB9C) goto sel;`, battle_menu_swap_space `goto cancel`, battle_menu_recover
   `goto step`, mind_or_space / select_mind `goto draw`).
 * **`if (x == -1) continue;` at the top of a loop body** instead of wrapping the body in
-  `if (A || B) { ... }`: the `bra` to the increment is the source's, not a range fix (battle_turn_alua
+  `if (A || B) { ... }`: the `bra` to the increment is the source's, not a range fix (battle_03c480
   head, battle_turn_mind, battle_turn_enemy).
 * **`else` after a returning then-block** keeps the original registers in the tail:
   `if (c) { ...; return 1; } else { tail }` vs `... return 1; } tail` (battle_check_morale,
@@ -500,7 +500,7 @@ Each line: the form that matches, what the other form does, where it was found.
   after `cmp/eq #6; bt; bra` (extends the overlay_draw one-case switch above). Inside a case,
   `if (f == 0) { g(); break; } else { ... }` is the case-level "else after return".
 * **Empty `else { }` as the dump point of the PREVIOUS function's pool** (script_fx_fade_out_update): its `bra`
-  takes script_msgwin_slide_update's 0.1f and the own 1/6 constant; without it 06ca88 dumps after itself.
+  takes script_msgwin_slide_update's 0.1f and the own 1/6 constant; without it script_msgwin_slide_update dumps after itself.
 * **Unsigned `sizeof` bound with a signed index** (file_load_done): `int i; i < sizeof(a) /
   sizeof(a[0])` compares with `cmp/hs` and keeps i in its register for the ring index; an
   `unsigned int i` reloads it.
@@ -578,7 +578,7 @@ Each line: the form that matches, what the other form does, where it was found.
   The nested if keeps the register rotation going (an `&&` then-part restarts it at r3); the struct
   member re-fetches the pool word as the ROM does. A nested if with a plain `extern Task *` reuses
   the test's address register (NEAR 27); either change alone does not match.
-* **-optimize=1 register priority** (pos_parse, lzss_init; the only -optimize=1 file, so the rule
+* **-optimize=1 register priority** (pos_parse, util_073e6c; the only -optimize=1 file, so the rule
   is inferred from experiments, not a formula):
   * Priority follows the **use pattern per statement**: `left--;` as its own statement (not folded
     into the loop test) moves left from a callee-saved register to the ROM's scratch r5; so does
@@ -638,7 +638,7 @@ not tested):
 Per-function detail, class of the first difference and what was tried: docs/remaining.md (map
 pass 5; `python3 tools/nonmatch_classes.py` re-derives the classes). Solved since the last list:
 battle_swirl_update (array member), movie_cam_pad_update / reloc_offsets / rgba_to_bytes (TU split, Rgba8),
-file_load_partitions (whole TU), script_portrait_load, script_fx_fade_out_update, battle_ai_update, battle_ai_build_lists,
+pad_065208 (whole TU), script_portrait_load, script_fx_fade_out_update, battle_ai_update, battle_ai_build_lists,
 sc_choice_run, script_op_command, script_task_update, script_system_create, battle_enemy_model_update,
 battle_ai_post_cmd + 8 EQUIVs after it (TU split at battle_ai_find_status: a file end, map pass 5);
 permuter (2026-11-15): script_msg_show, battle_check_mind_abils, menu_st_item_target (+ menu_st_equip, menu_st_minds);
@@ -748,6 +748,6 @@ families: the causes are in the C (or the carried-in state), not the compiler ve
 * Whether `-loop`/`-rtnext`/`-macsave` matter in other code (tested on one file only).
 * String literals and `const` data from C are placed by searching the game data region for their
   bytes (`tools/tu.py place_data`, relocated words resolved through symbols.txt); proven in the
-  build by se_port_start (bgm_chan_init's pointer initialiser). A section whose bytes occur twice
+  build by sound_06e960 (bgm_chan_init's pointer initialiser). A section whose bytes occur twice
   is refused. C-defined `static`/initialised variables and `.bss` are refused by the link
   (globals stay in asm).

@@ -159,7 +159,7 @@ STRUCTS = [
              0x178: ('mp_drain', 'f32', T), 0x17C: ('mp_drain_step', 'f32', T), 0x180: ('hit_se', 's16', T), 0x182: ('death_se', 's16[2]', T),
              0x188: ('lunge', 'f32', T),
              0x190: ('f_190', 's32', C, 'enemy AI task (battle_ai_create; a Task * cast at each use in the battle files)')},
-      notes=['One layout for every battle file (map pass 4/5): every battle C file, battle_turn_alua.c included', '(map pass 5: its local copy replaced by this header with no verdict change), uses this struct.', '0x085 `s8 f_085[3]` (map pass 5): the flag bytes 0x85..0x87 are one array member; battle_swirl_update', "needs `g_battle_units[3].f_085[2] |= 1` (an array member element) for the ROM's value-first", '`or #imm,r0`; scalar members, casts and bitfields keep the address first. The name stays f_085.']),
+      notes=['One layout for every battle file (map pass 4/5): every battle C file, battle_03c480.c included', '(map pass 5: its local copy replaced by this header with no verdict change), uses this struct.', '0x085 `s8 f_085[3]` (map pass 5): the flag bytes 0x85..0x87 are one array member; battle_swirl_update', "needs `g_battle_units[3].f_085[2] |= 1` (an array member element) for the ROM's value-first", '`or #imm,r0`; scalar members, casts and bitfields keep the address first. The name stays f_085.']),
  dict(name='BattleWork', size=0x320, header='battle.h', keys={'*(abs+0x8c2ebce8)'},
       evidence='battle_work_alloc: task_create(4, 0x320, 0, 0); work pointer stored at 8C2EBCE8',
       names={0x000: ('entries', 's32[200]', C, '100 x 8-byte {s32 id, key} list: idx*8 + base (battle.c), party_get_member / sort_items sort buffer')}),

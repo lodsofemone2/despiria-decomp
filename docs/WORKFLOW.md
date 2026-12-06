@@ -58,7 +58,7 @@ code that the split does not list as a function, propose it (address + evidence)
 ## Inner loop
 
 Compiler flags are SHC_FLAGS (docs/compiler.md) for every file. A file built differently states
-its flags once, in a directive comment: `/* shc: -optimize=1 */` (lzss_init, the LZSS decoder);
+its flags once, in a directive comment: `/* shc: -optimize=1 */` (util_073e6c, the LZSS decoder);
 match.py, the link and objdiff use them.
 
     python3 tools/match.py <function>    # one function in TU context; prints a diff when it differs
@@ -181,7 +181,7 @@ and evidence. Names in `tools/*.py` comments are outside the tool and were updat
   alias of the same address (`config/name_aliases.csv`) is promoted and its alias row dropped.
 * TU ids and file names do not change when a TU's head function is renamed: `tools/tu_map.py`
   keeps the name of a TU whose start address is unchanged, so `src/sys/sys_0664b4.c` (TU
-  `vmu_init`) may begin with a function of another name. Paths, `TU <id>`, `translation unit
+  `sys_0664b4`) may begin with a function of another name. Paths, `TU <id>`, `translation unit
   <id>` and the `blocked_by` column of `config/tu_pending.csv` keep the TU id.
 * A second run with the same tables is a no-op; after merging a branch that still uses old
   names, re-running the tables rewrites the leftovers.

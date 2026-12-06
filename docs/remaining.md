@@ -13,8 +13,8 @@ Round 4 solved saveload_st_save_select (`if (0) { } else { switch }`: docs/compi
 file links whole, 30/30). Round 3 solved six: battle_st_exp_wait + battle_st_exp (real s16 prototype of battle_draw_reward_exp in
 scope), battle_menu_abilities (real s16 battle_draw_bar prototype + `p.y + i * 24`), script_run +
 script_decode_operand (nested if + struct-member global in case 62), pos_parse (-optimize=1
-register priority: use pattern per statement, globals direct, `int i` first). vmu_init (55/55) and
-lzss_init (4/4) now link whole. Idioms: docs/compiler.md. Round 2 solved the list-head family and
+register priority: use pattern per statement, globals direct, `int i` first). sys_0664b4 (55/55) and
+util_073e6c (4/4) now link whole. Idioms: docs/compiler.md. Round 2 solved the list-head family and
 the unfolded constant; map fixes sys_071984 (dropped) and util_073ff6 (added).
 
 **Compiler release ruled out** (docs/compiler-versions.md, 2026-11-15): none of these functions (25 at the time)
@@ -70,19 +70,19 @@ target), **iii** register-only difference later in the function, **iv** EQUIV by
 ## Map pass 5 experiments (entry-register lens)
 
 * mem_alloc after the real C of mem_init..sound_06ffe0 (one file), after sound_06ffe0 alone, after
-  mem_reset_list+06ffe0 and after 7 stand-ins: the ENTRY register follows the predecessor exactly as the
+  mem_reset_list+sound_06ffe0 and after 7 stand-ins: the ENTRY register follows the predecessor exactly as the
   rule predicts (r3 after `a = 0;`/the sound file, r2 after `a = b + 1;`, r1 after `a = b + c * d;`), but
   the loop-condition triple stays (3,2,1)/(1,3,2) in every case (ROM (1,2,3)/(2,1,3)).
 * Files cut at mem_check_coalesced, mem_check_links, mem_free, task_reap_killed, task_run_all, task_create,
   task_iter_first, task_count_or_kill_type, sc_msg_close (head, +1 and +3 predecessors): triples unchanged.
 * Dead assignments in mem_alloc's loop body (1-4) or before the loop: at most (2,3,1), +4 bytes.
-* Verdict: the lens explains entry registers and file heads (movie_cam_init split) but not the
+* Verdict: the lens explains entry registers and file heads (movie_072ab4 split) but not the
   list-head family; its state is set at the loop-condition label inside the function.
 * Class-i functions (all MATCH since round 3): battle_st_exp_wait/battle_st_exp needed only the
   real prototype of battle_draw_reward_exp (the caller's exit state changed, not its bytes);
   script_decode_operand matched with script_run. No boundary change was needed for class i.
-* Map changes made in pass 5: movie_cam_init and reloc_offsets split off movie_init_sofdec (movie_cam_pad_update's
-  r3 entry = a file head; movie_cam_apply's end pool), battle_ai_find_status split off script_get_string
+* Map changes made in pass 5: movie_072ab4 and movie_072db8 split off sys_071bdc (movie_cam_pad_update's
+  r3 entry = a file head; movie_cam_apply's end pool), battle_ai_06d3d4 split off script_get_string
   (battle_ai_post_cmd's second pool after its rts = a file end; 9 EQUIV -> MATCH).
 * Cut sweep over all 25 functions left at the time (file ending right after the function / starting at it,
   everything else in the TU unchanged): no cut gains a MATCH anywhere. Caveat: a file cut before

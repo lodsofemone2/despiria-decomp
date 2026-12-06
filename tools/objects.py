@@ -291,7 +291,7 @@ def symoff_from_object(objdump, obj, name):
 
 def place_prefix_data(tu, elf, sec, syms):
     """Fallback for a linked PREFIX whose data section is too short to be unique in the game data
-    (battle_target_cursor_reset: only the 9-byte "Alua" literal, found 3 times): SHC emits a file's literals in
+    (battle_02e3b4: only the 9-byte "Alua" literal, found 3 times): SHC emits a file's literals in
     source order, so the prefix's section is the start of the whole TU file's section. Compile the
     whole file, place its section of the same name, and use that address if the prefix bytes are
     its start. None when the whole file does not compile or does not place either."""

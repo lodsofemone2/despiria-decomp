@@ -41,8 +41,8 @@ C include directory (5.1r13's `bin/include` has C++ headers only), so all use th
   `-subcommand=` file (5.1 reads it the same way; 5.1r11 that way = default, verified).
 * SHC 5.0 (r26-r32) cannot compile the SDK R10.1 header `sg_pdkbd.h` (`//` comments with SJIS
   text: `2500 (E) Illegal token "@"`, lines 131-137 / 250-252), so the 5 TU files that include
-  Shinobi's keyboard header fail: gd_init, text_draw_string, file_load_partitions, obj_model_init,
-  vmu_init. Not fixed (the header is SDK data; 5.0 loses everywhere else anyway).
+  Shinobi's keyboard header fail: gamedata_04b4b4, text_draw_string, pad_065208, obj_model_init,
+  sys_0664b4. Not fixed (the header is SDK data; 5.0 loses everywhere else anyway).
 
 ## Whole-game table (every TU file compiled with the release)
 
@@ -64,13 +64,13 @@ C include directory (5.1r13's `bin/include` has C++ headers only), so all use th
 Per-file breakdown of gains: none (no release gains a function in any file).
 Losses, per file:
 * 5.1r13: script_get_string -2 (script_msgwin_slide_update NEAR 7, script_fx_fade_out_update EQUIV as a knock-on).
-* 5.1r03: battle_target_cursor_reset -6, text_draw_string -8, vmu_init -4.
+* 5.1r03: battle_02e3b4 -6, text_draw_string -8, sys_0664b4 -4.
 * 5.1r01: 300 functions in 26 files. 5.0r31/r32: 965 in 39 files. 5.0r26/r28: 1,135 in 45 files.
   (5.0r26 = 5.0r28 and 5.0r31 = 5.0r32 in every verdict.)
 
 ## The 25 non-matching functions, per release
 
-FAIL = the file does not compile with that release (5.0r10: options; 5.0 r26-r32 on vmu_init:
+FAIL = the file does not compile with that release (5.0r10: options; 5.0 r26-r32 on sys_0664b4:
 sg_pdkbd.h). Lower NEAR is better; nothing improves anywhere.
 
 | function | default | 5.0r10 | 5.0r26 | 5.0r28 | 5.0r31 | 5.0r32 | 5.1r01 | 5.1r03 | 5.1r04 | 5.1r08 | 5.1r11 | 5.1r13 |

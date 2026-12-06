@@ -78,25 +78,25 @@ Reproduce: `python3 tools/sample20.py`, then `make match` (or `python3 tools/mat
 ```
 # 1272 game functions; pick = sorted index round((k+0.5)*N/K)
 # k idx size address name module word_ratio [SKIP]
-#   skip 31 20 0x8C0481B8 master_get_save_drive master word_ratio=0.56
- 0   32    20 0x8C04FA8C shop_draw_sell_yesno shop 0.00
- 1   95    30 0x8C04DFA4 dict_has_alt_image gamedata 0.27
+#   skip 31 20 0x8C0481B8 master_0481b8 master word_ratio=0.56
+ 0   32    20 0x8C04FA8C shop_04fa8c shop 0.00
+ 1   95    30 0x8C04DFA4 gamedata_04dfa4 gamedata 0.27
  2  159    40 0x8C01018E draw_hgradient gfx 0.00
  3  222    48 0x8C016348 anim_frame_count gfx 0.22
  4  286    56 0x8C0750CC __movmem_b crt 0.00
  5  349    68 0x8C068F6A sc_wait_button script 0.09
- 6  413    76 0x8C03264A battle_unit_model_slot battle 0.08
+ 6  413    76 0x8C03264A battle_03264a battle 0.08
  7  477    84 0x8C06BE00 sc_set_gvars script 0.07
- 8  540    98 0x8C065726 file_gdfs_error_callback pad 0.26
- 9  604   114 0x8C04BEB6 gd_roster_find_mind_id gamedata 0.13
-10  667   136 0x8C0614CC database_draw_mind_name menu2 0.15
+ 8  540    98 0x8C065726 pad_065726 pad 0.26
+ 9  604   114 0x8C04BEB6 gamedata_04beb6 gamedata 0.13
+10  667   136 0x8C0614CC menu2_0614cc menu2 0.15
 11  731   168 0x8C06915E sc_choice_begin script 0.04
 12  795   200 0x8C016CC8 draw_digit sprite 0.05
 13  858   238 0x8C067C2A script_op_compare script 0.02
-14  922   292 0x8C05B580 menu_draw_top_commands menu 0.12
-15  985   380 0x8C05F464 saveload_draw_file_grid saveload 0.12
-16 1049   476 0x8C04FAA0 shop_draw_equip_preview shop 0.08
+14  922   292 0x8C05B580 menu_05b580 menu 0.12
+15  985   380 0x8C05F464 saveload_05f464 saveload 0.12
+16 1049   476 0x8C04FAA0 shop_04faa0 shop 0.08
 17 1113   590 0x8C072210 movie_play_file movie 0.10
-18 1176   880 0x8C05C600 menu_draw_equip_list menu 0.14
+18 1176   880 0x8C05C600 menu_05c600 menu 0.14
 19 1240  1764 0x8C011740 text_draw_char gfx 0.09
 ```

@@ -458,7 +458,7 @@ Still asm, and why:
 | function | address | reason |
 |---|---|---|
 | crt_075114 | 0x8C075114 | `atan2` and `atan2f` are byte-identical members (both call `__in_atan2s`); nothing tells which one the game linked |
-| crt_074caa, crt_074cf8, crt_074d10 | 0x8C074CAA-0x8C074D34 | no member matches: game C (TU `debug_print_version`, linked from C) that the split put in `crt` |
+| crt_074caa, crt_074cf8, crt_074d10 | 0x8C074CAA-0x8C074D34 | no member matches: game C (TU `func_8c074004`, linked from C) that the split put in `crt` |
 | rom_entry_start | 0x8C010000 | startup stub = 3 sections of 2 objects: `strt1.obj` DSGLH (0x40: 6 nops, CCR = (CCR & 0x89AF) \| 0x0800, `jmp __INIT`, "Lib Handle Start"), shinobi `ov_main_` DSGLH (0x20, `_ovg_libhdl`), `strt1.obj` DSGLE (0x20, "Lib Handle End"); masked bytes identical (`Lib/Mwerks/strt1.obj.elf`), but the Hitachi `Lib/strt1.obj` does not convert (`elfcnv`: "Invalid Relocation, Section C"), strt1's `.rodata`/`CSG` are tables of linker-generated section symbols (`__D_ROM`, `__START_B` ...) with no checkable placement, and ov_main_'s code lives in the library range: no whole-member link |
 | `_start` (lib range) | 0x8C0C4A00 | `strt2.obj` (converts) `PSG` (0x1A8) matches here with its 23 relocated words masked, `CSG` (46 bytes) at 0x8C165CD8; its relocations name linker-generated symbols (`__B_BGN`, `__D_ROM`, `_main`, `___0ShinobiVersion` ...) that symbols.txt does not define, and it sits inside the monolithic `lib_text` unit (not carved, see below) |
 
