@@ -64,7 +64,7 @@ address,old_name,new_name,confidence,evidence
 0x8c065c90,file_065c90,file_load_set_param,high,sets g_file_ring[bit].param = v (post-process kind) for the request bitmask req
 0x8c065d5c,file_065d5c,file_load_all_done,high,"returns 1 when every entry in g_file_ring[0..31] is in state 0 (idle) or 3 (done), else 0"
 0x8c065dac,file_065dac,file_change_dir,high,splits path on '/' and calls gdFsChangeDir for each directory component
-0x8c065f88,file_065f88,file_set_dir_noop,high,"early-return no-op before unreachable file_065dac(D_8C07A38C), called before opening GDFS/ADXF files"
+0x8c065f88,file_065f88,file_set_dir_noop,medium,"called with afs/dir before GDFS/ADXF opens, but returns immediately before unreachable file_065dac(D_8C07A38C); original per-argument logic was compiled out"
 0x8c065fb0,file_065fb0,file_reset_root_dir,high,zeros B_8C386224 and calls file_065dac(D_8C07A38C) to reset the GDFS working directory; called from file_load_init
 0x8c066000,sys_066000,,,empty function body (24-byte stack frame only); called once from master_st_boot with no remaining clues to its stripped purpose
 0x8c066008,sys_066008,sys_init_data_tables,high,assigns the 12 static data pointers from D_8C0C493C and relocates the 29 offset tables in D_8C0C496C plus B_8C6F4898/9C via reloc_offsets
@@ -99,7 +99,7 @@ address,old_name,new_name,confidence,evidence
 0x8c06e71c,sound_06e71c,battle_ai_unit_damage_taken,high,returns accumulated damage u->f_0E0 for AI unit index id
 0x8c06e740,sound_06e740,battle_ai_unit_mp,high,returns current MP u->mp for AI unit index id
 0x8c06e768,sound_06e768,battle_ai_usable_ability,high,"returns u->abilities[slot] if usable (battle_0399c8 == 1) for AI unit id, else -1"
-0x8c06e7bc,sound_06e7bc,battle_ai_unit_is_alive,high,returns 1 if AI unit id is present (f_0E8 != 0) and neither dead (status & 1) nor removed (status & 32)
+0x8c06e7bc,sound_06e7bc,battle_ai_unit_is_alive,medium,returns 1 when AI unit id is present (f_0E8 != 0) and lacks status bits 1 (dead) and 32; exact status label of bit 32 (D_8C078F40) is in the base ROM
 0x8c06e832,sound_06e832,battle_ai_unit_is_dead,high,returns 1 if AI unit id is present (f_0E8 != 0) and has ST_DEAD set (status & 1)
 0x8c06e902,sound_06e902,battle_ai_get_actor,high,"returns battle_b_8C2EB9D8, the AI unit index of the currently acting unit"
 0x8c06e918,sound_06e918,battle_ai_set_action_kind,high,stores the selected AI action kind into B_8C2EB9C4; called from sc_ai_do_action
@@ -144,3 +144,50 @@ address,old_name,new_name,confidence,evidence
 0x8c06ff50,sound_06ff50,sys_msg_get_id,high,returns active pop-up system message id B_8C555C78
 0x8c06ff60,sound_06ff60,mem_init,high,initializes the mem_d_8C08C29C doubly-linked heap sentinel and places one free MemBlock of size bytes at 16-byte-aligned heap
 0x8c06ffe0,sound_06ffe0,,,stripped no-op body (zeros three local variables and returns); sits after mem_init and is called per frame in game_frame
+0x8c0700e4,mem_0700e4,mem_split,high,splits free MemBlock blk at size + 32 and links the trailing free block into D_8C08C29C; called from mem_alloc
+0x8c070144,mem_070144,mem_merge_next,high,coalesces MemBlock blk with blk->next when both have used == 0; called from mem_free
+0x8c0702a8,mem_0702a8,sys_vsync_callback,high,"VSync callback registered via njSetVSyncFunction in sys_init: increments B_8C555CE8, calls sdSysServer, and polls gdFsGetDrvStat"
+0x8c07045c,sys_07045c,sys_init_3d,high,"initializes Shinobi heap, Ninja matrix/3D/shape/view/light/camera state, file loader ring, and default color clamp; called in sys_init and soft reset"
+0x8c07054c,sys_07054c,sys_eor_callback,high,end-of-render callback registered via njSetEORCallBackFunction: applies g_flash_color/g_flash_alpha with njExecuteFade and calls gfx_clear_flag
+0x8c070584,sys_070584,sys_set_color_clamp,high,stores min/max color clamp bounds into B_8C555CF8 and B_8C555CF4 for njSetColorClamp in task_run_all
+0x8c070720,sys_070720,sys_shutdown,high,"shuts down Sofdec, Ninja print/textures, sound driver, VMU backup, and sbExitSystem before syBtExit in main"
+0x8c070752,sys_070752,sys_get_reset_flags,high,returns system reset/tray flag word sys_b_8C555CFC checked by main and file_gdfs_error_callback
+0x8c07077c,sys_07077c,sys_set_boot_flags,high,ORs flags into persistent session flag word D_8C08C2A4 (bit 0 marks boot VMU/title sequence seen)
+0x8c0707a4,sys_0707a4,sys_get_boot_flags,high,returns persistent session flag word D_8C08C2A4
+0x8c0707b4,sys_0707b4,sys_draw_boot_banner,medium,"uploads 128x32 texture D_8C07C098 into B_8C6F35B8 and draws it at (440, 400) across three VSyncs in sys_init; pixel art of D_8C07C098 is in the base ROM"
+0x8c070870,sys_070870,sys_free_boot_banner,medium,releases the 128x32 boot texture B_8C6F35B8 via njReleaseTexture at the end of sys_init; pixel art of D_8C07C098 is in the base ROM
+0x8c070880,sys_070880,draw_texture_rect,high,"fills 4 NJS_TEXTURE_VTX vertices for (x, y, w, h) and draws tex with njDrawTexture"
+0x8c0709bc,sys_0709bc,dialog_box_size,high,computes pixel width *pw and height *ph of controller-help dialog D_8C07AEE8[n] for draw_dialog_box
+0x8c070a74,sys_070a74,dialog_box_close,high,clears controller-help dialog active flag B_8C6F35C0 to 0
+0x8c070ea8,sys_070ea8,task_init,high,initializes g_task_list circular sentinel head with priority 12 and f_058 = 0
+0x8c071988,sys_071988,task_count_or_kill_type,high,counts active tasks whose DrawObj.type == type and calls task_kill on each when kill == 1
+0x8c071a00,sys_071a00,task_kill_by_obj_type,high,"kills all tasks in g_task_list whose DrawObj.type == type via sys_071988(type, 1)"
+0x8c071a34,sys_071a34,task_set_obj_color_f,high,"sets float a, r, g, b color channels on Task.obj when t and t->obj are non-null"
+0x8c071a9c,sys_071a9c,task_set_obj_color,high,unpacks packed ARGB u32 color into normalized floats and sets Task.obj color via sys_071a34
+0x8c071b30,sys_071b30,task_get_obj_color,high,"packs Task.obj float a, r, g, b channels (* 255.0f) into a 32-bit ARGB color word"
+0x8c071bac,sys_071bac,task_find_prev,high,walks g_task_list to return the predecessor Task whose next pointer equals t
+0x8c071bdc,sys_071bdc,movie_init_sofdec,high,initializes CRI Sofdec (lib_8c0c9010) and registers error callback movie_0724b4 (lib_8c0ca09e); called from sys_init
+0x8c071c16,sys_071c16,movie_init_players,high,"initializes the 2 Movie player slots in B_8C6F3628 from D_8C07B1E8, allocates work/surface buffers, and calls mwPlyCreateSofdec"
+0x8c071ddc,movie_071ddc,movie_set_quad_count,high,sets surface quad count Movie.nsrf = n on slot B_8C6F3628[idx]
+0x8c071e04,movie_071e04,movie_set_quad,high,"copies a 5-float MvQuad {x, y, w, h, z} into B_8C6F3628[idx].quad[layer]"
+0x8c071e48,movie_071e48,movie_apply_quads,high,binds srf_buf with mwPlySetSrfPntBuf and sets 4 corner positions and UVs per quad via mwPlySetSrfPos and mwPlySetImgPos
+0x8c0724b4,movie_0724b4,movie_error_callback,high,Sofdec error callback registered in sys_071bdc: increments D_8C08C410 and copies the error string into D_8C08C414
+0x8c0724f0,movie_0724f0,movie_is_active,high,"returns 1 when Movie slot B_8C6F3628[idx] state f2c != 0, else 0"
+0x8c072550,movie_072550,movie_get_short_name,high,returns Movie.short_name flag for slot B_8C6F3628[idx]
+0x8c07257e,movie_07257e,movie_set_loop,high,sets Movie.loop and invokes ply->vt->set_loop on slot B_8C6F3628[idx]
+0x8c0725d2,movie_0725d2,movie_skip,high,stops and destroys a playing skippable movie on slot idx (when !(f3c & 1) and short_name != 0) and closes its ADXF handle
+0x8c07267c,movie_07267c,movie_set_volume,high,"sets Movie.f104 (Sofdec output volume attenuation passed to ply->vt->f2c, faded to -300 in field_set_view_range)"
+0x8c0726b4,movie_0726b4,movie_set_no_skip,high,sets Movie.f3c on slot idx (bit 0 blocks movie_skip from stopping playback on Start)
+0x8c0726e8,movie_0726e8,movie_set_destroy_on_end,high,sets Movie.f38 on slot idx (bit 0 makes movie_service stop and destroy ply when playback reaches stat 3 or 4)
+0x8c07271c,movie_07271c,movie_set_video_sw,high,"calls mwPlySetVideoSw(mv->ply, on) on slot B_8C6F3628[idx]"
+0x8c0728e4,movie_0728e4,movie_close_adxf,high,closes open ADXF handle mv->f48 via lib_8c0c6ab8 and clears mv->f48 to 0
+0x8c072ab4,movie_072ab4,movie_cam_init,high,calls movie_072c7c to initialize orbit camera D_8C08C514; called from game_reset_init
+0x8c072bfc,movie_072bfc,movie_cam_set_orbit,high,"sets yaw ry, pitch rx, and distance dist on orbit camera D_8C08C514"
+0x8c072c3c,movie_072c3c,movie_cam_set_target,high,"sets interest point (px, py, pz) on orbit camera D_8C08C514"
+0x8c072c7c,movie_072c7c,movie_cam_reset,high,"resets orbit camera D_8C08C514 angles to (0, 0), distance to 30.0f, and target to (0, 0, 0)"
+0x8c072ca0,movie_072ca0,movie_cam_apply,high,builds the Ninja camera matrix from orbit camera D_8C08C514 and activates movie_b_8C555CA0 via njSetCamera
+0x8c072db8,movie_072db8,reloc_offsets,high,adds table base (int)list to entries <= 0xFFFFFF up to a non-0xFFFFFFFF entry > 0xFFFFFF and returns the entry count
+0x8c072e0e,movie_072e0e,next_set_bit_cyclic,high,steps bit by step modulo 32 to return the next set bit index in mask
+0x8c072e7e,movie_072e7e,rgba_to_bytes,high,"unpacks 0xRRGGBBAA col into Rgba8 {r = col>>24, g = col>>16, b = col>>8, a = col&0xFF} for sc_screen_tint/fade_retarget (corrects argb_to_bytes alias)"
+0x8c072eb4,movie_072eb4,argb_to_floats,high,"unpacks 0xAARRGGBB col into normalized float *r, *g, *b, *a channels (/ 255.0f)"
+0x8c072fa0,movie_072fa0,rgba_pack_argb,high,"packs byte r, g, b, a arguments into *out as 0xAARRGGBB"
