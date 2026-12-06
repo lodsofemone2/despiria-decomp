@@ -124,7 +124,9 @@ def tracked():
 
 
 def in_scope(f):
-    return (f.startswith(SCOPE_DIRS) or f in SCOPE_FILES) and f not in GENERATED and f != RENAMED
+    # the rename tables themselves stay as written: they are the record of old name + evidence
+    return (f.startswith(SCOPE_DIRS) or f in SCOPE_FILES) and f not in GENERATED and f != RENAMED \
+        and not f.startswith('config/renames/')
 
 
 def read_tables(paths, problems):
@@ -161,7 +163,7 @@ def sdk_words(names):
     return found, True
 
 
-def validate(table_rows, N, files):
+def validate(table_rows, N, files, allow=()):
     problems, todo, done = [], [], []
     seen_addr, seen_new = {}, {}
     applied = {(a, o): n for a, o, n in N.renamed}
@@ -220,6 +222,8 @@ def validate(table_rows, N, files):
         sdk, _ = sdk_words(list(cand))
         for n in sdk:
             hit.setdefault(n, 'the SDK headers')
+        for n in allow:                    # --allow: the existing mention already means this function
+            hit.pop(n, None)
         for n, f in sorted(hit.items()):
             problems.append('%s: %s is already an identifier in %s' % (cand[n][1], n, f))
         bad = set(hit)
@@ -268,13 +272,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('tables', nargs='+')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--allow', action='append', default=[], metavar='NAME',
+                    help='accept NAME although src/ or include/ already mention it (checked by hand: '
+                         'the mention is a comment about this very function)')
     ap.add_argument('--no-make', action='store_true', help='do not run make split / make tumap afterwards')
     a = ap.parse_args()
     problems = []
     table_rows = read_tables(a.tables, problems)
     N = Names()
     files = tracked()
-    p2, todo, done = validate(table_rows, N, files)
+    p2, todo, done = validate(table_rows, N, files, a.allow)
     problems += p2
     for p in problems:
         print('PROBLEM ' + p)

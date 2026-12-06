@@ -152,7 +152,7 @@ address,old_name,new_name,confidence,evidence
 0x8c070584,sys_070584,sys_set_color_clamp,high,stores min/max color clamp bounds into B_8C555CF8 and B_8C555CF4 for njSetColorClamp in task_run_all
 0x8c070720,sys_070720,sys_shutdown,high,"shuts down Sofdec, Ninja print/textures, sound driver, VMU backup, and sbExitSystem before syBtExit in main"
 0x8c070752,sys_070752,sys_get_reset_flags,high,returns system reset/tray flag word sys_b_8C555CFC checked by main and file_gdfs_error_callback
-0x8c07077c,sys_07077c,sys_set_boot_flags,high,ORs flags into persistent session flag word D_8C08C2A4 (bit 0 marks boot VMU/title sequence seen)
+0x8c07077c,sys_07077c,sys_or_boot_flags,high,ORs flags into persistent session flag word D_8C08C2A4 (bit 0 marks boot VMU/title sequence seen)
 0x8c0707a4,sys_0707a4,sys_get_boot_flags,high,returns persistent session flag word D_8C08C2A4
 0x8c0707b4,sys_0707b4,sys_draw_boot_banner,medium,"uploads 128x32 texture D_8C07C098 into B_8C6F35B8 and draws it at (440, 400) across three VSyncs in sys_init; pixel art of D_8C07C098 is in the base ROM"
 0x8c070870,sys_070870,sys_free_boot_banner,medium,releases the 128x32 boot texture B_8C6F35B8 via njReleaseTexture at the end of sys_init; pixel art of D_8C07C098 is in the base ROM
