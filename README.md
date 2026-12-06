@@ -1,3 +1,5 @@
+This is a byte matching decompilation of DeSpiria for use in your own projects. Don't even feel the need to give credit if you use this, I'm purely putting this out here so it exists.
+
 # deSPIRIA decomp
 
 Matching decompilation of deSPIRIA (Atelier Double, Dreamcast, 2000, Japan), main executable
@@ -10,6 +12,36 @@ match and are linked from C across 46 translation units, **81** C runtime functi
 (**14,052 bytes, 3.29%**) are linked from the SDK runtime library, and **2** functions
 (**208 bytes, 0.05%**) remain as assembly (`make progress`). `asm/`, `build/`, `baserom/` and the
 game binary are generated or local, and gitignored.
+
+## Using the code in your own project
+
+What is here: the game logic of `1ST_READ.BIN` as C (46 files in `src/`, about 49,500 lines), the
+game's structs, globals and prototypes (`include/`, layouts explained in
+[docs/structs.md](docs/structs.md)) and a name for every address (`symbols.txt`).
+
+What to expect before you build on it:
+
+- **No game data.** No art, sound, text or tables. `D_8Cxxxxxx` (data) and `B_8Cxxxxxx` (BSS) symbols
+  are addresses in the original image; their contents come from your own copy of the binary at build
+  time. The code is therefore not relocatable or portable as it stands (see *Phases*, 7).
+- **Library code is not decompiled.** Graphics, files, pads, sound and movies go through the Sega
+  Katana SDK (Ninja, Kamui2, Shinobi, CRI ADX / Sofdec). The game calls it by SDK name where the
+  function was identified and as `lib_8c......` where it was not ([docs/library.md](docs/library.md)).
+- **Names.** About 40 % of the game functions have descriptive names; the others are
+  `<module>_<address>` placeholders.
+- **Dialect.** C89 as Hitachi SHC 5.1 accepts it: SH-4, little endian, 32-bit `int`, `long` and
+  pointers (`include/types.h` defines `u32` as `unsigned long`, and the code stores pointers in
+  `int`). On a 64-bit host, compile as 32-bit or adapt the types first.
+- **Faithful, not tidy.** The source is written to reproduce the original bytes, so it keeps the
+  compiler-driven forms described in [docs/compiler.md](docs/compiler.md). One line in
+  `battle_03f848` is a tagged non-original stand-in ([docs/remaining.md](docs/remaining.md)).
+
+Checked on 2026-12-06: a fresh clone builds the original binary byte for byte by following *Setup*
+below; `make check-headers` passes under host GCC and SHC; and with GCC 16
+(`-m32 -std=gnu89 -fsyntax-only`, the SDK's `Include/` on the include path) 29 of the 46 source
+files parse unchanged. The other 17 stop inside the SDK's own headers, not in game code: `ninja.h`
+includes its parts under a different file-name case than the files have, and under GCC the SDK
+selects its SH-4 inline-assembly header. Nothing here has been run outside the original binary.
 
 ## Setup
 
