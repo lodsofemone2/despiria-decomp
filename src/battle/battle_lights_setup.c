@@ -229,9 +229,9 @@ Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, in
 void battle_mind_update(Task *task);
 void battle_icons_setup(BattleUnit *u);
 void battle_icons_hide(BattleUnit *u);
-s32 battle_03c370(s32 element);
-void battle_03c2ec(s32 m, BattleUnit *u);
-void battle_03c292(s32 m, BattleUnit *u);
+s32 battle_elem_to_tint_cls(s32 element);
+void battle_mind_set_tint_cls(s32 m, BattleUnit *u);
+void battle_mind_tint_apply(s32 m, BattleUnit *u);
 void model_set_transform(BtlModel *obj, Vec3f a, Vec3f b, Vec3f c);
 
 /* MATCH after battle_vars_reset (NEAR 8 as a file head: entry register choice only), the
@@ -278,9 +278,9 @@ Task *battle_mind_create(BattleUnit *u, s32 layer, s32 hidden, Vec3f pos)
         t->scale.y = 0.0f;
         t->scale.z = 0.0f;
     }
-    m = battle_03c370(u->element);
-    battle_03c2ec(m, u);
-    battle_03c292(m, u);
+    m = battle_elem_to_tint_cls(u->element);
+    battle_mind_set_tint_cls(m, u);
+    battle_mind_tint_apply(m, u);
     u->f_18E = 0;
     model_set_transform(t->obj, t->scale, t->rot, t->pos);
     return t;
@@ -320,17 +320,17 @@ s16 battle_msg_slot_alloc(void);
 void battle_damage_popup_update(Task *t);
 s16 battle_effect_tex_cache(s16 effect);
 int tex_slot_ready(int slot);
-u8 battle_03c0fe(s32 a, s16 b);
-s16 battle_03c15a(s16 a, s16 b);
-s32 nop_24fde(void);
+u8 battle_action_target_grp(s32 a, s16 b);
+s16 battle_effect_stagger(s16 a, s16 b);
+s32 battle_effect_movie_slot(void);
 s16 battle_slot_next(BtlSlots *slots);
 s32 battle_effect_load(char *name, s8 a, s32 slot);
-void battle_024b6c(Task *t);
+void battle_effect_movie_update(Task *t);
 s32 battle_slot_is_set(BtlSlots *slots, char i);
 void battle_slot_clear(BtlSlots *slots, char i);
 int tex_slot_load_afs(int a, int b, int c);
 void sprite_anim_bind(void *a, void *b, int c);
-void util_07354e(char *a, char *b);
+void path_set_ext(char *a, char *b);
 extern char D_8C078AB4[];
 extern char D_8C078AB8[];
 extern char D_8C078ABC[];
@@ -346,17 +346,17 @@ extern BattleUnit g_battle_reserve_enemy[6];
 extern s16 battle_b_8C2EBCD8;
 extern s16 B_8C2EBCDA;
 extern Vec3f B_8C2EBCCC;
-short util_074708(int a, int b);
+short enemy_get_held_item(int a, int b);
 extern s16 battle_b_8C2EDB4E;
-s16 battle_032944(BattleUnit *u);
-void battle_ai_06d18c(Task *ai);
-Task *battle_02d8d2(s32 a);
-void battle_03c452(void);
+s16 battle_unit_to_ai_id(BattleUnit *u);
+void battle_ai_run(Task *ai);
+Task *battle_msgwin_create(s32 a);
+void battle_reactions_reset(void);
 s32 msgwin_is_done(Task *w);
-void battle_033d36(BattleUnit *u, s32 a);
-void battle_033dd4(s16 *p, s16 v);
-void battle_03a39c(BattleUnit *u, s16 skill);
-void battle_03a6e4(BattleUnit *u, BtlSkill *sk);
+void battle_set_action_state(BattleUnit *u, s32 a);
+void battle_store_ai_unit_idx(s16 *p, s16 v);
+void battle_build_enemy_targets(BattleUnit *u, s16 skill);
+void battle_resolve_enemy_atk(BattleUnit *u, BtlSkill *sk);
 extern s32 battle_b_8C2EB9D8;
 /* enemy AI message id: read as a struct member (the ROM reloads its address per access) */
 typedef struct BtlAiMsg {
@@ -368,11 +368,11 @@ extern f32 B_8C2EBA58;
 extern s32 B_8C2EB9C4;
 extern s32 B_8C2EB9CC;
 extern s32 battle_b_8C2EB9D0;
-void battle_043e40(s32 a);
-void battle_03c302(s32 m, BattleUnit *u);
-void battle_03c35c(s32 m, BattleUnit *u);
+void battle_regen_reserves(s32 a);
+void battle_enemy_tint_apply(s32 m, BattleUnit *u);
+void battle_enemy_set_tint_cls(s32 m, BattleUnit *u);
 void battle_spawn_hit_fx(s16 index);
-void sound_06ef5c(short h, int a, int b);
+void se_set_vol(short h, int a, int b);
 void battle_model_follow_unit(Task *t, BattleUnit *u);
 void battle_sprite_anim_step(Task *t, BattleUnit *u);
 void battle_sprite_set_anim(Task *t, s32 anim, BattleUnit *u);
@@ -389,9 +389,9 @@ s16 battle_get_unit_pos(s16 slot, Vec3f *pos, s16 a);
 void model_slot_free(s32 slot);
 s32 model_slot_load0(s32 id, s32 slot);
 int file_load_done(int h);
-s16 battle_0325b2(s16 slot);
-s16 battle_03264a(s16 slot);
-s32 battle_03f848(void);
+s16 battle_unit_mind_slot(s16 slot);
+s16 battle_unit_model_slot(s16 slot);
+s32 battle_alua_flee(void);
 extern s8 battle_d_8C08A5F4;
 extern s16 battle_b_8C2EBCC8;
 extern s16 battle_b_8C2EBCCA;
@@ -400,17 +400,17 @@ extern Vec3f B_8C2EBCBC;
 extern BattleUnit B_8C2EBAB0;
 extern char D_8C078A98[];
 int se_play(short se);
-void battle_0389a4(BattleUnit *a, BattleUnit *b);
-void battle_0398c0(BattleUnit *a, BattleUnit *b);
+void battle_resolve_release_hit(BattleUnit *a, BattleUnit *b);
+void battle_resolve_release_fx(BattleUnit *a, BattleUnit *b);
 extern char D_8C078A90[];
-void battle_034a40(BattleUnit *units, s32 a, s16 item);
-void gamedata_04cc84(int item);
-void battle_034fd8(BattleUnit *u, s16 a, s16 item);
+void battle_setup_item_targets(BattleUnit *units, s32 a, s16 item);
+void gd_item_consume(int item);
+void battle_resolve_item(BattleUnit *u, s16 a, s16 item);
 extern BtlItem *g_itemdata;
-s32 battle_039ce6(s32 a);
+s32 battle_try_mind_cover(s32 a);
 BattleUnit *battle_unit_index(s32 slot);
-s32 battle_033e00(s16 a, s16 b);
-s16 battle_0340e0(BattleUnit *a, BattleUnit *b);
+s32 battle_roll_hit(s16 a, s16 b);
+s16 battle_calc_alua_atk_dmg(BattleUnit *a, BattleUnit *b);
 s32 battle_build_target_list(BattleUnit *u, s16 a, s16 b);
 extern BtlSkill *battle_b_8C6F4888;
 extern char D_8C078A88[];
@@ -419,38 +419,38 @@ void battle_pick_targets(void);
 extern s16 battle_b_8C2EBA60;
 extern s16 battle_b_8C2EBA62;
 s32 battle_draw_status_icons(BattleUnit *u, u32 status, s16 x, s16 y, s16 z);
-void battle_033cca(s16 v, s16 max, s16 n, s16 *r, s16 *g, s16 *b);
+void battle_gauge_text_color(s16 v, s16 max, s16 n, s16 *r, s16 *g, s16 *b);
 void battle_model_set_pos(BtlModel *obj, BattleUnit *u);
 void model_task_update(Task *t);
 void battle_draw_bar(s16 x, s16 y, s16 w, s16 h, s32 z, u32 c0, u32 c1, u32 c2, u32 c3);
-void battle_03bf78(char *s, f32 x, f32 y, f32 z, f32 r, f32 g, f32 b, f32 a, s32 flag);
+void battle_draw_ascii_text(char *s, f32 x, f32 y, f32 z, f32 r, f32 g, f32 b, f32 a, s32 flag);
 int sprintf(char *, const char *, ...);
-void battle_03af3c(s16 index);
+void battle_draw_plate_rules(s16 index);
 extern char D_8C078A7C[];
 extern char D_8C078A84[];
 extern char battle_d_8C078A80[];
-s32 battle_03c3a2(void);
+s32 battle_reaction_active(void);
 s32 battle_rand_percent(s32 lo, s32 hi);
-void battle_03c3f4(s32 a);
+void battle_reaction_set(s32 a);
 extern char battle_b_8C2EBC46[];
 void *memcpy(void *, const void *, unsigned long);
-void battle_02fff6(s16 *a, s16 *b);
+void battle_swap_s16(s16 *a, s16 *b);
 void task_kill(Task *t);
 extern BattleUnit g_battle_reserve_party[6];
 extern char D_8C078A74[];
 void battle_icons_show(BattleUnit *u);
 s32 battle_check_morale(BattleUnit *u);
 s32 battle_status_message(BattleUnit *u);
-void battle_033604(char *s);
-void battle_035990(BattleUnit *u, s16 action, s32 a);
+void battle_action_name_set(char *s);
+void battle_setup_abil_targets(BattleUnit *u, s16 action, s32 a);
 void battle_slots_reset(BtlSlots *slots);
 void battle_slot_set(BtlSlots *slots, char i);
 s16 battle_party_slot_unit(s16 slot);
-s32 battle_03bed8(s16 effect);
-s32 battle_03bf00(s16 effect);
-s16 battle_03bf24(s16 effect);
-s16 battle_03bf4e(s16 effect);
-void battle_036058(BattleUnit *u, BtlAbi *abi);
+s32 battle_effect_se0(s16 effect);
+s32 battle_effect_se1(s16 effect);
+s16 battle_effect_se0_delay(s16 effect);
+s16 battle_effect_hit_delay(s16 effect);
+void battle_resolve_ability(BattleUnit *u, BtlAbi *abi);
 Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos, s16 se1, s32 wait0, s32 wait1, s16 mode, s16 x);
 extern BtlAbi *g_abidata;
 extern s16 g_battle_targets[];
@@ -462,10 +462,10 @@ void se_play_on(short se, int ch);
 void battle_icons_fade_in(BattleUnit *u);
 void battle_icons_fade_out(BattleUnit *u);
 extern BattleUnit g_battle_units[6];
-s16 battle_039a78(BattleUnit *u, s32 a);
+s16 battle_draw_inflict_msg(BattleUnit *u, s32 a);
 extern s16 battle_b_8C2EC7AE;
-int sound_06ed00(short se, short vol);
-s16 battle_0325fe(s16 slot);
+int se_play_pan(short se, short vol);
+s16 battle_slot_model_pos_idx(s16 slot);
 s32 battle_gauge_anim(void *gauge, s16 delta, s16 max, s16 a, s16 b);
 Task *battle_damage_popup(s32 value, u8 r, u8 g, u8 b, f32 scale, Vec3f pos, u8 a, s16 c, s16 d, s16 e, s16 f, s16 idx);
 Task *battle_status_panel_create(s16 kind, BattleUnit *u, s16 a, s16 b, Vec3f pos, s16 c, s16 d, s16 e, s16 f, s16 g, s16 h);
@@ -640,12 +640,12 @@ void battle_mind_update(Task *t)
                                 } else {
                                     t->rot.x -= 30.0f;
                                 }
-                                sound_06ed00(u->hit_se, battle_d_8C08A5F6[u->index]);
+                                se_play_pan(u->hit_se, battle_d_8C08A5F6[u->index]);
                             } else {
                                 model_set_motion(obj, 6);
-                                sound_06ed00(u->hit_se, battle_d_8C08A5F6[0]);
+                                se_play_pan(u->hit_se, battle_d_8C08A5F6[0]);
                             }
-                            battle_03c292(u->tint_class, u);
+                            battle_mind_tint_apply(u->tint_class, u);
                         }
                     }
                     if (u->hit_timer == 0.0f) {
@@ -672,17 +672,17 @@ void battle_mind_update(Task *t)
                             battle_status_panel_create(1, u, s22, s20, *(Vec3f *)&u->f_0EC, s18, u->hud_alpha, s16_, s14, s12, u->hud_alpha);
                         }
                     } else if (u->hit_timer >= 1.0f) {
-                        l76 = battle_03c370(u->element);
-                        battle_03c2ec(l76, u);
-                        battle_03c292(l76, u);
+                        l76 = battle_elem_to_tint_cls(u->element);
+                        battle_mind_set_tint_cls(l76, u);
+                        battle_mind_tint_apply(l76, u);
                         if (u->f_18C) {
                             u->f_18C = 0;
                         }
                         if (u->redirect) {
                             if (u->hp > 0) {
-                                t->pos.x = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].x;
-                                t->pos.y = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].y;
-                                t->pos.z = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].z;
+                                t->pos.x = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].x;
+                                t->pos.y = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].y;
+                                t->pos.z = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].z;
                             }
                             u->redirect = 0;
                             u->cheer = 0;
@@ -690,7 +690,7 @@ void battle_mind_update(Task *t)
                         if (u->status & 8) {
                             u->anim_speed = 0.0f;
                         }
-                        if (battle_039a78(u, 0)) {
+                        if (battle_draw_inflict_msg(u, 0)) {
                             if (g_pad_work.cur->pressed & PAD_A) {
                                 if (u->power_down == 10000) {
                                     u->power_down = 20000;
@@ -797,9 +797,9 @@ dead:
     case 5:
         if (u->hud_t <= 0.0f) {
             if (g_battle_units[0].state == 11) {
-                sound_06ed00(0x87, battle_d_8C08A5F6[u->index]);
+                se_play_pan(0x87, battle_d_8C08A5F6[u->index]);
             } else {
-                sound_06ed00(0x86, battle_d_8C08A5F6[u->index]);
+                se_play_pan(0x86, battle_d_8C08A5F6[u->index]);
             }
         }
         if (u->status & 1) {
@@ -887,7 +887,7 @@ dead:
         if (battle_status_message(u) == 1) {
             break;
         }
-        battle_033604(D_8C078A6C);
+        battle_action_name_set(D_8C078A6C);
         if (u->action_timer == 0.0f) {
             model_set_motion(obj, 1);
             u->action_step = 0.03f;
@@ -922,30 +922,30 @@ dead:
         if (u->action_timer == 0.0f) {
             u->phase = 2;
             u->action_step = 0.03f;
-            battle_033604(g_abidata[u->action_id].name);
+            battle_action_name_set(g_abidata[u->action_id].name);
             battle_b_8C2EBC44 = 0;
             model_set_motion(obj, 4);
             u->lunge = 0.0f;
             s34 = 0;
-            battle_035990(u, u->action_id, 0);
+            battle_setup_abil_targets(u, u->action_id, 0);
             battle_slots_reset(battle_b_8C2EBA5C);
             if (g_battle_units[g_battle_targets[s34]].redirect) {
                 for (; g_battle_targets[s34] != -1; s34++) {
                     battle_effect_spawn(3, g_abidata[u->action_id].effect, g_abidata[u->action_id].f56,
-                        battle_03bed8(g_abidata[u->action_id].effect),
+                        battle_effect_se0(g_abidata[u->action_id].effect),
                         g_battle_pos_rows[battle_party_slot_unit(3)],
-                        battle_03bf00(g_abidata[u->action_id].effect),
-                        battle_03bf24(g_abidata[u->action_id].effect),
-                        battle_03bf4e(g_abidata[u->action_id].effect), u->index, u->action_id);
+                        battle_effect_se1(g_abidata[u->action_id].effect),
+                        battle_effect_se0_delay(g_abidata[u->action_id].effect),
+                        battle_effect_hit_delay(g_abidata[u->action_id].effect), u->index, u->action_id);
                 }
             } else {
                 for (; g_battle_targets[s34] != -1; s34++) {
                     battle_effect_spawn(g_battle_targets[s34], g_abidata[u->action_id].effect, g_abidata[u->action_id].f56,
-                        battle_03bed8(g_abidata[u->action_id].effect),
+                        battle_effect_se0(g_abidata[u->action_id].effect),
                         g_battle_pos_rows[battle_party_slot_unit(g_battle_targets[s34])],
-                        battle_03bf00(g_abidata[u->action_id].effect),
-                        battle_03bf24(g_abidata[u->action_id].effect),
-                        battle_03bf4e(g_abidata[u->action_id].effect), u->index, u->action_id);
+                        battle_effect_se1(g_abidata[u->action_id].effect),
+                        battle_effect_se0_delay(g_abidata[u->action_id].effect),
+                        battle_effect_hit_delay(g_abidata[u->action_id].effect), u->index, u->action_id);
                 }
             }
         } else if (u->action_timer < 1.0f) {
@@ -966,7 +966,7 @@ dead:
                 g_battle_units[g_battle_targets[0]].cheer = 1;
             }
             if (u->action_timer > 2.0f) {
-                battle_036058(u, &g_abidata[u->action_id]);
+                battle_resolve_ability(u, &g_abidata[u->action_id]);
                 battle_b_8C2EBC44++;
             }
             break;
@@ -989,7 +989,7 @@ dead:
         break;
     case 19:
         if (u->hud_t >= 1.0f) {
-            sound_06ed00(0x88, battle_d_8C08A5F6[u->index]);
+            se_play_pan(0x88, battle_d_8C08A5F6[u->index]);
         }
         if (u->status & 1) {
             u->hud_alpha -= 6;
@@ -1043,7 +1043,7 @@ dead:
         break;
     case 11:
         if (u->hud_t >= 1.0f) {
-            sound_06ed00(0x88, battle_d_8C08A5F6[u->index]);
+            se_play_pan(0x88, battle_d_8C08A5F6[u->index]);
         }
         if (u->status & 1) {
             u->hud_alpha -= 6;
@@ -1100,9 +1100,9 @@ dead:
         if (battle_status_message(u) == 1) {
             break;
         }
-        battle_033604(D_8C078A74);
+        battle_action_name_set(D_8C078A74);
         if (u->action_timer == 0.0f) {
-            sound_06ed00(24, battle_d_8C08A5F6[u->index]);
+            se_play_pan(24, battle_d_8C08A5F6[u->index]);
             u->phase = 2;
             u->action_step = 0.03f;
             u->action_step = 1.1f;
@@ -1126,7 +1126,7 @@ dead:
             if (u->action_timer > 30.0f) {
                 memcpy(&g_battle_reserve_party[u->f_0D0], &g_battle_units[u->swap_slot], 400);
                 g_battle_units[u->swap_slot].f_0BA = 0;
-                battle_02fff6(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->f_0D0]);
+                battle_swap_s16(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->f_0D0]);
                 g_battle_units[u->swap_slot].status = 0;
                 g_battle_units[u->swap_slot].state = 27;
                 g_battle_units[u->swap_slot].phase = 3;
@@ -1151,7 +1151,7 @@ dead:
         break;
     case 24:
         if (u->action_timer == 0.0f) {
-            sound_06ed00(0x88, battle_d_8C08A5F6[u->index]);
+            se_play_pan(0x88, battle_d_8C08A5F6[u->index]);
             u->phase = 2;
             u->action_step = 0.03f;
         }
@@ -1201,7 +1201,7 @@ dead:
             battle_icons_fade_out(u);
         } else {
             c43 = 0;
-            if (battle_03c3a2()) {
+            if (battle_reaction_active()) {
                 c43 = 1;
             }
             l88 = &g_battle_units[1];
@@ -1243,7 +1243,7 @@ dead:
                         if (l80 < l84) {
                             if (l88->f_0BA == 1 && !(l88->status & 1) && !(l88->status & 8)) {
                                 l88->rage = 10000;
-                                battle_03c3f4(0);
+                                battle_reaction_set(0);
                             }
                         }
                     }
@@ -1254,17 +1254,17 @@ dead:
             battle_icons_hide(u);
             u->state = 22;
             u->status &= 1;
-            t->pos.x = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].x;
-            t->pos.y = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].y;
-            t->pos.z = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].z;
+            t->pos.x = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].x;
+            t->pos.y = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].y;
+            t->pos.z = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].z;
         }
         break;
     case 22:
         break;
     case 26:
-        battle_033604(D_8C078A74);
+        battle_action_name_set(D_8C078A74);
         if (u->action_timer == 0.0f) {
-            sound_06ed00(24, battle_d_8C08A5F6[u->index]);
+            se_play_pan(24, battle_d_8C08A5F6[u->index]);
             u->phase = 2;
             u->action_step = 0.03f;
             u->action_step = 1.1f;
@@ -1302,7 +1302,7 @@ dead:
             if (u->action_timer > 30.0f) {
                 memcpy(&g_battle_reserve_party[u->f_0D0], &g_battle_units[u->swap_slot], 400);
                 g_battle_units[u->swap_slot].f_0BA = 0;
-                battle_02fff6(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->f_0D0]);
+                battle_swap_s16(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->f_0D0]);
                 g_battle_units[u->swap_slot].status = 0;
                 g_battle_units[u->swap_slot].state = 27;
                 g_battle_units[u->swap_slot].phase = 3;
@@ -1355,8 +1355,8 @@ dead:
         }
     }
 end:
-    battle_033cca(u->hp, u->hp_max, 30, &s22, &s20, &s18);
-    battle_033cca(u->mp, u->mp_max, 30, &s16_, &s14, &s12);
+    battle_gauge_text_color(u->hp, u->hp_max, 30, &s22, &s20, &s18);
+    battle_gauge_text_color(u->mp, u->mp_max, 30, &s16_, &s14, &s12);
     if (u->hp <= 0) {
         s22 = 1;
         s20 = 0;
@@ -1404,20 +1404,20 @@ end:
         ((u->hud_alpha / 4) << 24) | 0xFF0000, ((u->hud_alpha / 4) << 24) | 0xFF0000);
     battle_draw_bar(u->f_0EC + 34.0f, u->f_0F0 + 28.0f, u->f_0F8, 4, -3, (u->hud_alpha << 24) | 0x6400, (u->hud_alpha << 24) | 0x6400,
         (u->hud_alpha << 24) | 0x6400, (u->hud_alpha << 24) | 0x6400);
-    battle_03bf78(D_8C078A7C, u->f_0EC, u->f_0F0 + 16.0f, -2.0f, s22, s20, s18, u->hud_t, 1);
+    battle_draw_ascii_text(D_8C078A7C, u->f_0EC, u->f_0F0 + 16.0f, -2.0f, s22, s20, s18, u->hud_t, 1);
     sprintf(buf, battle_d_8C078A80, u->hp);
-    battle_03bf78(buf, u->f_0EC + 48.0f, u->f_0F0 + 16.0f, -2.0f, s22, s20, s18, u->hud_t, 1);
+    battle_draw_ascii_text(buf, u->f_0EC + 48.0f, u->f_0F0 + 16.0f, -2.0f, s22, s20, s18, u->hud_t, 1);
     battle_draw_bar(u->f_0EC, u->f_0F0 + 40.0f, 88, 16, -5, ((u->hud_alpha / 2) << 24) | 0xC8C8C8, ((u->hud_alpha / 24) << 24) | 0x404040,
             ((u->hud_alpha / 2) << 24) | 0xC8C8C8, ((u->hud_alpha / 24) << 24) | 0x404040);
     battle_draw_bar(u->f_0EC + 34.0f, u->f_0F0 + 48.0f, 88, 4, -4, ((u->hud_alpha / 4) << 24) | 0xFF0000, ((u->hud_alpha / 4) << 24) | 0xFF0000,
         ((u->hud_alpha / 4) << 24) | 0xFF0000, ((u->hud_alpha / 4) << 24) | 0xFF0000);
     battle_draw_bar(u->f_0EC + 34.0f, u->f_0F0 + 48.0f, u->f_0FC, 4, -3, (u->hud_alpha << 24) | 0x7F7F, (u->hud_alpha << 24) | 0x7F7F,
         (u->hud_alpha << 24) | 0x7F7F, (u->hud_alpha << 24) | 0x7F7F);
-    battle_03bf78(D_8C078A84, u->f_0EC, u->f_0F0 + 36.0f, -2.0f, s16_, s14, s12, u->hud_t, 1);
+    battle_draw_ascii_text(D_8C078A84, u->f_0EC, u->f_0F0 + 36.0f, -2.0f, s16_, s14, s12, u->hud_t, 1);
     sprintf(buf, battle_d_8C078A80, u->mp);
-    battle_03bf78(buf, u->f_0EC + 48.0f, u->f_0F0 + 36.0f, -2.0f, s16_, s14, s12, u->hud_t, 1);
+    battle_draw_ascii_text(buf, u->f_0EC + 48.0f, u->f_0F0 + 36.0f, -2.0f, s16_, s14, s12, u->hud_t, 1);
     if (u->hud_alpha > 0) {
-        battle_03af3c(u->index);
+        battle_draw_plate_rules(u->index);
     }
 }
 extern BtlAluaState B_8C2EBA64[];
@@ -1542,7 +1542,7 @@ void battle_alua_update(Task *t)
                 if (u->f_0E0 > u->hp_max) {
                     u->f_0E0 = u->hp_max;
                 }
-                sound_06ed00(u->hit_se, battle_d_8C08A5F6[u->index]);
+                se_play_pan(u->hit_se, battle_d_8C08A5F6[u->index]);
             }
             battle_damage_popup(u->hit_damage, 255, 0, 0, 1.0f / 30.0f, g_battle_pos_rows[u->pos_slot], 255, 0, 1, 0, 0, u->index);
             if (u->hit_damage > 0) {
@@ -1557,7 +1557,7 @@ void battle_alua_update(Task *t)
                 if (battle_b_8C2EBA62 != -1) {
                     s12 = 1;
                 }
-                if (battle_039a78(u, s12)) {
+                if (battle_draw_inflict_msg(u, s12)) {
                     if (g_pad_work.cur->pressed & PAD_A) {
                         battle_b_8C2EC7AE = 0;
                         u->f_09C = 0;
@@ -1611,7 +1611,7 @@ dead:
         if (battle_status_message(u) == 1) {
             break;
         }
-        battle_033604(D_8C078A6C);
+        battle_action_name_set(D_8C078A6C);
         if (u->action_timer == 0.0f) {
             u->action_step = 0.03f;
             u->guarding = 1;
@@ -1663,7 +1663,7 @@ dead:
             u->phase = 2;
             u->action_step = 0.08f;
             battle_b_8C2EBC44 = 0;
-            battle_033604(D_8C078A88);
+            battle_action_name_set(D_8C078A88);
             if (u->status & 2) {
                 battle_build_target_list(u, 10, 0);
                 u->f_046 = battle_party_slot_unit(g_battle_targets[0]);
@@ -1671,18 +1671,18 @@ dead:
             battle_slots_reset(battle_b_8C2EBA5C);
             for (s14 = 0; g_battle_targets[s14] != -1; s14++) {
                     battle_effect_spawn(g_battle_targets[s14], battle_b_8C6F4888[u->action_id].effect, battle_b_8C6F4888[u->action_id].f2a,
-                        battle_03bed8(battle_b_8C6F4888[u->action_id].effect),
+                        battle_effect_se0(battle_b_8C6F4888[u->action_id].effect),
                         g_battle_pos_rows[battle_party_slot_unit(g_battle_targets[s14])],
-                        battle_03bf00(battle_b_8C6F4888[u->action_id].effect),
-                        battle_03bf24(battle_b_8C6F4888[u->action_id].effect),
-                        battle_03bf4e(battle_b_8C6F4888[u->action_id].effect), u->index, u->action_id);
+                        battle_effect_se1(battle_b_8C6F4888[u->action_id].effect),
+                        battle_effect_se0_delay(battle_b_8C6F4888[u->action_id].effect),
+                        battle_effect_hit_delay(battle_b_8C6F4888[u->action_id].effect), u->index, u->action_id);
             }
         } else if (u->action_timer >= 1.5f) {
             if (battle_b_8C2EBC44 == 0) {
                 battle_b_8C2EBC44 = 1;
             }
             for (s14 = 0; g_battle_targets[s14] != -1; s14++) {
-                g_battle_units[g_battle_targets[s14]].hit_delay = battle_03bf4e(battle_b_8C6F4888[u->action_id].effect);
+                g_battle_units[g_battle_targets[s14]].hit_delay = battle_effect_hit_delay(battle_b_8C6F4888[u->action_id].effect);
             }
         }
         switch (battle_b_8C2EBC44) {
@@ -1693,7 +1693,7 @@ dead:
             battle_b_8C2EBC44++;
             break;
         case 2:
-            if (battle_039ce6(0) == 1) {
+            if (battle_try_mind_cover(0) == 1) {
                 u->f_046 = battle_party_slot_unit(g_battle_targets[0]);
                 l56 = battle_unit_index(u->f_046);
                 l56->cheer = 1;
@@ -1705,8 +1705,8 @@ dead:
                 l56 = battle_unit_index(u->f_046);
                 l56->pending_hit = -1;
                 l56->f_046 = u->f_046;
-                if (battle_033e00(u->spd, l56->spd)) {
-                    l56->hit_damage = battle_0340e0(u, l56);
+                if (battle_roll_hit(u->spd, l56->spd)) {
+                    l56->hit_damage = battle_calc_alua_atk_dmg(u, l56);
                 } else {
                     l56->hit_damage = -1;
                 }
@@ -1737,23 +1737,23 @@ dead:
             u->phase = 2;
             u->action_step = 0.03f;
             battle_b_8C2EBC44 = 0;
-            battle_034a40(g_battle_units, 0, u->f_068);
+            battle_setup_item_targets(g_battle_units, 0, u->f_068);
             l56 = battle_unit_index(u->f_046);
             l56->f_046 = u->f_046;
-            gamedata_04cc84(u->f_068);
+            gd_item_consume(u->f_068);
             battle_slots_reset(battle_b_8C2EBA5C);
             for (s14 = 0; g_battle_targets[s14] != -1; s14++) {
                 battle_effect_spawn(g_battle_targets[s14], g_abidata[g_itemdata[u->f_068].abi].effect, g_abidata[g_itemdata[u->f_068].abi].f56,
-                    battle_03bed8(g_abidata[g_itemdata[u->f_068].abi].effect),
+                    battle_effect_se0(g_abidata[g_itemdata[u->f_068].abi].effect),
                     g_battle_pos_rows[battle_party_slot_unit(g_battle_targets[s14])],
-                    battle_03bf00(g_abidata[g_itemdata[u->f_068].abi].effect),
-                    battle_03bf24(g_abidata[g_itemdata[u->f_068].abi].effect),
-                    battle_03bf4e(g_abidata[g_itemdata[u->f_068].abi].effect), u->index, g_itemdata[u->f_068].abi);
+                    battle_effect_se1(g_abidata[g_itemdata[u->f_068].abi].effect),
+                    battle_effect_se0_delay(g_abidata[g_itemdata[u->f_068].abi].effect),
+                    battle_effect_hit_delay(g_abidata[g_itemdata[u->f_068].abi].effect), u->index, g_itemdata[u->f_068].abi);
             }
         } else if (u->action_timer >= 1.5f && battle_b_8C2EBC44 == 0) {
             battle_b_8C2EBC44 = 1;
         }
-        battle_033604(g_itemdata[u->f_068].name);
+        battle_action_name_set(g_itemdata[u->f_068].name);
         switch (battle_b_8C2EBC44) {
         case 1:
             for (s14 = 0; g_battle_targets[s14] != -1; s14++) {
@@ -1763,7 +1763,7 @@ dead:
             break;
         case 2:
             if (u->action_timer > 2.0f) {
-                battle_034fd8(u, g_itemdata[u->f_068].f14, u->f_068);
+                battle_resolve_item(u, g_itemdata[u->f_068].f14, u->f_068);
                 battle_b_8C2EBC44++;
             }
             break;
@@ -1791,18 +1791,18 @@ dead:
             u->phase = 2;
             u->action_step = 0.03f;
             battle_b_8C2EBC44 = 0;
-            battle_033604(D_8C078A90);
+            battle_action_name_set(D_8C078A90);
             if (u->status & 2) {
                 battle_build_target_list(u, 8, 0);
             }
             battle_slots_reset(battle_b_8C2EBA5C);
             for (s14 = 0; g_battle_targets[s14] != -1; s14++) {
                 battle_effect_spawn(g_battle_targets[s14], g_abidata[g_battle_reserve_party[u->swap_slot].f_10A].effect, g_abidata[g_battle_reserve_party[u->swap_slot].f_10A].f56,
-                    battle_03bed8(g_abidata[g_battle_reserve_party[u->swap_slot].f_10A].effect),
+                    battle_effect_se0(g_abidata[g_battle_reserve_party[u->swap_slot].f_10A].effect),
                     g_battle_pos_rows[battle_party_slot_unit(g_battle_targets[s14])],
-                    battle_03bf00(g_abidata[g_battle_reserve_party[u->swap_slot].f_10A].effect),
-                    battle_03bf24(g_abidata[g_battle_reserve_party[u->swap_slot].f_10A].effect),
-                    battle_03bf4e(g_abidata[g_battle_reserve_party[u->swap_slot].f_10A].effect), u->index, g_battle_reserve_party[u->swap_slot].f_10A);
+                    battle_effect_se1(g_abidata[g_battle_reserve_party[u->swap_slot].f_10A].effect),
+                    battle_effect_se0_delay(g_abidata[g_battle_reserve_party[u->swap_slot].f_10A].effect),
+                    battle_effect_hit_delay(g_abidata[g_battle_reserve_party[u->swap_slot].f_10A].effect), u->index, g_battle_reserve_party[u->swap_slot].f_10A);
             }
             g_battle_reserve_party[u->swap_slot].status = 1;
             g_battle_reserve_party[u->swap_slot].hp = 0;
@@ -1819,13 +1819,13 @@ dead:
             break;
         case 2:
             if (u->action_timer > 2.25f) {
-                battle_0389a4(&g_battle_reserve_party[u->swap_slot], u);
+                battle_resolve_release_hit(&g_battle_reserve_party[u->swap_slot], u);
                 battle_b_8C2EBC44++;
             }
             break;
         case 3:
             if (u->action_timer > 3.75f) {
-                battle_0398c0(&g_battle_reserve_party[u->swap_slot], u);
+                battle_resolve_release_fx(&g_battle_reserve_party[u->swap_slot], u);
                 battle_b_8C2EBC44++;
             }
             break;
@@ -1853,7 +1853,7 @@ dead:
         if (battle_status_message(u) == 1) {
             break;
         }
-        battle_033604(D_8C078A98);
+        battle_action_name_set(D_8C078A98);
         if (u->action_timer == 0.0f) {
             u->action_step = 0.03f;
             battle_d_8C08A5F4 = 0;
@@ -1868,7 +1868,7 @@ dead:
                 u->phase = 2;
                 g_battle_units[u->swap_slot].state = 11;
                 if (battle_b_8C2EBCC8 != -1) {
-                    u->f_094 = battle_0325b2(u->swap_slot);
+                    u->f_094 = battle_unit_mind_slot(u->swap_slot);
                     if (battle_b_8C2EBCC8 != 2) {
                         battle_d_8C08A5F4++;
                     } else {
@@ -1912,7 +1912,7 @@ dead:
                             g_battle_reserve_party[u->f_0D0].status = 0;
                             g_battle_reserve_party[u->f_0D0].f_09C = 0;
                         }
-                        battle_02fff6(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->f_0D0]);
+                        battle_swap_s16(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->f_0D0]);
                         hud->tasks[u->f_094] = battle_mind_create(&g_battle_units[u->swap_slot], battle_b_8C2EBCCA, 1, B_8C2EBCBC);
                         g_battle_units[u->swap_slot].f_0EC = g_battle_pos_rows[battle_party_slot_unit(u->swap_slot)].x;
                         g_battle_units[u->swap_slot].f_0F0 = g_battle_pos_rows[battle_party_slot_unit(u->swap_slot)].y;
@@ -1923,7 +1923,7 @@ dead:
                 } else if (battle_b_8C2EBCC8 == 1) {
                     memcpy(&g_battle_reserve_party[u->f_0D0], &g_battle_units[u->swap_slot], 400);
                     g_battle_units[u->swap_slot].f_0BA = 0;
-                    battle_02fff6(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->f_0D0]);
+                    battle_swap_s16(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->f_0D0]);
                     g_battle_units[u->swap_slot].status = 0;
                     g_battle_units[u->swap_slot].state = 27;
                     g_battle_units[u->swap_slot].phase = 3;
@@ -1946,7 +1946,7 @@ dead:
                         g_battle_units[u->swap_slot].f_0EC = g_battle_pos_rows[battle_party_slot_unit(u->swap_slot)].x;
                         g_battle_units[u->swap_slot].f_0F0 = g_battle_pos_rows[battle_party_slot_unit(u->swap_slot)].y;
                         g_battle_units[u->swap_slot].f_0F4 = g_battle_pos_rows[battle_party_slot_unit(u->swap_slot)].z;
-                        battle_02fff6(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->f_0D0]);
+                        battle_swap_s16(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->f_0D0]);
                         g_battle_units[u->swap_slot].state = 5;
                         g_battle_units[u->swap_slot].f_0BA = 1;
                         g_battle_units[u->swap_slot].index = u->swap_slot;
@@ -1989,8 +1989,8 @@ dead:
                 case 0:
                     u->phase = 2;
                     g_battle_units[u->swap_mind].state = 19;
-                    u->f_0D0 = battle_03264a(u->swap_mind);
-                    u->f_094 = battle_0325b2(u->swap_mind);
+                    u->f_0D0 = battle_unit_model_slot(u->swap_mind);
+                    u->f_094 = battle_unit_mind_slot(u->swap_mind);
                     battle_d_8C08A5F4++;
                     break;
                 case 1:
@@ -2004,7 +2004,7 @@ dead:
                 case 2:
                     memcpy(&g_battle_reserve_party[u->swap_slot], &g_battle_units[u->swap_mind], 400);
                     g_battle_units[u->swap_mind].f_0BA = 0;
-                    battle_02fff6(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->swap_slot]);
+                    battle_swap_s16(&g_battle_units[0].mind_model[u->f_094], &g_battle_units[0].roster_model[u->swap_slot]);
                     g_battle_units[u->swap_mind].hp = 0;
                     g_battle_units[u->swap_mind].mp = 0;
                     g_battle_units[u->swap_mind].state = 27;
@@ -2048,9 +2048,9 @@ dead:
         if (battle_status_message(u) == 1) {
             break;
         }
-        battle_033604("\x93\xa6\x96S");
+        battle_action_name_set("\x93\xa6\x96S");
         u->phase = 2;
-        if ((l0 = battle_03f848()) == 1) {
+        if ((l0 = battle_alua_flee()) == 1) {
             u->state = 27;
             u->phase = 3;
         } else if (l0 == 2) {
@@ -2068,7 +2068,7 @@ dead:
         break;
     }
 end:
-    battle_033cca(u->hp, u->hp_max, 30, &s10, &s8, &s6);
+    battle_gauge_text_color(u->hp, u->hp_max, 30, &s10, &s8, &s6);
     if (u->hp <= 0) {
         s10 = 1;
         s8 = 0;
@@ -2091,9 +2091,9 @@ end:
         ((u->hud_alpha / 4) << 24) | 0xFF0000, ((u->hud_alpha / 4) << 24) | 0xFF0000);
     battle_draw_bar(t->pos.x + 34.0f, t->pos.y + 28.0f, u->f_0F8, 4, -3, (u->hud_alpha << 24) | 0x6400, (u->hud_alpha << 24) | 0x6400,
         (u->hud_alpha << 24) | 0x6400, (u->hud_alpha << 24) | 0x6400);
-    battle_03bf78(D_8C078A7C, t->pos.x, t->pos.y + 16.0f, -2.0f, s10, s8, s6, u->hud_t, 1);
+    battle_draw_ascii_text(D_8C078A7C, t->pos.x, t->pos.y + 16.0f, -2.0f, s10, s8, s6, u->hud_t, 1);
     sprintf(buf, battle_d_8C078A80, u->hp);
-    battle_03bf78(buf, t->pos.x + 48.0f, t->pos.y + 16.0f, -2.0f, s10, s8, s6, u->hud_t, 1);
+    battle_draw_ascii_text(buf, t->pos.x + 48.0f, t->pos.y + 16.0f, -2.0f, s10, s8, s6, u->hud_t, 1);
     battle_gauge_step(u, st);
     battle_draw_bar(t->pos.x, t->pos.y + 40.0f, 120, 16, -5, ((u->hud_alpha / 2) << 24) | 0xC8C8C8, ((u->hud_alpha / 24) << 24) | 0x404040,
             ((u->hud_alpha / 2) << 24) | 0xC8C8C8, ((u->hud_alpha / 24) << 24) | 0x404040);
@@ -2101,9 +2101,9 @@ end:
         ((u->hud_alpha / 4) << 24) | 0xFF0000, ((u->hud_alpha / 4) << 24) | 0xFF0000);
     battle_draw_bar(t->pos.x + 2.0f, t->pos.y + 40.0f, u->f_0FC, 16, -3, ((u->hud_alpha / 2) << 24) | (st->f0 << 16) | (st->f0 << 8) | 0xFF, ((u->hud_alpha / 2) << 24) | (st->f0 << 16) | (st->f0 << 8) | 0xFF,
         ((u->hud_alpha / 2) << 24) | (st->f0 << 16) | (st->f0 << 8) | 0xFF, ((u->hud_alpha / 2) << 24) | (st->f0 << 16) | (st->f0 << 8) | 0xFF);
-    battle_03bf78(D_8C078AAC, t->pos.x + 12.0f, t->pos.y + 36.0f, -2.0f, 1.0f, 1.0f, 1.0f, u->hud_t, 1);
+    battle_draw_ascii_text(D_8C078AAC, t->pos.x + 12.0f, t->pos.y + 36.0f, -2.0f, 1.0f, 1.0f, 1.0f, u->hud_t, 1);
     if (u->hud_alpha > 0) {
-        battle_03af3c(u->index);
+        battle_draw_plate_rules(u->index);
     }
 }
 extern f32 D_8C08A604[];
@@ -2185,7 +2185,7 @@ void battle_enemy_update(Task *t)
     }
     if (!u->f_0C0 && u->f_0CA) {
         battle_status_tick_a(u);
-        battle_043e40(3);
+        battle_regen_reserves(3);
         u->f_0C0 = 1;
         u->guarding = 0;
     }
@@ -2231,8 +2231,8 @@ void battle_enemy_update(Task *t)
                 if (u->f_0E0 > u->hp_max) {
                     u->f_0E0 = u->hp_max;
                 }
-                sound_06ed00(u->hit_se, battle_d_8C08A5F6[u->index]);
-                battle_03c302(u->tint_class, u);
+                se_play_pan(u->hit_se, battle_d_8C08A5F6[u->index]);
+                battle_enemy_tint_apply(u->tint_class, u);
                 battle_spawn_hit_fx(u->index);
             }
             u->hit_timer = 0.0f;
@@ -2248,9 +2248,9 @@ void battle_enemy_update(Task *t)
                 battle_b_8C2EC7AE = 0;
             }
         } else if (u->hit_timer >= 1.0f) {
-            m = battle_03c370(u->element);
-            battle_03c35c(m, u);
-            battle_03c302(m, u);
+            m = battle_elem_to_tint_cls(u->element);
+            battle_enemy_set_tint_cls(m, u);
+            battle_enemy_tint_apply(m, u);
             if (u->power_down == 10000) {
                 u->power_down = 20000;
             } else {
@@ -2274,12 +2274,12 @@ dead:
         battle_b_8C2EDB50 += u->exp;
         B_8C2EDB54 += u->money;
         if (u->death_se[0] != -1) {
-            l0 = sound_06ed00(u->death_se[0], battle_d_8C08A5F6[u->index]);
-            sound_06ef5c(l0, D_8C08A61C[0], 0);
+            l0 = se_play_pan(u->death_se[0], battle_d_8C08A5F6[u->index]);
+            se_set_vol(l0, D_8C08A61C[0], 0);
         }
         if (u->death_se[1] != -1) {
-            l0 = sound_06ed00(u->death_se[1], battle_d_8C08A5F6[u->index]);
-            sound_06ef5c(l0, D_8C08A620[0], 0);
+            l0 = se_play_pan(u->death_se[1], battle_d_8C08A5F6[u->index]);
+            se_set_vol(l0, D_8C08A620[0], 0);
         }
     }
     switch (u->state) {
@@ -2288,7 +2288,7 @@ dead:
         if (battle_status_message(u) == 1) {
             break;
         }
-        battle_033604(D_8C078A6C);
+        battle_action_name_set(D_8C078A6C);
         if (u->action_timer == 0.0f) {
             u->action_step = 0.03f;
             u->guarding = 1;
@@ -2303,13 +2303,13 @@ dead:
         u->action_timer += u->action_step;
         break;
     case 9:
-        battle_b_8C2EB9D8 = battle_032944(u);
-        battle_ai_06d18c((Task *)u->f_190);
+        battle_b_8C2EB9D8 = battle_unit_to_ai_id(u);
+        battle_ai_run((Task *)u->f_190);
         u->state = 18;
         if (B_8C2EB9DC.id) {
-            battle_b_8C2EBA54.task = battle_02d8d2(B_8C2EB9DC.id);
+            battle_b_8C2EBA54.task = battle_msgwin_create(B_8C2EB9DC.id);
         }
-        battle_03c452();
+        battle_reactions_reset();
         break;
     case 18:
         if (battle_b_8C2EBA54.task) {
@@ -2323,8 +2323,8 @@ dead:
             task_kill(battle_b_8C2EBA54.task);
             battle_b_8C2EBA54.task = 0;
         }
-        battle_033d36(u, B_8C2EB9C4);
-        battle_033dd4(&u->swap_mind, B_8C2EB9CC);
+        battle_set_action_state(u, B_8C2EB9C4);
+        battle_store_ai_unit_idx(&u->swap_mind, B_8C2EB9CC);
         u->phase = 1;
         break;
     case 10:
@@ -2339,31 +2339,31 @@ dead:
             u->swap_slot = battle_b_8C2EB9D0;
             u->phase = 2;
             u->action_step = 0.03f;
-            battle_033604(battle_b_8C6F4888[u->abilities[u->swap_slot]].name);
+            battle_action_name_set(battle_b_8C6F4888[u->abilities[u->swap_slot]].name);
             battle_b_8C2EBC44 = 0;
             g_battle_targets[0] = u->swap_mind;
             g_battle_targets[1] = -1;
-            battle_03a39c(u, u->abilities[u->swap_slot]);
+            battle_build_enemy_targets(u, u->abilities[u->swap_slot]);
             u->action_id = u->abilities[u->swap_slot];
             l16 = 0;
             battle_slots_reset(battle_b_8C2EBA5C);
             if (g_battle_units[g_battle_targets[l16]].redirect) {
                 for (; g_battle_targets[l16] != -1; l16++) {
                     battle_effect_spawn(0, battle_b_8C6F4888[u->action_id].effect, battle_b_8C6F4888[u->action_id].f2a,
-                        battle_03bed8(battle_b_8C6F4888[u->action_id].effect),
+                        battle_effect_se0(battle_b_8C6F4888[u->action_id].effect),
                         g_battle_pos_rows[battle_party_slot_unit(0)],
-                        battle_03bf00(battle_b_8C6F4888[u->action_id].effect),
-                        battle_03bf24(battle_b_8C6F4888[u->action_id].effect),
-                        battle_03bf4e(battle_b_8C6F4888[u->action_id].effect), u->index, u->action_id);
+                        battle_effect_se1(battle_b_8C6F4888[u->action_id].effect),
+                        battle_effect_se0_delay(battle_b_8C6F4888[u->action_id].effect),
+                        battle_effect_hit_delay(battle_b_8C6F4888[u->action_id].effect), u->index, u->action_id);
                 }
             } else {
                 for (; g_battle_targets[l16] != -1; l16++) {
                     battle_effect_spawn(g_battle_targets[l16], battle_b_8C6F4888[u->action_id].effect, battle_b_8C6F4888[u->action_id].f2a,
-                        battle_03bed8(battle_b_8C6F4888[u->action_id].effect),
+                        battle_effect_se0(battle_b_8C6F4888[u->action_id].effect),
                         g_battle_pos_rows[battle_party_slot_unit(g_battle_targets[l16])],
-                        battle_03bf00(battle_b_8C6F4888[u->action_id].effect),
-                        battle_03bf24(battle_b_8C6F4888[u->action_id].effect),
-                        battle_03bf4e(battle_b_8C6F4888[u->action_id].effect), u->index, u->action_id);
+                        battle_effect_se1(battle_b_8C6F4888[u->action_id].effect),
+                        battle_effect_se0_delay(battle_b_8C6F4888[u->action_id].effect),
+                        battle_effect_hit_delay(battle_b_8C6F4888[u->action_id].effect), u->index, u->action_id);
                 }
             }
         } else if (u->action_timer >= 0.8f && battle_b_8C2EBC44 == 0) {
@@ -2399,7 +2399,7 @@ dead:
             battle_b_8C2EBC44++;
             break;
         case 7:
-            battle_03a6e4(u, &battle_b_8C6F4888[u->abilities[u->swap_slot]]);
+            battle_resolve_enemy_atk(u, &battle_b_8C6F4888[u->abilities[u->swap_slot]]);
             for (l16 = 0; g_battle_targets[l16] != -1; l16++) {
                 battle_slot_set(battle_b_8C2EBA5C, l16);
             }
@@ -2449,24 +2449,24 @@ dead:
         if (u->action_timer == 0.0f) {
             g_battle_targets[0] = u->swap_mind;
             g_battle_targets[1] = -1;
-            u->f_068 = util_074708(battle_b_8C2EDB4E, battle_b_8C2EB9D0);
+            u->f_068 = enemy_get_held_item(battle_b_8C2EDB4E, battle_b_8C2EB9D0);
             u->phase = 2;
             u->action_step = 0.03f;
             battle_b_8C2EBC44 = 0;
-            battle_034a40(&g_battle_units[3], 1, u->f_068);
+            battle_setup_item_targets(&g_battle_units[3], 1, u->f_068);
             battle_slots_reset(battle_b_8C2EBA5C);
             for (l16 = 0; g_battle_targets[l16] != -1; l16++) {
                 battle_effect_spawn(g_battle_targets[l16], g_abidata[g_itemdata[u->f_068].abi].effect, g_abidata[g_itemdata[u->f_068].abi].f56,
-                    battle_03bed8(g_abidata[g_itemdata[u->f_068].abi].effect),
+                    battle_effect_se0(g_abidata[g_itemdata[u->f_068].abi].effect),
                     g_battle_pos_rows[battle_party_slot_unit(g_battle_targets[l16])],
-                    battle_03bf00(g_abidata[g_itemdata[u->f_068].abi].effect),
-                    battle_03bf24(g_abidata[g_itemdata[u->f_068].abi].effect),
-                    battle_03bf4e(g_abidata[g_itemdata[u->f_068].abi].effect), u->index, g_itemdata[u->f_068].abi);
+                    battle_effect_se1(g_abidata[g_itemdata[u->f_068].abi].effect),
+                    battle_effect_se0_delay(g_abidata[g_itemdata[u->f_068].abi].effect),
+                    battle_effect_hit_delay(g_abidata[g_itemdata[u->f_068].abi].effect), u->index, g_itemdata[u->f_068].abi);
             }
         } else if (u->action_timer >= 1.0f && battle_b_8C2EBC44 == 0) {
             battle_b_8C2EBC44 = 1;
         }
-        battle_033604(g_itemdata[u->f_068].name);
+        battle_action_name_set(g_itemdata[u->f_068].name);
         switch (battle_b_8C2EBC44) {
         case 1:
             for (l16 = 0; g_battle_targets[l16] != -1; l16++) {
@@ -2476,7 +2476,7 @@ dead:
             break;
         case 2:
             if (u->action_timer > 1.5f) {
-                battle_034fd8(u, g_itemdata[u->f_068].f14, u->f_068);
+                battle_resolve_item(u, g_itemdata[u->f_068].f14, u->f_068);
                 battle_b_8C2EBC44++;
             }
             break;
@@ -2499,11 +2499,11 @@ dead:
         if (battle_status_message(u) == 1) {
             break;
         }
-        battle_033604(D_8C078A98);
+        battle_action_name_set(D_8C078A98);
         if (u->action_timer == 0.0f) {
             u->action_step = 0.03f;
             if (!u->f_11E) {
-                battle_033dd4(&u->swap_slot, battle_b_8C2EB9D0);
+                battle_store_ai_unit_idx(&u->swap_slot, battle_b_8C2EB9D0);
             } else {
                 u->f_11E = 0;
             }
@@ -2519,8 +2519,8 @@ dead:
                 u->phase = 2;
                 g_battle_units[u->swap_mind].state = 11;
                 if (battle_b_8C2EBCD8 != -1) {
-                    u->f_0D0 = battle_03264a(u->swap_mind);
-                    u->f_094 = battle_0325b2(u->swap_mind);
+                    u->f_0D0 = battle_unit_model_slot(u->swap_mind);
+                    u->f_094 = battle_unit_mind_slot(u->swap_mind);
                     if (battle_b_8C2EBCD8 != 2) {
                         battle_d_8C08A5F4++;
                     } else {
@@ -2564,7 +2564,7 @@ dead:
                             g_battle_reserve_enemy[u->swap_slot].status = 0;
                             g_battle_reserve_enemy[u->swap_slot].f_09C = 0;
                         }
-                        battle_02fff6(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
+                        battle_swap_s16(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
                         hud->etasks[u->f_094] = battle_enemy_model_create(&g_battle_units[u->swap_mind], B_8C2EBCDA, 1, B_8C2EBCCC);
                         g_battle_units[u->swap_mind].f_190 = (s32)battle_ai_create(1, g_battle_units[3].mind_model[u->f_094]);
                         g_battle_units[u->swap_mind].state = 5;
@@ -2573,7 +2573,7 @@ dead:
                 } else if (battle_b_8C2EBCD8 == 1) {
                     memcpy(&g_battle_reserve_enemy[u->swap_slot], &g_battle_units[u->swap_mind], 400);
                     g_battle_units[u->swap_mind].f_0BA = 0;
-                    battle_02fff6(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
+                    battle_swap_s16(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
                     g_battle_units[u->swap_mind].hp = 0;
                     g_battle_units[u->swap_mind].mp = 0;
                     g_battle_units[u->swap_mind].state = 27;
@@ -2595,7 +2595,7 @@ dead:
                 } else if (battle_b_8C2EBCD8 == 2) {
                     if (file_load_done(battle_b_8C2EBCB8) == 1) {
                         memcpy(&g_battle_units[u->swap_mind], &g_battle_reserve_enemy[u->swap_slot], 400);
-                        battle_02fff6(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
+                        battle_swap_s16(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
                         g_battle_units[u->swap_mind].f_190 = (s32)battle_ai_create(1, g_battle_units[3].mind_model[u->f_094]);
                         g_battle_units[u->swap_mind].state = 5;
                         g_battle_units[u->swap_mind].f_0BA = 1;
@@ -2636,8 +2636,8 @@ dead:
                 case 0:
                     u->phase = 2;
                     g_battle_units[u->swap_mind].state = 19;
-                    u->f_0D0 = battle_03264a(u->swap_mind);
-                    u->f_094 = battle_0325b2(u->swap_mind);
+                    u->f_0D0 = battle_unit_model_slot(u->swap_mind);
+                    u->f_094 = battle_unit_mind_slot(u->swap_mind);
                     battle_d_8C08A5F4++;
                     break;
                 case 1:
@@ -2652,7 +2652,7 @@ dead:
                     task_kill((Task *)g_battle_units[u->swap_mind].f_190);
                     memcpy(&g_battle_reserve_enemy[u->swap_slot], &g_battle_units[u->swap_mind], 400);
                     g_battle_units[u->swap_mind].f_0BA = 0;
-                    battle_02fff6(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
+                    battle_swap_s16(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
                     g_battle_units[u->swap_mind].hp = 0;
                     g_battle_units[u->swap_mind].mp = 0;
                     g_battle_units[u->swap_mind].state = 27;
@@ -2697,14 +2697,14 @@ dead:
         if (battle_status_message(u) == 1) {
             break;
         }
-        battle_033604(D_8C078A90);
+        battle_action_name_set(D_8C078A90);
         if (u->action_timer == 0.0f) {
             se_play(0x89);
             u->phase = 2;
             u->action_step = 0.03f;
             battle_b_8C2EBC44 = 0;
             u->f_0D0 = B_8C2EB9D4;
-            battle_033dd4(&u->swap_slot, battle_b_8C2EB9D0);
+            battle_store_ai_unit_idx(&u->swap_slot, battle_b_8C2EB9D0);
             g_battle_reserve_enemy[u->swap_slot].status |= 1;
             g_battle_reserve_enemy[u->swap_slot].hp = 0;
             l16 = 0;
@@ -2724,11 +2724,11 @@ dead:
             battle_slots_reset(battle_b_8C2EBA5C);
             for (l16 = 0; g_battle_targets[l16] != -1; l16++) {
                 battle_effect_spawn(g_battle_targets[l16], g_abidata[g_battle_reserve_enemy[u->swap_slot].f_10A].effect, g_abidata[g_battle_reserve_enemy[u->swap_slot].f_10A].f56,
-                    battle_03bed8(g_abidata[g_battle_reserve_enemy[u->swap_slot].f_10A].effect),
+                    battle_effect_se0(g_abidata[g_battle_reserve_enemy[u->swap_slot].f_10A].effect),
                     g_battle_pos_rows[battle_party_slot_unit(g_battle_targets[l16])],
-                    battle_03bf00(g_abidata[g_battle_reserve_enemy[u->swap_slot].f_10A].effect),
-                    battle_03bf24(g_abidata[g_battle_reserve_enemy[u->swap_slot].f_10A].effect),
-                    battle_03bf4e(g_abidata[g_battle_reserve_enemy[u->swap_slot].f_10A].effect), u->index, g_battle_reserve_enemy[u->swap_slot].f_10A);
+                    battle_effect_se1(g_abidata[g_battle_reserve_enemy[u->swap_slot].f_10A].effect),
+                    battle_effect_se0_delay(g_abidata[g_battle_reserve_enemy[u->swap_slot].f_10A].effect),
+                    battle_effect_hit_delay(g_abidata[g_battle_reserve_enemy[u->swap_slot].f_10A].effect), u->index, g_battle_reserve_enemy[u->swap_slot].f_10A);
             }
         } else if (u->action_timer >= 1.5f && battle_b_8C2EBC44 == 0) {
             battle_b_8C2EBC44 = 1;
@@ -2742,13 +2742,13 @@ dead:
             break;
         case 2:
             if (u->action_timer > 2.25f) {
-                battle_0389a4(&g_battle_reserve_enemy[u->swap_slot], u);
+                battle_resolve_release_hit(&g_battle_reserve_enemy[u->swap_slot], u);
                 battle_b_8C2EBC44++;
             }
             break;
         case 3:
             if (u->action_timer > 3.75f) {
-                battle_0398c0(&g_battle_reserve_enemy[u->swap_slot], u);
+                battle_resolve_release_fx(&g_battle_reserve_enemy[u->swap_slot], u);
                 battle_b_8C2EBC44++;
             }
             break;
@@ -2827,9 +2827,9 @@ dead:
         if (((BtlModel *)t->obj)->scale.x >= 1.0f) {
             u->state = 0;
             u->phase = 0;
-            m = battle_03c370(u->element);
-            battle_03c35c(m, u);
-            battle_03c302(m, u);
+            m = battle_elem_to_tint_cls(u->element);
+            battle_enemy_set_tint_cls(m, u);
+            battle_enemy_tint_apply(m, u);
         }
         break;
     case 4:
@@ -2887,7 +2887,7 @@ end:
         ((u->hud_alpha / 4) << 24) | 0xFF0000, ((u->hud_alpha / 4) << 24) | 0xFF0000);
     battle_draw_bar(262, l12, u->f_0FC, 16, -3, ((u->hud_alpha / 2) << 24) | (gauge->f0 << 16) | (gauge->f0 << 8) | 0xFF, ((u->hud_alpha / 2) << 24) | (gauge->f0 << 16) | (gauge->f0 << 8) | 0xFF,
         ((u->hud_alpha / 2) << 24) | (gauge->f0 << 16) | (gauge->f0 << 8) | 0xFF, ((u->hud_alpha / 2) << 24) | (gauge->f0 << 16) | (gauge->f0 << 8) | 0xFF);
-    battle_03bf78(D_8C078AAC, 272.0f, l12 - 4, -2.0f, 1.0f, 1.0f, 1.0f, u->hud_t, 1);
+    battle_draw_ascii_text(D_8C078AAC, 272.0f, l12 - 4, -2.0f, 1.0f, 1.0f, 1.0f, u->hud_t, 1);
     battle_model_follow_unit(t, u);
     obj->frame += u->anim_speed;
     if (u->hp <= 0) {
@@ -2897,7 +2897,7 @@ end:
     }
     battle_sprite_anim_step(t, u);
     if (u->hud_alpha > 0) {
-        battle_03af3c(u->index);
+        battle_draw_plate_rules(u->index);
     }
 }
 /* 12-byte HUD box (battle_b_8C2EBA70 / 8C2EBA7C, defaults D_8C08ABF0 / D_8C08ABFC) */
@@ -3090,12 +3090,12 @@ void battle_enemy_model_update(Task *t)
                         t->pos.z -= 2.0f;
                         t->rot.x -= 30.0f;
                     }
-                    sound_06ed00(u->hit_se, battle_d_8C08A5F6[u->index]);
+                    se_play_pan(u->hit_se, battle_d_8C08A5F6[u->index]);
                 } else {
                     model_set_motion(obj, 6);
-                    sound_06ed00(u->hit_se, battle_d_8C08A5F6[3]);
+                    se_play_pan(u->hit_se, battle_d_8C08A5F6[3]);
                 }
-                battle_03c292(u->tint_class, u);
+                battle_mind_tint_apply(u->tint_class, u);
                 battle_spawn_hit_fx(u->index);
             }
         }
@@ -3110,18 +3110,18 @@ void battle_enemy_model_update(Task *t)
                 u->hp -= u->hit_damage;
             }
         } else if (u->hit_timer >= 1.0f) {
-            m = battle_03c370(u->element);
-            battle_03c2ec(m, u);
-            battle_03c292(m, u);
+            m = battle_elem_to_tint_cls(u->element);
+            battle_mind_set_tint_cls(m, u);
+            battle_mind_tint_apply(m, u);
             ((BtlModel *)t->obj)->alpha = 1.0f;
             if (u->f_18C) {
                 u->f_18C = 0;
             }
             if (u->redirect) {
                 if (u->hp > 0) {
-                    t->pos.x = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].x;
-                    t->pos.y = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].y;
-                    t->pos.z = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].z;
+                    t->pos.x = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].x;
+                    t->pos.y = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].y;
+                    t->pos.z = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].z;
                 }
                 u->redirect = 0;
                 u->cheer = 0;
@@ -3169,14 +3169,14 @@ dead:
     }
     switch (u->state) {
     case 9:
-        battle_b_8C2EB9D8 = battle_032944(u);
-        battle_ai_06d18c((Task *)u->f_190);
+        battle_b_8C2EB9D8 = battle_unit_to_ai_id(u);
+        battle_ai_run((Task *)u->f_190);
         u->state = 18;
-        battle_03c452();
+        battle_reactions_reset();
         break;
     case 18:
-        battle_033d36(u, B_8C2EB9C4);
-        battle_033dd4(&u->swap_mind, B_8C2EB9CC);
+        battle_set_action_state(u, B_8C2EB9C4);
+        battle_store_ai_unit_idx(&u->swap_mind, B_8C2EB9CC);
         u->phase = 1;
         break;
     case 14:
@@ -3210,22 +3210,22 @@ dead:
             model_set_motion(obj, 4);
             u->phase = 2;
             u->action_step = 0.03f;
-            battle_033604(g_abidata[u->action_id].name);
+            battle_action_name_set(g_abidata[u->action_id].name);
             u->lunge = 0.0f;
             g_battle_targets[0] = u->swap_mind;
             g_battle_targets[1] = -1;
             l40 = 0;
-            battle_035990(u, g_abidata[u->action_id].f00, 1);
+            battle_setup_abil_targets(u, g_abidata[u->action_id].f00, 1);
             battle_slots_reset(battle_b_8C2EBA5C);
             if (g_battle_units[g_battle_targets[l40]].redirect) {
                 for (; g_battle_targets[l40] != -1; l40++) {
                     if (g_battle_targets[l40] >= 0 && g_battle_targets[l40] <= 5) {
                         battle_effect_spawn(0, g_abidata[u->action_id].effect, g_abidata[u->action_id].f56,
-                            battle_03bed8(g_abidata[u->action_id].effect),
+                            battle_effect_se0(g_abidata[u->action_id].effect),
                             g_battle_pos_rows[battle_party_slot_unit(0)],
-                            battle_03bf00(g_abidata[u->action_id].effect),
-                            battle_03bf24(g_abidata[u->action_id].effect),
-                            battle_03bf4e(g_abidata[u->action_id].effect), u->index, u->action_id);
+                            battle_effect_se1(g_abidata[u->action_id].effect),
+                            battle_effect_se0_delay(g_abidata[u->action_id].effect),
+                            battle_effect_hit_delay(g_abidata[u->action_id].effect), u->index, u->action_id);
                         g_battle_units[g_battle_targets[l40]].cheer = 1;
                     }
                 }
@@ -3233,11 +3233,11 @@ dead:
                 for (; g_battle_targets[l40] != -1; l40++) {
                     if (g_battle_targets[l40] >= 0 && g_battle_targets[l40] <= 5) {
                         battle_effect_spawn(g_battle_targets[l40], g_abidata[u->action_id].effect, g_abidata[u->action_id].f56,
-                            battle_03bed8(g_abidata[u->action_id].effect),
+                            battle_effect_se0(g_abidata[u->action_id].effect),
                             g_battle_pos_rows[battle_party_slot_unit(g_battle_targets[l40])],
-                            battle_03bf00(g_abidata[u->action_id].effect),
-                            battle_03bf24(g_abidata[u->action_id].effect),
-                            battle_03bf4e(g_abidata[u->action_id].effect), u->index, u->action_id);
+                            battle_effect_se1(g_abidata[u->action_id].effect),
+                            battle_effect_se0_delay(g_abidata[u->action_id].effect),
+                            battle_effect_hit_delay(g_abidata[u->action_id].effect), u->index, u->action_id);
                     }
                 }
             }
@@ -3263,7 +3263,7 @@ dead:
                 }
             }
             if (u->action_timer > 2.0f) {
-                battle_036058(u, &g_abidata[u->action_id]);
+                battle_resolve_ability(u, &g_abidata[u->action_id]);
                 battle_b_8C2EBC44++;
             }
             break;
@@ -3308,7 +3308,7 @@ dead:
             }
         } else {
             c3 = 0;
-            if (battle_03c3a2()) {
+            if (battle_reaction_active()) {
                 c3 = 1;
             }
             l44 = &g_battle_units[1];
@@ -3350,7 +3350,7 @@ dead:
                         if (l24 < l28) {
                             if (l44->f_0BA == 1 && !(l44->status & 1) && !(l44->status & 8)) {
                                 l44->rage = 10000;
-                                battle_03c3f4(0);
+                                battle_reaction_set(0);
                             }
                         }
                     }
@@ -3360,9 +3360,9 @@ dead:
             ((BtlModel *)t->obj)->visible = 0;
             u->state = 22;
             u->status &= 1;
-            t->pos.x = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].x;
-            t->pos.y = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].y;
-            t->pos.z = battle_b_8C2EC6FC[battle_0325fe(u->pos_slot)].z;
+            t->pos.x = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].x;
+            t->pos.y = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].y;
+            t->pos.z = battle_b_8C2EC6FC[battle_slot_model_pos_idx(u->pos_slot)].z;
         }
         break;
     case 22:
@@ -3380,9 +3380,9 @@ dead:
         }
         if (((BtlModel *)t->obj)->alpha <= 0.0f) {
             if (g_battle_units[3].state == 11) {
-                sound_06ed00(0x87, battle_d_8C08A5F6[u->index]);
+                se_play_pan(0x87, battle_d_8C08A5F6[u->index]);
             } else {
-                sound_06ed00(0x86, battle_d_8C08A5F6[u->index]);
+                se_play_pan(0x86, battle_d_8C08A5F6[u->index]);
             }
         }
         if (u->status & 1) {
@@ -3441,7 +3441,7 @@ dead:
             u->phase = 0;
         } else {
             if (((BtlModel *)t->obj)->alpha >= 1.0f) {
-                sound_06ed00(0x88, battle_d_8C08A5F6[u->index]);
+                se_play_pan(0x88, battle_d_8C08A5F6[u->index]);
             }
             ((BtlModel *)t->obj)->alpha -= 0.02f;
             t->rot.y += 45.0f;
@@ -3478,7 +3478,7 @@ dead:
             u->phase = 0;
         } else {
             if (((BtlModel *)t->obj)->alpha >= 1.0f) {
-                sound_06ed00(0x88, battle_d_8C08A5F6[u->index]);
+                se_play_pan(0x88, battle_d_8C08A5F6[u->index]);
             }
             ((BtlModel *)t->obj)->alpha -= 0.02f;
             t->rot.y += 45.0f;
@@ -3509,7 +3509,7 @@ dead:
         if (battle_status_message(u) == 1) {
             break;
         }
-        battle_033604(D_8C078A6C);
+        battle_action_name_set(D_8C078A6C);
         if (u->action_timer == 0.0f) {
             u->action_step = 0.03f;
             u->guarding = 1;
@@ -3547,14 +3547,14 @@ dead:
         if (battle_status_message(u) == 1) {
             break;
         }
-        battle_033604(D_8C078A74);
+        battle_action_name_set(D_8C078A74);
         if (u->action_timer == 0.0f) {
-            sound_06ed00(24, battle_d_8C08A5F6[u->index]);
+            se_play_pan(24, battle_d_8C08A5F6[u->index]);
             u->phase = 2;
             u->action_step = 0.03f;
             u->action_step = 1.1f;
-            u->f_094 = battle_0325b2(u->swap_mind);
-            battle_033dd4(&u->swap_slot, battle_b_8C2EB9D0);
+            u->f_094 = battle_unit_mind_slot(u->swap_mind);
+            battle_store_ai_unit_idx(&u->swap_slot, battle_b_8C2EB9D0);
         }
         if (u->action_timer > 1.0f) {
             ((BtlModel *)t->obj)->alpha -= 0.1f;
@@ -3575,7 +3575,7 @@ dead:
             if (u->action_timer > 30.0f) {
                 memcpy(&g_battle_reserve_enemy[u->swap_slot], &g_battle_units[u->swap_mind], 400);
                 g_battle_units[u->swap_mind].f_0BA = 0;
-                battle_02fff6(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
+                battle_swap_s16(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
                 g_battle_units[u->swap_mind].status = 0;
                 g_battle_units[u->swap_mind].state = 27;
                 g_battle_units[u->swap_mind].phase = 3;
@@ -3598,13 +3598,13 @@ dead:
         u->action_timer += u->action_step;
         break;
     case 26:
-        battle_033604(D_8C078A74);
+        battle_action_name_set(D_8C078A74);
         if (u->action_timer == 0.0f) {
-            sound_06ed00(24, battle_d_8C08A5F6[u->index]);
+            se_play_pan(24, battle_d_8C08A5F6[u->index]);
             u->phase = 2;
             u->action_step = 0.03f;
             u->action_step = 1.1f;
-            u->f_094 = battle_0325b2(u->swap_mind);
+            u->f_094 = battle_unit_mind_slot(u->swap_mind);
         }
         if (u->action_timer > 1.0f) {
             ((BtlModel *)t->obj)->alpha -= 0.04f;
@@ -3639,7 +3639,7 @@ dead:
             if (u->action_timer > 30.0f) {
                 memcpy(&g_battle_reserve_enemy[u->swap_slot], &g_battle_units[u->swap_mind], 400);
                 g_battle_units[u->swap_mind].f_0BA = 0;
-                battle_02fff6(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
+                battle_swap_s16(&g_battle_units[3].mind_model[u->f_094], &g_battle_units[3].roster_model[u->swap_slot]);
                 g_battle_units[u->swap_mind].status = 0;
                 g_battle_units[u->swap_mind].state = 27;
                 g_battle_units[u->swap_mind].phase = 3;
@@ -3753,9 +3753,9 @@ Task *battle_enemy_model_create(BattleUnit *u, s32 layer, s32 hidden, Vec3f pos)
         t->scale.z = 0.0f;
     }
     battle_icons_hide(u);
-    m = battle_03c370(u->element);
-    battle_03c2ec(m, u);
-    battle_03c292(m, u);
+    m = battle_elem_to_tint_cls(u->element);
+    battle_mind_set_tint_cls(m, u);
+    battle_mind_tint_apply(m, u);
     model_set_transform(t->obj, t->scale, t->rot, t->pos);
     return t;
 }
@@ -3795,7 +3795,7 @@ void battle_effect_update(Task *t)
         if (e->se[0] >= 0) {
             if (!e->played0) {
                 if (e->se_wait0-- <= 0) {
-                    sound_06ed00(e->se[0], e->vol);
+                    se_play_pan(e->se[0], e->vol);
                     e->played0 = 1;
                 }
             }
@@ -3803,7 +3803,7 @@ void battle_effect_update(Task *t)
         if (e->se[1] >= 0) {
             if (!e->played1) {
                 if (e->se_wait1-- <= 0) {
-                    sound_06ed00(e->se[1], e->vol);
+                    se_play_pan(e->se[1], e->vol);
                     e->played1 = 1;
                 }
             }
@@ -3831,9 +3831,9 @@ s32 battle_effect_load(char *name, s8 a, s32 slot)
     h = 0;
     memset(path, 0, 16);
     strcpy(path, name);
-    util_07354e(path, D_8C078AB4);
+    path_set_ext(path, D_8C078AB4);
     h = tex_slot_load_afs(6, a, slot);
-    util_07354e(path, D_8C078AB8);
+    path_set_ext(path, D_8C078AB8);
     sprite_anim_bind(D_8C078ABC, path, slot);
     g_tex_slots[slot].f_026 = 1;
     return h;
@@ -3871,14 +3871,14 @@ extern Vec3f D_8C08A6F0[];
 extern s16 battle_b_8C2EB9BC;
 extern s16 battle_b_8C2EB9C0;
 
-void movie_071ddc(int m, int n);
-void movie_071e04(int m, int i, float *f);
+void movie_set_quad_count(int m, int n);
+void movie_set_quad(int m, int i, float *f);
 int movie_play_afs(int m, int a, int b);
 int movie_is_playing(int m);
-void movie_07257e(int m, int a);
-void movie_07271c(int m, int a);
+void movie_set_loop(int m, int a);
+void movie_set_video_sw(int m, int a);
 
-void battle_024b6c(Task *t)
+void battle_effect_movie_update(Task *t)
 {
     BtlMovFx *w;
     float f[5];
@@ -3895,15 +3895,15 @@ void battle_024b6c(Task *t)
             break;
         }
         if (battle_b_8C2EB9BE > 0) {
-            movie_071ddc(w->movie, 1);
+            movie_set_quad_count(w->movie, 1);
             f[0] = 0.0f;
             f[1] = 0.0f;
             f[2] = w->x;
             f[3] = w->y;
             f[4] = t->pos.z;
-            movie_071e04(w->movie, 0, f);
+            movie_set_quad(w->movie, 0, f);
         } else {
-            movie_071ddc(w->movie, w->count);
+            movie_set_quad_count(w->movie, w->count);
             for (i = 0; i < w->count; i++) {
                 f[0] = 0.0f;
                 f[1] = 0.0f;
@@ -3923,7 +3923,7 @@ void battle_024b6c(Task *t)
                     f[0] = D_8C08A6F0[g_battle_targets[i]].x;
                     f[1] = D_8C08A6F0[g_battle_targets[i]].y;
                 }
-                    movie_071e04(w->movie, i, f);
+                    movie_set_quad(w->movie, i, f);
                 } else {
                 if (g_battle_units[g_battle_targets[i]].redirect) {
                     if (g_battle_targets[i] >= 1 && g_battle_targets[i] <= 2) {
@@ -3938,7 +3938,7 @@ void battle_024b6c(Task *t)
                     f[1] = D_8C08A6A8[g_battle_targets[i]].y;
                 }
                 }
-                movie_071e04(w->movie, i, f);
+                movie_set_quad(w->movie, i, f);
             }
         }
         movie_play_afs(w->movie, 6, battle_b_8C6F488C[w->file].afs);
@@ -3946,18 +3946,18 @@ void battle_024b6c(Task *t)
         break;
     case 1:
         if (movie_is_playing(w->movie) == 2) {
-            movie_07257e(w->movie, 0);
-            movie_07271c(w->movie, 1);
+            movie_set_loop(w->movie, 0);
+            movie_set_video_sw(w->movie, 1);
             w->state++;
         }
         break;
     case 2:
         if (w->se[0] >= 0 && !w->played0 && w->se_wait0-- <= 0) {
-            sound_06ed00(w->se[0], w->vol);
+            se_play_pan(w->se[0], w->vol);
             w->played0 = 1;
         }
         if (w->se[1] >= 0 && !w->played1 && w->se_wait1-- <= 0) {
-            sound_06ed00(w->se[1], w->vol);
+            se_play_pan(w->se[1], w->vol);
             w->played1 = 1;
         }
         if (!movie_is_playing(w->movie)) {
@@ -3968,7 +3968,7 @@ void battle_024b6c(Task *t)
         }
         break;
     case 3:
-        movie_07271c(w->movie, 0);
+        movie_set_video_sw(w->movie, 0);
         battle_b_8C2EB9BC = 0;
         battle_b_8C2EB9BE = 0;
         battle_b_8C2EB9C0 = 0;
@@ -3980,7 +3980,7 @@ void battle_024b6c(Task *t)
     }
 }
 
-s32 nop_24fde(void)
+s32 battle_effect_movie_slot(void)
 {
     return 1;
 }
@@ -4070,13 +4070,13 @@ Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos,
         n = 0;
         break;
     case 1:
-        t = task_create(4, 40, battle_024b6c, 0, 9, effect, 3, 0);
+        t = task_create(4, 40, battle_effect_movie_update, 0, 9, effect, 3, 0);
         if (t == 0) {
             return 0;
         }
         w = t->work;
         t->user_int = 0;
-        w->movie = nop_24fde();
+        w->movie = battle_effect_movie_slot();
         for (i = 0; g_battle_targets[i] != -1; i++) {
         }
         n = i;
@@ -4113,22 +4113,22 @@ Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos,
     }
     switch (mode) {
     case 0:
-        depth = battle_03c0fe(1, x);
+        depth = battle_action_target_grp(1, x);
         depth += 4;
         break;
     case 1:
     case 2:
         t->pos.z = battle_b_8C6F488C[effect].z;
-        depth = battle_03c0fe(1, x);
+        depth = battle_action_target_grp(1, x);
         depth += 4;
         break;
     case 3:
-        depth = battle_03c0fe(0, x);
+        depth = battle_action_target_grp(0, x);
         t->pos.z = battle_b_8C6F488C[effect].z;
         break;
     case 4:
     case 5:
-        depth = battle_03c0fe(1, x);
+        depth = battle_action_target_grp(1, x);
         t->pos.z = battle_b_8C6F488C[effect].z;
         break;
     }
@@ -4145,14 +4145,14 @@ Task *battle_effect_spawn(s16 target, s32 effect, char kind, s16 se0, Vec3f pos,
     w->played0 = 0;
     w->played1 = 0;
     w->state = 0;
-    w->delay = battle_03c15a(depth, w->slot);
+    w->delay = battle_effect_stagger(depth, w->slot);
     w->file = effect;
     w->count = n;
     w->vol = battle_d_8C08A5F6[target];
     return t;
 }
 extern BtlMsgSlots battle_b_8C2EB9B0;
-s16 battle_032774(char *s, s16 x, s16 w, s16 size);
+s16 battle_ascii_center_x(char *s, s16 x, s16 w, s16 size);
 extern char D_8C078AC4[];                 /* "Pow" */
 extern char D_8C078AC8[];                 /* "Def" */
 extern char D_8C078ACC[];                 /* "Spd" */
@@ -4165,7 +4165,7 @@ extern char *D_8C08A4EC[];                /* stat lowered lines */
 
 /* the rising, wobbling number: text width, height clamp, cosine bounce, colour on odd frames */
 #define POPUP_DRAW(str)                                                             \
-    wid = battle_032774(str, 0, 120, 16);                                           \
+    wid = battle_ascii_center_x(str, 0, 120, 16);                                           \
     x = w->pos.x + wid;                                                             \
     y = w->pos.y - w->t * 40.0f - 32.0f;                                            \
     if (y < w->pos.y - 30.0f) {                                                     \
@@ -4173,9 +4173,9 @@ extern char *D_8C08A4EC[];                /* stat lowered lines */
     }                                                                               \
     y += njCos(w->t * 144179200.0f / 360.0f) * (1.0f - w->t) * 10.0f;              \
     if (w->blink > 0) {                                                             \
-        battle_03bf78(str, x, y, 0.0f, w->r, w->g, w->b, w->a, 1);                  \
+        battle_draw_ascii_text(str, x, y, 0.0f, w->r, w->g, w->b, w->a, 1);                  \
     } else {                                                                        \
-        battle_03bf78(str, x, y, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1);                  \
+        battle_draw_ascii_text(str, x, y, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1);                  \
     }
 
 void battle_damage_popup_update(Task *t)
@@ -4512,7 +4512,7 @@ void battle_icons_setup(BattleUnit *u)
         u->icon_on[i] = 0;
     }
 }
-void func_8c026944(BattleUnit *u)
+void battle_icons_sync_status(BattleUnit *u)
 {
     u32 status;
 
@@ -4739,43 +4739,43 @@ void battle_status_panel_update(Task *t)
         battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 20.0f, 88, 16, -5, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
         battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 28.0f, 88, 4, -4, 0x40FF0000, 0x40FF0000, 0x40FF0000, 0x40FF0000);
         battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 28.0f, (s32)w->u->f_0F8, 4, -3, 0xFF006400, 0xFF006400, 0xFF006400, 0xFF006400);
-        battle_033cca(w->u->hp, w->u->hp_max, 30, &w->a, &w->b, &w->c);
-        battle_03bf78(D_8C078A7C, w->pos.x + w->dx, w->pos.y + w->dy + 20.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
+        battle_gauge_text_color(w->u->hp, w->u->hp_max, 30, &w->a, &w->b, &w->c);
+        battle_draw_ascii_text(D_8C078A7C, w->pos.x + w->dx, w->pos.y + w->dy + 20.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
         sprintf(buf, battle_d_8C078A80, w->u->hp);
         if (w->u->hp <= 0) {
-            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->d, 1);
+            battle_draw_ascii_text(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->d, 1);
         } else {
-            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
+            battle_draw_ascii_text(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
         }
         battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 40.0f, 120, 16, -5, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
         battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 48.0f, 120, 16, -4, 0x40FF0000, 0x40FF0000, 0x40FF0000, 0x40FF0000);
         battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 48.0f, w->u->f_0FC, 16, -3, (g->f0 << 16) | (g->f0 << 8) | 0x7F0000FF, (g->f0 << 16) | (g->f0 << 8) | 0x7F0000FF,
             (g->f0 << 16) | (g->f0 << 8) | 0x7F0000FF, (g->f0 << 16) | (g->f0 << 8) | 0x7F0000FF);
-        battle_03bf78(D_8C078AAC, w->pos.x + w->dx, w->pos.y + w->dy + 40.0f, -2.0f, 1.0f, 1.0f, 1.0f, w->d, 1);
+        battle_draw_ascii_text(D_8C078AAC, w->pos.x + w->dx, w->pos.y + w->dy + 40.0f, -2.0f, 1.0f, 1.0f, 1.0f, w->d, 1);
     } else {
         battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 2.0f, 88, 16, -3, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
         print_text_ex(w->u->name, w->pos.x + w->dx, w->pos.y + w->dy + 2.0f, -2, 3, (w->u->hud_alpha << 24) | 0xFFFF00);
-        battle_033cca(w->u->hp, w->u->hp_max, 30, &w->a, &w->b, &w->c);
+        battle_gauge_text_color(w->u->hp, w->u->hp_max, 30, &w->a, &w->b, &w->c);
         battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 20.0f, 88, 16, -5, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
         battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 28.0f, 88, 4, -4, 0x40FF0000, 0x40FF0000, 0x40FF0000, 0x40FF0000);
         battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 28.0f, w->u->f_0F8, 4, -3, 0xFF006400, 0xFF006400, 0xFF006400, 0xFF006400);
-        battle_03bf78(D_8C078A7C, w->pos.x + w->dx, w->pos.y + w->dy + 22.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
+        battle_draw_ascii_text(D_8C078A7C, w->pos.x + w->dx, w->pos.y + w->dy + 22.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
         sprintf(buf, battle_d_8C078A80, w->u->hp);
         if (w->u->hp <= 0) {
-            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->d, 1);
+            battle_draw_ascii_text(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->d, 1);
         } else {
-            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
+            battle_draw_ascii_text(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 22.0f, -2.0f, w->a, w->b, w->c, w->d, 1);
         }
-        battle_033cca(w->u->mp, w->u->mp_max, 30, &w->e, &w->f, &w->g);
+        battle_gauge_text_color(w->u->mp, w->u->mp_max, 30, &w->e, &w->f, &w->g);
         battle_draw_bar(w->pos.x + w->dx, w->pos.y + w->dy + 40.0f, 88, 16, -5, 0x80C8C8C8, 0x0A404040, 0x80C8C8C8, 0x0A404040);
         battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 48.0f, 88, 4, -4, 0x40FF0000, 0x40FF0000, 0x40FF0000, 0x40FF0000);
         battle_draw_bar(w->pos.x + w->dx + 2.0f, w->pos.y + w->dy + 48.0f, w->u->f_0FC, 4, -3, 0xFF007F7F, 0xFF007F7F, 0xFF007F7F, 0xFF007F7F);
-        battle_03bf78(D_8C078A84, w->pos.x + w->dx, w->pos.y + w->dy + 42.0f, -2.0f, w->e, w->f, w->g, w->h, 1);
+        battle_draw_ascii_text(D_8C078A84, w->pos.x + w->dx, w->pos.y + w->dy + 42.0f, -2.0f, w->e, w->f, w->g, w->h, 1);
         sprintf(buf, battle_d_8C078A80, w->u->mp);
         if (w->u->mp <= 0) {
-            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 42.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->h, 1);
+            battle_draw_ascii_text(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 42.0f, -2.0f, 1.0f, 0.0f, 0.0f, w->h, 1);
         } else {
-            battle_03bf78(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 42.0f, -2.0f, w->e, w->f, w->g, w->h, 1);
+            battle_draw_ascii_text(buf, w->pos.x + w->dx + 48.0f, w->pos.y + w->dy + 42.0f, -2.0f, w->e, w->f, w->g, w->h, 1);
         }
     }
 }
@@ -5812,7 +5812,7 @@ void battle_execute_action(BattleUnit *u, s16 kind)
 extern s16 battle_b_8C2EBCDC;              /* morale message: centred x */
 extern s16 battle_b_8C2EBCDE;              /* morale message: current x */
 extern s16 B_8C2EBCE0;                     /* morale message: scroll-out x */
-void battle_033630(void);
+void battle_action_name_clear(void);
 extern char battle_b_8C2EBC5A[];          /* 50-byte message line */
 extern char D_8C08A55D[];
 int abs(int);
@@ -5826,13 +5826,13 @@ typedef struct BtlGauge {
     s16   dir;                   /* 0x08: 0 = down, else up */
     s16   max;                   /* 0x0A */
 } BtlGauge;
-f32 battle_03a340(s16 a, s16 b, s16 c);
+f32 battle_calc_gauge_px(s16 a, s16 b, s16 c);
 typedef struct BtlEntry {
     s32   id, key;
 } BtlEntry;
 extern BtlEntry *g_battle_work;     /* BattleWork: starts with the 100 {id, key} entries */
 s32 party_get_member(BtlEntry *w, s32 n);
-Task *field_0466e8(void);   /* field file: defined void, its r0 (the task) is used here */
+Task *field_fx_flash_light_create(void);   /* field file: defined void, its r0 (the task) is used here */
 Task *battle_get_unit_task(s32 slot);
 extern s16 battle_b_8C2EDB58;
 
@@ -5975,7 +5975,7 @@ void battle_spawn_hit_fx(s16 index)
     Task *fx;
     Task *t;
 
-    fx = field_0466e8();
+    fx = field_fx_flash_light_create();
     t = battle_get_unit_task(index);
     fx->pos.x = t->pos.x;
     fx->pos.y = t->pos.y;
@@ -6165,7 +6165,7 @@ s32 battle_gauge_anim(void *gauge, s16 delta, s16 max, s16 dir, s16 width)
     }
     t->user_ptr = gauge;
     g = t->work;
-    g->remain = battle_03a340(delta, max, width);
+    g->remain = battle_calc_gauge_px(delta, max, width);
     g->step = g->remain / 30.0f;
     g->dir = dir;
     g->max = width;
@@ -6306,7 +6306,7 @@ s32 battle_check_morale(BattleUnit *u)
         roll = battle_rand_percent(0, 100);
         if (roll < chance) {
             u->morale_mark = 10000;
-            battle_03c3f4(2);
+            battle_reaction_set(2);
             return 1;
         } else {
             memset(battle_b_8C2EBC5A, 0, 50);
@@ -6371,7 +6371,7 @@ s32 battle_status_message(BattleUnit *u)
         break;
     }
     if (ret == 1) {
-        battle_033630();
+        battle_action_name_clear();
     }
     return ret;
 }

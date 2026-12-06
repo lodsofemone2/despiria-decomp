@@ -37,7 +37,7 @@ extern char D_8C079598[];   /* "%3d" */
 extern char D_8C07959C[];   /* "%3d/%3d" */
 extern s16 gamedata_b_8C2EDFBE;
 
-/* Work of one bouncing letter (levelup_051610), 0xD0 bytes. */
+/* Work of one bouncing letter (levelup_bounce_char_update), 0xD0 bytes. */
 typedef struct LetterWork {
     int ch;             /* 0x00 */
     unsigned int color; /* 0x04 */
@@ -49,14 +49,14 @@ typedef struct LetterWork {
 
 int se_play(int id);
 void task_kill(Task *task);
-void menu_059338(PopRect *rect, float z, int style, unsigned int col);
+void menu_draw_framed_rect_z(PopRect *rect, float z, int style, unsigned int col);
 void draw_ascii_string(char *s, int x, int y, int z, unsigned int col);
 void draw_ascii_string_scaled(char *s, int x, int y, int z, float scale, unsigned int col);
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
 int sprintf(char *buf, const char *fmt, ...);
-int gamedata_04d200(void);
+int gd_hp_max(void);
 void draw_ascii_char1(int ch, int x, int y, int z, unsigned int col);
-void levelup_051610(Task *task);
+void levelup_bounce_char_update(Task *task);
 
 void exp_popup_update(Task *task)
 {
@@ -115,7 +115,7 @@ void exp_popup_update(Task *task)
     rect.y0 = y;
     rect.x1 = x + w->width;
     rect.y1 = y + 36;
-    menu_059338(&rect, z, 1, col);
+    menu_draw_framed_rect_z(&rect, z, 1, col);
     col = ((unsigned int)(w->alpha * 255.0f) << 24) | 0x00FFFFFF;
     draw_ascii_string(w->text, x + 12, y + 6, z + 1, col);
     switch (w->kind) {
@@ -154,7 +154,7 @@ void exp_popup_show(s32 exp)
     w->color = 0xA0202020;
     w->alpha = 1.0f;
 }
-void levelup_051488(void)
+void levelup_hp_popup_show(void)
 {
     Task *task;
     ExpPopup *w;
@@ -164,7 +164,7 @@ void levelup_051488(void)
     task->pos.y = 64.0f;
     task->pos.z = -100.0f;
     w = task->work;
-    sprintf(w->text, D_8C07959C, gamedata_b_8C2EDFBE, gamedata_04d200());
+    sprintf(w->text, D_8C07959C, gamedata_b_8C2EDFBE, gd_hp_max());
     w->x0 = 640.0f;
     w->y0 = 64.0f;
     w->x1 = 480.0f;
@@ -178,7 +178,7 @@ void levelup_051488(void)
     w->color = 0xA0202020;
     w->alpha = 1.0f;
 }
-Task *levelup_051594(ExpPopup *src)
+Task *levelup_stat_popup_create(ExpPopup *src)
 {
     Task *task;
     ExpPopup *w;
@@ -191,7 +191,7 @@ Task *levelup_051594(ExpPopup *src)
     *w = *src;
     return task;
 }
-void levelup_051610(Task *task)
+void levelup_bounce_char_update(Task *task)
 {
     LetterWork *w;
     int unused;
@@ -221,7 +221,7 @@ void levelup_051610(Task *task)
     draw_ascii_char1(w->ch, task->pos.x, task->pos.y, task->pos.z, w->color);
     draw_ascii_char1(w->ch, task->pos.x + 4.0f, task->pos.y + 4.0f, task->pos.z + -1.0f, 0xFF505050);
 }
-void levelup_051780(Vec3f *pos, char *str, unsigned int color, int life)
+void levelup_bounce_text_spawn(Vec3f *pos, char *str, unsigned int color, int life)
 {
     Task *task;
     int i;
@@ -229,7 +229,7 @@ void levelup_051780(Vec3f *pos, char *str, unsigned int color, int life)
     int unused;
 
     for (i = 0; str[i] != 0; i++, life -= 2) {
-        task = task_create(2, 208, levelup_051610, 0, 9, 0, 3, 0);
+        task = task_create(2, 208, levelup_bounce_char_update, 0, 9, 0, 3, 0);
         task->pos.x = pos->x + i * 16;
         task->pos.y = pos->y;
         task->pos.z = pos->z;

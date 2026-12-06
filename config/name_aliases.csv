@@ -2,36 +2,9 @@
 # of the current primary name in symbols.txt (C may use either; definitions keep the primary name).
 # symbol = current primary name (or 0xADDRESS); alias = the new name; evidence = why.
 symbol,alias,evidence
-D_8C07B220,g_pow10,util_07319e multiplies a digit string by it and util_07322c divides by it (util batch 1)
-util_0730f0,color_lerp_packed,per-byte lerp of two packed colours by t (MATCH; caller sc_bg_fade)
-util_0731f0,int_digit_count,returns the number of decimal digits of n (MATCH)
-util_073432,text_center_x24,x offset to centre s in width with 24 px full-width glyphs (MATCH)
-util_07347c,text_center_x16,same as text_center_x24 for 16 px glyphs (MATCH)
-func_8c07364c,format_seconds_centi,sprintf of seconds and hundredths for frames < 3000 (D_8C07B250 format)
-util_0736bc,bcd_to_int,decodes 4 BCD digits (MATCH)
-util_073780,random_signed_nonzero,random in [-n, n) without 0 (MATCH)
-util_073a2a,prof_begin,syTmrGetCount into B_8C6F383C (MATCH)
-util_073a3c,prof_end_us,syTmrCountToMicro(syTmrDiffCount(B_8C6F383C, now)) (MATCH)
-util_073a74,sort_items_insertion,insertion sort of {int id; float key} records (MATCH)
-func_8c073b3c,sort_item_swap,swaps two {int id; float key} records (MATCH)
-util_073b74,sort_items,quicksort with an explicit stack falling back to sort_items_insertion (MATCH)
-func_8c07245e,movie_destroy,stops and destroys one movie slot's player (movie TU)
-movie_0724f0,movie_is_active,movie slot state != 0 (movie TU)
-movie_072550,movie_get_short_name,returns Movie.short_name (movie TU)
-movie_07257e,movie_set_loop,sets Movie.loop and calls the player's set_loop (movie TU)
-movie_0725d2,movie_skip,stops a skippable movie (movie TU; caller field_047b56)
-movie_07271c,movie_set_video_sw,lib_8c0c9a42(ply, on) (movie TU)
-func_8c07275c,movie_set_disp,(idx, x, y, z, w, h) fills a MvQuad (movie TU)
-func_8c0727ec,movie_set_disp_centered,centres the quad then movie_set_disp (movie TU)
-movie_0728e4,movie_close_adxf,closes the slot's ADXF handle (movie TU)
-movie_072db8,reloc_offsets,adds the table base to entries <= 0xFFFFFF up to a large non -1 entry (movie TU)
-movie_072e0e,next_set_bit_cyclic,next set bit after n with wrap-around (movie TU)
-movie_072e7e,argb_to_bytes,unpacks ARGB into 4 bytes (movie TU)
-movie_072eb4,argb_to_floats,unpacks ARGB into 4 floats / 255 (movie TU)
-movie_072fa0,rgba_pack_argb,packs r g b a bytes into ARGB (movie TU)
-D_8C08C514,g_movie_cam,MvCam {px py pz rx ry dist fov} set by movie_072bfc/072c3c and applied by movie_072ca0 (movie TU)
-sound_06fb7c,sbInitSystem,the Katana sample sbinit.c sbInitSystem call sequence byte for byte (MATCH; sound batch 1)
-sound_06fc00,sbExitSystem,the Katana sample sbinit.c sbExitSystem call sequence byte for byte (MATCH; sound batch 1)
+D_8C07B220,g_pow10,digits_to_int multiplies a digit string by it and format_sjis_int_padded divides by it (util batch 1)
+rgba_to_bytes,argb_to_bytes,unpacks ARGB into 4 bytes (movie TU)
+D_8C08C514,g_movie_cam,MvCam {px py pz rx ry dist fov} set by movie_cam_set_orbit/072c3c and applied by movie_cam_apply (movie TU)
 lib_8c0d0594,syBtExit,called after sbExitSystem on GD errors as in the SDK sample (sound batch 1)
 lib_8c0ce2bc,syMallocInit,called with HEAP_AREA/HEAP_SIZE from _BSG32_BGN as in sbinit.c (sound batch 1)
 lib_8c0ce316,syMallocFinish,called in sbExitSystem's slot of sbinit.c (sound batch 1)
@@ -39,43 +12,14 @@ B_8C552EE4,gdfswork,gdFsInit work argument in sbinit.c's GDFS block (sound batch
 B_8C554278,gdfscurdir,gdFsInit directory argument in sbinit.c's GDFS block (sound batch 1)
 B_8C53AEA4,gMapleRecvBuf,pdInitPeripheral receive buffer as in sbinit.c (sound batch 1)
 B_8C546EC4,gMapleSendBuf,pdInitPeripheral send buffer as in sbinit.c (sound batch 1)
-sound_06f444,bgm_update,per-frame BGM channel update: load done -> ADXT_StartMem; fades (MATCH)
-sound_06f558,bgm_vol_to_db,(v - 255) / 1.02f + -30.0f (MATCH)
-sound_06f694,bgm_set_out_vol,vol <= -280 -> -999 then ADXT_SetOutVol (MATCH)
-sound_06f64c,bgm_destroy_all,destroys the 3 BGM channels (MATCH)
-sound_06eff4,bgm_create_all,creates the 3 BGM channels (MATCH)
-sound_06f08c,bgm_chan_init,clears a BgmChan and assigns its track buffer (MATCH)
-sound_06f342,bgm_get_state,returns BgmChan.state (MATCH)
-func_8c06f368,bgm_get_no,returns BgmChan.no (MATCH)
-sound_06f278,bgm_pause,(ch, sw) pauses/resumes a BGM channel (MATCH)
-sound_06ec88,se_close_ports,closes the SE ports (MATCH; keeps the original p++ bug)
-sound_06ed00,se_play_pan,plays an SE on a free port with a pan (MATCH)
-sound_06ee1c,se_set_repeat,(port, n, interval) (MATCH)
-sound_06ef06,se_set_pan,sets SePort.pan (MATCH)
-sound_06ef5c,se_set_vol,sets SePort.vol (MATCH)
-sound_06efb0,se_set_pitch,sets SePort.pitch (MATCH)
 lib_8c0c55ee,ADXT_SetOutVol,bgm_set_out_vol passes (adxt, vol) as ADXT_SetOutVol (sound batch 1)
-mem_0700e4,mem_split,splits a free block at size+32 and links the new header after it (mem TU)
-mem_070144,mem_merge_next,merges a block with its next one when both are free (mem TU)
-mem_0701ea,mem_check_links,counts the next chain and the prev chain and returns 1 when equal (mem TU)
-sys_0709bc,dialog_box_size,(n, &w, &h) from the DialogDef table D_8C07AEE8 (MATCH)
-sys_070a74,dialog_box_close,B_8C6F35C0 = 0 (MATCH)
-sys_070ea8,task_init,initialises the task list (MATCH; head of the task file)
-sys_070880,draw_texture_rect,4 NJS_TEXTURE_VTX + njDrawTexture (MATCH)
 0x8C04E800,objdraw_04e800,old name: it stores its 4 args to g_shop_work->0x90C..0x918 and only shop functions call it; it heads the shop file (shop batch 2; map pass 2)
-0x8C2EF550,g_pad_work,"the pad file's globals are one struct: PadState[2] at 0x8C2EF550, the current pad pointer right after it (0x8C2EF608, g_pad) and the port probe (0x8C2EF60C, g_pad_port_init); accessing g_pad as the member g_pad_work.cur reproduces the per-access pool reload of menu3_0628dc, menu2_061cf8, game_frame, pad_0645f8 (map pass 2 experiments)"
+0x8C2EF550,g_pad_work,"the pad file's globals are one struct: PadState[2] at 0x8C2EF550, the current pad pointer right after it (0x8C2EF608, g_pad) and the port probe (0x8C2EF60C, g_pad_port_init); accessing g_pad as the member g_pad_work.cur reproduces the per-access pool reload of map_st_main, database_st_mind_viewer, game_frame, party_menu_st_top (map pass 2 experiments)"
 gd_party_name_level,gd_save_image_build,"builds the VMS backup image of the save: syMalloc(0xD60) save block, BUS_BACKUPFILEHEADER, buMakeBackupFileImage, returns buf or a new block (gamedata batch 2, MATCHing C)"
-gamedata_04db0c,gd_save_image_load,"restores the game state from a backup image (data at buf+0x280) (gamedata batch 2, MATCHing C)"
-gamedata_04d200,gd_hp_max,"returns the player's max HP with equipment (gamedata batch 2, MATCHing C)"
-gamedata_04d31a,gd_equip_stats,"sums the equipment stats (gamedata batch 2, MATCHing C)"
-gamedata_04c73c,gd_found_set,"sets the 'Mind discovered' bit (gamedata batch 2, MATCHing C)"
-gamedata_04c780,gd_found_clear,"clears the 'Mind discovered' bit (gamedata batch 2, MATCHing C)"
-gamedata_04c7c8,gd_found_test,"tests the 'Mind discovered' bit (gamedata batch 2, MATCHing C)"
-gamedata_04ded4,dict_get_raw,"returns the 4-bit dictionary state (gamedata batch 2, MATCHing C)"
-afs_find_by_name,afs_map_id,"an id -> id map of 13 pairs, not a name lookup; called with a char * in field_st_load_panorama and an int in title_04b32c, so the original had no prototype (pad and master batch 2)"
+afs_find_by_name,afs_map_id,"an id -> id map of 13 pairs, not a name lookup; called with a char * in field_st_load_panorama and an int in title_st_movie_list, so the original had no prototype (pad and master batch 2)"
 0x8C08B3B0,synth_family_bias,"s32[4] family score bias read by the synthesis scoring (synth batch 3, MATCHing C)"
-0x8C08B3C0,synth_movie_lengths,"s32[] movie frame counts (synth_052304, synth batch 3, MATCHing C)"
-0x8C08B3D0,synth_cost_table,"s32[] cost table, synth_052394 returns D_8C08B3D0[util_074498(id)] (synth batch 3)"
+0x8C08B3C0,synth_movie_lengths,"s32[] movie frame counts (synth_play_result_movie, synth batch 3, MATCHing C)"
+0x8C08B3D0,synth_cost_table,"s32[] cost table, synth_mind_cost returns D_8C08B3D0[mind_get_rank(id)] (synth batch 3)"
 0x8C08B404,synth_menu_labels,"char *[4] top-menu item labels (synth batch 3)"
 0x8C08B414,synth_orb_radius,"float gene-orb ring radius (synth batch 3)"
 0x8C08B428,synth_menu_descs,"char *[8] top-menu descriptions (synth batch 3)"

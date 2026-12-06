@@ -71,7 +71,7 @@ Note: the game's pad struct is its own 0x5C record, not `PDS_PERIPHERAL`.
 
 One layout for every battle file (map pass 4/5): every battle C file, battle_03c480.c included
 (map pass 5: its local copy replaced by this header with no verdict change), uses this struct.
-0x085 `s8 f_085[3]` (map pass 5): the flag bytes 0x85..0x87 are one array member; battle_02dbd0
+0x085 `s8 f_085[3]` (map pass 5): the flag bytes 0x85..0x87 are one array member; battle_swirl_update
 needs `g_battle_units[3].f_085[2] |= 1` (an array member element) for the ROM's value-first
 `or #imm,r0`; scalar members, casts and bitfields keep the address first. The name stays f_085.
 
@@ -91,19 +91,19 @@ needs `g_battle_units[3].f_085[2] |= 1` (an array member element) for the ROM's 
 
 | size | named (a/c) | width-only (b) | unknown | fields | accessed offsets | evidence |
 |---|---|---|---|---|---|---|
-| 0xBF0 | 8 B (0%) | 98 B (3%) | 2950 B (97%) | 27 | 27 | menu_create: task_create(0, 0xBF0, menu_05d284, menu_059268); pointer 8C2EF524 |
+| 0xBF0 | 8 B (0%) | 98 B (3%) | 2950 B (97%) | 27 | 27 | menu_create: task_create(0, 0xBF0, menu_st_transition, menu_destroy); pointer 8C2EF524 |
 
 ## Menu2Work (0x9E8 bytes, `include/menu.h`)
 
 | size | named (a/c) | width-only (b) | unknown | fields | accessed offsets | evidence |
 |---|---|---|---|---|---|---|
-| 0x9E8 | 0 B (0%) | 112 B (4%) | 2424 B (96%) | 28 | 28 | menu2_060750: task_create(0, 0x9E8, menu2_0615b8, menu2_0607e0); pointer 8C2EF53C |
+| 0x9E8 | 0 B (0%) | 112 B (4%) | 2424 B (96%) | 28 | 28 | database_create: task_create(0, 0x9E8, database_st_top, database_destroy); pointer 8C2EF53C |
 
 ## ShopWork (0x93C bytes, `include/menu.h`)
 
 | size | named (a/c) | width-only (b) | unknown | fields | accessed offsets | evidence |
 |---|---|---|---|---|---|---|
-| 0x93C | 0 B (0%) | 76 B (3%) | 2288 B (97%) | 19 | 19 | shop_create: task_create(0, 0x93C, shop_04e9e4, 0); pointer 8C2EF514 |
+| 0x93C | 0 B (0%) | 76 B (3%) | 2288 B (97%) | 19 | 19 | shop_create: task_create(0, 0x93C, shop_st_transition, 0); pointer 8C2EF514 |
 
 ## SynthWork (0xA78 bytes, `include/menu.h`)
 

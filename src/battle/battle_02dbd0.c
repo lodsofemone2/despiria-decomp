@@ -11,7 +11,7 @@
 #include "battle.h"
 
 
-/* from src/battle/battle_03264a.c */
+/* from src/battle/battle_unit_model_slot.c */
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 
@@ -139,7 +139,7 @@ typedef struct MindDef {
 } MindDef;
 extern MindDef *util_b_8C6F4884;
 
-/* stat block (util_074b42 / util_074bf6) */
+/* stat block (gene_calc_stat_bonuses / stat7_clamp) */
 typedef struct GdStats {
     s16   atk, def, spd, hp, mp, f0a, f0c;
 } GdStats;
@@ -150,24 +150,24 @@ int rand(void);
 
 void battle_st_init(Task *task);
 void battle_destroy(Task *task);
-void movie_07257e(int a, int b);
+void movie_set_loop(int a, int b);
 void tex_slot_free(int slot);
 void gfx_frame_setup(void);
 void tex_slot_upload(int slot, int w, int h);
 void sprite_anim_bind(void *a, void *b, int slot);
-void battle_03c452(void);
-void battle_045948(void);
-void battle_02e3b4(void);
+void battle_reactions_reset(void);
+void battle_menu_vars_init(void);
+void battle_target_cursor_reset(void);
 void battle_vars_reset(void);
-void battle_02d768(void);
+void battle_units_reset(void);
 void battle_st_setup(Task *task);
 void overlay_show(int n);
 void bgm_stop(int a);
 void task_kill(Task *task);
 void model_slots_free_all(void);
 void tex_slots_free_dynamic(void);
-int movie_0724f0(int a);
-void movie_07271c(int a, int b);
+int movie_is_active(int a);
+void movie_set_video_sw(int a, int b);
 void tex_slot_free(int slot);
 /* enemy definition record (92 bytes), battle_b_8C6F4880[] (despiria-viewer battle.rs EnemyDef) */
 typedef struct EnemyDef {
@@ -201,41 +201,41 @@ extern EnemyDef *battle_b_8C6F4880;
 extern s16 battle_b_8C2EDB4E;                  /* enemy id (s16 copy) */
 s32 battle_ai_create(int kind, int id);
 s32 battle_rand_percent(s32 lo, s32 hi);
-void battle_030eac(BattleUnit *src);
+void battle_load_mirror_enemies(BattleUnit *src);
 unsigned int strlen(const char *);
-int battle_032ae0(int n, char *buf);
-s16 battle_032a42(char c);
+int battle_int_to_ascii(int n, char *buf);
+s16 battle_ascii_to_sjis_digit(char c);
 int sprintf(char *, const char *, ...);
 char *strcat(char *, const char *);
 void srand(unsigned int seed);
 int timer_count(void);
-int battle_032480(short kind);
-int battle_033ed0(s16 who, s16 side, s16 v);
-float battle_03408e(s16 pct);
-s16 battle_0348f0(s16 v);
-s16 battle_034960(s16 a, s16 b);
+int battle_ai_id_to_index(short kind);
+int battle_calc_leader_guard(s16 who, s16 side, s16 v);
+float battle_roll_crit_mult(s16 pct);
+s16 battle_fuzz_amount(s16 v);
+s16 battle_elem_dmg_mult(s16 a, s16 b);
 extern s8 D_8C08A88C[4][4];                    /* element multiplier x10 */
 extern s8 D_8C08A89C[4][4];                    /* element hit rate % */
-s16 battle_03c1bc(void);
-void battle_034acc(s16 kind, s16 target);
-void battle_035a28(s16 kind, s16 side, s16 abil);
+s16 battle_rand_alive_unit(void);
+void battle_build_item_targets(s16 kind, s16 target);
+void battle_build_abil_targets(s16 kind, s16 side, s16 abil);
 extern s16 B_8C2EC83E;
 extern s16 battle_d_8C08AC08[][3];             /* target rows */
-u8 battle_03c0fe(s16 who, s16 id);
-int battle_039ce6(int side);
+u8 battle_action_target_grp(s16 who, s16 id);
+int battle_try_mind_cover(int side);
 extern BattleUnit *battle_b_8C2EC790[];      /* target units, 0-ended */
-void battle_0387a8(BattleUnit *u);
-s16 battle_03bf4e(s16 id);
-s16 battle_034840(s16 v);
-s16 battle_034708(BattleUnit *t, s16 v, s16 item);
+void battle_seal_random_ability(BattleUnit *u);
+s16 battle_effect_hit_delay(s16 id);
+s16 battle_calc_item_heal(s16 v);
+s16 battle_calc_item_dmg(BattleUnit *t, s16 v, s16 item);
 /* ability definition record (g_abidata, 88 bytes) */
 typedef struct AbilDef {
     u8    unk_00[20];
     s16   category;              /* 0x14: 0 damage, 1 heal, 2 status */
     s16   kind;                  /* 0x16: effect */
     u8    unk_18[34];
-    s16   f_3A;                  /* 0x3A: action kind for battle_034acc/035a28 */
-    s16   f_3C;                  /* 0x3C: hit delay class / se (battle_03bf4e) */
+    s16   f_3A;                  /* 0x3A: action kind for battle_build_item_targets/035a28 */
+    s16   f_3C;                  /* 0x3C: hit delay class / se (battle_effect_hit_delay) */
     s16   mp_cost;               /* 0x3E */
     s16   hit;                   /* 0x40: hit % */
     s16   power;                 /* 0x42 */
@@ -252,9 +252,9 @@ typedef struct AbilDef {
     u8    grp;                   /* 0x57: target group */
 } AbilDef;
 extern AbilDef *g_abidata;
-int battle_03c370(int elem);
-void battle_03c2ec(int cls, BattleUnit *u);
-void battle_03c35c(int cls, BattleUnit *u);
+int battle_elem_to_tint_cls(int elem);
+void battle_mind_set_tint_cls(int cls, BattleUnit *u);
+void battle_enemy_set_tint_cls(int cls, BattleUnit *u);
 /* item record (80 bytes), g_itemdata[] */
 typedef struct BtlItemDef {
     u8    unk_00[0x40];
@@ -269,7 +269,7 @@ typedef struct EnemyAct {
     u8    unk_00[18];
     s16   power;                 /* 0x12 */
     s16   hit;                   /* 0x14: hit % */
-    s16   ailment;               /* 0x16: status code (battle_03aec2) */
+    s16   ailment;               /* 0x16: status code (battle_ailment_to_status) */
     s16   f_18;
     s16   effect;                /* 0x1A */
     s16   target;                /* 0x1C: 13 = group */
@@ -286,9 +286,9 @@ extern EnemyAct *battle_b_8C6F4888;
 
 void battle_load_party(void);
 void battle_load_enemies(void);
-Task *battle_02e2ae(f32 *blend);
-int util_0746d4(int a);
-void sound_06f1fc(int a, int b);
+Task *battle_swirl_create(f32 *blend);
+int enemy_get_bgm_track(int a);
+void bgm_play_reload(int a, int b);
 void bgm_volume_fade(int a, int b, int c);
 void battle_st_load(Task *task);
 void battle_st_intro(Task *task);
@@ -302,36 +302,36 @@ void battle_st_victory(Task *task);
 void battle_st_escape(Task *task);
 void battle_swap_failed_msg(BattleUnit *u);
 void battle_draw_bar(s16 x, s16 y, s16 w, s16 h, s16 e, u32 c0, u32 c1, u32 c2, u32 c3);
-void battle_03b29c(s16 a, s16 b);
-void battle_0336ac(char *s, s16 x, s16 y, s16 w, s16 h);
+void battle_draw_menu_rules(s16 a, s16 b);
+void battle_print_centered(char *s, s16 x, s16 y, s16 w, s16 h);
 void battle_status_effects_update(BattleUnit *u);
-int battle_03c480(void);
-int battle_03fbbc(int who);
-void battle_043960(int who);
+int battle_turn_alua(void);
+int battle_turn_mind(int who);
+void battle_turn_enemy(int who);
 void battle_confused_msg(char *name);
 void text_measure(char *s, int *len, int *width);
 int msgwin_create(MsgWinDef *def);
-int menu_05890c(int *p, int a, int b, int c);
+int menu_cursor_move(int *p, int a, int b, int c);
 void njPrint(unsigned int loc, const char *fmt, ...);
 void battle_set_anim_speed(int a, int b);
-u32 battle_02d950(int kind);
+u32 battle_status_kind_bit(int kind);
 float crt_075164(float a);
-void battle_02dbd0(Task *task);
-void battle_02e028(Task *task);
-void battle_02e098(Task *task);
-s16 battle_032ba8(s8 dir, s16 cur, s16 side, s16 mode);
-s16 battle_032f14(s8 dir, s16 cur, s16 side, s16 mode);
-BattleUnit *battle_02ff8e(int cur);
-s16 battle_033280(s8 dir, s16 cur, s16 side, s16 mode);
-int util_074498(int id);
-void util_074b42(GdStats *b, s16 *eq);
-void util_074bf6(GdStats *b);
-float battle_03a340(s16 a, s16 b, s16 c);
-s16 battle_032418(s16 cur);
+void battle_swirl_update(Task *task);
+void battle_swirl_intro(Task *task);
+void battle_swirl_outro(Task *task);
+s16 battle_cursor_step_alive(s8 dir, s16 cur, s16 side, s16 mode);
+s16 battle_cursor_step_present(s8 dir, s16 cur, s16 side, s16 mode);
+BattleUnit *battle_slot_unit_ptr(int cur);
+s16 battle_cursor_step_dead(s8 dir, s16 cur, s16 side, s16 mode);
+int mind_get_rank(int id);
+void gene_calc_stat_bonuses(GdStats *b, s16 *eq);
+void stat7_clamp(GdStats *b);
+float battle_calc_gauge_px(s16 a, s16 b, s16 c);
+s16 battle_cursor_slot_unit(s16 cur);
 s16 text_center_x(char *s, s16 x, s16 w, s16 h);
 void print_text(char *s, int x, int y, int a);
-void battle_03bb14(s16 x, s16 y, s16 who);
-void battle_0451de(int anim, int frame, float x, float y, float z, float sx, float sy, float rot, float a);
+void battle_draw_target_elem(s16 x, s16 y, s16 who);
+void battle_draw_sprite_imm(int anim, int frame, float x, float y, float z, float sx, float sy, float rot, float a);
 int anim_frame_count(int anim, int a);
 int se_play(short se);
 int tex_slot_load_afs(int dir, int file, int slot);
@@ -413,7 +413,7 @@ extern s8 B_8C2EC768;
  * recomputed) only as an element of an array MEMBER with a constant index, folded to 0x87:
  * BattleUnit's flag bytes 0x85..0x87 are `s8 f_085[3]` (include/battle.h, map pass 5). A scalar
  * member, casts, bitfields and `(&f_085)[2]` (pointer arithmetic, not a member array) do not give it. */
-void battle_02dbd0(Task *task)
+void battle_swirl_update(Task *task)
 {
     TaskObj *obj;
     float frac;
@@ -498,7 +498,7 @@ void battle_02dbd0(Task *task)
         }
     }
 }
-void battle_02e028(Task *task)
+void battle_swirl_intro(Task *task)
 {
     TaskObj *obj;
     float frac;
@@ -511,10 +511,10 @@ void battle_02e028(Task *task)
     if (obj->fA0 < 1000.0f) {
         obj->fA0 = *w->blend * *w->blend * 1000.0f;
     } else {
-        task->update = battle_02dbd0;
+        task->update = battle_swirl_update;
     }
 }
-void battle_02e098(Task *task)
+void battle_swirl_outro(Task *task)
 {
     TaskObj *obj;
     float frac;
@@ -563,13 +563,13 @@ void battle_02e098(Task *task)
         }
     }
 }
-Task *battle_02e2ae(f32 *blend)
+Task *battle_swirl_create(f32 *blend)
 {
     Task *t;
     TaskObj *obj;
     BattleCamWork *w;
 
-    t = task_create(4, 8, battle_02e028, 0, 1, 8, 3, 0);
+    t = task_create(4, 8, battle_swirl_intro, 0, 1, 8, 3, 0);
     if (t == 0) {
         return 0;
     }
@@ -585,8 +585,8 @@ Task *battle_02e2ae(f32 *blend)
     B_8C2EC784.z = ((TaskObj *)t->obj)->f48;
     return t;
 }
-void battle_02e388(Task *task)
+void battle_swirl_fadeout(Task *task)
 {
-    task->update = battle_02e098;
+    task->update = battle_swirl_outro;
     bgm_volume_fade(2, 0, 2000);
 }

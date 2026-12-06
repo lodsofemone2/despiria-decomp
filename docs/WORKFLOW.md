@@ -58,7 +58,7 @@ code that the split does not list as a function, propose it (address + evidence)
 ## Inner loop
 
 Compiler flags are SHC_FLAGS (docs/compiler.md) for every file. A file built differently states
-its flags once, in a directive comment: `/* shc: -optimize=1 */` (util_073e6c, the LZSS decoder);
+its flags once, in a directive comment: `/* shc: -optimize=1 */` (lzss_init, the LZSS decoder);
 match.py, the link and objdiff use them.
 
     python3 tools/match.py <function>    # one function in TU context; prints a diff when it differs
@@ -149,12 +149,17 @@ in `tools/experiments/f848/` (`python3 tools/experiments/f848/micro.py tools/exp
 
 ## Renaming functions
 
-Placeholder names (`battle_03f848` = module + address) are replaced from rename tables
+Placeholder names (`menu_059e02` = module + address) are replaced from rename tables
 `config/renames/*.csv` with the header `address,old_name,new_name,confidence,evidence` (an empty
 `new_name` keeps the placeholder):
 
     python3 tools/rename.py --dry-run config/renames/*.csv   # problems + replacements per file
     python3 tools/rename.py config/renames/*.csv             # apply, then make split + make tumap
+
+`--allow NAME` accepts a new name that `src/` or `include/` already mention, after checking by hand
+that the mention is a comment about this very function (the 2026-12-06 pass needed
+`--allow pad_init`). The tables themselves are never rewritten: they stay the record of old name
+and evidence. Names in `tools/*.py` comments are outside the tool and were updated by hand.
     make                                                     # must still print build/1ST_READ.BIN: OK
 
 * Validation comes first and is all-or-nothing: `address`/`old_name` must be a game function of
@@ -176,7 +181,7 @@ Placeholder names (`battle_03f848` = module + address) are replaced from rename 
   alias of the same address (`config/name_aliases.csv`) is promoted and its alias row dropped.
 * TU ids and file names do not change when a TU's head function is renamed: `tools/tu_map.py`
   keeps the name of a TU whose start address is unchanged, so `src/sys/sys_0664b4.c` (TU
-  `sys_0664b4`) may begin with a function of another name. Paths, `TU <id>`, `translation unit
+  `vmu_init`) may begin with a function of another name. Paths, `TU <id>`, `translation unit
   <id>` and the `blocked_by` column of `config/tu_pending.csv` keep the TU id.
 * A second run with the same tables is a no-op; after merging a branch that still uses old
   names, re-running the tables rewrites the leftovers.

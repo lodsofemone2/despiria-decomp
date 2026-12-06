@@ -22,19 +22,25 @@ game's structs, globals and prototypes (`include/`, layouts explained in
 What to expect before you build on it:
 
 - **No game data.** No art, sound, text or tables. `D_8Cxxxxxx` (data) and `B_8Cxxxxxx` (BSS) symbols
-  are addresses in the original image; their contents come from your own copy of the binary at build
-  time. The code is therefore not relocatable or portable as it stands (see *Phases*, 7).
+  are fixed addresses of the original image, without C definitions: the data contents come from
+  your own copy of the binary at build time, and BSS is zero-initialised RAM. The code is therefore
+  not relocatable or portable as it stands (see *Phases*, 7).
 - **Library code is not decompiled.** Graphics, files, pads, sound and movies go through the Sega
   Katana SDK (Ninja, Kamui2, Shinobi, CRI ADX / Sofdec). The game calls it by SDK name where the
   function was identified and as `lib_8c......` where it was not ([docs/library.md](docs/library.md)).
-- **Names.** About 40 % of the game functions have descriptive names; the others are
-  `<module>_<address>` placeholders.
+- **Names.** 1,276 of the 1,287 game functions outside the C runtime have descriptive names. 801
+  of them were named in one pass on 2026-12-06 by reading the code; `config/renames/*.csv` records
+  each with a confidence (785 high, 16 medium) and one sentence of evidence to check it against,
+  and the old address names stay as aliases in `symbols.txt` (`config/renamed.csv`). The 11 left
+  as `<module>_<address>` or `func_8c......` are empty or unreferenced functions. Still
+  address-named: most data and BSS symbols, some struct fields (`f_050`), and 27 of the 46 source
+  files, which keep their translation-unit id (`src/sys/sys_0664b4.c`).
 - **Dialect.** C89 as Hitachi SHC 5.1 accepts it: SH-4, little endian, 32-bit `int`, `long` and
   pointers (`include/types.h` defines `u32` as `unsigned long`, and the code stores pointers in
   `int`). On a 64-bit host, compile as 32-bit or adapt the types first.
 - **Faithful, not tidy.** The source is written to reproduce the original bytes, so it keeps the
   compiler-driven forms described in [docs/compiler.md](docs/compiler.md). One line in
-  `battle_03f848` is a tagged non-original stand-in ([docs/remaining.md](docs/remaining.md)).
+  `battle_alua_flee` is a tagged non-original stand-in ([docs/remaining.md](docs/remaining.md)).
 
 Checked on 2026-12-06: a fresh clone builds the original binary byte for byte by following *Setup*
 below; `make check-headers` passes under host GCC and SHC; and with GCC 16
@@ -113,7 +119,7 @@ After configuring the environment variables (or creating `config.local.mk`) and 
 | `asm/game_functions.tsv` | game functions (one object each): name, module, start, end, symbol offset in its section |
 | `include/*.h`, `include/macro.inc` | game structs, globals, prototypes; `xbsr`/`xbra` macros for cross-object branches (`R_SH_IND12W`) |
 | `config/tu.csv`, `config/tu_joins.csv`, `config/tu_overrides.csv` | translation units (original source files) and the evidence per function join (`tools/tu_map.py`, `make tumap`) |
-| `src/<module>/<tu>.c` | one file per TU: real C + `/* STUB */` one-liners, in original order; `/* link: ... */` links it ([docs/WORKFLOW.md](docs/WORKFLOW.md)) |
+| `src/<module>/<tu>.c` | one file per TU: real C, in original order; `/* link: ... */` links it ([docs/WORKFLOW.md](docs/WORKFLOW.md)) |
 | `tools/tu.py`, `tools/match.py` | TU helpers + SHC compile (`cc`, `new`, `info`, `linked`); judge functions in TU context |
 | `config/lib_symbols.csv`, `config/data_symbols.csv` | SDK library names (`tools/libid.py`), game globals (`tools/gen_headers.py`); applied by split.py |
 | `config/c_functions.txt` | hand-asm slot: functions assembled from `src/<module>/<fn>.s` |
@@ -149,8 +155,8 @@ at its original address. Touching one `.s` reassembles only that object and reli
   symbol + offset). PC-relative loads (`mov.l`/`mov.w`/`mova`) into another function's pool
   have no usable relocation (`R_SH_DIR8WPL` rejects targets at 2 mod 4 from the PC) and are
   `.word 0xNNNN /* mnemonic */`: 484 instructions, nearly all loads from pools SHC emitted
-  inside the *next* function (pending literals flushed at its first branch) -- a hint that
-  phase 5 will have to compile neighbouring functions as one translation unit.
+  inside the *next* function (pending literals flushed at its first branch) -- which is
+  why game C is compiled per translation unit.
 
 ### C path
 
@@ -181,19 +187,19 @@ halfword-swapped, equally on both sides). `objdiff-cli` 3.8.3 goes in `~/.local/
 ## Status
 
 `make progress`: **1,289 of 1,372 game functions match and are linked from C (412,852 of 427,112
-bytes, 96.66 %)**; 46 TU files, all 46 linked whole (one line in `battle_03f848` is a tagged
+bytes, 96.66 %)**; 46 TU files, all 46 linked whole (one line in `battle_alua_flee` is a tagged
 non-original stand-in, documented in [docs/remaining.md](docs/remaining.md) and
 [docs/compiler.md](docs/compiler.md) *Open problems*). `make` rebuilds the original byte for byte
 (sha1 above).
 
 The remaining 83 functions (14,260 bytes) without a TU file are not game C — they are the C runtime
-(`crt`, 82 functions: `_divls`, `memset`, `sprintf`, ...) and the startup stub `gfx_010000`:
+(`crt`, 82 functions: `_divls`, `memset`, `sprintf`, ...) and the startup stub `rom_entry_start`:
 
 * **81 functions (14,052 bytes, 3.29 %)** are linked from the compiler's runtime library
   (`sh4nlfzn.lib` members via `elfcnv`, `config/crt_lib.csv`, `docs/library.md` *Runtime link*);
   `make progress` counts them as *library*, never as matched C.
 * **2 functions (208 bytes, 0.05 %)** remain as assembly: `crt_075114` (80 bytes, `atan2`/`atan2f`,
-  byte-identical library members) and the startup stub `gfx_010000` (128 bytes).
+  byte-identical library members) and the startup stub `rom_entry_start` (128 bytes).
 
 `make progress` ALL line by link category: C (decompiled) 1,289 functions / 412,852 bytes (96.66 %),
 library (SDK objects) 81 / 14,052 (3.29 %), asm 2 / 208 (0.05 %).

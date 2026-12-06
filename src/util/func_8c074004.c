@@ -79,7 +79,7 @@ typedef struct SortEnt {
 extern ItemData *g_itemdata;
 extern BattleRec *battle_b_8C6F4880;
 extern int D_8C07B2C8[];
-void util_073b74(int from, int n, SortEnt *ent);
+void sort_items(int from, int n, SortEnt *ent);
 extern int D_8C08D214[];
 extern int D_8C08D254[];
 int toupper(int c);
@@ -92,7 +92,7 @@ int strcmp(const char *a, const char *b);
 extern Rec4884 *util_b_8C6F4884;
 extern char D_8C07B276[];        /* "\x81\x40\x81\x40\x81H\x81H\x81H\x81\x40\x81\x40" (fullwidth "  ???  ") */
 extern char D_8C07B285[];        /* 13 rows of 5 bytes */
-int gamedata_04c7c8(int c);
+int gd_found_test(int c);
 extern AbiData *g_abidata;
 
 extern char D_8C07B25C[];        /* "00/07/28A" (build date) */
@@ -102,17 +102,17 @@ extern char D_8C07B2FC[];        /* "PVR" */
 extern char D_8C07B300[];        /* "SFD" */
 
 void njPrint(unsigned int loc, const char *fmt, ...);
-short util_074312(int i);
-short util_074338(int i);
-short util_0742c8(int i);
-char *util_0742a2(int i);
-int util_074498(int c);
+short ability_get_kind(int i);
+short ability_get_power(int i);
+short ability_get_scope(int i);
+char *ability_get_desc(int i);
+int mind_get_rank(int c);
 
-void func_8c074004(int x, int y)
+void debug_print_version(int x, int y)
 {
     njPrint(((x) << 16) | (y), D_8C07B26C, D_8C07B25C, D_8C07B266);
 }
-int util_074040(int i)
+int item_is_equipment(int i)
 {
     int type = g_itemdata[i].type;
 
@@ -121,90 +121,90 @@ int util_074040(int i)
     }
     return 0;
 }
-char *util_074088(int i)
+char *item_get_name(int i)
 {
     return g_itemdata[i].name;
 }
-char *util_0740ac(int i)
+char *item_get_desc(int i)
 {
     return g_itemdata[i].desc;
 }
-int util_0740d6(int i)
+int item_get_type(int i)
 {
     return g_itemdata[i].type;
 }
-int util_074100(int i)
+int item_get_power(int i)
 {
     int abi = g_itemdata[i].abi;
 
     if (abi < 0) {
         return -1;
     }
-    return util_074338(abi);
+    return ability_get_power(abi);
 }
-short util_074148(int i)
+short item_get_effect_kind(int i)
 {
     int abi = g_itemdata[i].abi;
 
     if (abi < 0) {
         return -1;
     }
-    return util_074312(abi);
+    return ability_get_kind(abi);
 }
-int util_074190(int i)
+int item_get_scope(int i)
 {
     int abi = g_itemdata[i].abi;
 
     if (abi < 0) {
         return -1;
     }
-    return util_0742c8(abi);
+    return ability_get_scope(abi);
 }
-int util_0741d8(int i)
+int item_get_price(int i)
 {
     return g_itemdata[i].f38;
 }
-int util_0741fc(int i)
+int item_get_flags(int i)
 {
     return g_itemdata[i].f3c;
 }
-short util_07422a(int i)
+short item_get_max_count(int i)
 {
     return g_itemdata[i].f3e;
 }
-short util_074254(int i)
+short item_get_ability(int i)
 {
     return g_itemdata[i].abi;
 }
-char *util_07427a(int i)
+char *ability_get_name(int i)
 {
     return g_abidata[i].name;
 }
-char *util_0742a2(int i)
+char *ability_get_desc(int i)
 {
     return g_abidata[i].desc;
 }
-short util_0742c8(int i)
+short ability_get_scope(int i)
 {
     return g_abidata[i].f3a;
 }
-short util_0742ea(int i)
+short ability_get_mp_cost(int i)
 {
     return g_abidata[i].f3e;
 }
-short util_074312(int i)
+short ability_get_kind(int i)
 {
     return g_abidata[i].f16;
 }
-short util_074338(int i)
+short ability_get_power(int i)
 {
     return g_abidata[i].f42;
 }
-short util_07435a(int i)
+short abil_get_element(int i)
 {
     return g_abidata[i].f54;
 }
-int util_074382(int i, int v)
+int ability_can_afford_mp(int i, int v)
 {
     if (i < 0) {
         return 0;
@@ -214,21 +214,21 @@ int util_074382(int i, int v)
     }
     return 0;
 }
-char *util_0743ca(int i)
+char *mind_get_name(int i)
 {
     if (i < 0) {
         return D_8C07B276;
     }
     return util_b_8C6F4884[i].name;
 }
-char *util_074404(int i)
+char *mind_get_release_desc(int i)
 {
     if (i < 0) {
         return D_8C07B276;
     }
-    return util_0742a2(util_b_8C6F4884[i].abi);
+    return ability_get_desc(util_b_8C6F4884[i].abi);
 }
-void util_07444c(int i, Stat5 *out)
+void mind_get_base_stats(int i, Stat5 *out)
 {
     Rec4884 *p;
 
@@ -240,7 +240,7 @@ void util_07444c(int i, Stat5 *out)
     out->v4 = p->stat.v4;
 }
 
-int util_074498(int c)
+int mind_get_rank(int c)
 {
     int i;
 
@@ -254,14 +254,14 @@ int util_074498(int c)
     }
     return i / 5;
 }
-int util_0744f8(int c)
+int mind_get_rank_special(int c)
 {
     int r;
     int t;
 
-    r = util_074498(c);
+    r = mind_get_rank(c);
     r = D_8C07B285[r * 5 + 4];
-    if (gamedata_04c7c8(r) == 1) {
+    if (gd_found_test(r) == 1) {
         return r;
     }
     t = D_8C07B285[4 * 5 + 4];
@@ -274,7 +274,7 @@ int util_0744f8(int c)
     }
     return r;
 }
-int util_074578(int c)
+int mind_is_special(int c)
 {
     int i;
 
@@ -288,11 +288,11 @@ int util_074578(int c)
     }
     return 0;
 }
-char util_0745ce(int i, int j)
+char mind_from_rank_element(int i, int j)
 {
     return D_8C07B285[i * 5 + j - 12];
 }
-int util_0745f8(int *a)
+int mind_rank_from_genes(int *a)
 {
     int i;
     int sum;
@@ -308,7 +308,7 @@ int util_0745f8(int *a)
     }
     return i;
 }
-void util_074660(SortEnt *ent, int j)
+void mind_sort_list_by_key(SortEnt *ent, int j)
 {
     int i;
     Rec4884 *p;
@@ -319,9 +319,9 @@ void util_074660(SortEnt *ent, int j)
         ent[i].val = p->f4e[j];
         p++;
     }
-    util_073b74(0, 66, ent);
+    sort_items(0, 66, ent);
 }
-int util_0746d4(int i)
+int enemy_get_bgm_track(int i)
 {
     int v = battle_b_8C6F4880[i].f55;
 
@@ -330,12 +330,12 @@ int util_0746d4(int i)
     }
     return v + 79;
 }
-short util_074708(int i, int j)
+short enemy_get_held_item(int i, int j)
 {
     return battle_b_8C6F4880[i].f4a[j];
 }
 /* Returns int (exts.b). `&rec.f52[0]` (not the decayed array) keeps p in r0. */
-int util_074738(int i, int j)
+int enemy_get_attack_id(int i, int j)
 {
     int unused;
     char *p;
@@ -343,7 +343,7 @@ int util_074738(int i, int j)
     p = &battle_b_8C6F4880[i].f52[0];
     return p[j];
 }
-void func_8c074768(int i, int *out)
+void enemy_pick_roster_parts(int i, int *out)
 {
     BattleRec *p;
     int cnt;
@@ -368,7 +368,7 @@ void func_8c074768(int i, int *out)
     if (cnt >= p->f20) {
         return;
     }
-    util_073b74(0, n1, ent1);
+    sort_items(0, n1, ent1);
     n2 = 0;
     for (k = 0; k < 8; k++) {
         if (p->f32[k] != -1) {
@@ -376,22 +376,22 @@ void func_8c074768(int i, int *out)
             ent2[n2++].val = rand();
         }
     }
-    util_073b74(0, n2, ent2);
+    sort_items(0, n2, ent2);
     cnt = p->f20 - cnt;
     for (k = 0; k < cnt; k++) {
         out[ent1[k].idx] = ent2[k].idx;
     }
 }
-int func_8c074982(int i)
+int mind_class_name(int i)
 {
     return D_8C08D214[i];
 }
-int util_0749a2(int i)
+int gene_get_name(int i)
 {
     return D_8C08D254[i];
 }
 /* file name extension: 0 = "PVR", 1 = "SFD" */
-int util_0749ba(char *name)
+int filename_ext_kind(char *name)
 {
     char ext[12];
     int i;
@@ -415,7 +415,7 @@ int util_0749ba(char *name)
         return 1;
     }
 }
-void util_074a82(Stat5 *a, Stat5 *b, Stat5 *out)
+void stat5_add(Stat5 *a, Stat5 *b, Stat5 *out)
 {
     out->v0 = a->v0 + b->v0;
     out->v1 = a->v1 + b->v1;
@@ -423,7 +423,7 @@ void util_074a82(Stat5 *a, Stat5 *b, Stat5 *out)
     out->v3 = a->v3 + b->v3;
     out->v4 = a->v4 + b->v4;
 }
-void util_074ade(Stat5 *a, Stat5 *b, Stat5 *out)
+void stat5_sub(Stat5 *a, Stat5 *b, Stat5 *out)
 {
     out->v0 = a->v0 - b->v0;
     out->v1 = a->v1 - b->v1;
@@ -431,7 +431,7 @@ void util_074ade(Stat5 *a, Stat5 *b, Stat5 *out)
     out->v3 = a->v3 - b->v3;
     out->v4 = a->v4 - b->v4;
 }
-void util_074b42(Stat7 *out, short *mul)
+void gene_calc_stat_bonuses(Stat7 *out, short *mul)
 {
     int unused1;
     int m;
@@ -451,7 +451,7 @@ void util_074b42(Stat7 *out, short *mul)
         p++;
     }
 }
-void util_074bf6(Stat7 *s)
+void stat7_clamp(Stat7 *s)
 {
     if (s->v0 > 255) {
         s->v0 = 255;
@@ -485,7 +485,7 @@ int crt_074caa(int i)
 {
     int r;
 
-    switch (util_0740d6(i)) {
+    switch (item_get_type(i)) {
     case 10:
         r = 100;
         break;

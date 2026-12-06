@@ -10,17 +10,17 @@
 #include <ninja.h>
 
 extern void shinobi_init(void);
-extern void sound_06fb7c(int a, int b, int c);
-extern void mem_0702a8(void);
+extern void sbInitSystem(int a, int b, int c);
+extern void sys_vsync_callback(void);
 extern void gfx_init(void);
 extern void sound_init(void);
-extern void sys_071bdc(void);
-extern void file_065dac(void *tbl);
-extern void pad_065208(void);
-extern void pad_064c24(void);
-extern void sys_066008(void);
-extern void sound_06fb26(void);
-extern void pad_065260(void);
+extern void movie_init_sofdec(void);
+extern void file_change_dir(void *tbl);
+extern void file_load_partitions(void);
+extern void pad_init(void);
+extern void sys_init_data_tables(void);
+extern void sb_init_heap(void);
+extern void file_load_init(void);
 extern void lib_8c0d7348(Uint32 color);
 extern void gfx_clear_flag(void);
 
@@ -35,32 +35,32 @@ extern NJS_CAMERA movie_b_8C555CA0;
 extern int B_8C555CF4;
 extern int B_8C555CF8;
 
-extern void sound_06fd04(void);
-extern void sound_06fc50(void);
-extern void sys_070a74(void);
-extern void sound_06ff60(void *buf, int size);
+extern void sys_msg_clear(void);
+extern void error_clear(void);
+extern void dialog_box_close(void);
+extern void mem_init(void *buf, int size);
 extern void gfx_reset(void);
-extern void movie_072ab4(void);
-extern int sys_070ea8(void);
+extern void movie_cam_init(void);
+extern int task_init(void);
 extern void master_create(void);
-extern void sys_0664b4(void);
-extern void sound_06f8e8(void);
-extern void sys_071c16(void);
+extern void vmu_init(void);
+extern void sound_ports_init(void);
+extern void movie_init_players(void);
 extern void pad_read(void);
-extern void sound_06fd9c(void);
+extern void sys_msg_draw(void);
 extern int task_run_all(int a);
 extern void file_load_service(void);
 extern void movie_service(void);
 extern void overlay_draw(void);
 extern void debug_show_memory(void);
-extern void sound_06f8fc(void);
+extern void sound_update(void);
 extern void error_display(void);
 extern void sound_06ffe0(void);
-extern void sys_066974(void);
+extern void vmu_update_lcd(void);
 extern void mwPlyFinishSofdec(void);
 extern void sdSysFinish(void);
-extern void sys_0664d6(void);
-extern void sound_06fc00(void);
+extern void vmu_exit(void);
+extern void sbExitSystem(void);
 
 extern u8 B_8C555E58[];
 extern u32 D_8C08C2A0;
@@ -70,10 +70,10 @@ extern NJS_TEXINFO B_8C6F3580;
 extern NJS_TEXNAME B_8C6F35AC[];
 extern NJS_TEXLIST B_8C6F35B8[];
 
-void sys_070870(void);
-void sys_070880(int x, int y, int w, int h, Uint16 *tex);
-void sys_07045c(void);
-void sys_0707b4(int a, int b);
+void sys_free_boot_banner(void);
+void draw_texture_rect(int x, int y, int w, int h, Uint16 *tex);
+void sys_init_3d(void);
+void sys_draw_boot_banner(int a, int b);
 
 void sys_init(void)
 {
@@ -81,20 +81,20 @@ void sys_init(void)
     g_soft_reset = 0;
     sys_b_8C555CFC |= 2;
     njSetBorderColor(0);
-    sound_06fb7c(52, 0, 1);
-    njSetVSyncFunction(mem_0702a8);
+    sbInitSystem(52, 0, 1);
+    njSetVSyncFunction(sys_vsync_callback);
     gfx_init();
-    sys_0707b4(440, 400);
+    sys_draw_boot_banner(440, 400);
     sound_init();
-    sys_071bdc();
-    file_065dac(D_8C07AEE4);
-    pad_065208();
-    pad_064c24();
-    sys_066008();
-    sys_070870();
-    sys_07045c();
+    movie_init_sofdec();
+    file_change_dir(D_8C07AEE4);
+    file_load_partitions();
+    pad_init();
+    sys_init_data_tables();
+    sys_free_boot_banner();
+    sys_init_3d();
 }
-int func_8c0703a4(int a, int b, int c, int d, int e)
+int sys_calc_vtx_buf_size(int a, int b, int c, int d, int e)
 {
     int n;
     int one;
@@ -129,9 +129,9 @@ int func_8c0703a4(int a, int b, int c, int d, int e)
     n += 352;
     return n;
 }
-void sys_07045c(void)
+void sys_init_3d(void)
 {
-    sound_06fb26();
+    sb_init_heap();
     njInitMatrix(B_8C656180, 64, 1);
     njInit3D(B_8C657180, 10000);
     njInitShape(B_8C655E58);
@@ -141,39 +141,39 @@ void sys_07045c(void)
     njInitCamera(&movie_b_8C555CA0);
     njTranslateCameraPosition(&movie_b_8C555CA0, 0.0f, 0.0f, 100.0f);
     njSetView(&B_8C655FF0);
-    pad_065260();
+    file_load_init();
     B_8C555CF4 = -1;
     B_8C555CF8 = 0;
     njControl3D(4);
     njSetConstantAttr(0xFFFFFFFF, 0x00602000);
 }
-void sys_07054c(void)
+void sys_eor_callback(void)
 {
     lib_8c0d7348(g_flash_color);
     njExecuteFade(g_flash_alpha);
     gfx_clear_flag();
 }
-void sys_070584(int a, int b)
+void sys_set_color_clamp(int a, int b)
 {
     B_8C555CF4 = b;
     B_8C555CF8 = a;
 }
 void game_reset_init(void)
 {
-    sound_06fd04();
-    sound_06fc50();
-    sys_070a74();
-    sound_06ff60(B_8C555E58, 0x100000);
+    sys_msg_clear();
+    error_clear();
+    dialog_box_close();
+    mem_init(B_8C555E58, 0x100000);
     gfx_reset();
-    movie_072ab4();
+    movie_cam_init();
     njInitPrint(0, 0, 0);
-    sys_070ea8();
+    task_init();
     master_create();
-    sys_0664b4();
-    sound_06f8e8();
+    vmu_init();
+    sound_ports_init();
     njPrintSize(16);
-    sys_071c16();
-    njSetEORCallBackFunction(sys_07054c);
+    movie_init_players();
+    njSetEORCallBackFunction(sys_eor_callback);
 }
 void game_init(void)
 {
@@ -189,46 +189,46 @@ s32 game_frame(void)
             g_soft_reset = 1;
         }
     }
-    sound_06fd9c();
+    sys_msg_draw();
     task_run_all(0);
     file_load_service();
     movie_service();
     overlay_draw();
     debug_show_memory();
-    sound_06f8fc();
+    sound_update();
     error_display();
     sound_06ffe0();
-    sys_066974();
+    vmu_update_lcd();
     D_8C08C2A0 ^= 1;
     return 1;
 }
-void sys_070720(void)
+void sys_shutdown(void)
 {
     mwPlyFinishSofdec();
     njExitPrint();
     sdSysFinish();
     njExitTexture();
-    sys_0664d6();
-    sound_06fc00();
+    vmu_exit();
+    sbExitSystem();
     return;
 }
-u32 sys_070752(void)
+u32 sys_get_reset_flags(void)
 {
     return sys_b_8C555CFC;
 }
-void sys_07077c(u32 flags)
+void sys_or_boot_flags(u32 flags)
 {
     D_8C08C2A4 |= flags;
 }
-void func_8c070794(u32 v)
+void sys_set_boot_flags(u32 v)
 {
     D_8C08C2A4 = v;
 }
-u32 sys_0707a4(void)
+u32 sys_get_boot_flags(void)
 {
     return D_8C08C2A4;
 }
-void sys_0707b4(int x, int y)
+void sys_draw_boot_banner(int x, int y)
 {
     Uint16 *tex;
     int unused;
@@ -239,18 +239,18 @@ void sys_0707b4(int x, int y)
     B_8C6F35B8->textures = B_8C6F35AC;
     B_8C6F35B8->nbTexture = 1;
     njLoadTexture(B_8C6F35B8);
-    sys_070880(x, y, 128, 32, tex);
+    draw_texture_rect(x, y, 128, 32, tex);
     njWaitVSync();
-    sys_070880(x, y, 128, 32, tex);
+    draw_texture_rect(x, y, 128, 32, tex);
     njWaitVSync();
-    sys_070880(x, y, 128, 32, tex);
+    draw_texture_rect(x, y, 128, 32, tex);
     njWaitVSync();
 }
-void sys_070870(void)
+void sys_free_boot_banner(void)
 {
     njReleaseTexture(B_8C6F35B8);
 }
-void sys_070880(int x, int y, int w, int h, Uint16 *tex)
+void draw_texture_rect(int x, int y, int w, int h, Uint16 *tex)
 {
     int i;
     NJS_TEXTURE_VTX vtx[4];

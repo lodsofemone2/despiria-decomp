@@ -20,7 +20,7 @@ extern DialogDef D_8C07AEE8[];
 extern char *D_8C08C2A8[];
 extern int B_8C6F35C0;
 
-void sys_0709bc(int n, int *pw, int *ph)
+void dialog_box_size(int n, int *pw, int *ph)
 {
     DialogDef *p;
     int maxw;
@@ -47,7 +47,7 @@ void sys_0709bc(int n, int *pw, int *ph)
         *ph -= lh;
     }
 }
-void sys_070a74(void)
+void dialog_box_close(void)
 {
     B_8C6F35C0 = 0;
 }
@@ -83,7 +83,7 @@ typedef struct SpriteObj {
 
 extern DialogItem D_8C08C328[];
 extern char D_8C07B018[];
-extern void pad_064f0c(void);
+extern void pad_suspend(void);
 extern void draw_rect_4color(Rect *rect, f32 pri, u32 c0, u32 c1, u32 c2, u32 c3);
 extern void draw_window_frame_inset(Rect *rect, int style, f32 pri, u32 color);
 extern void draw_line(int x0, int y0, int x1, int y1, f32 pri, u32 c0, u32 c1);
@@ -120,13 +120,13 @@ void draw_dialog_box(int n, int arg1)
     style = 1;
     if (g_pad_work.cur->held & 0x400) {
         B_8C6F35C0 = 1;
-        pad_064f0c();
+        pad_suspend();
     } else {
         return;
     }
     if (B_8C6F35C0 != 0) {
-        pad_064f0c();
-        sys_0709bc(n, &w, &h);
+        pad_suspend();
+        dialog_box_size(n, &w, &h);
         x0 = 320 - w / 2;
         y0 = 240 - h / 2;
         rect.x0 = x0 - 12, rect.y0 = y0 - 12, rect.x1 = x0 + w + 12, rect.y1 = y0 + h + 12;

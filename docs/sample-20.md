@@ -3,7 +3,7 @@
 Picked by `tools/sample20.py`, not by hand: the 1,272 `kind=game` functions of `config/functions.csv`
 are sorted by size (distance to the next symbol, pool included) and the function in the middle of
 each of 20 equal slices is taken. The one skip rule is "asm mostly `.word`" (ratio > 0.5), which
-replaced `master_0481b8` (ratio 0.56) with the next function by size. All C was written
+replaced `master_get_save_drive` (ratio 0.56) with the next function by size. All C was written
 against the asm and the Ghidra pseudo-C, with flags and match semantics as in `docs/compiler.md`.
 The budget was about 3 compile-diff iterations for small functions and about 8 for large ones, with no grinding.
 
@@ -19,25 +19,25 @@ Verdicts:
 
 | # | Function | Module | Size | Verdict | Iter. | What differs / notes |
 |---|---|---|---|---|---|---|
-| 0 | shop_04fa8c | shop | 20 | MATCH | 1 | |
-| 1 | gamedata_04dfa4 | gamedata | 30 | MATCH | 1 | trailing dead epilogue = `return expr;` |
+| 0 | shop_draw_sell_yesno | shop | 20 | MATCH | 1 | |
+| 1 | dict_has_alt_image | gamedata | 30 | MATCH | 1 | trailing dead epilogue = `return expr;` |
 | 2 | draw_hgradient | gfx | 40 | MATCH | 2 | done in the identification set (same file as obj_color_init) |
 | 3 | anim_frame_count | gfx | 48 | MATCH | 1 | |
 | 4 | __movmem_b | crt | 56 | not attempted | 0 | Hitachi runtime `__slow_mvn`, byte-identical to sh4nlfzn.lib (asm library, not game C) |
 | 5 | sc_wait_button | script | 68 | EQUIV | 1 | uses a pool word that sits in the next function, address ≡ 2 mod 4 |
-| 6 | battle_03264a | battle | 76 | MATCH | 1 | `switch` |
+| 6 | battle_unit_model_slot | battle | 76 | MATCH | 1 | `switch` |
 | 7 | sc_set_gvars | script | 84 | NEAR 13 | 3 | original computes `(i+1)*4 + &args` and does not fold `+1` into the displacement. Three source forms tried, all folded |
-| 8 | pad_065726 | pad | 98 | EQUIV | 1 | predecessor's pool word inside the extent, address ≡ 2 mod 4 |
-| 9 | gamedata_04beb6 | gamedata | 114 | EQUIV | 1 | pool shared with 2 predecessors |
-| 10 | menu2_0614cc | menu2 | 136 | MATCH+ctx | 1 (+1 probe) | 30 halfwords alone (r2/r3 swapped). Exact with `--prefix 'extern int zz; void zdummy(int a){ zz = a; }'` |
+| 8 | file_gdfs_error_callback | pad | 98 | EQUIV | 1 | predecessor's pool word inside the extent, address ≡ 2 mod 4 |
+| 9 | gd_roster_find_mind_id | gamedata | 114 | EQUIV | 1 | pool shared with 2 predecessors |
+| 10 | database_draw_mind_name | menu2 | 136 | MATCH+ctx | 1 (+1 probe) | 30 halfwords alone (r2/r3 swapped). Exact with `--prefix 'extern int zz; void zdummy(int a){ zz = a; }'` |
 | 11 | sc_choice_begin | script | 168 | EQUIV+ctx | 3 (+1 probe) | 3 halfwords alone, with real predecessor `sc_nop5e` (matches) in the file. EQUIV with a stand-in |
 | 12 | draw_digit | sprite | 200 | MATCH | 1 | |
 | 13 | script_op_compare | script | 238 | EQUIV+ctx | 1 (+1 probe) | 3 halfwords alone (2 entry registers + 1 pool displacement) |
-| 14 | menu_05b580 | menu | 292 | MATCH+ctx | 2 (+1 probe) | 2 halfwords alone. Exact with `--prefix 'extern int zz; int zdummy(void){ return zz; }'` |
-| 15 | saveload_05f464 | saveload | 380 | NEAR 11 | 3 | register choice in one basic block (rect.y1 / colour expression). Cause not found |
-| 16 | shop_04faa0 | shop | 476 | MATCH | 2 | |
+| 14 | menu_draw_top_commands | menu | 292 | MATCH+ctx | 2 (+1 probe) | 2 halfwords alone. Exact with `--prefix 'extern int zz; int zdummy(void){ return zz; }'` |
+| 15 | saveload_draw_file_grid | saveload | 380 | NEAR 11 | 3 | register choice in one basic block (rect.y1 / colour expression). Cause not found |
+| 16 | shop_draw_equip_preview | shop | 476 | MATCH | 2 | |
 | 17 | movie_play_file | movie | 590 | MATCH | 1 | |
-| 18 | menu_05c600 | menu | 880 | NEAR 52 | 4 | one expression: original `((x+240)-wob)+12`, which SHC folds to `x-wob+252` for every form tried. The other 50 halfwords are its knock-on (2-byte shift, one reload). Everything else is identical |
+| 18 | menu_draw_equip_list | menu | 880 | NEAR 52 | 4 | one expression: original `((x+240)-wob)+12`, which SHC folds to `x-wob+252` for every form tried. The other 50 halfwords are its knock-on (2-byte shift, one reload). Everything else is identical |
 | 19 | text_draw_char | gfx | 1764 | EQUIV | 4 | last literal pool lands after the following functions in our file, in the original right after this one |
 
 ## Numbers
@@ -49,7 +49,7 @@ Verdicts:
 * EQUIV (incl. +ctx): 6, 2,450 bytes. Only file layout is missing: neighbour functions, pool
   sharing, alignment.
 * **C judged correct (MATCH + EQUIV, ± ctx): 16 / 19 attempted, 4,358 / 5,702 bytes (76 %)**.
-* NEAR: 3 (sc_set_gvars 13, saveload_05f464 11, menu_05c600 52 halfwords), 1,344 bytes.
+* NEAR: 3 (sc_set_gvars 13, saveload_draw_file_grid 11, menu_draw_equip_list 52 halfwords), 1,344 bytes.
 * No function showed a systematic compiler difference (instruction selection, frame layout, pool
   format and helper calls all agree).
 * **Median iterations per match: 1** (8 MATCH: 1,1,1,1,1,1,2,2; with the 2 MATCH+ctx: still 1).
@@ -78,25 +78,25 @@ Reproduce: `python3 tools/sample20.py`, then `make match` (or `python3 tools/mat
 ```
 # 1272 game functions; pick = sorted index round((k+0.5)*N/K)
 # k idx size address name module word_ratio [SKIP]
-#   skip 31 20 0x8C0481B8 master_0481b8 master word_ratio=0.56
- 0   32    20 0x8C04FA8C shop_04fa8c shop 0.00
- 1   95    30 0x8C04DFA4 gamedata_04dfa4 gamedata 0.27
+#   skip 31 20 0x8C0481B8 master_get_save_drive master word_ratio=0.56
+ 0   32    20 0x8C04FA8C shop_draw_sell_yesno shop 0.00
+ 1   95    30 0x8C04DFA4 dict_has_alt_image gamedata 0.27
  2  159    40 0x8C01018E draw_hgradient gfx 0.00
  3  222    48 0x8C016348 anim_frame_count gfx 0.22
  4  286    56 0x8C0750CC __movmem_b crt 0.00
  5  349    68 0x8C068F6A sc_wait_button script 0.09
- 6  413    76 0x8C03264A battle_03264a battle 0.08
+ 6  413    76 0x8C03264A battle_unit_model_slot battle 0.08
  7  477    84 0x8C06BE00 sc_set_gvars script 0.07
- 8  540    98 0x8C065726 pad_065726 pad 0.26
- 9  604   114 0x8C04BEB6 gamedata_04beb6 gamedata 0.13
-10  667   136 0x8C0614CC menu2_0614cc menu2 0.15
+ 8  540    98 0x8C065726 file_gdfs_error_callback pad 0.26
+ 9  604   114 0x8C04BEB6 gd_roster_find_mind_id gamedata 0.13
+10  667   136 0x8C0614CC database_draw_mind_name menu2 0.15
 11  731   168 0x8C06915E sc_choice_begin script 0.04
 12  795   200 0x8C016CC8 draw_digit sprite 0.05
 13  858   238 0x8C067C2A script_op_compare script 0.02
-14  922   292 0x8C05B580 menu_05b580 menu 0.12
-15  985   380 0x8C05F464 saveload_05f464 saveload 0.12
-16 1049   476 0x8C04FAA0 shop_04faa0 shop 0.08
+14  922   292 0x8C05B580 menu_draw_top_commands menu 0.12
+15  985   380 0x8C05F464 saveload_draw_file_grid saveload 0.12
+16 1049   476 0x8C04FAA0 shop_draw_equip_preview shop 0.08
 17 1113   590 0x8C072210 movie_play_file movie 0.10
-18 1176   880 0x8C05C600 menu_05c600 menu 0.14
+18 1176   880 0x8C05C600 menu_draw_equip_list menu 0.14
 19 1240  1764 0x8C011740 text_draw_char gfx 0.09
 ```

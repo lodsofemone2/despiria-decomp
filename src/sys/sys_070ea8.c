@@ -52,14 +52,14 @@ typedef struct SpriteObj {
 
 extern DialogItem D_8C08C328[];
 extern char D_8C07B018[];
-extern void pad_064f0c(void);
+extern void pad_suspend(void);
 extern void draw_rect_4color(Rect *rect, f32 pri, u32 c0, u32 c1, u32 c2, u32 c3);
 extern void draw_window_frame_inset(Rect *rect, int style, f32 pri, u32 color);
 extern void draw_line(int x0, int y0, int x1, int y1, f32 pri, u32 c0, u32 c1);
 extern void print_text_desc(char *text, TextDesc *desc);
 extern Task *sprite_create_c(int id, f32 x, f32 y, f32 pri);
 
-int sys_070ea8(void)
+int task_init(void)
 {
     g_task_list->next = g_task_list;
     g_task_list->priority = 12;
@@ -72,7 +72,7 @@ extern void mem_free(void *p);
 /* The end test compares with the ADDRESS of the head's first member (an embedded sentinel,
  * `&list->top` in the original's terms): a plain `t != g_task_list` allocates the loop condition
  * r3/r2/r1 instead of r1/r2/r3 (docs/compiler.md open problem 1; mem_alloc.c the same). */
-void sys_070ed0(void)
+void task_reap_killed(void)
 {
     Task *prev;
     Task *t;
@@ -113,17 +113,17 @@ extern void lib_8c0d72e8(void);
 extern void model_draw(DrawObj *obj);
 extern void sprite_draw_3d(DrawObj *obj, Vec3f pos, Vec3f scale, f32 angle);
 extern void sprite_draw_simple(DrawObj *obj, Vec3f pos, Vec3f scale, f32 angle);
-extern void objdraw_04e104(DrawObj *obj, Vec3f pos, Vec3f scale, f32 angle);
+extern void objdraw_panorama_draw(DrawObj *obj, Vec3f pos, Vec3f scale, f32 angle);
 extern void text_draw_string(DrawObj *obj, Vec3f pos, Vec3f scale);
 extern void text_draw_char_scaled(DrawObj *obj, Vec3f pos, Vec3f scale, f32 angle);
 extern void draw_textured_quad(DrawObj *obj, Vec3f pos, Vec3f scale);
 extern void draw_sprite_uv_c(void *uv, int a, f32 z, int b);
 extern int B_8C555CF4;
 extern int B_8C555CF8;
-Task *sys_071bac(Task *t);
-u32 sys_071b30(Task *t);
+Task *task_find_prev(Task *t);
+u32 task_get_obj_color(Task *t);
 
-/* Loop ends at the sentinel `(Task *)&g_task_list->next`, as in sys_070ed0. */
+/* Loop ends at the sentinel `(Task *)&g_task_list->next`, as in task_reap_killed. */
 int task_run_all(int layer)
 {
     Task *prev;
@@ -161,7 +161,7 @@ int task_run_all(int layer)
             if (t->destroy) {
                 t->destroy(t);
                 next = t->next;
-                prev = sys_071bac(t);
+                prev = task_find_prev(t);
             }
             mem_free(t);
             prev->next = next;
@@ -247,7 +247,7 @@ int task_run_all(int layer)
             }
             last_type = ((DrawObj *)t->obj)->type;
             njTextureClampMode(3);
-            objdraw_04e104(t->obj, t->pos, t->scale, t->rot.y);
+            objdraw_panorama_draw(t->obj, t->pos, t->scale, t->rot.y);
             break;
         case 5:
             if (last_type != ((DrawObj *)t->obj)->type) {
@@ -275,7 +275,7 @@ int task_run_all(int layer)
                 njControl3D(0x10004);
             }
             last_type = ((DrawObj *)t->obj)->type;
-            draw_sprite_uv_c(((DrawObj *)t->obj)->uv, ((DrawObj *)t->obj)->f54, t->pos.z, sys_071b30(t));
+            draw_sprite_uv_c(((DrawObj *)t->obj)->uv, ((DrawObj *)t->obj)->f54, t->pos.z, task_get_obj_color(t));
             break;
         default:
             t->obj = 0;
@@ -294,7 +294,7 @@ void task_kill(Task *t)
 extern void *mem_alloc(int size, char *name);
 extern void obj_model_init(DrawObj *obj, int arg);
 extern void obj_sprite_init(DrawObj *obj, int arg);
-extern void objdraw_04e0b0(DrawObj *obj, int arg);
+extern void objdraw_panorama_init(DrawObj *obj, int arg);
 extern void obj_color_init(DrawObj *obj, int arg);
 extern void obj_type8_init(DrawObj *obj, int arg);
 
@@ -394,7 +394,7 @@ Task *task_create(int priority, int work_size, TaskFunc update, TaskFunc destroy
             obj_sprite_init(task->obj, obj_arg);
             break;
         case 4:
-            objdraw_04e0b0(task->obj, obj_arg);
+            objdraw_panorama_init(task->obj, obj_arg);
             break;
         case 7:
             obj_color_init(task->obj, obj_arg);
@@ -456,7 +456,7 @@ typedef struct TaskIter {
 
 extern TaskIter *D_8C08C40C;
 
-Task *func_8c0718e0(int priority)
+Task *task_iter_first(int priority)
 {
     int unused;
     Task *t;
@@ -482,7 +482,7 @@ Task *func_8c0718e0(int priority)
 }
 /* 0x8C071952: hidden function. Its extent ends with a dead `rts; nop` after the pool (0x8C071984,
  * if/else both return); that is not a separate function (map fix, 2026-11-15). */
-Task *sys_071952(void)
+Task *task_iter_next(void)
 {
     if (D_8C08C40C->cur->next->priority == D_8C08C40C->priority) {
         return D_8C08C40C->cur = D_8C08C40C->cur->next;
@@ -490,7 +490,7 @@ Task *sys_071952(void)
         return 0;
     }
 }
-int sys_071988(int type, int kill)
+int task_count_or_kill_type(int type, int kill)
 {
     int unused10;
     Task *t;
@@ -513,15 +513,15 @@ int sys_071988(int type, int kill)
     }
     return n;
 }
-void sys_071a00(int type)
+void task_kill_by_obj_type(int type)
 {
-    sys_071988(type, 1);
+    task_count_or_kill_type(type, 1);
 }
-int func_8c071a16(int type)
+int task_count_obj_type(int type)
 {
-    return sys_071988(type, 0);
+    return task_count_or_kill_type(type, 0);
 }
-void sys_071a34(Task *t, f32 a, f32 r, f32 g, f32 b)
+void task_set_obj_color_f(Task *t, f32 a, f32 r, f32 g, f32 b)
 {
     DrawObj *obj;
 
@@ -536,12 +536,12 @@ void sys_071a34(Task *t, f32 a, f32 r, f32 g, f32 b)
     obj->g = g;
     obj->b = b;
 }
-void sys_071a9c(Task *t, u32 color)
+void task_set_obj_color(Task *t, u32 color)
 {
-    sys_071a34(t, ((color >> 24) & 0xFF) / 255.0f, ((color >> 16) & 0xFF) / 255.0f,
+    task_set_obj_color_f(t, ((color >> 24) & 0xFF) / 255.0f, ((color >> 16) & 0xFF) / 255.0f,
                ((color >> 8) & 0xFF) / 255.0f, (color & 0xFF) / 255.0f);
 }
-u32 sys_071b30(Task *t)
+u32 task_get_obj_color(Task *t)
 {
     u32 color;
 
@@ -551,7 +551,7 @@ u32 sys_071b30(Task *t)
     color |= (int)(((DrawObj *)t->obj)->b * 255.0f);
     return color;
 }
-Task *sys_071bac(Task *t)
+Task *task_find_prev(Task *t)
 {
     Task *p;
     int unused;

@@ -43,7 +43,7 @@ extern SynthWork *g_synth_work;                      /* 8C2EF51C  synth_create; 
 extern MenuWork *g_menu_work;                        /* 8C2EF524  menu_create */
 extern f32 g_dennou_slide;                           /* 8C2EF528  decomp-notes-synth.md 1.3 */
 extern f32 g_dennou_slide_speed;                     /* 8C2EF52C  decomp-notes-synth.md 1.3 */
-extern Menu2Work *g_menu2_work;                      /* 8C2EF53C  menu2_060750 */
+extern Menu2Work *g_menu2_work;                      /* 8C2EF53C  database_create */
 extern PadState g_pad_state[2];                      /* 8C2EF550  pad.c pad_read_port */
 extern PadState *g_pad;                              /* 8C2EF608  NOTES.md Pad; C: use g_pad_work.cur (pad.h) */
 extern s32 g_pad_port_init;                          /* 8C2EF60C  pad.c pad_read (-1 = probe ports) */

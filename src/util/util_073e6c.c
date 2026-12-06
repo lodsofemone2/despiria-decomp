@@ -26,11 +26,11 @@ extern u8 B_8C6F3840[N];        /* ring buffer */
 extern Lzss B_8C6F4858;
 extern int B_8C6F4854;
 extern int B_8C6F4864;
-void util_073a2a(void);
-unsigned int util_073a3c(void);
+void prof_begin(void);
+unsigned int prof_end_us(void);
 
 /* `register int size` puts size in r5 (the original's; plain int gives r1/r5 swapped). */
-void util_073e6c(int *src, int unused, u8 *dst, int limit)
+void lzss_init(int *src, int unused, u8 *dst, int limit)
 {
     int i;
     register int size;
@@ -50,7 +50,7 @@ void util_073e6c(int *src, int unused, u8 *dst, int limit)
 }
 
 
-int util_073e9e(void)
+int lzss_get_size(void)
 {
     return B_8C6F4864;
 }
@@ -72,7 +72,7 @@ int pos_parse(void)
     int bit;
 
     mask = N - 1;
-    util_073a2a();
+    prof_begin();
     r = B_8C6F4858.r;
     flags = B_8C6F4858.flags;
     n = 0;
@@ -137,7 +137,7 @@ int pos_parse(void)
     return 0;
 end:
     *dst = 0;
-    B_8C6F4854 = util_073a3c();
+    B_8C6F4854 = prof_end_us();
     return 1;
 }
 

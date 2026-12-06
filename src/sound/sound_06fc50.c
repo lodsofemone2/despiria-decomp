@@ -9,34 +9,34 @@
 #include "globals.h"
 #include <machine.h>
 
-void sound_06ea08(void);
-void sound_06eff4(void);
-void sound_06ea6c(void);
-void sound_06f444(void);
+void se_open_ports(void);
+void bgm_create_all(void);
+void se_update(void);
+void bgm_update(void);
 void sdSndSetPanMode(int mode);
 int game_init(void);
 int game_frame(void);
 void njRenderStart(void);
 void njFlipFrameBuffer(void);
 void pdExecPeripheralServer(void);
-int sys_070752(void);
+int sys_get_reset_flags(void);
 void movie_stop_all(void);
 void sdSndStopAll(void);
-void sound_06ec88(void);
-void sound_06f64c(void);
-void sys_0664d6(void);
+void se_close_ports(void);
+void bgm_destroy_all(void);
+void vmu_exit(void);
 void njWaitVSync(void);
 void njExitPrint(void);
 void njReleaseTextureAll(void);
-void pad_0652c0(void);
+void file_load_stop_all(void);
 void lib_8c0ce316(void);
-void sys_070720(void);
+void sys_shutdown(void);
 void lib_8c0d0594(void);
-void sys_07045c(void);
+void sys_init_3d(void);
 void game_reset_init(void);
 void *memset(void *p, int c, unsigned int n);
 int gdFsInit(int files, unsigned char *work, int buffers, unsigned char *curdir);
-void sys_06647a(void);
+void sys_init_gdfs_err_cb(void);
 void syHwInit(void);
 void syHwInit2(void);
 void syHwFinish(void);
@@ -49,9 +49,9 @@ void pdExitPeripheral(void);
 void syRtcInit(void);
 void syRtcFinish(void);
 void gdFsFinish(void);
-void sound_06fc00(void);
-void sound_06fb26(void);
-void sound_06fa9c(void);
+void sbExitSystem(void);
+void sb_init_heap(void);
+void sb_init_gdfs(void);
 
 extern unsigned char *_BSG32_BGN;
 extern unsigned char B_8C552EE4[];   /* gdfswork */
@@ -94,13 +94,13 @@ unsigned int strlen(const char *s);
 void print_text_desc(char *s, TextDesc *desc);
 void draw_rect_4color(ErrRect *rect, float z, int c0, int c1, int c2, int c3);
 void draw_window_frame_inset(ErrRect *rect, int style, float z, int col);
-void pad_064f0c(void);
-void sound_06fd1c(int id, int *width, int *lines);
+void pad_suspend(void);
+void sys_msg_size(int id, int *width, int *lines);
 
 extern s32 B_8C2EDF78;
 extern s32 sys_b_8C555CFC;
 
-void sound_06fc50(void)
+void error_clear(void)
 {
     B_8C555C70 = 0;
     B_8C555C74 = 0;
@@ -120,11 +120,11 @@ void error_report(s32 code, char *msg)
     B_8C555C70 = code;
     B_8C555C74 = msg;
 }
-void sound_06fd04(void)
+void sys_msg_clear(void)
 {
     B_8C555C78 = 0;
 }
-void sound_06fd1c(int id, int *width, int *lines)
+void sys_msg_size(int id, int *width, int *lines)
 {
     int i;
     char *s;
@@ -146,7 +146,7 @@ void sound_06fd1c(int id, int *width, int *lines)
     *width = max;
     *lines = n;
 }
-void sound_06fd9c(void)
+void sys_msg_draw(void)
 {
     int i;
     char *s;
@@ -163,7 +163,7 @@ void sound_06fd9c(void)
 
     if (B_8C555C78 != 0) {
         col = 0xD0101010;
-        sound_06fd1c(B_8C555C78, &w, &h);
+        sys_msg_size(B_8C555C78, &w, &h);
         w *= 24;
         h *= 24;
         x = 320 - w / 2;
@@ -190,14 +190,14 @@ void sound_06fd9c(void)
         if (g_pad_work.cur->pressed & 0x060E) {
             B_8C555C78 = 0;
         }
-        pad_064f0c();
+        pad_suspend();
     }
 }
-void sound_06ff2a(s32 id)
+void sys_msg_show(s32 id)
 {
     B_8C555C78 = id;
 }
-s32 sound_06ff50(void)
+s32 sys_msg_get_id(void)
 {
     return B_8C555C78;
 }

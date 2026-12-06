@@ -15,7 +15,7 @@ typedef struct M3Uv {
     float u0, v0, u1, v1;
 } M3Uv;
 
-/* M3Work: 0x40 bytes, task work of menu3_062164 (the map screen); pointer at 8C2EF540 */
+/* M3Work: 0x40 bytes, task work of map_create (the map screen); pointer at 8C2EF540 */
 typedef struct M3Work {
     int f00;                     /* 0x00 */
     int load;                    /* 0x04: tex_slot_load_afs handle */
@@ -49,13 +49,13 @@ typedef struct SpriteObj {
 /* LvWork: 0x18 bytes, task work of levelup_create (the level-up screen) */
 typedef struct LvWork {
     int load;                    /* 0x00: tex_slot_load_afs handle */
-    Task *text[4];               /* 0x04: levelup_051594 */
+    Task *text[4];               /* 0x04: levelup_stat_popup_create */
     int f14;                     /* 0x14 */
 } LvWork;
 
 extern int B_8C2EDFC4;
 
-/* LvText: argument of levelup_051594 (one line of the level-up stats) */
+/* LvText: argument of levelup_stat_popup_create (one line of the level-up stats) */
 typedef struct LvText {
     char text[44];               /* 0x00 */
     float x0;                    /* 0x2C */
@@ -83,7 +83,7 @@ typedef struct MenuPos {
 
 extern MenuPos D_8C08B4E4[];
 
-/* PmWork: 0x10 bytes, task work of menu3_0632e0 (party menu); pointer at 8C2EF548 */
+/* PmWork: 0x10 bytes, task work of sysmenu_create (party menu); pointer at 8C2EF548 */
 typedef struct PmWork {
     int cursor;
     int f04;
@@ -161,99 +161,99 @@ extern M3Work *B_8C2EF540;
 extern M3Arrow D_8C08B914[];
 Task *sprite_create_c(int id, float x, float y, float z);
 typedef struct M3Pos { short x, y; } M3Pos;
-M3Pos *script_0674d0(void);
-void menu3_062884(Task *task);
+M3Pos *script_get_map_cursor_pos(void);
+void map_st_close(Task *task);
 void draw_dialog_box(int a, int b);
 int se_play(short id);
-int battle_03a218(int a, int level, short *stats);
-void file_065b90(int handle, int a);
+int battle_check_levelup(int a, int level, short *stats);
+void file_load_set_packed(int handle, int a);
 void bgm_volume_fade(int a, int b, int c);
-void menu3_062de0(Task *task);
-void menu3_062e10(Task *task);
-void menu3_062ed8(Task *task);
-void menu3_062fa0(Task *task);
+void levelup_destroy(Task *task);
+void levelup_st_load(Task *task);
+void levelup_st_fade_in(Task *task);
+void levelup_st_apply(Task *task);
 void bgm_play(int id, int a);
-void menu3_063204(Task *task);
-void gamedata_04ca10(short *stats);
-void gamedata_04b688(short *stats);
+void levelup_st_wait(Task *task);
+void gd_clamp_player_stat_deltas(short *stats);
+void gd_add_player_stats(short *stats);
 int sprintf(char *buf, const char *fmt, ...);
 char *strcpy(char *dst, const char *src);
-Task *levelup_051594(LvText *desc);
+Task *levelup_stat_popup_create(LvText *desc);
 void bgm_stop(int a);
-void dennou_058230(float a, float b);
-void menu3_063370(Task *task);
-void menu3_063384(Task *task);
-void menu3_0637dc(Task *task);
-void menu3_06313c(Task *task);
-void menu_0595a8(int item, MenuPos *pos, int a);
-void menu3_0633b4(int item);
+void dennou_slide_set(float a, float b);
+void sysmenu_st_init(Task *task);
+void sysmenu_destroy(Task *task);
+void sysmenu_st_main(Task *task);
+void levelup_st_fade_out(Task *task);
+void menu_draw_corner_lines_ex(int item, MenuPos *pos, int a);
+void sysmenu_draw_corner_lines(int item);
 void print_text_desc(char *text, TextDesc *desc);
 unsigned long strlen(const char *s);
-void menu_058c26(int x, int y, int z, int w, int h);
+void menu_draw_cursor_bar_z(int x, int y, int z, int w, int h);
 void draw_rect_4color(M3Rect *rect, float z, u32 c0, u32 c1, u32 c2, u32 c3);
-void menu_058c00(int x, int y, int w, int h);
+void menu_draw_cursor_bar(int x, int y, int w, int h);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
-int menu_05890c(int *p, int a, int b, int c);
-void menu_058490(void);
-int menu_0589ae(int *p, int a, int b, int c);
-void menu3_063698(int item);
+int menu_cursor_move(int *p, int a, int b, int c);
+void menu_draw_screen_dim(void);
+int menu_cursor_move_held(int *p, int a, int b, int c);
+void sysmenu_draw_debug_colors(int item);
 void draw_window_frame_inset(M3Rect *rect, int style, float z, u32 color);
 void draw_ascii_string_desc(char *text, TextDesc *desc);
-int menu_059176(int sel);
-void menu3_063b00(int item);
-void pad_0645f8(Task *task);
-void menu3_063df4(Task *task, TaskFunc next);
-void menu3_063e3c(Task *task);
-void menu_05854c(void);
-void objdraw_04e0f4(int a);
-float dennou_058264(void);
-float dennou_058270(void);
-void pad_064f0c(void);
-int util_074498(int id);
-int menu3_063ef4(int id);
-int menu3_063f5c(void);
-void util_07330c(char *buf, int val, int digits);
+int menu_poll_yesno(int sel);
+void sysmenu_draw_reset_prompt(int item);
+void party_menu_st_top(Task *task);
+void party_menu_change_state(Task *task, TaskFunc next);
+void party_menu_st_transition(Task *task);
+void menu_panels_init_slide(void);
+void objdraw_panorama_set_color(int a);
+float dennou_slide_get_speed(void);
+float dennou_slide_step(void);
+void pad_suspend(void);
+int mind_get_rank(int id);
+int party_menu_revive_cost(int id);
+int party_menu_heal_cost(void);
+void format_sjis_int(char *buf, int val, int digits);
 char *strcat(char *dst, const char *src);
-int util_073432(char *text, int w);
-void menu_059338(M3Rect *rect, float z, int style, u32 color);
-float dennou_05824e(void);
-char *util_0743ca(int id);
-int gamedata_04b6ec(void);
-int gamedata_04c370(void);
-void sound_06ff2a(int id);
-void pad_064800(Task *task);
-void pad_064938(Task *task);
-void pad_064224(void);
-void menu3_063db4(Task *task);
-void pad_064a70(Task *task);
-void pad_06437e(void);
-void pad_064528(int item);
-void menu3_063f8c(void);
+int text_center_x24(char *text, int w);
+void menu_draw_framed_rect_z(M3Rect *rect, float z, int style, u32 color);
+float dennou_slide_get(void);
+char *mind_get_name(int id);
+int gd_is_party_full_health(void);
+int gd_roster_dead_count(void);
+void sys_msg_show(int id);
+void party_menu_st_revive_pick(Task *task);
+void party_menu_st_heal_confirm(Task *task);
+void party_menu_draw_options(void);
+void party_menu_st_close(Task *task);
+void party_menu_st_revive_confirm(Task *task);
+void party_menu_draw_mind_list(void);
+void party_menu_draw_money(int item);
+void party_menu_draw_confirm(void);
 void menu_draw_mind_card(int a, MindRecord *mind, int b);
-void menu_05ae08(int a, s16 *abil);
-int gamedata_04d200(void);
+void menu_draw_ability_list(int a, s16 *abil);
+int gd_hp_max(void);
 void gd_money_add(int n);
 int *pdGetPeripheralInfo(int port);
 void pad_read_port(int port);
 PadInfo *pdGetPeripheral(int port);
 int abs(int n);
-void menu_059518(M3Rect *rect, int style, u32 color, float alpha);
-void menu3_0633d8(int item);
-void menu3_0635c8(void);
-void menu3_0638dc(Task *task);
-void menu3_063c80(Task *task);
+void menu_draw_scaled_box(M3Rect *rect, int style, u32 color, float alpha);
+void sysmenu_draw_options(int item);
+void sysmenu_draw_help_bar(void);
+void sysmenu_st_debug_colors(Task *task);
+void sysmenu_st_reset_prompt(Task *task);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 void task_kill(Task *task);
 void *memset(void *p, int c, unsigned long n);
-int script_067538(void);
+int script_get_ctx_param(void);
 int tex_slot_load_afs(int a, int file, int slot);
 void tex_slot_free(int slot);
 void sprite_anim_loop_update(Task *task);
-void menu3_062270(Task *task);
-void menu3_062810(Task *task);
-void menu3_0628dc(Task *task);
+void map_destroy(Task *task);
+void map_st_open(Task *task);
+void map_st_main(Task *task);
 int file_load_done(int handle);
 
 typedef struct SprQuad {
@@ -270,30 +270,30 @@ void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
 
 
 
-/* Heads its own file (NEAR 16 after its predecessor menu3_063204, entry registers). */
-Task *menu3_0632e0(int *done)
+/* Heads its own file (NEAR 16 after its predecessor levelup_st_wait, entry registers). */
+Task *sysmenu_create(int *done)
 {
     Task *task;
     int i;
 
-    task = task_create(0, sizeof(PmWork), menu3_063370, menu3_063384, 1, 32, 3, 0);
+    task = task_create(0, sizeof(PmWork), sysmenu_st_init, sysmenu_destroy, 1, 32, 3, 0);
     if (task == 0) {
         return 0;
     }
     task->user_ptr = done;
     B_8C2EF548 = task->work;
     memset(B_8C2EF548, 0, sizeof(PmWork));
-    dennou_058230(1.0f, 0.0f);
+    dennou_slide_set(1.0f, 0.0f);
     *done = 0;
     return task;
 }
 
-void menu3_063370(Task *task)
+void sysmenu_st_init(Task *task)
 {
-    task->update = menu3_0637dc;
+    task->update = sysmenu_st_main;
 }
 
-void menu3_063384(Task *task)
+void sysmenu_destroy(Task *task)
 {
     int i;
 
@@ -303,11 +303,11 @@ void menu3_063384(Task *task)
     }
 }
 
-void menu3_0633b4(int item)
+void sysmenu_draw_corner_lines(int item)
 {
-    menu_0595a8(item, D_8C08B4E4, 1);
+    menu_draw_corner_lines_ex(item, D_8C08B4E4, 1);
 }
-void menu3_0633d8(int item)
+void sysmenu_draw_options(int item)
 {
     int i;
     int on;
@@ -362,10 +362,10 @@ void menu3_0633d8(int item)
             }
         }
     }
-    menu3_0633b4(item);
-    menu_058c26(x, B_8C2EF548->cursor * 24 + y, -40, 216, 24);
+    sysmenu_draw_corner_lines(item);
+    menu_draw_cursor_bar_z(x, B_8C2EF548->cursor * 24 + y, -40, 216, 24);
 }
-void menu3_0635c8(void)
+void sysmenu_draw_help_bar(void)
 {
     int i;
     int w;
@@ -393,7 +393,7 @@ void menu3_0635c8(void)
     print_text_desc(s, &desc);
 }
 
-void menu3_063698(int item)
+void sysmenu_draw_debug_colors(int item)
 {
     int x;
     int y;
@@ -407,7 +407,7 @@ void menu3_063698(int item)
     y = D_8C08B4E4[item].y;
     x += 12;
     y += 12;
-    menu_058c00(x, y + B_8C2EF548->f04 * 24, 168, 24);
+    menu_draw_cursor_bar(x, y + B_8C2EF548->f04 * 24, 168, 24);
     n = 9;
     base = &B_8C2EDF90;
     for (i = 0; i < n; i++) {
@@ -415,21 +415,21 @@ void menu3_063698(int item)
         sprintf(buf, D_8C07A078, base[offs[i]]);
         draw_ascii_string(buf, x + 128, i * 24 + y, -20, -1);
     }
-    menu3_0633b4(item);
+    sysmenu_draw_corner_lines(item);
 }
-void menu3_0637dc(Task *task)
+void sysmenu_st_main(Task *task)
 {
     int n;
 
     n = 3;
-    menu_05890c(&B_8C2EF548->cursor, 3, 0, n - 1);
-    menu3_0633d8(23);
-    menu3_0635c8();
-    menu_058490();
+    menu_cursor_move(&B_8C2EF548->cursor, 3, 0, n - 1);
+    sysmenu_draw_options(23);
+    sysmenu_draw_help_bar();
+    menu_draw_screen_dim();
     if (g_pad_work.cur->pressed & 4) {
         switch (B_8C2EF548->cursor) {
         case 4:
-            task->update = menu3_0638dc;
+            task->update = sysmenu_st_debug_colors;
             break;
         case 0:
             g_options ^= 1;
@@ -439,7 +439,7 @@ void menu3_0637dc(Task *task)
             break;
         case 2:
             B_8C2EF548->f08 = 2;
-            task->update = menu3_063c80;
+            task->update = sysmenu_st_reset_prompt;
             return;
         case 3:
             se_play(0x82);
@@ -454,7 +454,7 @@ void menu3_0637dc(Task *task)
 }
 /* The debug colour editor: the menu line colours at 8C2EDF90 byte by byte, as struct members
  * (include/gvars.h LineColors; as nine u8 globals the write-back registers rotate, map pass 3). */
-void menu3_0638dc(Task *task)
+void sysmenu_st_debug_colors(Task *task)
 {
     int pad;
     int n;
@@ -469,7 +469,7 @@ void menu3_0638dc(Task *task)
     int k0;
 
     n = 9;
-    menu_05890c(&B_8C2EF548->f04, 3, 0, n - 1);
+    menu_cursor_move(&B_8C2EF548->f04, 3, 0, n - 1);
     k1 = menu_b_8C2EDF90.light.argb.a;
     k2 = menu_b_8C2EDF90.light.argb.r;
     k3 = menu_b_8C2EDF90.light.argb.g;
@@ -481,31 +481,31 @@ void menu3_0638dc(Task *task)
     k0 = menu_b_8C2EDF90.mode;
     switch (B_8C2EF548->f04) {
     case 0:
-        menu_05890c(&k0, 5, 0, 2);
+        menu_cursor_move(&k0, 5, 0, 2);
         break;
     case 1:
-        menu_0589ae(&k1, 5, 0, 255);
+        menu_cursor_move_held(&k1, 5, 0, 255);
         break;
     case 2:
-        menu_0589ae(&k2, 5, 0, 255);
+        menu_cursor_move_held(&k2, 5, 0, 255);
         break;
     case 3:
-        menu_0589ae(&k3, 5, 0, 255);
+        menu_cursor_move_held(&k3, 5, 0, 255);
         break;
     case 4:
-        menu_0589ae(&k4, 5, 0, 255);
+        menu_cursor_move_held(&k4, 5, 0, 255);
         break;
     case 5:
-        menu_0589ae(&k5, 5, 0, 255);
+        menu_cursor_move_held(&k5, 5, 0, 255);
         break;
     case 6:
-        menu_0589ae(&k6, 5, 0, 255);
+        menu_cursor_move_held(&k6, 5, 0, 255);
         break;
     case 7:
-        menu_0589ae(&k7, 5, 0, 255);
+        menu_cursor_move_held(&k7, 5, 0, 255);
         break;
     case 8:
-        menu_0589ae(&k8, 5, 0, 255);
+        menu_cursor_move_held(&k8, 5, 0, 255);
         break;
     }
     menu_b_8C2EDF90.light.argb.a = k1;
@@ -517,15 +517,15 @@ void menu3_0638dc(Task *task)
     menu_b_8C2EDF90.dark.argb.g = k7;
     menu_b_8C2EDF90.dark.argb.b = k8;
     menu_b_8C2EDF90.mode = k0;
-    menu_058490();
-    menu3_063698(24);
+    menu_draw_screen_dim();
+    sysmenu_draw_debug_colors(24);
     if (g_pad_work.cur->pressed & 2) {
         se_play(0x82);
-        task->update = menu3_0637dc;
+        task->update = sysmenu_st_main;
     }
 }
 /* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
-void menu3_063b00(int item)
+void sysmenu_draw_reset_prompt(int item)
 {
     int sel;
     int x;
@@ -561,26 +561,26 @@ void menu3_063b00(int item)
     desc.x = x + 120;
     draw_ascii_string_desc(D_8C07A07C, &desc);
     sel = B_8C2EF548->f08;
-    menu_058c26(desc.x + sel * 56, desc.y, z - 1, 48, 24);
+    menu_draw_cursor_bar_z(desc.x + sel * 56, desc.y, z - 1, 48, 24);
 }
 
-void menu3_063c80(Task *task)
+void sysmenu_st_reset_prompt(Task *task)
 {
     int r;
 
-    menu3_0633d8(23);
-    menu3_0635c8();
-    menu_05890c(&B_8C2EF548->f08, 4, 0, 1);
-    menu3_063b00(38);
-    menu_058490();
-    r = menu_059176(B_8C2EF548->f08);
+    sysmenu_draw_options(23);
+    sysmenu_draw_help_bar();
+    menu_cursor_move(&B_8C2EF548->f08, 4, 0, 1);
+    sysmenu_draw_reset_prompt(38);
+    menu_draw_screen_dim();
+    r = menu_poll_yesno(B_8C2EF548->f08);
     switch (r) {
     case 1:
         g_soft_reset = 1;
         break;
     case 2:
         se_play(0x82);
-        task->update = menu3_0637dc;
+        task->update = sysmenu_st_main;
     }
 }
 

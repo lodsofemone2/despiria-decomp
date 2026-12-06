@@ -14,7 +14,7 @@ typedef struct M3Uv {
     float u0, v0, u1, v1;
 } M3Uv;
 
-/* M3Work: 0x40 bytes, task work of menu3_062164 (the map screen); pointer at 8C2EF540 */
+/* M3Work: 0x40 bytes, task work of map_create (the map screen); pointer at 8C2EF540 */
 typedef struct M3Work {
     int f00;                     /* 0x00 */
     int load;                    /* 0x04: tex_slot_load_afs handle */
@@ -48,13 +48,13 @@ typedef struct SpriteObj {
 /* LvWork: 0x18 bytes, task work of levelup_create (the level-up screen) */
 typedef struct LvWork {
     int load;                    /* 0x00: tex_slot_load_afs handle */
-    Task *text[4];               /* 0x04: levelup_051594 */
+    Task *text[4];               /* 0x04: levelup_stat_popup_create */
     int f14;                     /* 0x14 */
 } LvWork;
 
 extern int B_8C2EDFC4;
 
-/* LvText: argument of levelup_051594 (one line of the level-up stats) */
+/* LvText: argument of levelup_stat_popup_create (one line of the level-up stats) */
 typedef struct LvText {
     char text[44];               /* 0x00 */
     float x0;                    /* 0x2C */
@@ -82,7 +82,7 @@ typedef struct MenuPos {
 
 extern MenuPos D_8C08B4E4[];
 
-/* PmWork: 0x10 bytes, task work of menu3_0632e0 (party menu); pointer at 8C2EF548 */
+/* PmWork: 0x10 bytes, task work of sysmenu_create (party menu); pointer at 8C2EF548 */
 typedef struct PmWork {
     int cursor;
     int f04;
@@ -168,99 +168,99 @@ extern M3Work *B_8C2EF540;
 extern M3Arrow D_8C08B914[];
 Task *sprite_create_c(int id, float x, float y, float z);
 typedef struct M3Pos { short x, y; } M3Pos;
-M3Pos *script_0674d0(void);
-void menu3_062884(Task *task);
+M3Pos *script_get_map_cursor_pos(void);
+void map_st_close(Task *task);
 void draw_dialog_box(int a, int b);
 int se_play(short id);
-int battle_03a218(int a, int level, short *stats);
-void file_065b90(int handle, int a);
+int battle_check_levelup(int a, int level, short *stats);
+void file_load_set_packed(int handle, int a);
 void bgm_volume_fade(int a, int b, int c);
-void menu3_062de0(Task *task);
-void menu3_062e10(Task *task);
-void menu3_062ed8(Task *task);
-void menu3_062fa0(Task *task);
+void levelup_destroy(Task *task);
+void levelup_st_load(Task *task);
+void levelup_st_fade_in(Task *task);
+void levelup_st_apply(Task *task);
 void bgm_play(int id, int a);
-void menu3_063204(Task *task);
-void gamedata_04ca10(short *stats);
-void gamedata_04b688(short *stats);
+void levelup_st_wait(Task *task);
+void gd_clamp_player_stat_deltas(short *stats);
+void gd_add_player_stats(short *stats);
 int sprintf(char *buf, const char *fmt, ...);
 char *strcpy(char *dst, const char *src);
-Task *levelup_051594(LvText *desc);
+Task *levelup_stat_popup_create(LvText *desc);
 void bgm_stop(int a);
-void dennou_058230(float a, float b);
-void menu3_063370(Task *task);
-void menu3_063384(Task *task);
-void menu3_0637dc(Task *task);
-void menu3_06313c(Task *task);
-void menu_0595a8(int item, MenuPos *pos, int a);
-void menu3_0633b4(int item);
+void dennou_slide_set(float a, float b);
+void sysmenu_st_init(Task *task);
+void sysmenu_destroy(Task *task);
+void sysmenu_st_main(Task *task);
+void levelup_st_fade_out(Task *task);
+void menu_draw_corner_lines_ex(int item, MenuPos *pos, int a);
+void sysmenu_draw_corner_lines(int item);
 void print_text_desc(char *text, TextDesc *desc);
 unsigned long strlen(const char *s);
-void menu_058c26(int x, int y, int z, int w, int h);
+void menu_draw_cursor_bar_z(int x, int y, int z, int w, int h);
 void draw_rect_4color(M3Rect *rect, float z, u32 c0, u32 c1, u32 c2, u32 c3);
-void menu_058c00(int x, int y, int w, int h);
+void menu_draw_cursor_bar(int x, int y, int w, int h);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
-int menu_05890c(int *p, int a, int b, int c);
-void menu_058490(void);
-int menu_0589ae(int *p, int a, int b, int c);
-void menu3_063698(int item);
+int menu_cursor_move(int *p, int a, int b, int c);
+void menu_draw_screen_dim(void);
+int menu_cursor_move_held(int *p, int a, int b, int c);
+void sysmenu_draw_debug_colors(int item);
 void draw_window_frame_inset(M3Rect *rect, int style, float z, u32 color);
 void draw_ascii_string_desc(char *text, TextDesc *desc);
-int menu_059176(int sel);
-void menu3_063b00(int item);
-void pad_0645f8(Task *task);
-void menu3_063df4(Task *task, TaskFunc next);
-void menu3_063e3c(Task *task);
-void menu_05854c(void);
-void objdraw_04e0f4(int a);
-float dennou_058264(void);
-float dennou_058270(void);
-void pad_064f0c(void);
-int util_074498(int id);
-int menu3_063ef4(int id);
-int menu3_063f5c(void);
-void util_07330c(char *buf, int val, int digits);
+int menu_poll_yesno(int sel);
+void sysmenu_draw_reset_prompt(int item);
+void party_menu_st_top(Task *task);
+void party_menu_change_state(Task *task, TaskFunc next);
+void party_menu_st_transition(Task *task);
+void menu_panels_init_slide(void);
+void objdraw_panorama_set_color(int a);
+float dennou_slide_get_speed(void);
+float dennou_slide_step(void);
+void pad_suspend(void);
+int mind_get_rank(int id);
+int party_menu_revive_cost(int id);
+int party_menu_heal_cost(void);
+void format_sjis_int(char *buf, int val, int digits);
 char *strcat(char *dst, const char *src);
-int util_073432(char *text, int w);
-void menu_059338(M3Rect *rect, float z, int style, u32 color);
-float dennou_05824e(void);
-char *util_0743ca(int id);
-int gamedata_04b6ec(void);
-int gamedata_04c370(void);
-void sound_06ff2a(int id);
-void pad_064800(Task *task);
-void pad_064938(Task *task);
-void pad_064224(void);
-void menu3_063db4(Task *task);
-void pad_064a70(Task *task);
-void pad_06437e(void);
-void pad_064528(int item);
-void menu3_063f8c(void);
+int text_center_x24(char *text, int w);
+void menu_draw_framed_rect_z(M3Rect *rect, float z, int style, u32 color);
+float dennou_slide_get(void);
+char *mind_get_name(int id);
+int gd_is_party_full_health(void);
+int gd_roster_dead_count(void);
+void sys_msg_show(int id);
+void party_menu_st_revive_pick(Task *task);
+void party_menu_st_heal_confirm(Task *task);
+void party_menu_draw_options(void);
+void party_menu_st_close(Task *task);
+void party_menu_st_revive_confirm(Task *task);
+void party_menu_draw_mind_list(void);
+void party_menu_draw_money(int item);
+void party_menu_draw_confirm(void);
 void menu_draw_mind_card(int a, MindRecord *mind, int b);
-void menu_05ae08(int a, s16 *abil);
-int gamedata_04d200(void);
+void menu_draw_ability_list(int a, s16 *abil);
+int gd_hp_max(void);
 void gd_money_add(int n);
 int *pdGetPeripheralInfo(int port);
 void pad_read_port(int port);
 PadInfo *pdGetPeripheral(int port);
 int abs(int n);
-void menu_059518(M3Rect *rect, int style, u32 color, float alpha);
-void menu3_0633d8(int item);
-void menu3_0635c8(void);
-void menu3_0638dc(Task *task);
-void menu3_063c80(Task *task);
+void menu_draw_scaled_box(M3Rect *rect, int style, u32 color, float alpha);
+void sysmenu_draw_options(int item);
+void sysmenu_draw_help_bar(void);
+void sysmenu_st_debug_colors(Task *task);
+void sysmenu_st_reset_prompt(Task *task);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 void task_kill(Task *task);
 void *memset(void *p, int c, unsigned long n);
-int script_067538(void);
+int script_get_ctx_param(void);
 int tex_slot_load_afs(int a, int file, int slot);
 void tex_slot_free(int slot);
 void sprite_anim_loop_update(Task *task);
-void menu3_062270(Task *task);
-void menu3_062810(Task *task);
-void menu3_0628dc(Task *task);
+void map_destroy(Task *task);
+void map_st_open(Task *task);
+void map_st_main(Task *task);
 int file_load_done(int handle);
 
 typedef struct SprQuad {
@@ -270,11 +270,11 @@ typedef struct SprQuad {
 
 void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
 
-Task *menu3_062164(int *done)
+Task *map_create(int *done)
 {
     Task *task;
 
-    task = task_create(0, sizeof(M3Work), menu3_062810, menu3_062270, 9, 0, 3, 0);
+    task = task_create(0, sizeof(M3Work), map_st_open, map_destroy, 9, 0, 3, 0);
     if (task == 0) {
         return 0;
     }
@@ -282,7 +282,7 @@ Task *menu3_062164(int *done)
     *done = 0;
     B_8C2EF540 = task->work;
     memset(B_8C2EF540, 0, sizeof(M3Work));
-    B_8C2EF540->load = tex_slot_load_afs(7, D_8C07A010[script_067538()], 32);
+    B_8C2EF540->load = tex_slot_load_afs(7, D_8C07A010[script_get_ctx_param()], 32);
     B_8C2EF540->cursor = task_create(4, 0, sprite_anim_loop_update, 0, 1, 19, 3, 0);
     B_8C2EF540->uv.u0 = B_8C2EF540->uv.v0 = 0.0f;
     B_8C2EF540->uv.u1 = 1.0f;
@@ -290,7 +290,7 @@ Task *menu3_062164(int *done)
     return task;
 }
 
-void menu3_062270(Task *task)
+void map_destroy(Task *task)
 {
     int i;
 
@@ -300,7 +300,7 @@ void menu3_062270(Task *task)
     task_kill(B_8C2EF540->cursor);
     tex_slot_free(32);
 }
-void menu3_0622b4(void)
+void map_draw(void)
 {
     int x;
     int y;
@@ -352,7 +352,7 @@ void menu3_0622b4(void)
         float px;
         float py;
 
-        pos = script_0674d0();
+        pos = script_get_map_cursor_pos();
         cur = B_8C2EF540->cursor;
         if (1) {     /* a debug switch: the else branch (hide the cursor) is dead code in the ROM */
             ((SpriteObj *)cur->obj)->show = 1;
@@ -399,7 +399,7 @@ void menu3_0622b4(void)
         }
     }
 }
-void menu3_062740(void)
+void map_draw_zoom_quad(void)
 {
     SprQuad q;
     float w;
@@ -420,7 +420,7 @@ void menu3_062740(void)
     draw_sprite_uv_c(&q, 32, -50.0f, -1);
 }
 
-void menu3_062810(Task *task)
+void map_st_open(Task *task)
 {
     if (file_load_done(B_8C2EF540->load) != 1) {
         return;
@@ -430,12 +430,12 @@ void menu3_062810(Task *task)
     }
     if (B_8C2EF540->zoom >= 1.0f) {
         B_8C2EF540->zoom = 1.0f;
-        task->update = menu3_0628dc;
+        task->update = map_st_main;
     }
-    menu3_062740();
+    map_draw_zoom_quad();
 }
 
-void menu3_062884(Task *task)
+void map_st_close(Task *task)
 {
     if (B_8C2EF540->zoom > 0.0f) {
         B_8C2EF540->zoom -= 0.2f;
@@ -444,9 +444,9 @@ void menu3_062884(Task *task)
         B_8C2EF540->zoom = 0.0f;
         task_kill(task);
     }
-    menu3_062740();
+    map_draw_zoom_quad();
 }
-void menu3_0628dc(Task *task)
+void map_st_main(Task *task)
 {
     int box;
 
@@ -455,7 +455,7 @@ void menu3_0628dc(Task *task)
     } else {
         return;
     }
-    menu3_0622b4();
+    map_draw();
     if (B_8C2EF540->speed == 0.0f) {
         if (B_8C2EF540->zoom == 2.0f) {
             box = 17;
@@ -507,7 +507,7 @@ void menu3_0628dc(Task *task)
                 float lim;
 
                 B_8C2EF540->speed = 0.125f;
-                pos = *script_0674d0();
+                pos = *script_get_map_cursor_pos();
                 pos.x -= 64.0f;
                 pos.y -= 48.0f;
                 if (pos.x < 0) {
@@ -536,7 +536,7 @@ void menu3_0628dc(Task *task)
             }
         } else if (g_pad_work.cur->pressed & 2) {
             if (B_8C2EF540->zoom == 1.0f) {
-                task->update = menu3_062884;
+                task->update = map_st_close;
                 ((SpriteObj *)B_8C2EF540->cursor->obj)->show = 0;
                 se_play(0x82);
             } else {
@@ -563,12 +563,12 @@ Task *levelup_create(int *done)
     LvWork *work;
     short stats[8];
 
-    if (battle_03a218(B_8C2EDFC4, g_alua_level, stats) == 0) {
+    if (battle_check_levelup(B_8C2EDFC4, g_alua_level, stats) == 0) {
         *done = 1;
         return 0;
     }
     tex_slot_free(32);
-    task = task_create(0, sizeof(LvWork), menu3_062e10, menu3_062de0, 1, 32, 3, 0);
+    task = task_create(0, sizeof(LvWork), levelup_st_load, levelup_destroy, 1, 32, 3, 0);
     if (task == 0) {
         return 0;
     }
@@ -576,12 +576,12 @@ Task *levelup_create(int *done)
     work = task->work;
     *done = 0;
     work->load = tex_slot_load_afs(8, 13, 32);
-    file_065b90(work->load, 1);
+    file_load_set_packed(work->load, 1);
     bgm_volume_fade(2, 0, 500);
     return task;
 }
 
-void menu3_062de0(Task *task)
+void levelup_destroy(Task *task)
 {
     int i;
 
@@ -591,14 +591,14 @@ void menu3_062de0(Task *task)
     tex_slot_free(32);
 }
 
-void menu3_062e10(Task *task)
+void levelup_st_load(Task *task)
 {
     SpriteObj *obj;
     LvWork *work;
 
     work = task->work;
     if (file_load_done(work->load) == 1) {
-        task->update = menu3_062ed8;
+        task->update = levelup_st_fade_in;
         task->scale.x = 2.7f;
         task->scale.y = 2.7f;
         task->scale.z = 0.0f;
@@ -613,7 +613,7 @@ void menu3_062e10(Task *task)
         obj->fa4 = 4;
     }
 }
-void menu3_062ed8(Task *task)
+void levelup_st_fade_in(Task *task)
 {
     LvWork *work;
     SpriteObj *obj;
@@ -629,11 +629,11 @@ void menu3_062ed8(Task *task)
     obj->scale = 16.0f - k * 12.0f;
     obj->fa4 = 120.0f - k * 108.0f;
     if (((SpriteObj *)task->obj)->alpha > 0.4f) {
-        task->update = menu3_062fa0;
+        task->update = levelup_st_apply;
         bgm_play(21, 2);
     }
 }
-void menu3_062fa0(Task *task)
+void levelup_st_apply(Task *task)
 {
     LvWork *work;
     LvText desc;
@@ -642,10 +642,10 @@ void menu3_062fa0(Task *task)
     int v[4];
 
     work = task->work;
-    battle_03a218(B_8C2EDFC4, g_alua_level, stats);
+    battle_check_levelup(B_8C2EDFC4, g_alua_level, stats);
     g_alua_level++;
-    gamedata_04ca10(stats);
-    gamedata_04b688(stats);
+    gd_clamp_player_stat_deltas(stats);
+    gd_add_player_stats(stats);
     v[0] = stats[0];
     v[1] = stats[1];
     v[2] = stats[2];
@@ -665,12 +665,12 @@ void menu3_062fa0(Task *task)
         desc.f7c = 128;
         desc.color = 0x90404040;
         desc.scale = 1.0f;
-        work->text[i] = levelup_051594(&desc);
+        work->text[i] = levelup_stat_popup_create(&desc);
     }
     work->f14 = desc.f6c;
-    task->update = menu3_063204;
+    task->update = levelup_st_wait;
 }
-void menu3_06313c(Task *task)
+void levelup_st_fade_out(Task *task)
 {
     LvWork *work;
     SpriteObj *obj;
@@ -692,7 +692,7 @@ void menu3_06313c(Task *task)
     }
 }
 
-void menu3_063204(Task *task)
+void levelup_st_wait(Task *task)
 {
     LvWork *work;
     SpriteObj *obj;
@@ -709,11 +709,11 @@ void menu3_063204(Task *task)
                     work->text[i]->user_int = 2;
                 }
             }
-            if (battle_03a218(B_8C2EDFC4, g_alua_level, stats)) {
-                task->update = menu3_062fa0;
+            if (battle_check_levelup(B_8C2EDFC4, g_alua_level, stats)) {
+                task->update = levelup_st_apply;
             } else {
                 bgm_volume_fade(2, 0, 200);
-                task->update = menu3_06313c;
+                task->update = levelup_st_fade_out;
             }
         }
     } else {

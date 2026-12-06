@@ -1,4 +1,4 @@
 # Hidden functions that tools/split.py find_hidden() does not detect on its own (see its docstring).
 # address = function start; name = '' for the default <module>_<hex>; evidence = why it is a function.
 address,name,evidence
-0x8C073FF6,util_073ff6,empty function (rts/nop) right after pos_parse's epilogue at 0x8C073FF6; pos_parse ends with mov.l @r15+,r14 in its rts delay slot (no dead epilogue: an -optimize=1 framed epilogue would repeat the pops) and its pool (.res.w 1; util_073a3c; B_8C6F4854) follows the rts/nop, as SHC defers a function's pool past an empty function after it (r2 map fix B)
+0x8C073FF6,util_073ff6,empty function (rts/nop) right after pos_parse's epilogue at 0x8C073FF6; pos_parse ends with mov.l @r15+,r14 in its rts delay slot (no dead epilogue: an -optimize=1 framed epilogue would repeat the pops) and its pool (.res.w 1; prof_end_us; B_8C6F4854) follows the rts/nop, as SHC defers a function's pool past an empty function after it (r2 map fix B)

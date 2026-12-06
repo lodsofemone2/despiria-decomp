@@ -71,7 +71,7 @@ typedef struct PortraitPos {
     float sy;                    /* 0x08 */
 } PortraitPos;
 
-/* work of the portrait fade-out task (script_06cb5a) */
+/* work of the portrait fade-out task (script_portrait_ghost_fade) */
 typedef struct FadeWork {
     int pad00;
     Task **owner;                /* 0x04 */
@@ -90,7 +90,7 @@ typedef struct FxSprite {
     short f12;                   /* 0x12 */
 } FxSprite;
 
-/* portrait effect work, script_06c53c */
+/* portrait effect work, script_fx_attach */
 typedef struct FxWork {
     int pad00[2];
     int f08;                     /* 0x08 */
@@ -324,7 +324,7 @@ typedef struct MsgWin {
     Task *task2;                 /* 0x04 */
 } MsgWin;
 
-/* work of a message-window move effect (script_06ca88) */
+/* work of a message-window move effect (script_msgwin_slide_update) */
 typedef struct MsgFxWork {
     MsgWin *win;                 /* 0x00 */
     int f04;
@@ -353,7 +353,7 @@ typedef struct AiLog {
 
 extern AiLog B_8C446DD0[];
 
-/* a battle-AI candidate (8 bytes): lists of 9 filled by battle_ai_06e334 / sound_06e542 */
+/* a battle-AI candidate (8 bytes): lists of 9 filled by battle_ai_collect_cands / battle_ai_score_candidates */
 typedef struct AiCand {
     int id;                      /* 0x00: -1 ends the list */
     float d;                     /* 0x04 */
@@ -361,7 +361,7 @@ typedef struct AiCand {
 
 extern AiCand sc_b_8C4529AC[];   /* AI iterator candidates */
 
-/* battle unit (0x194 bytes), battle_0327ce */
+/* battle unit (0x194 bytes), battle_unit_by_ai_id */
 typedef struct BtlUnit {
     char pad000[0x0C];
     short f0c, f0e, f10;         /* 0x00C */
@@ -463,18 +463,18 @@ extern PadGlobals B_8C2EF608;
 void task_kill(Task *task);
 Task *task_create(int prio, int size, int a, int b, int c, int d, int e, int f);
 void gd_var_set(int var, int value);
-int gamedata_04d200(void);
+int gd_hp_max(void);
 Task *party_menu_create(int *result);
 void gd_money_add(int n);
 void gd_exp_add(int n);
-void gamedata_04c1a8(int a);
-int gamedata_04ccac(int a);
+void gd_mind_remove_by_id(int a);
+int gd_player_add_hp_pct(int a);
 Task *shop_create(int shop, int rate);
 Task *synth_create(int *result);
 void exp_popup_show(int n);
 int levelup_create(int *result);
-void levelup_051780(Vec3f *pos, char *s, unsigned int col, int frames);
-void levelup_051488(void);
+void levelup_bounce_text_spawn(Vec3f *pos, char *s, unsigned int col, int frames);
+void levelup_hp_popup_show(void);
 int sprintf(char *buf, const char *fmt, ...);
 int abs(int n);
 int gd_var_get(int var);
@@ -484,10 +484,10 @@ void srand(unsigned int seed);
 void text_measure(void *text, int *w, int *h);
 void *msgwin_create(MsgWinDesc *desc);
 int msgwin_is_done(void *win);
-void script_06cbcc(MsgWin *win);
-char *util_074088(int id);
-int script_06ccca(char *s);
-void script_06cc3c(short w, short h, short *pos);
+void script_msgwin_close(MsgWin *win);
+char *item_get_name(int id);
+int script_sjis_len(char *s);
+void script_box_center_pos(short w, short h, short *pos);
 int tex_slot_load_afs(int afs, int entry, int slot);
 int file_load_done(int mask);
 int se_play(short id);
@@ -498,126 +498,126 @@ void bgm_play(int id, int ch);
 void bgm_stop(int ch);
 void bgm_volume_fade(int ch, int vol, int frames);
 void bgm_set_volume(int ch, int vol);
-void sound_06ee1c(short ch, int a, int b);
-void sound_06ee54(short ch, int a, int b);
-void sound_06ee98(short ch, int a, int b);
-void sound_06ef06(short ch, int a, int b);
-void sound_06ef5c(short ch, int a, int b);
-void sound_06efb0(short ch, int a, int b);
-void objdraw_04e0f4(unsigned int c);
+void se_set_repeat(short ch, int a, int b);
+void se_set_random_pan(short ch, int a, int b);
+void se_set_random_pitch(short ch, int a, int b);
+void se_set_pan(short ch, int a, int b);
+void se_set_vol(short ch, int a, int b);
+void se_set_pitch(short ch, int a, int b);
+void objdraw_panorama_set_color(unsigned int c);
 void letterbox_open(Task *t, int frames, int a, int b);
 void letterbox_close(Task *t, int frames);
 void gd_item_add(int item, int n);
 void print_text_c(char *s, int x, int y, int a, int col);
-void menu_0593d4(int *rect, int a, u32 c0, u32 c1, u32 c2, u32 c3);
-void script_067ffc(Script *sc);
-void sys_071a00(int a);
-void field_0478b4(Task *t);
+void menu_draw_framed_box(int *rect, int a, u32 c0, u32 c1, u32 c2, u32 c3);
+void script_msgwins_close_all(Script *sc);
+void task_kill_by_obj_type(int a);
+void field_fx_glyph_fade_out_update(Task *t);
 unsigned int color_rgba_to_argb(unsigned int c);
 int print_text_wrapped_center(void *s, int x, int y, int a, int b, unsigned int col, int width);
-void menu_059338(Rect *rect, float z, int style, unsigned int col);
+void menu_draw_framed_rect_z(Rect *rect, float z, int style, unsigned int col);
 int font_glyph_uv(int font, char *p, Glyph *g);
-void field_04785c(Task *t);
+void field_fx_glyph_reveal_update(Task *t);
 void sc_wait_button(Script *sc);
 Task *saveload_create(int *result, int mode);
-void saveload_05eb74(int slot, short *event, short *entry);
+void saveload_get_savepoint_event(int slot, short *event, short *entry);
 unsigned long strlen(const char *s);
-int script_06cc90(short *s);
-void menu_059414(int *rect, float z, int style, u32 col, float scale);
+int script_wstrlen(short *s);
+void menu_draw_scaled_box_z(int *rect, float z, int style, u32 col, float scale);
 void print_text_desc(void *s, TextDesc *desc);
 int random_range(int lo, int hi);
-void field_049ec6(void);
+void field_reload_panorama(void);
 void tex_upload_from_file(char *buf, int type, int slot, int b);
 char *strcpy(char *dst, const char *src);
-void util_073504(char *s, char c);
+void path_set_char_before_ext(char *s, char c);
 int afs_find_by_name(int id);
 int file_load_name(int afs, char *name, void *dest, int size, int param);
 int file_load_afs(int afs, int entry, void *dest, int size, int param);
-int script_06cd00(unsigned int area);
-int util_0734bc(char *s);
-int script_06cd34(int slot);
-int script_06cd48(int slot);
-void script_06cc10(Task **t);
+int script_area_base_afs(unsigned int area);
+int path_char_before_ext(char *s);
+int script_portrait_tex_slot(int slot);
+int script_portrait_z_depth(int slot);
+void script_task_kill_ptr(Task **t);
 int tex_slot_load_file(int file, char *name, int slot);
-void file_065b90(int mask, int a);
-void file_065bc4(int mask, int a);
-void movie_07271c(int a, int b);
+void file_load_set_packed(int mask, int a);
+void file_load_set_cache_tex(int mask, int a);
+void movie_set_video_sw(int a, int b);
 int tex_slot_width(int slot);
 void tex_slot_free(int slot);
-void sys_066494(int slot);
-void script_06cb5a(Task *t);
+void tex_upload_cached(int slot);
+void script_portrait_ghost_fade(Task *t);
 int movie_play_file(int ch, int file, char *name);
 int movie_play_afs(int ch, int afs, int entry, char *name);
-void movie_0726b4(int ch, int a);
-void movie_0726e8(int ch, int a);
+void movie_set_no_skip(int ch, int a);
+void movie_set_destroy_on_end(int ch, int a);
 int movie_is_playing(int ch);
 int movie_state(int ch);
-void movie_07257e(int ch, int a);
-int movie_0724f0(int ch);
-int encounter_050f84(int id);
-int script_06cd1e(unsigned int area);
+void movie_set_loop(int ch, int a);
+int movie_is_active(int ch);
+int encounter_area_level(int id);
+int script_area_to_group(unsigned int area);
 void field_turn_to(Task *t, float angle, int speed);
-int field_049e96(void);
+int field_get_state(void);
 void fade_set_rect(Task *t, float *rect);
 void fade_retarget(Task *t, int frames, int r, int g, int b, int a);
 int model_slot_load0(int id, int a);
 Task *model_create(float scale, int a, Vec3f pos);
 void model_slot_free(int slot);
-int gamedata_04be04(int id);
-int gamedata_04c25a(int slot);
-void gamedata_04bd34(int slot, int id);
-int gamedata_04c00a(void);
-unsigned int util_0730f0(unsigned int a, unsigned int b, float t);
-void sys_070584(int a, int b);
-FxWork *script_06c53c(Task *t, int type);
-int util_073780(int n);
+int gd_mind_find_or_free_slot(int id);
+int gd_mind_slot_is_empty(int slot);
+void gd_mind_init_default(int slot, int id);
+int gd_roster_first_free(void);
+unsigned int color_lerp_packed(unsigned int a, unsigned int b, float t);
+void sys_set_color_clamp(int a, int b);
+FxWork *script_fx_attach(Task *t, int type);
+int random_signed_nonzero(int n);
 int rand(void);
 float njCos(int ang);
 float njSin(int ang);
-void script_06ca88(Task *t);
+void script_msgwin_slide_update(Task *t);
 void script_bg_update(Task *t);
-void script_06c6f0(Task *t);
+void script_portrait_wave_update(Task *t);
 void script_portrait_update(Task *t);
-void script_06cb16(Task *t);
+void script_fx_fade_out_update(Task *t);
 void *file_load_get_ptr(int mask);
-void script_0676e0(Script *sc);
+void script_ctx_destroy(Script *sc);
 void script_ctx_init(Script *sc, int id);
 void script_free(Script *sc);
 void script_run(Script *sc);
-void battle_ai_06ced2(void);
+void battle_ai_build_lists(void);
 int battle_ai_load(Script *sc);
 void battle_ai_update(Task *t);
 void battle_ai_destroy(Task *t);
-int sound_06e65a(int id);
-int sound_06e682(int id);
-int sound_06e740(int id);
-int sound_06e768(int id, int i);
-int sound_06e7bc(int i);
-int util_074382(int c, int grp);
-int sound_06e638(int id);
-int battle_ai_06e334(int set, AiCand *dst);
-void sound_06e542(int mode, AiCand *list);
-void util_073b74(int a, int b, AiCand *pos);
-void sound_06e918(int kind);
-void sound_06e940(int tgt, int a);
-int sound_06e902(void);
-void sound_06e92c(int x);
-int sound_06e6a4(int i);
-int sound_06e6e0(int i);
-int sound_06e71c(int i);
+int battle_ai_own_leader(int id);
+int battle_ai_opp_leader(int id);
+int battle_ai_unit_mp(int id);
+int battle_ai_usable_ability(int id, int i);
+int battle_ai_unit_is_alive(int i);
+int ability_can_afford_mp(int c, int grp);
+int battle_ai_unit_status(int id);
+int battle_ai_collect_cands(int set, AiCand *dst);
+void battle_ai_score_candidates(int mode, AiCand *list);
+void sort_items(int a, int b, AiCand *pos);
+void battle_ai_set_action_kind(int kind);
+void battle_ai_set_action_args(int tgt, int a);
+int battle_ai_get_actor(void);
+void battle_ai_set_action_target(int x);
+int battle_ai_unit_hp_pct(int i);
+int battle_ai_unit_mp_pct(int i);
+int battle_ai_unit_damage_taken(int i);
 void error_report(int level, char *msg);
-BtlUnit *battle_0327ce(int unit);
-int util_074738(int group, int i);
-int util_074708(int group, int i);
-int util_074254(int idx);
-int util_074312(int c);
-short util_074338(int c);
-int battle_0399c8(int i, int state);
-void battle_ai_06d3d4(Script *sc, short *list);
-int sound_06e832(int i);
-void movie_072e7e(int src, Rgba8 *col);
+BtlUnit *battle_unit_by_ai_id(int unit);
+int enemy_get_attack_id(int group, int i);
+int enemy_get_held_item(int group, int i);
+int item_get_ability(int idx);
+int ability_get_kind(int c);
+short ability_get_power(int c);
+int battle_can_use_ability(int i, int state);
+void battle_ai_find_status(Script *sc, short *list);
+int battle_ai_unit_is_dead(int i);
+void rgba_to_bytes(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
-void field_046334(int a, int b, int c, int d, int e, int f);
+void popup_text_set_def(int a, int b, int c, int d, int e, int f);
 
 void *script_get_string(Script *sc, int i)
 {
@@ -657,7 +657,7 @@ void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
             desc.y = lay->y;
         }
         if (sc->msgwin[win].task) {
-            script_06cbcc(&sc->msgwin[win]);
+            script_msgwin_close(&sc->msgwin[win]);
         }
         sc->msgwin[win].task = msgwin_create(&desc);
         if (flags & 1) {
@@ -680,10 +680,10 @@ void script_msg_show(Script *sc, int str, int layout, int win, int x, int y)
             sc->work[0]--;
         }
         if (B_8C2EF608.cur->buttons & 6) {
-            script_06cbcc(&sc->msgwin[win]);
+            script_msgwin_close(&sc->msgwin[win]);
             sc->flags ^= 1;
         } else if (sc->work[0] == 0 && (B_8C2EF608.cur->held & 2)) {
-            script_06cbcc(&sc->msgwin[win]);
+            script_msgwin_close(&sc->msgwin[win]);
             sc->flags ^= 1;
         }
         sc->flags |= 2;
@@ -774,20 +774,20 @@ void sc_label_at(Script *sc)
 
 void sc_label_box(Script *sc)
 {
-    field_046334(sc->args[4], sc->args[5], sc->args[6], sc->args[7], sc->args[8], sc->args[9]);
+    popup_text_set_def(sc->args[4], sc->args[5], sc->args[6], sc->args[7], sc->args[8], sc->args[9]);
     script_label_show(sc, sc->args[2], sc->args[3], 8, sc->args[0], sc->args[1]);
 }
 
 void sc_nop42(Script *sc)
 {
 }
-Task *func_8c06871a(int *pos, int src)
+Task *script_color_rect_create(int *pos, int src)
 {
     Task *t;
     ObjWork *w;
     Rgba8 col;
 
-    movie_072e7e(src, &col);
+    rgba_to_bytes(src, &col);
     t = task_create(0, 116, 0, 0, 7, 0, 3, 0);
     ((ObjWork *)t->obj)->f5c = 1;
     w = t->obj;
@@ -826,9 +826,9 @@ void script_item_message(Script *sc, int used)
     case 0:
         sc->work[0] = 30;
         sc->flags = 1;
-        len = sc->work[1] = script_06ccca(util_074088(item));
-        len += script_06ccca(text);
-        script_06cc3c(len, 1, pos);
+        len = sc->work[1] = script_sjis_len(item_get_name(item));
+        len += script_sjis_len(text);
+        script_box_center_pos(len, 1, pos);
         sc->work[2] = pos[0];
         sc->work[1] = pos[0] + sc->work[1] * 24;
         sc->work[3] = 346;
@@ -868,10 +868,10 @@ void script_item_message(Script *sc, int used)
         }
     }
     if (sc->cmd_step >= 2) {
-        print_text_c(util_074088(item), sc->work[2], sc->work[3], 1, 0xFFFF8080);
+        print_text_c(item_get_name(item), sc->work[2], sc->work[3], 1, 0xFFFF8080);
         print_text_c(text, sc->work[1], sc->work[3], 1, -1);
         col = 0xB0010101;
-        menu_0593d4(&B_8C386564.x, 1, col, col, col, col);
+        menu_draw_framed_box(&B_8C386564.x, 1, col, col, col, col);
     }
     sc->flags |= 2;
 }
@@ -885,7 +885,7 @@ void sc_item_used_msg(Script *sc)
 {
     script_item_message(sc, 1);
 }
-/* The walk ends at the list sentinel `(Task *)&g_task_list->next` (see sys_070ed0). */
+/* The walk ends at the list sentinel `(Task *)&g_task_list->next` (see task_reap_killed). */
 void sc_msg_close(Script *sc)
 {
     int unused0;
@@ -898,14 +898,14 @@ void sc_msg_close(Script *sc)
 
     n = sc->argc;
     if (n == 0) {
-        script_06cbcc(&sc->msgwin[0]);
+        script_msgwin_close(&sc->msgwin[0]);
         return;
     }
     for (i = 0; i < n; i++) {
         a = sc->args[i];
         if (a == -1) {
-            script_067ffc(sc);
-            sys_071a00(6);
+            script_msgwins_close_all(sc);
+            task_kill_by_obj_type(6);
             return;
         }
         if (a == -2) {
@@ -916,7 +916,7 @@ void sc_msg_close(Script *sc)
                     continue;
                 }
                 if (((ObjWork *)t->obj)->kind == 8) {
-                    t->update = field_0478b4;
+                    t->update = field_fx_glyph_fade_out_update;
                     t->f_03C = 1.0f / sc->args[i];
                     t->user_int = sc->args[i];
                 }
@@ -925,7 +925,7 @@ void sc_msg_close(Script *sc)
             sc->flags |= 2;
             return;
         }
-        script_06cbcc(&sc->msgwin[a]);
+        script_msgwin_close(&sc->msgwin[a]);
     }
 }
 
@@ -962,8 +962,8 @@ void sc_msg_typed(Script *sc)
     switch (sc->cmd_step) {
     case 0:
         sc->flags = 1;
-        lines = (script_06ccca(text) - 1) / width + 1;
-        script_06cc3c(width, lines, &pos.x);
+        lines = (script_sjis_len(text) - 1) / width + 1;
+        script_box_center_pos(width, lines, &pos.x);
         sc->work[1] = lines;
         sc->work[2] = pos.x;
         sc->work[3] = pos.y;
@@ -979,7 +979,7 @@ void sc_msg_typed(Script *sc)
     rect.w = sc->work[2] + width * 24 + 8;
     rect.h = sc->work[3] + sc->work[1] * 24 + 8;
     col = 0xC0020202;
-    menu_059338(&rect, -5.0f, 1, col);
+    menu_draw_framed_rect_z(&rect, -5.0f, 1, col);
 }
 
 void sc_text_draw(Script *sc)
@@ -1001,7 +1001,7 @@ void sc_text_draw(Script *sc)
     for (delay = 0; *p; p += 2) {
         if (font_glyph_uv(font, p, &g) == 1) {
             g.x1 = g.x0 + size;
-            t = task_create(0, 0, (int)field_04785c, 0, 8, 30, 3, 0);
+            t = task_create(0, 0, (int)field_fx_glyph_reveal_update, 0, 8, 30, 3, 0);
             obj = t->obj;
             obj->g = g;
             t->user_int = delay;
@@ -1079,7 +1079,7 @@ void sc_load_menu(Script *sc)
     case 1:
         if (B_8C38657C) {
             if (B_8C38657C == 2) {
-                saveload_05eb74(B_8C2EF3EC, &sc->event, &sc->entry);
+                saveload_get_savepoint_event(B_8C2EF3EC, &sc->event, &sc->entry);
                 sc->flags = 0x22;
             } else {
                 sc->flags ^= 1;
@@ -1154,12 +1154,12 @@ void sc_choice_run(Script *sc)
         switch (sc->cmd_step) {
         case 0:
             for (i = 0; i < w->count; i++) {
-                len = script_06cc90(w->items[i]);
+                len = script_wstrlen(w->items[i]);
                 if (maxw < len) {
                     maxw = len;
                 }
             }
-            script_06cc3c(maxw, w->count, &pos.x);
+            script_box_center_pos(maxw, w->count, &pos.x);
             w->width = maxw;
             w->x = pos.x;
             w->y = pos.y;
@@ -1232,7 +1232,7 @@ void sc_choice_run(Script *sc)
             }
         }
         z = -5;
-        menu_059414(&B_8C386580.x, z - 2, 1, col, w->anim);
+        menu_draw_scaled_box_z(&B_8C386580.x, z - 2, 1, col, w->anim);
         if (w->anim == 1.0f) {
             desc.x = w->x;
             desc.y = w->y;
@@ -1308,7 +1308,7 @@ void sc_pop_field_pos(Script *sc)
     w->map_name = B_8C386590;
     w->map_file = B_8C386594;
     t->rot.y = B_8C386598;
-    field_049ec6();
+    field_reload_panorama();
     sc->flags |= 2;
 }
 
@@ -1381,7 +1381,7 @@ void sc_apply_pos(Script *sc)
     tex_upload_from_file(B_8C3865A0, 5, 22, 0);
     t = B_8C2EDF68.field_task;
     t->rot.y = sc->args[0] * 1.25f;
-    field_049ec6();
+    field_reload_panorama();
     w = t->work;
     w->f68 |= 1;
     sc->flags = 2;
@@ -1406,10 +1406,10 @@ void sc_load_pos(Script *sc)
     w = B_8C2EDF68.field_task->work;
     w->map_name = script_b_8C2F0428[sc->area][sc->args[0]];
     w->f30 = 0;
-    w->map_file = script_06cd00(sc->area) + 1;
+    w->map_file = script_area_base_afs(sc->area) + 1;
     w->map_entry = sc->args[0];
     strcpy(buf, w->map_name);
-    util_073504(buf, 90);
+    path_set_char_before_ext(buf, 90);
     idx = afs_find_by_name(w->map_file);
     if (idx < 0) {
         B_8C446DA0 = file_load_name(w->map_file, buf, B_8C3865A0, 0, 0);
@@ -1418,7 +1418,7 @@ void sc_load_pos(Script *sc)
     }
 }
 
-void script_069bd8(Script *sc, int entry, int rot)
+void script_set_field_panorama(Script *sc, int entry, int rot)
 {
     Task *t;
     FieldWork *w;
@@ -1426,10 +1426,10 @@ void script_069bd8(Script *sc, int entry, int rot)
     t = B_8C2EDF68.field_task;
     w = t->work;
     w->map_name = script_b_8C2F0428[sc->area][entry];
-    w->map_file = script_06cd00(sc->area) + 1;
+    w->map_file = script_area_base_afs(sc->area) + 1;
     w->map_entry = entry;
     t->rot.y = rot * 1.25f;
-    field_049ec6();
+    field_reload_panorama();
 }
 
 /* `switch (slot)` with one case + default (not if/else) and `else` after the break-ending
@@ -1453,7 +1453,7 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
         case 0: {
             name = script_b_8C2F0428[sc->area][sc->args[0]];
             script_b_8C446DA8 = 0;
-            if (util_0734bc(name) == 65) {
+            if (path_char_before_ext(name) == 65) {
                 if (w->f30 == 1) {
                     script_b_8C446DA8 = 1;
                 }
@@ -1465,7 +1465,7 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
                 w->f30 = 1;
             }
             if (script_b_8C446DA8 == 0) {
-                script_069bd8(sc, sc->args[0], sc->args[2]);
+                script_set_field_panorama(sc, sc->args[0], sc->args[2]);
                 break;
             } else {
                 g_flash_color = 0xFF000000;
@@ -1479,9 +1479,9 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
         case 1:
             if (sc->work[1]-- == 0) {
                 g_flash_alpha = 1.0f;
-                script_069bd8(sc, sc->args[0], sc->args[2]);
+                script_set_field_panorama(sc, sc->args[0], sc->args[2]);
                 sc->work[1] = 12;
-                movie_07271c(0, 0);
+                movie_set_video_sw(0, 0);
                 sc->cmd_step = 3;
             } else {
                 g_flash_alpha = -(sc->work[1] * (1.0f / 12.0f)) + 1.0f;
@@ -1498,38 +1498,38 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
         }
         break;
     default:
-        tslot = script_06cd34(slot);
+        tslot = script_portrait_tex_slot(slot);
         switch (sc->cmd_step) {
         case 0:
             if (sc->portrait[slot]) {
-                script_06cc10(&sc->portrait[slot]);
+                script_task_kill_ptr(&sc->portrait[slot]);
                 script_b_8C446DA8 = 1;
             } else {
                 script_b_8C446DA8 = 0;
             }
-            file = script_06cd00(sc->area);
+            file = script_area_base_afs(sc->area);
             if ((afs = afs_find_by_name(file)) < 0) {
                 script_b_8C446DA4 = tex_slot_load_file(file, script_b_8C2F0428[sc->area][sc->args[0]], tslot);
             } else {
                 script_b_8C446DA4 = tex_slot_load_afs(afs, sc->args[0], tslot);
                 if (afs == 23) {
-                    file_065b90(script_b_8C446DA4, 1);
+                    file_load_set_packed(script_b_8C446DA4, 1);
                 }
                 if (afs == 17) {
-                    file_065b90(script_b_8C446DA4, 1);
+                    file_load_set_packed(script_b_8C446DA4, 1);
                 }
                 if (afs == 21) {
-                    file_065b90(script_b_8C446DA4, 1);
+                    file_load_set_packed(script_b_8C446DA4, 1);
                 }
                 if (afs == 11) {
-                    file_065b90(script_b_8C446DA4, 1);
+                    file_load_set_packed(script_b_8C446DA4, 1);
                 }
                 if (afs == 19) {
-                    file_065b90(script_b_8C446DA4, 1);
+                    file_load_set_packed(script_b_8C446DA4, 1);
                 }
             }
             if (slot == 3) {
-                file_065bc4(script_b_8C446DA4, 1);
+                file_load_set_cache_tex(script_b_8C446DA4, 1);
             }
             sc->cmd_step = 1;
             sc->flags |= 1;
@@ -1543,7 +1543,7 @@ void script_portrait_load(Script *sc, PortraitPos *pos)
                 t->scale.y = pos->sy;
                 t->pos.x = pos->x;
                 t->pos.y = pos->y;
-                t->pos.z = script_06cd48(slot);
+                t->pos.z = script_portrait_z_depth(slot);
                 if (script_b_8C446DA8) {
                     sc->flags ^= 1;
                     break;
@@ -1620,13 +1620,13 @@ void sc_portrait_show(Script *sc)
     float fade;
 
     slot = sc->args[1];
-    tslot = script_06cd34(slot);
+    tslot = script_portrait_tex_slot(slot);
     switch (sc->cmd_step) {
     case 0:
         if (sc->portrait[slot]) {
-            script_06cc10(&sc->portrait[slot]);
+            script_task_kill_ptr(&sc->portrait[slot]);
         }
-        t = task_create(0, 76, 0, 0, 1, script_06cd34(sc->args[0]), 3, 0);
+        t = task_create(0, 76, 0, 0, 1, script_portrait_tex_slot(sc->args[0]), 3, 0);
         ((ObjWork *)t->obj)->f5c = 1;
         sc->portrait[slot] = t;
         p = &D_8C08C004[sc->args[2]];
@@ -1634,7 +1634,7 @@ void sc_portrait_show(Script *sc)
         t->scale.y = p->sy;
         t->pos.x = p->x;
         t->pos.y = p->y;
-        t->pos.z = script_06cd48(slot);
+        t->pos.z = script_portrait_z_depth(slot);
         if (sc->argc >= 4) {
             switch (sc->args[3]) {
             case 0:
@@ -1678,7 +1678,7 @@ void sc_portrait_anim(Script *sc)
     FadeWork *aw;
 
     slot = sc->args[0];
-    tslot = script_06cd34(slot);
+    tslot = script_portrait_tex_slot(slot);
     if (sc->args[1] == 4) {
         frames = 5.0f;
     } else {
@@ -1701,15 +1701,15 @@ void sc_portrait_anim(Script *sc)
                 sc->flags |= 1;
                 break;
             default:
-                script_06cc10(&sc->portrait[slot]);
+                script_task_kill_ptr(&sc->portrait[slot]);
                 ((ObjWork *)t->obj)->f5c = 0;
-                tex_slot_free(script_06cd34(slot));
+                tex_slot_free(script_portrait_tex_slot(slot));
                 return;
             }
         } else {
             if (slot == 3) {
-                sys_066494(33);
-                nt = task_create(0, 76, (int)script_06cb5a, 0, 1, 33, 3, 0);
+                tex_upload_cached(33);
+                nt = task_create(0, 76, (int)script_portrait_ghost_fade, 0, 1, 33, 3, 0);
                 sc->portrait[7] = nt;
                 ((ObjWork *)nt->obj)->f5c = ((ObjWork *)t->obj)->f5c;
                 ((ObjWork *)nt->obj)->f60 = ((ObjWork *)t->obj)->f60;
@@ -1723,8 +1723,8 @@ void sc_portrait_anim(Script *sc)
                 aw->owner = &sc->portrait[7];
                 aw->alpha = ((ObjWork *)t->obj)->alpha * 100.0f / 5.0f;
                 aw->frames = 11;
-                script_06cc10(&sc->portrait[slot]);
-                tex_slot_free(script_06cd34(slot));
+                script_task_kill_ptr(&sc->portrait[slot]);
+                tex_slot_free(script_portrait_tex_slot(slot));
                 return;
             } else {
                 sc->work[0] = 6;
@@ -1737,8 +1737,8 @@ void sc_portrait_anim(Script *sc)
         if (--sc->work[0] < 0) {
             ((ObjWork *)t->obj)->alpha = 0.0f;
             ((ObjWork *)t->obj)->f5c = 0;
-            script_06cc10(&sc->portrait[slot]);
-            tex_slot_free(script_06cd34(slot));
+            script_task_kill_ptr(&sc->portrait[slot]);
+            tex_slot_free(script_portrait_tex_slot(slot));
             sc->flags &= ~1;
         } else {
             ((ObjWork *)t->obj)->alpha = (float)sc->work[0] * sc->work[1] * 0.01f / frames;
@@ -1763,7 +1763,7 @@ void sc_play_movie_wait(Script *sc)
     switch (sc->cmd_step) {
     case 0:
         sc_b_8C2EBA28 = 0;
-        file = script_06cd00(sc->area) + 2;
+        file = script_area_base_afs(sc->area) + 2;
         name = B_8C2F042C[sc->area][sc->args[0]];
         if ((afs = afs_find_by_name(file)) < 0) {
             movie_play_file(0, file, name);
@@ -1772,10 +1772,10 @@ void sc_play_movie_wait(Script *sc)
         }
         if (sc->argc == 2) {
             if (sc->args[1] & 2) {
-                movie_0726b4(0, 1);
+                movie_set_no_skip(0, 1);
             }
             if (sc->args[1] & 4) {
-                movie_0726e8(0, 0);
+                movie_set_destroy_on_end(0, 0);
             }
         }
         sc->flags = 1;
@@ -1786,8 +1786,8 @@ void sc_play_movie_wait(Script *sc)
             w->state = 5;
             sc->cmd_step = 3;
         } else if (movie_state(0) == 2) {
-            movie_07257e(0, 0);
-            movie_07271c(0, 1);
+            movie_set_loop(0, 0);
+            movie_set_video_sw(0, 1);
             sc->cmd_step = 2;
             B_8C446DAC = 4;
         }
@@ -1799,7 +1799,7 @@ void sc_play_movie_wait(Script *sc)
         }
         break;
     case 3:
-        if (movie_0724f0(0) == 0) {
+        if (movie_is_active(0) == 0) {
             sc->flags ^= 1;
             if (sc->argc != 2 || (sc->args[1] & 1) == 0) {
                 if (B_8C2EDF68.field_task) {
@@ -1821,13 +1821,13 @@ void sc_play_movie(Script *sc)
     int e;
 
     if (sc->argc == 2 && sc->args[1] == 1) {
-        B_8C2EBA24 = e = D_8C08BE14[script_06cd1e(sc->area)] + sc->args[0];
-        sc_b_8C2EBA28 = encounter_050f84(e);
+        B_8C2EBA24 = e = D_8C08BE14[script_area_to_group(sc->area)] + sc->args[0];
+        sc_b_8C2EBA28 = encounter_area_level(e);
     } else {
         sc_b_8C2EBA28 = 0;
     }
     B_8C2EBA2C = 0;
-    file = script_06cd00(sc->area) + 2;
+    file = script_area_base_afs(sc->area) + 2;
     name = B_8C2F042C[sc->area][sc->args[0]];
     if ((afs = afs_find_by_name(file)) < 0) {
         movie_play_file(0, file, name);
@@ -1848,8 +1848,8 @@ void sc_wait_movie(Script *sc)
             w->state = 5;
             sc->cmd_step = 2;
         } else if (movie_state(0) == 2) {
-            movie_07257e(0, 0);
-            movie_07271c(0, 1);
+            movie_set_loop(0, 0);
+            movie_set_video_sw(0, 1);
             B_8C446DB0 = 3;
             sc->cmd_step = 1;
         }
@@ -1862,7 +1862,7 @@ void sc_wait_movie(Script *sc)
         }
         break;
     case 2:
-        if (movie_0724f0(0) == 0) {
+        if (movie_is_active(0) == 0) {
             sc->flags ^= 1;
         }
         break;
@@ -1888,7 +1888,7 @@ void sc_field_cmd(Script *sc)
         }
         break;
     case 1:
-        if (field_049e96() == 4) {
+        if (field_get_state() == 4) {
             sc->flags ^= 1;
         }
     }
@@ -1913,7 +1913,7 @@ void sc_screen_tint(Script *sc)
     int frames;
     int z;
 
-    movie_072e7e(sc->args[1], &col);
+    rgba_to_bytes(sc->args[1], &col);
     frames = sc->args[0];
     if (frames >= 1000) {
         frames -= 1000;
@@ -1924,11 +1924,11 @@ void sc_screen_tint(Script *sc)
     if (sc->argc >= 3) {
         z = sc->args[2];
         if (z == 6) {
-            z = script_06cd48(8);
+            z = script_portrait_z_depth(8);
         } else if (z == 10) {
-            z = script_06cd48(1) - 9;
+            z = script_portrait_z_depth(1) - 9;
         } else {
-            z = script_06cd48(z);
+            z = script_portrait_z_depth(z);
         }
     } else {
         z = -60;
@@ -1975,10 +1975,10 @@ void sc_bg_load_show(Script *sc)
             sc->flags ^= 1;
             if (sc->argc >= 2 && sc->args[1] == 1) {
             } else {
-                mind = gamedata_04be04(id);
-                if (gamedata_04c25a(mind) == 1) {
-                    gamedata_04bd34(mind, id);
-                    if ((slot = gamedata_04c00a()) >= 0) {
+                mind = gd_mind_find_or_free_slot(id);
+                if (gd_mind_slot_is_empty(mind) == 1) {
+                    gd_mind_init_default(mind, id);
+                    if ((slot = gd_roster_first_free()) >= 0) {
                         g_memory_roster[slot] = mind;
                     }
                 }
@@ -2017,7 +2017,7 @@ void sc_bg_fade(Script *sc)
             task_kill(t);
             sc->bg = 0;
             sc->flags &= ~1;
-            sys_070584(0, -1);
+            sys_set_color_clamp(0, -1);
         }
         break;
     case 2:
@@ -2026,8 +2026,8 @@ void sc_bg_fade(Script *sc)
             t->f_03C = 1.0f;
             sc->cmd_step = 1;
         }
-        c = util_0730f0(0, 0xFFFFFF, t->f_03C);
-        sys_070584(c, ~c);
+        c = color_lerp_packed(0, 0xFFFFFF, t->f_03C);
+        sys_set_color_clamp(c, ~c);
         break;
     }
     sc->flags |= 2;
@@ -2053,10 +2053,10 @@ void sc_portrait_fx(Script *sc)
         break;
     case 1:
     case 2:
-        fx = script_06c53c(sc->portrait[slot], type);
+        fx = script_fx_attach(sc->portrait[slot], type);
         fx->f08 = sc->args[2];
         sp = &fx->u.spr;
-        tslot = script_06cd34(slot);
+        tslot = script_portrait_tex_slot(slot);
         sp->w = sp->h = 256;
         sp->cx = sp->cy = 128;
         sp->u = sp->v = 0;
@@ -2069,10 +2069,10 @@ void sc_portrait_fx(Script *sc)
         fx->f20 = sc->args[4];
         switch (type) {
         case 1:
-            fx->f24 = util_073780(3);
-            fx->f28 = util_073780(3);
-            fx->f2c = util_073780(3);
-            fx->f30 = util_073780(3);
+            fx->f24 = random_signed_nonzero(3);
+            fx->f28 = random_signed_nonzero(3);
+            fx->f2c = random_signed_nonzero(3);
+            fx->f30 = random_signed_nonzero(3);
             fx->ang[0] = rand() % 360;
             fx->ang[1] = rand() % 360;
             fx->ang[2] = rand() % 360;
@@ -2087,7 +2087,7 @@ void sc_portrait_fx(Script *sc)
         }
         break;
     case 3:
-        fx = script_06c53c(sc->portrait[slot], type);
+        fx = script_fx_attach(sc->portrait[slot], type);
         pt = sc->portrait[slot];
         fx->u.mv.x = pt->pos.x;
         fx->u.mv.y = pt->pos.y;
@@ -2128,13 +2128,13 @@ void sc_set_option(Script *sc)
             B_8C2EDF68.movie_flags &= ~1;
         }
     } else if (opt == 7) {
-        movie_07271c(0, val);
+        movie_set_video_sw(0, val);
     }
 }
 
 void sc_set_bg_color(Script *sc)
 {
-    objdraw_04e0f4(color_rgba_to_argb(sc->args[0]));
+    objdraw_panorama_set_color(color_rgba_to_argb(sc->args[0]));
 }
 
 void sc_window_fx(Script *sc)
@@ -2200,17 +2200,17 @@ void sc_se_play(Script *sc)
         break;
     case 2:
         h = se_play(sc->args[0]);
-        sound_06ee1c(h, sc->args[1], 0);
+        se_set_repeat(h, sc->args[1], 0);
         break;
     case 3:
         h = sc->args[2];
         se_play_on(sc->args[0], h);
-        sound_06ee1c(sc->args[2], sc->args[1], 0);
+        se_set_repeat(sc->args[2], sc->args[1], 0);
         break;
     case 4:
         h = sc->args[2];
         se_play_on(sc->args[0], h);
-        sound_06ee1c(sc->args[2], sc->args[1], sc->args[3]);
+        se_set_repeat(sc->args[2], sc->args[1], sc->args[3]);
     }
     sc->var[9] = h;
 }
@@ -2275,11 +2275,11 @@ void sc_se_param(Script *sc)
     h = sc->args[0];
     switch (sc->argc) {
     case 4:
-        sound_06ef06(h, sc->args[3], zero);
+        se_set_pan(h, sc->args[3], zero);
     case 3:
-        sound_06ef5c(h, sc->args[2] - 128, zero);
+        se_set_vol(h, sc->args[2] - 128, zero);
     case 2:
-        sound_06efb0(h, sc->args[1] << 8, zero);
+        se_set_pitch(h, sc->args[1] << 8, zero);
         break;
     }
 }
@@ -2293,10 +2293,10 @@ void sc_se_pan_vol(Script *sc)
     h = sc->args[0];
     switch (sc->args[1]) {
     case 0:
-        sound_06ee54(h, sc->args[2], sc->args[3]);
+        se_set_random_pan(h, sc->args[2], sc->args[3]);
         break;
     case 1:
-        sound_06ee98(h, sc->args[2] << 8, sc->args[3] << 8);
+        se_set_random_pitch(h, sc->args[2] << 8, sc->args[3] << 8);
         break;
     }
 }
@@ -2332,7 +2332,7 @@ void sc_set_items(Script *sc)
     }
 }
 
-void script_06bbdc(Script *sc)
+void script_add_items_impl(Script *sc)
 {
     int i;
 
@@ -2346,17 +2346,17 @@ void script_06bbdc(Script *sc)
 
 void sc_add_items(Script *sc)
 {
-    script_06bbdc(sc);
+    script_add_items_impl(sc);
 }
 
 void sc_add_item1(Script *sc)
 {
     sc->argc = 2;
     sc->args[1] = 0;
-    script_06bbdc(sc);
+    script_add_items_impl(sc);
 }
 
-void script_06bc90(Script *sc, int want)
+void script_check_flags_impl(Script *sc, int want)
 {
     int i;
     int set;
@@ -2379,12 +2379,12 @@ void script_06bc90(Script *sc, int want)
 
 void sc_check_flags_set(Script *sc)
 {
-    script_06bc90(sc, 1);
+    script_check_flags_impl(sc, 1);
 }
 
 void sc_check_flags_clear(Script *sc)
 {
-    script_06bc90(sc, 0);
+    script_check_flags_impl(sc, 0);
 }
 
 void sc_set_flags(Script *sc)
@@ -2509,7 +2509,7 @@ void sc_get_money(Script *sc)
 
 void sc_cmd_b7(Script *sc)
 {
-    gamedata_04c1a8(sc->args[0]);
+    gd_mind_remove_by_id(sc->args[0]);
 }
 
 void sc_bitflag16(Script *sc)
@@ -2569,7 +2569,7 @@ void sc_change_stat(Script *sc)
 
     switch (sc->cmd_step) {
     case 0:
-        n = gamedata_04ccac(sc->args[0]);
+        n = gd_player_add_hp_pct(sc->args[0]);
         if (gamedata_b_8C2EDFBE == 0) {
             gamedata_b_8C2EDFBE = 1;
         }
@@ -2583,7 +2583,7 @@ void sc_change_stat(Script *sc)
         pos.x = 256.0f;
         pos.y = 240.0f;
         pos.z = -10.0f;
-        levelup_051780(&pos, buf, col, 40);
+        levelup_bounce_text_spawn(&pos, buf, col, 40);
         sc->flags = 1;
         sc->work[0] = 40;
         sc->cmd_step = 1;
@@ -2591,7 +2591,7 @@ void sc_change_stat(Script *sc)
     case 1:
         if (sc->work[0]-- == 0) {
             sc->flags ^= 1;
-            levelup_051488();
+            levelup_hp_popup_show();
         }
     }
     sc->flags |= 2;
@@ -2606,7 +2606,7 @@ void sc_party_menu(Script *sc)
 
     mode = sc->args[0];
     if (mode == 0) {
-        menu_b_8C2EDFB0.f0e = gamedata_04d200();
+        menu_b_8C2EDFB0.f0e = gd_hp_max();
         menu_b_8C2EDFB0.f00 = 0;
         for (i = 0; i < menu_b_8C2EDFB0.count; i++) {
             if ((c = menu_b_8C2EDFB0.party[i]) >= 0 && menu_b_8C2EDFB0.chars[c].f3a == 0) {
@@ -2678,7 +2678,7 @@ void sc_nopcb(Script *sc)
 {
 }
 
-FxWork *script_06c53c(Task *t, int type)
+FxWork *script_fx_attach(Task *t, int type)
 {
     int unused;
     FxWork *w;
@@ -2686,14 +2686,14 @@ FxWork *script_06c53c(Task *t, int type)
 
     switch (type) {
     case 0:
-        fn = script_06ca88;
+        fn = script_msgwin_slide_update;
         break;
     case 1:
         ((ObjWork *)t->obj)->f60 |= 16;
         fn = script_bg_update;
         break;
     case 2:
-        fn = script_06c6f0;
+        fn = script_portrait_wave_update;
         break;
     case 3:
         fn = script_portrait_update;
@@ -2702,7 +2702,7 @@ FxWork *script_06c53c(Task *t, int type)
     case 5:
         break;
     case 6:
-        fn = script_06cb16;
+        fn = script_fx_fade_out_update;
         break;
     }
     t->update = fn;
@@ -2738,7 +2738,7 @@ void script_portrait_update(Task *t)
     t->pos.y = y0 + njSin(ang) * amp;
 }
 
-void script_06c6f0(Task *t)
+void script_portrait_wave_update(Task *t)
 {
     FxWork *w;
     int unused;
@@ -2797,7 +2797,7 @@ void script_bg_update(Task *t)
     sp->vh = njSin(w->ang[3] * 65536.0f / 360.0f) * (base + njCos(w->ang[4] * 65536.0f / 360.0f) * amp) + 255.0f;
 }
 
-void script_06ca88(Task *t)
+void script_msgwin_slide_update(Task *t)
 {
     Task *mt;
     MsgFxWork *w;
@@ -2811,7 +2811,7 @@ void script_06ca88(Task *t)
         return;
     }
     if (--w->count == 0) {
-        script_06cbcc(win);
+        script_msgwin_close(win);
         return;
     }
     mt = win->task;
@@ -2819,18 +2819,18 @@ void script_06ca88(Task *t)
     mt->pos.y = w->dy * 0.1f + mt->pos.y;
 }
 
-void script_06cb16(Task *t)
+void script_fx_fade_out_update(Task *t)
 {
     ((ObjWork *)t->obj)->alpha -= 1.0f / 6.0f;
     if (((ObjWork *)t->obj)->alpha <= 0.0f) {
         ((ObjWork *)t->obj)->alpha = 0.0f;
     } else { /* RESIDUE: empty else { } -- its bra is a pool dump point */
-        /* empty else (macro residue?): its `bra` is the dump point that takes script_06ca88's
+        /* empty else (macro residue?): its `bra` is the dump point that takes script_msgwin_slide_update's
          * 0.1f and this function's 1/6 pool */
     }
 }
 
-void script_06cb5a(Task *t)
+void script_portrait_ghost_fade(Task *t)
 {
     int unused;
     FadeWork *w;
@@ -2843,11 +2843,11 @@ void script_06cb5a(Task *t)
     ((ObjWork *)t->obj)->alpha -= w->alpha / 100.0f;
     if (((ObjWork *)t->obj)->alpha <= 0.0f) {
         ((ObjWork *)t->obj)->alpha = 0.0f;
-        script_06cc10(w->owner);
+        script_task_kill_ptr(w->owner);
     }
 }
 
-void script_06cbcc(MsgWin *win)
+void script_msgwin_close(MsgWin *win)
 {
     if (win->task) {
         task_kill(win->task);
@@ -2859,7 +2859,7 @@ void script_06cbcc(MsgWin *win)
     }
 }
 
-void script_06cc10(Task **t)
+void script_task_kill_ptr(Task **t)
 {
     if (*t) {
         task_kill(*t);
@@ -2867,13 +2867,13 @@ void script_06cc10(Task **t)
     }
 }
 
-void script_06cc3c(short w, short h, short *pos)
+void script_box_center_pos(short w, short h, short *pos)
 {
     pos[0] = (640 - w * 24) / 2;
     pos[1] = (480 - h * 24) / 2;
 }
 
-int script_06cc90(short *s)
+int script_wstrlen(short *s)
 {
     short *p;
     int n;
@@ -2889,7 +2889,7 @@ int script_06cc90(short *s)
     return n;
 }
 
-int script_06ccca(char *s)
+int script_sjis_len(char *s)
 {
     int n;
 
@@ -2904,27 +2904,27 @@ int script_06ccca(char *s)
     return n;
 }
 
-int script_06cd00(unsigned int area)
+int script_area_base_afs(unsigned int area)
 {
     return (area - 1) / 2 * 3 + 11;
 }
 
-int script_06cd1e(unsigned int area)
+int script_area_to_group(unsigned int area)
 {
     return (area - 1) / 2;
 }
 
-int script_06cd34(int slot)
+int script_portrait_tex_slot(int slot)
 {
     return slot + 27;
 }
 
-int script_06cd48(int slot)
+int script_portrait_z_depth(int slot)
 {
     return slot * -20;
 }
 
-void script_06cd64(Script *sc)
+void script_battle_ai_rewind(Script *sc)
 {
     sc->f168 = sc->code[1];
     sc->pc = sc->f16e;
@@ -2961,7 +2961,7 @@ void battle_ai_destroy(Task *t)
     Script *sc;
 
     sc = t->work;
-    script_0676e0(sc);
+    script_ctx_destroy(sc);
 }
 
 Task *battle_ai_create(int a, int id)
@@ -2981,7 +2981,7 @@ Task *battle_ai_create(int a, int id)
 
 /* NEAR: `list[n] = -1`: the original materialises -1 before the pool address of the list
  * (ours after), which shifts the register rotation; tried 0xFFFF, (short)-1 */
-void battle_ai_06ced2(void)
+void battle_ai_build_lists(void)
 {
     int i;
     int n;
@@ -2999,9 +2999,9 @@ void battle_ai_06ced2(void)
     B_8C2EB9DC = 0;
     id = battle_b_8C2EB9D8;
     n = 0;
-    grp = sound_06e740(id);
+    grp = battle_ai_unit_mp(id);
     for (i = 0; i < 5; i++) {
-        if ((c = sound_06e768(id, i)) >= 0 && util_074382(c, grp) == 1) {
+        if ((c = battle_ai_usable_ability(id, i)) >= 0 && ability_can_afford_mp(c, grp) == 1) {
             battle_b_8C452950.l950[n++] = c;
         }
     }
@@ -3009,8 +3009,8 @@ void battle_ai_06ced2(void)
     battle_b_8C452950.n9a0 = n;
     cntA = cntB = 0;
     n = 0;
-    for (i = lim = sound_06e65a(id) + 5; i < lim + 8; i++) {
-        if (sound_06e7bc(i) == 1) {
+    for (i = lim = battle_ai_own_leader(id) + 5; i < lim + 8; i++) {
+        if (battle_ai_unit_is_alive(i) == 1) {
             battle_b_8C452950.l968[n++] = i;
             battle_b_8C452950.l984[cntA++] = i;
         }
@@ -3018,8 +3018,8 @@ void battle_ai_06ced2(void)
     battle_b_8C452950.l968[n] = -1;
     battle_b_8C452950.n9a6 = n;
     n = 0;
-    for (i = lim = sound_06e682(id) + 5; i < lim + 8; i++) {
-        if (sound_06e7bc(i) == 1) {
+    for (i = lim = battle_ai_opp_leader(id) + 5; i < lim + 8; i++) {
+        if (battle_ai_unit_is_alive(i) == 1) {
             battle_b_8C452950.l976[n++] = i;
             battle_b_8C452950.l992[cntB++] = i;
         }
@@ -3027,8 +3027,8 @@ void battle_ai_06ced2(void)
     battle_b_8C452950.l976[n] = -1;
     battle_b_8C452950.n9a8 = n;
     n = 0;
-    for (i = lim = sound_06e65a(id) + 1; i < lim + 2; i++) {
-        if (sound_06e7bc(i) == 1) {
+    for (i = lim = battle_ai_own_leader(id) + 1; i < lim + 2; i++) {
+        if (battle_ai_unit_is_alive(i) == 1) {
             battle_b_8C452950.l95c[n++] = i;
             battle_b_8C452950.l984[cntA++] = i;
         }
@@ -3036,8 +3036,8 @@ void battle_ai_06ced2(void)
     battle_b_8C452950.l95c[n] = -1;
     battle_b_8C452950.n9a2 = n;
     n = 0;
-    for (i = lim = sound_06e682(id) + 1; i < lim + 2; i++) {
-        if (sound_06e7bc(i) == 1) {
+    for (i = lim = battle_ai_opp_leader(id) + 1; i < lim + 2; i++) {
+        if (battle_ai_unit_is_alive(i) == 1) {
             battle_b_8C452950.l962[n++] = i;
             battle_b_8C452950.l992[cntB++] = i;
         }
@@ -3048,13 +3048,13 @@ void battle_ai_06ced2(void)
     battle_b_8C452950.l992[cntB] = -1;
 }
 
-void battle_ai_06d18c(Task *t)
+void battle_ai_run(Task *t)
 {
     Script *sc;
 
     sc = t->work;
-    script_06cd64(sc);
-    battle_ai_06ced2();
+    script_battle_ai_rewind(sc);
+    battle_ai_build_lists();
     battle_b_8C446DCC = 0;
     script_run(sc);
     B_8C446DD0[battle_b_8C446DCC].name[0] = 'E';
@@ -3104,7 +3104,7 @@ void battle_ai_pre_cmd(Script *sc, int cmd)
 }
 
 /* The file ends here (map pass 5): the second pool (battle_b_8C446DCC, B_8C446DE8) is dumped
- * after the rts only at a file end; in one file with battle_ai_06d3d4.. SHC deferred it into
+ * after the rts only at a file end; in one file with battle_ai_find_status.. SHC deferred it into
  * 06d3d4's while-entry bra (was EQUIV, and 8 functions after it). */
 void battle_ai_post_cmd(Script *sc, int cmd)
 {

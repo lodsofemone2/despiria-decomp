@@ -10,8 +10,8 @@
 
 #include "battle.h"
 
-BattleUnit *battle_0327ce(int id);
-int battle_0399c8(int slot, int id);
+BattleUnit *battle_unit_by_ai_id(int id);
+int battle_can_use_ability(int slot, int id);
 
 /* One sound-effect port (8 at sound_b_8C452A40), 0x44 bytes. */
 typedef struct SePort {
@@ -45,7 +45,7 @@ extern s32 B_8C2EB9CC;
 extern s32 battle_b_8C2EB9D0;
 extern s32 B_8C2EB9D4;
 
-short util_0742ea(int ability);
+short ability_get_mp_cost(int ability);
 void sdShotResetAllPrm(void);
 void *memset(void *p, int c, unsigned int n);
 int sdShotOpenPort(SePort *port);
@@ -61,7 +61,7 @@ int sdShotStopAll(void);
 int sdShotStop(void *h);
 int se_play(short no);
 void se_play_on(short no, int port);
-void sound_06ee1c(short port, int repeat, int interval);
+void se_set_repeat(short port, int repeat, int interval);
 
 /* BGM channel (3 at sound_b_8C452C60), 0x60 bytes. */
 typedef struct BgmChan {
@@ -95,9 +95,9 @@ extern BgmChan sound_b_8C452C60[3];
 extern char B_8C52ED80[3][0x4060];  /* ADXT work */
 
 void *ADXT_Create(int maxch, void *work, int worksize);
-void sound_06f08c(int ch);
-int sound_06f558(int v);
-void sound_06f694(void *adxt, int vol);
+void bgm_chan_init(int ch);
+int bgm_vol_to_db(int v);
+void bgm_set_out_vol(void *adxt, int vol);
 void bgm_load(int no, int ch);
 void ADXT_Stop(void *adxt);
 void ADXT_StartMem(void *adxt, void *buf);
@@ -107,13 +107,13 @@ void ADXT_Init(void);
 void lib_8c0c55ee(void *adxt, int vol);
 int file_load_afs(int dir, int no, void *buf, int a, int b);
 int file_load_done(int req);
-int file_065c5c(int req);
+int file_load_get_size(int req);
 int file_open(int dir, char *name, int a, int b, int c);
 void *file_load_get_ptr(int fh);
-void *file_065ad8(char *name, int *size);
+void *file_read_alloc(char *name, int *size);
 void sys_free(void *p);
 void lib_8c0ce316(void);
-void sound_06fb26(void);
+void sb_init_heap(void);
 int sdLibInit(void *a, int b, int c);
 int sdMemBlkCreate(void **mb);
 int sdMemBlkSetPrm(void *mb, void *p, int size, int a, int b);
@@ -134,10 +134,10 @@ typedef struct BankFile {
 extern BankFile D_8C08C268[];
 extern char D_8C07AA7C[];
 extern char D_8C07AA88[];
-int sound_06eedc(int v);
+int se_clamp_s8(int v);
 
-/* Head of its own file: NEAR 12 after sound_06e940 (entry registers r2/r3 swapped). */
-void sound_06e960(int port, short bank, short no)
+/* Head of its own file: NEAR 12 after battle_ai_set_action_args (entry registers r2/r3 swapped). */
+void se_port_start(int port, short bank, short no)
 {
     SePort *p;
 
@@ -150,7 +150,7 @@ void sound_06e960(int port, short bank, short no)
     p->pitch[0] = p->pitch[1] = 0;
     p->dirty = 0;
 }
-int sound_06e9c0(void)
+int se_find_free_port(void)
 {
     int i;
 
@@ -161,7 +161,7 @@ int sound_06e9c0(void)
     }
     return -1;
 }
-void sound_06ea08(void)
+void se_open_ports(void)
 {
     int i;
     SePort *p;
@@ -176,7 +176,7 @@ void sound_06ea08(void)
         p++;
     }
 }
-void sound_06ea6c(void)
+void se_update(void)
 {
     SePort *p;
     ShotStat stat;
@@ -234,7 +234,7 @@ void sound_06ea6c(void)
     }
     ret = 1;
 }
-void sound_06ec88(void)
+void se_close_ports(void)
 {
     SePort *p;
     int i;
@@ -251,13 +251,13 @@ int se_play(short no)
 {
     int port;
 
-    port = sound_06e9c0();
+    port = se_find_free_port();
     if (port != -1) {
         se_play_on(no, port);
     }
     return port;
 }
-int sound_06ed00(short no, short pan)
+int se_play_pan(short no, short pan)
 {
     int port;
 
@@ -278,8 +278,8 @@ void se_play_on(short no, int port)
     } else {
         bank = 0;
     }
-    sound_06e960(port, bank, no);
-    sound_06ee1c(port, 1, 0);
+    se_port_start(port, bank, no);
+    se_set_repeat(port, 1, 0);
 }
 void se_stop_all(void)
 {
@@ -298,7 +298,7 @@ void se_stop(short port)
     sdShotStop(p->handle);
     p->state = 0;
 }
-void sound_06ee1c(short port, int repeat, int interval)
+void se_set_repeat(short port, int repeat, int interval)
 {
     SePort *p;
 
@@ -306,7 +306,7 @@ void sound_06ee1c(short port, int repeat, int interval)
     p->repeat = repeat - 1;
     p->interval = p->timer = interval;
 }
-void sound_06ee54(short port, int min, int max)
+void se_set_random_pan(short port, int min, int max)
 {
     SePort *p;
 
@@ -315,7 +315,7 @@ void sound_06ee54(short port, int min, int max)
     p->pan_max = max;
     p->dirty |= 8;
 }
-void sound_06ee98(short port, int min, int max)
+void se_set_random_pitch(short port, int min, int max)
 {
     SePort *p;
 
@@ -324,7 +324,7 @@ void sound_06ee98(short port, int min, int max)
     p->pitch_max = max;
     p->dirty |= 16;
 }
-int sound_06eedc(int v)
+int se_clamp_s8(int v)
 {
     if (v > 127) {
         v = 127;
@@ -333,29 +333,29 @@ int sound_06eedc(int v)
     }
     return v;
 }
-void sound_06ef06(short port, int pan, int b)
+void se_set_pan(short port, int pan, int b)
 {
     SePort *p;
 
     p = &sound_b_8C452A40[port];
     if (p->pan[0] != pan) {
         p->dirty |= 2;
-        p->pan[0] = sound_06eedc(pan);
+        p->pan[0] = se_clamp_s8(pan);
         p->pan[1] = b;
     }
 }
-void sound_06ef5c(short port, int vol, int b)
+void se_set_vol(short port, int vol, int b)
 {
     SePort *p;
 
     p = &sound_b_8C452A40[port];
     if (p->vol[0] != vol) {
         p->dirty |= 1;
-        p->vol[0] = sound_06eedc(vol);
+        p->vol[0] = se_clamp_s8(vol);
         p->vol[1] = b;
     }
 }
-void sound_06efb0(short port, int pitch, int b)
+void se_set_pitch(short port, int pitch, int b)
 {
     SePort *p;
 
@@ -366,16 +366,16 @@ void sound_06efb0(short port, int pitch, int b)
         p->pitch[1] = b;
     }
 }
-void sound_06eff4(void)
+void bgm_create_all(void)
 {
     int i;
 
     for (i = 0; i < 3; i++) {
-        sound_06f08c(i);
+        bgm_chan_init(i);
         sound_b_8C452C60[i].adxt = ADXT_Create(1, B_8C52ED80[i], 0x4060);
     }
 }
-void sound_06f058(int ch)
+void bgm_chan_reset_vol(int ch)
 {
     BgmChan *b;
     int unused;
@@ -386,7 +386,7 @@ void sound_06f058(int ch)
     b->f10 = 0;
 }
 /* The initializer (D_8C07AA70) is const data with relocations: placed by tools/tu.py place_data. */
-void sound_06f08c(int ch)
+void bgm_chan_init(int ch)
 {
     BgmChan *b;
     int unused;
@@ -409,7 +409,7 @@ void sound_06f08c(int ch)
     b->f2C = 0;
     b->f38 = 1;
     b->buf[0] = bufs[ch];
-    sound_06f058(ch);
+    bgm_chan_reset_vol(ch);
 }
 void bgm_play(int no, int ch)
 {
@@ -428,11 +428,11 @@ void bgm_play(int no, int ch)
         }
         ADXT_Stop(b->adxt);
     }
-    b->vol = sound_06f558(255);
+    b->vol = bgm_vol_to_db(255);
     b->fade_cnt = b->fade_len = 0;
     if (b->no == no) {
         ADXT_StartMem(b->adxt, b->buf[0]);
-        sound_06f694(b->adxt, b->vol);
+        bgm_set_out_vol(b->adxt, b->vol);
         b->state = 2;
     } else {
         bgm_load(no, ch);
@@ -440,12 +440,12 @@ void bgm_play(int no, int ch)
         b->state = 1;
     }
 }
-void sound_06f1fc(int no, int ch)
+void bgm_play_reload(int no, int ch)
 {
     sound_b_8C452C60[ch].no = -1;
     bgm_play(no, ch);
 }
-void sound_06f22c(int ch)
+void bgm_start_mem(int ch)
 {
     int a;
     int c;
@@ -454,10 +454,10 @@ void sound_06f22c(int ch)
 
     b = &sound_b_8C452C60[ch];
     ADXT_StartMem(b->adxt, b->buf[0]);
-    sound_06f694(b->adxt, b->vol);
+    bgm_set_out_vol(b->adxt, b->vol);
     b->state = 2;
 }
-void sound_06f278(int ch, int sw)
+void bgm_pause(int ch, int sw)
 {
     BgmChan *b;
 
@@ -483,16 +483,16 @@ void bgm_stop(int ch)
         b->state = 0;
     }
 }
-int sound_06f342(int ch)
+int bgm_get_state(int ch)
 {
     return sound_b_8C452C60[ch].state;
 }
-int func_8c06f368(int ch)
+int bgm_get_no(int ch)
 {
     return sound_b_8C452C60[ch].no;
 }
 /* 0x8C06F38A, 44 bytes: hidden function */
-int sound_06f38a(int ch)
+int bgm_get_vol(int ch)
 {
     return sound_b_8C452C60[ch].vol;
 }
@@ -518,9 +518,9 @@ void bgm_load(int no, int ch)
     b->req = err;
     b->f38 = 1;
     b->state = 1;
-    sound_06f058(ch);
+    bgm_chan_reset_vol(ch);
 }
-void sound_06f444(void)
+void bgm_update(void)
 {
     int i;
     int x;
@@ -536,9 +536,9 @@ void sound_06f444(void)
             break;
         case 1:
             if (file_load_done(b->req) == 1) {
-                b->f14 = file_065c5c(b->req);
+                b->f14 = file_load_get_size(b->req);
                 ADXT_StartMem(b->adxt, b->buf[0]);
-                sound_06f694(b->adxt, b->vol);
+                bgm_set_out_vol(b->adxt, b->vol);
                 b->state = 2;
             }
             break;
@@ -547,13 +547,13 @@ void sound_06f444(void)
                 b->fade_cnt--;
                 t = (float)b->fade_cnt / b->fade_len;
                 b->vol = ((float)b->fade_from - b->fade_to) * t + b->fade_to;
-                sound_06f694(b->adxt, b->vol);
+                bgm_set_out_vol(b->adxt, b->vol);
             }
             break;
         }
     }
 }
-int sound_06f558(int v)
+int bgm_vol_to_db(int v)
 {
     return (v - 255) / 1.02f + -30.0f;
 }
@@ -569,7 +569,7 @@ void bgm_volume_fade(int ch, int vol, int frames)
     }
     frames /= 33;
     b->fade_from = b->vol;
-    b->fade_to = sound_06f558(vol);
+    b->fade_to = bgm_vol_to_db(vol);
     b->fade_len = frames;
     b->fade_cnt = frames;
 }
@@ -578,10 +578,10 @@ void bgm_set_volume(int ch, int vol)
     BgmChan *b;
 
     b = &sound_b_8C452C60[ch];
-    b->vol = sound_06f558(vol);
-    sound_06f694(b->adxt, b->vol);
+    b->vol = bgm_vol_to_db(vol);
+    bgm_set_out_vol(b->adxt, b->vol);
 }
-void sound_06f64c(void)
+void bgm_destroy_all(void)
 {
     int i;
 
@@ -589,7 +589,7 @@ void sound_06f64c(void)
         ADXT_Destroy(sound_b_8C452C60[i].adxt);
     }
 }
-void sound_06f694(void *adxt, int vol)
+void bgm_set_out_vol(void *adxt, int vol)
 {
     if (vol <= -280) {
         vol = -999;
@@ -610,10 +610,10 @@ void sound_init(void)
     int w;
     int size;
 
-    sound_06fb26();
+    sb_init_heap();
     fh = file_open(3, D_8C07AA7C, 0, 0, 0);
     p = file_load_get_ptr(fh);
-    size = file_065c5c(fh);
+    size = file_load_get_size(fh);
     sdLibInit(0, 0, 0);
     sdMemBlkCreate(&mb);
     sdMemBlkSetPrm(mb, p, size, -1, 0);
@@ -623,7 +623,7 @@ void sound_init(void)
     sdMemBlkSetTransferMode(0);
     fh = file_open(3, D_8C07AA88, 0, 0, 0);
     p2 = file_load_get_ptr(fh);
-    size = file_065c5c(fh);
+    size = file_load_get_size(fh);
     sdMemBlkCreate(&mb2);
     sdMemBlkSetPrm(mb2, p2, size, -1, 0);
     ret = lib_8c0ca51c(mb2);
@@ -651,7 +651,7 @@ void sound_load_banks(void)
     n = 2;
     for (i = 0; i < n; i++) {
         e = &D_8C08C268[i];
-        h = file_065ad8(e->name, &size);
+        h = file_read_alloc(e->name, &size);
         sdMemBlkCreate(&mb);
         sdMemBlkSetPrm(mb, h, size, -1, 0);
         sdBankDownload(mb, e->a, e->b);

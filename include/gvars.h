@@ -12,7 +12,7 @@
 #include "task.h"
 #include "gamedata.h"
 
-/* 8C2EDF68: the master globals, 40 bytes (master_create; synth_056076: g_movie_flags only
+/* 8C2EDF68: the master globals, 40 bytes (master_create; synth_st_level_change_movie: g_movie_flags only
  * matches as a member) */
 typedef struct MasterVars {
     /* 0x00 */ s32 state;                /* 8C2EDF68 g_master_state */
@@ -36,18 +36,18 @@ typedef union ArgbWord {
     } argb;
 } ArgbWord;
 
-/* 8C2EDF90: the menu line colours (dennou menu_0595a8: NEAR 35 -> MATCH as members; as two
- * scalars a pool address is reused across stores). The debug colour editor menu3_0638dc edits
+/* 8C2EDF90: the menu line colours (dennou menu_draw_corner_lines_ex: NEAR 35 -> MATCH as members; as two
+ * scalars a pool address is reused across stores). The debug colour editor sysmenu_st_debug_colors edits
  * them byte by byte (`.light.argb.a` = 8C2EDF93 ...) and only matches through these members. */
 typedef struct LineColors {
     /* 0x00 */ ArgbWord light;           /* 8C2EDF90 */
     /* 0x04 */ ArgbWord dark;            /* 8C2EDF94 */
-    /* 0x08 */ u8 mode;                  /* 8C2EDF98: 0..2 (menu3_0638dc) */
+    /* 0x08 */ u8 mode;                  /* 8C2EDF98: 0..2 (sysmenu_st_debug_colors) */
 } LineColors;
 extern LineColors menu_b_8C2EDF90;
 
-/* 8C2EDFB0: the player status block (dennou menu_058dd4, synth_055274 / synth_0566a4 /
- * synth_057680: the roster and field-mind arrays only match as members, no exts.w) */
+/* 8C2EDFB0: the player status block (dennou menu_build_mind_list, synth_st_swap / synth_st_inherit_confirm /
+ * synth_st_create_confirm: the roster and field-mind arrays only match as members, no exts.w) */
 typedef struct PlayerData {
     /* 0x000 */ s32 flags;
     /* 0x004 */ s16 lv;                  /* 8C2EDFB4 g_alua_level */
@@ -70,7 +70,7 @@ typedef struct PlayerData {
 } PlayerData;
 extern PlayerData menu_b_8C2EDFB0;
 
-/* 8C555CE8: frame counter, screen flash colour and alpha (synth_056340, mind_special_show: the
+/* 8C555CE8: frame counter, screen flash colour and alpha (synth_st_level_change_result, mind_special_show: the
  * pool word of the flash alpha is re-fetched at every access) */
 typedef struct FrameVars {
     /* 0x00 */ u32 count;                /* 8C555CE8 frame counter */

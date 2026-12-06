@@ -1,6 +1,6 @@
 /* movie_072ab4.c -- translation unit movie_072ab4 (movie), 0x8C072AB4-0x8C072DB8, 6 functions.
- * Split from sys_071bdc.c in map pass 5 (config/tu_overrides.csv: the file head gives movie_072ac0 its
- * r3 entry register / movie_072ca0 its own end pool). Workflow: docs/WORKFLOW.md. */
+ * Split from sys_071bdc.c in map pass 5 (config/tu_overrides.csv: the file head gives movie_cam_pad_update its
+ * r3 entry register / movie_cam_apply its own end pool). Workflow: docs/WORKFLOW.md. */
 /* link: all */
 
 #include "types.h"
@@ -16,15 +16,15 @@ typedef struct MvCam {
 } MvCam;
 
 extern MvCam D_8C08C514;
-void movie_072c7c(void);
+void movie_cam_reset(void);
 
-/* movie_072ac0 matches only with this file starting at movie_072ab4: its first scratch register (r3)
- * is a file head's; after movie_072a86 (loop increment in r2) it started at r2 (was NEAR 218). */
-void movie_072ab4(void)
+/* movie_cam_pad_update matches only with this file starting at movie_cam_init: its first scratch register (r3)
+ * is a file head's; after movie_destroy_sub_slots (loop increment in r2) it started at r2 (was NEAR 218). */
+void movie_cam_init(void)
 {
-    movie_072c7c();
+    movie_cam_reset();
 }
-void movie_072ac0(void)
+void movie_cam_pad_update(void)
 {
     if (g_pad_work.cur->held & 0x40) {
         D_8C08C514.ry += 2.0f;
@@ -63,7 +63,7 @@ void movie_072ac0(void)
         }
     }
 }
-void movie_072bfc(float ry, float rx, float dist)
+void movie_cam_set_orbit(float ry, float rx, float dist)
 {
     MvCam *cam;
 
@@ -72,7 +72,7 @@ void movie_072bfc(float ry, float rx, float dist)
     cam->rx = rx;
     cam->dist = dist;
 }
-void movie_072c3c(float x, float y, float z)
+void movie_cam_set_target(float x, float y, float z)
 {
     MvCam *cam;
 
@@ -81,10 +81,10 @@ void movie_072c3c(float x, float y, float z)
     cam->py = y;
     cam->pz = z;
 }
-void movie_072c7c(void)
+void movie_cam_reset(void)
 {
-    movie_072bfc(0.0f, 0.0f, 30.0f);
-    movie_072c3c(0.0f, 0.0f, 0.0f);
+    movie_cam_set_orbit(0.0f, 0.0f, 30.0f);
+    movie_cam_set_target(0.0f, 0.0f, 0.0f);
 }
 typedef struct MvPoint3 {
     float x, y, z;
@@ -101,8 +101,8 @@ void njSetCameraAngle(void *cam, int ang);
 void njSetCamera(void *cam);
 
 /* The file ends here: the final literal pool is dumped right after this function (in one file with
- * movie_072db8.. SHC deferred it to movie_072db8's first `bra`: was EQUIV). */
-void movie_072ca0(void)
+ * reloc_offsets.. SHC deferred it to reloc_offsets's first `bra`: was EQUIV). */
+void movie_cam_apply(void)
 {
     MvCam *cam;
     MvPoint3 unused;

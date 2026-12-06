@@ -159,7 +159,7 @@ typedef struct Mind {
     char pad3D;
 } Mind;
 
-/* Mind species data (menu_05aa7c): short fields */
+/* Mind species data (menu_draw_mind_base_card): short fields */
 typedef struct MindDef {
     short id;                /* 0x00 */
     short f_02[9];
@@ -240,186 +240,186 @@ extern float g_dennou_slide_speed;
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 void task_kill(Task *task);
-int sys_0707a4(void);
+int sys_get_boot_flags(void);
 void title_create(void);
 void *memset(void *p, int c, unsigned int n);
 int tex_slot_load_afs(int a, int b, int slot);
-void file_065b90(int id, int b);
+void file_load_set_packed(int id, int b);
 void tex_slot_free(int slot);
 int file_load_done(int id);
-void field_047a94(Task *t, int a, int b, int c);
-void field_047b24(Task *t, int a, int b, int c);
-void field_047c10(Task *t, int a, int b);
+void field_fx_splash_fade_start(Task *t, int a, int b, int c);
+void field_fx_splash_fade_noskip(Task *t, int a, int b, int c);
+void field_fx_movie_wait_start(Task *t, int a, int b);
 void movie_play_afs(int a, int b, int c, char *name);
-void movie_07257e(int a, int b);
-void movie_07271c(int a, int b);
-void movie_0726b4(int a, int b);
-void dennou_057eb4(Task *task);
+void movie_set_loop(int a, int b);
+void movie_set_video_sw(int a, int b);
+void movie_set_no_skip(int a, int b);
+void dennou_destroy(Task *task);
 void dennou_update(Task *task);
-void dennou_058230(float slide, float speed);
+void dennou_slide_set(float slide, float speed);
 void draw_rect_4color(MRect *rect, float z, int c0, int c1, int c2, int c3);
-void menu_0585b6(MenuPanel *p, int *x, int *y, float t);
-void sound_06f278(int ch, int b);
+void menu_panel_lerp_pos(MenuPanel *p, int *x, int *y, float t);
+void bgm_pause(int ch, int b);
 void bgm_play(int no, int ch);
 void bgm_set_volume(int ch, int vol);
-void menu_05854c(void);
+void menu_panels_init_slide(void);
 void print_number(int code, int x, int y, int digits, int color);
 void se_play(int id);
 Task *model_create(float scale, int a, Vec3f pos);
 void model_slot_free(int slot);
-void menu_05d094(int item, int id);
-void menu_05d06c(int item, int idx);
-void menu_05d210(int item, int idx);
+void menu_draw_release_effect(int item, int id);
+void menu_draw_slot_ability_cards(int item, int idx);
+void menu_draw_slot_name_panel(int item, int idx);
 int buFindFirstFile(int drive, char *name);
 int buFindNextFile(int drive, char *name);
 int buGetFileInfo(int drive, char *name, VmuFileInfo *info);
 void njPrint(int loc, const char *fmt, ...);
-void menu2_060750(s32 *result);
-int menu_059d4c(void);
-void menu_05a150(int item);
-void menu_059e40(int item);
-void menu_05a084(int item);
+void database_create(s32 *result);
+int menu_get_selected_mind(void);
+void menu_draw_field_minds(int item);
+void menu_draw_memory_list(int item);
+void menu_draw_mind_caption(int item);
 void menu_draw_mind_card(int item, Mind *mind, int flags);
-void menu_05ae08(int item, short *list);
-int gamedata_04c05a(void);
+void menu_draw_ability_list(int item, short *list);
+int gd_field_pair_first_free(void);
 int model_slot_load0(int id, int b);
-void menu_05e44c(Task *task);
-int gamedata_04d010(int id);
+void menu_st_mind_detail(Task *task);
+int gd_equip_toggle(int id);
 int crt_074caa(int id);
-void menu_05c600(int item);
-void menu_05b038(int item);
-void menu_05c970(int item);
-void menu_05cb6c(int item);
-void menu_05b820(int item, int mind);
-void gamedata_04cd20(int id, int amt);
-int gamedata_04cdf8(int id);
-void gamedata_04ce86(int id, int amt);
-int gamedata_04cf04(int id);
-void gamedata_04cc84(int item);
-void menu_05873c(int *a, int *b);
+void menu_draw_equip_list(int item);
+void menu_draw_equipped_slots(int item);
+void menu_draw_equip_specs(int item);
+void menu_draw_equip_preview(int item);
+void menu_apply_item_effect(int item, int mind);
+void gd_unit_add_hp(int id, int amt);
+int gd_unit_is_hp_full(int id);
+void gd_mind_add_mp(int id, int amt);
+int gd_mind_is_mp_full(int id);
+void gd_item_consume(int item);
+void menu_cursor_step_back(int *a, int *b);
 int party_get_member(MenuSlot *list, int kind);
-int menu_05d83c(MindSort *list, int item);
-void menu_05da10(Task *task);
-void menu_05d35c(Task *task);
-void menu_058c4c(int *tex, int *cur, int id, int kind);
-void menu_05bda4(int item);
-void menu_05ba20(int item, int active);
-void menu_05c504(int item, int id);
-void menu_05beb4(int item, int active);
-int menu_05b6a4(int item);
-int menu_0589e4(int *top, int *cur, unsigned int incmask, unsigned int decmask, int tmin, int tmax, int cmin, int cmax);
+int menu_build_item_targets(MindSort *list, int item);
+void menu_st_item_target(Task *task);
+void menu_st_top(Task *task);
+void menu_load_preview_tex(int *tex, int *cur, int id, int kind);
+void menu_draw_item_desc(int item);
+void menu_draw_item_list(int item, int active);
+void menu_draw_item_picture(int item, int id);
+void menu_draw_item_targets(int item, int active);
+int menu_item_has_target(int item);
+int menu_scroll_cursor_move(int *top, int *cur, unsigned int incmask, unsigned int decmask, int tmin, int tmax, int cmin, int cmax);
 void draw_dialog_box(int a, int b);
-void sound_06ff2a(int id);
-int gamedata_04c3cc(void);
-void menu3_062164(s32 *result);
-void menu_05d238(Task *task, TaskFunc next);
-void menu_05d332(Task *task);
-void menu_05d5b0(Task *task);
-void menu_05de0c(Task *task);
-void menu_05dff0(Task *task);
-void menu_05e404(Task *task);
-void menu_05e398(Task *task);
-void menu_05b580(int item);
+void sys_msg_show(int id);
+int gd_mind_owned_count(void);
+void map_create(s32 *result);
+void menu_change_state(Task *task, TaskFunc next);
+void menu_st_close(Task *task);
+void menu_st_items(Task *task);
+void menu_st_equip(Task *task);
+void menu_st_minds(Task *task);
+void menu_st_map_wait(Task *task);
+void menu_st_database_wait(Task *task);
+void menu_draw_top_commands(int item);
 void menu_status_page(int item);
-void menu_05b1a0(int item);
-void menu_059748(int item);
-int menu_05890c(int *val, int flags, int min, int max);
-void menu_058af0(int i);
-void pad_064f0c(void);
-float dennou_058264(void);
-float dennou_058270(void);
-char *util_074404(int id);
-void menu_05cd8c(int item, Mind *mind);
-char *util_0742a2(int id);
-short util_0742c8(int id);
-short util_0742ea(int id);
+void menu_draw_roster_panel(int item);
+void menu_draw_playtime_panel(int item);
+int menu_cursor_move(int *val, int flags, int min, int max);
+void menu_reset_cursor_slot(int i);
+void pad_suspend(void);
+float dennou_slide_get_speed(void);
+float dennou_slide_step(void);
+char *mind_get_release_desc(int id);
+void menu_draw_ability_cards(int item, Mind *mind);
+char *ability_get_desc(int id);
+short ability_get_scope(int id);
+short ability_get_mp_cost(int id);
 void print_text_wrapped_desc(char *text, TextDescS *desc, int lines);
-void gamedata_04d232(char *a, int item);
-void util_074bf6(short *v);
-void menu_05ca18(int a, int x, int y, int oldv, int newv);
+void gd_equip_preview_set(char *a, int item);
+void stat7_clamp(short *v);
+void menu_draw_stat_diff(int a, int x, int y, int oldv, int newv);
 void draw_ascii_char1(int ch, int x, int y, int z, int color);
 int tex_slot_ready(int slot);
-char *util_0740ac(int id);
+char *item_get_desc(int id);
 void print_text_wrapped0(char *text, int x, int y, int flags, int color, int lines);
 int battle_target_scope_text(int scope, char *buf);
 void print_text_ex(char *text, int x, int y, int z, int flags, int n);
-int util_074190(int item);
-int util_074100(int item);
-int util_074148(int item);
-int gamedata_04c28e(int id);
-int gamedata_04c2de(int id);
-int gamedata_04c32e(int id);
+int item_get_scope(int item);
+int item_get_power(int item);
+int item_get_effect_kind(int item);
+int gd_mind_needs_hp_heal(int id);
+int gd_mind_needs_mp_heal(int id);
+int gd_mind_is_dead(int id);
 void draw_sprite_rect(MRect *rect, float z, int color);
-int gamedata_04c6f0(int id);
-float gamedata_04c410(int id);
-float gamedata_04c44c(int id);
+int gd_mind_get_dead(int id);
+float gd_mind_hp_ratio(int id);
+float gd_mind_mp_ratio(int id);
 void draw_string_small(char *text, TextDesc *desc);
-int battle_03baa0(int id);
-char *util_07427a(int id);
-void menu_0584d8(float x, float y, float z, int color);
-int gamedata_04c7c8(int id);
-int util_074498(int id);
-char *util_0749a2(int element);
-int gamedata_04c958(Mind *mind);
+int battle_ability_tab_color(int id);
+char *ability_get_name(int id);
+void menu_draw_color_swatch(float x, float y, float z, int color);
+int gd_found_test(int id);
+int mind_get_rank(int id);
+char *gene_get_name(int element);
+int gd_mind_overall_grade(Mind *mind);
 void draw_sprite_uv_c(SpriteUV *uv, int id, float z, int color);
 void draw_hgradient(MRect *rect, float z, int c0, int c1);
-void menu_058d90(float x, float y, float z, float val, int idx);
-void menu_059540(int x, int y, int w, int h, int style, int c0, int c1, int c2, int c3);
-void menu_058c00(int x, int y, int w, int h);
+void menu_draw_mp_gauge(float x, float y, float z, float val, int idx);
+void menu_draw_framed_quad(int x, int y, int w, int h, int style, int c0, int c1, int c2, int c3);
+void menu_draw_cursor_bar(int x, int y, int w, int h);
 void print_text_c(char *text, int x, int y, int flags, int color);
-int util_073432(char *text, int w);
-float dennou_05824e(void);
-char *util_0743ca(int id);
-int gamedata_04bfbe(int id);
+int text_center_x24(char *text, int w);
+float dennou_slide_get(void);
+char *mind_get_name(int id);
+int gd_field_pair_find_slot(int id);
 void text_render_desc(char *text, TextDesc *desc, float scale);
-void menu_059384(MRect *rect, float z, int style, int color, int frame);
-void gamedata_04d1be(char *buf);
-void gamedata_04d10a(char *buf);
-void gamedata_04d31a(char *a, char *b, StatPair *out);
-void gamedata_04d45a(char *a, short *out);
-int gamedata_04d200(void);
+void menu_draw_framed_rect_tint(MRect *rect, float z, int style, int color, int frame);
+void gd_player_get_base_stats(char *buf);
+void gd_equip_get_all(char *buf);
+void gd_equip_stats(char *a, char *b, StatPair *out);
+void gd_equip_bonuses(char *a, short *out);
+int gd_hp_max(void);
 void print_text(char *text, int x, int y, int flags);
 void draw_ascii_string_desc(char *text, TextDesc *desc);
 void sprite_create_child_a(int a, int b, float x, float y, float z, int color);
-char *battle_03a2be(int lv);
+char *battle_level_exp_req(int lv);
 int strlen(char *s);
 char *strcpy(char *d, char *s);
-void menu_058d4c(float x, float y, float z, float val, int idx);
+void menu_draw_vp_gauge(float x, float y, float z, float val, int idx);
 void draw_line(int x0, int y0, int x1, int y1, float z, int c0, int c1);
 void format_playtime(char *buf, int t);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
 void draw_window_frame_inset(MRect *rect, int style, float z, int color);
-void menu_0592ec(MRect *rect, int style, int color);
-void menu_059338(MRect *rect, float z, int style, int color);
-void menu_059414(MBox *box, float z, int style, int color, float scale);
-int util_0740d6(int id);
-int util_0741fc(int id);
+void menu_draw_framed_rect(MRect *rect, int style, int color);
+void menu_draw_framed_rect_z(MRect *rect, float z, int style, int color);
+void menu_draw_scaled_box_z(MBox *box, float z, int style, int color, float scale);
+int item_get_type(int id);
+int item_get_flags(int id);
 void bgm_stop(int ch);
-void util_073b74(int a, int n, void *list);
+void sort_items(int a, int n, void *list);
 void draw_gauge(GaugeDesc *g);
-void menu_058cb8(float x, float y, float z, float val, int idx, int color);
-void menu_058b38(int x, int y, int z, int w, int h);
-int menu_058770(int *val, int flags, int min, int max, int mode, int se, int step);
-void util_073e6c(void *src, int size, void *dst, int work);
+void menu_draw_gauge(float x, float y, float z, float val, int idx, int color);
+void menu_draw_cursor_rect(int x, int y, int z, int w, int h);
+int menu_cursor_move_ex(int *val, int flags, int min, int max, int mode, int se, int step);
+void lzss_init(void *src, int size, void *dst, int work);
 void pos_parse(void);
 void tex_upload_from_file(char *buf, int type, int slot, int b);
-void field_04773a(Task *task);
-void field_047620(Task *task, int a, int color);
-void menu_059268(Task *task);
-void menu_05d284(Task *task);
-void menu_05d35c(Task *task);
+void field_fx_color_fade_update(Task *task);
+void field_fx_color_fade_start(Task *task, int a, int color);
+void menu_destroy(Task *task);
+void menu_st_transition(Task *task);
+void menu_st_top(Task *task);
 
-/* from src/menu/menu_05b580.c */
+/* from src/menu/menu_draw_top_commands.c */
 
 
 extern char *D_8C08B480[];
 
-void menu_059724(int item);
-void menu_05861c(int item, int *x, int *y);
+void menu_draw_corner_lines(int item);
+void menu_get_panel_pos(int item, int *x, int *y);
 void print_text_desc(char *text, TextDesc *desc);
-void menu_058c00(int x, int y, int w, int h);
-int gamedata_04dffe(void);
-/* from src/menu/menu_05c600.c */
+void menu_draw_cursor_bar(int x, int y, int w, int h);
+int gd_has_area_map(void);
+/* from src/menu/menu_draw_equip_list.c */
 
 
 
@@ -428,20 +428,20 @@ extern char *D_8C08B87C[];
 extern char *D_8C08B480[];        /* menu strings */
 extern char D_8C0799AC[];         /* "%d"-style count format */
 
-void menu_05861c(int item, int *x, int *y);
+void menu_get_panel_pos(int item, int *x, int *y);
 float nj_sin(int angle);
 void sprite_create_c(int id, float x, float y, float z);
 void print_text_c(char *text, int x, int y, int flags, int color);
-void menu_058c00(int x, int y, int w, int h);
-void menu_058680(int x, int y, int w, int top, int count, int rows);
-int menu_0591bc(int id);
-int gamedata_04cfc0(int id);
-char *util_074088(int id);
+void menu_draw_cursor_bar(int x, int y, int w, int h);
+void menu_draw_scroll_arrows(int x, int y, int w, int top, int count, int rows);
+int menu_item_icon_frame(int id);
+int gd_is_item_equipped(int id);
+char *item_get_name(int id);
 void print_text_desc(char *text, TextDesc *desc);
 int gd_item_get(int id);
 int sprintf(char *buf, const char *fmt, ...);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
-void menu_059724(int item);
+void menu_draw_corner_lines(int item);
 
 void dennou_create(void)
 {
@@ -450,23 +450,23 @@ void dennou_create(void)
     int unused1;
     int id;
 
-    if (sys_0707a4() & 1) {
+    if (sys_get_boot_flags() & 1) {
         title_create();
         return;
     }
-    task = task_create(0, 12, dennou_update, dennou_057eb4, 9, 0, 3, 0);
+    task = task_create(0, 12, dennou_update, dennou_destroy, 9, 0, 3, 0);
     dennou_b_8C2EF520 = task->work;
     memset(dennou_b_8C2EF520, 0, 12);
     task->user_int = 0;
     dennou_b_8C2EF520->tex = id = tex_slot_load_afs(8, 4, 28);
-    file_065b90(id, 1);
+    file_load_set_packed(id, 1);
     dennou_b_8C2EF520->tex |= id = tex_slot_load_afs(8, 5, 29);
-    file_065b90(id, 1);
+    file_load_set_packed(id, 1);
     dennou_b_8C2EF520->tex |= id = tex_slot_load_afs(8, 6, 30);
-    file_065b90(id, 1);
+    file_load_set_packed(id, 1);
 }
 
-void dennou_057eb4(Task *task)
+void dennou_destroy(Task *task)
 {
     tex_slot_free(28);
     tex_slot_free(29);
@@ -491,7 +491,7 @@ void dennou_update(Task *task)
         dennou_b_8C2EF520->task->scale.x = 1.25f;
         dennou_b_8C2EF520->task->scale.y = 1.875f;
         dennou_b_8C2EF520->task->scale.z = 0.0f;
-        field_047a94(dennou_b_8C2EF520->task, 15, 150, 15);
+        field_fx_splash_fade_start(dennou_b_8C2EF520->task, 15, 150, 15);
         task->user_int = 1;
         break;
     case 1:
@@ -506,7 +506,7 @@ void dennou_update(Task *task)
         dennou_b_8C2EF520->task->scale.y = 2.0f;
         dennou_b_8C2EF520->task->scale.z = 0.0f;
         ((DennouFx *)dennou_b_8C2EF520->task->obj)->f_60 = 1;
-        field_047b24(dennou_b_8C2EF520->task, 15, 60, 15);
+        field_fx_splash_fade_noskip(dennou_b_8C2EF520->task, 15, 60, 15);
         task->user_int = 3;
         break;
     case 3:
@@ -521,7 +521,7 @@ void dennou_update(Task *task)
         dennou_b_8C2EF520->task->scale.y = 2.0f;
         dennou_b_8C2EF520->task->scale.z = 0.0f;
         ((DennouFx *)dennou_b_8C2EF520->task->obj)->f_60 = 1;
-        field_047a94(dennou_b_8C2EF520->task, 15, 90, 15);
+        field_fx_splash_fade_start(dennou_b_8C2EF520->task, 15, 90, 15);
         task->user_int = 5;
         break;
     case 5:
@@ -532,11 +532,11 @@ void dennou_update(Task *task)
         break;
     case 6:
         movie_play_afs(0, 14, 5, "dennou.sfd");
-        movie_07257e(0, 0);
-        movie_07271c(0, 1);
-        movie_0726b4(0, 1);
+        movie_set_loop(0, 0);
+        movie_set_video_sw(0, 1);
+        movie_set_no_skip(0, 1);
         dennou_b_8C2EF520->task = task_create(0, 208, 0, 0, 9, 0, 3, 0);
-        field_047c10(dennou_b_8C2EF520->task, 0, 15);
+        field_fx_movie_wait_start(dennou_b_8C2EF520->task, 0, 15);
         task->user_int = 7;
         break;
     case 7:
@@ -547,23 +547,23 @@ void dennou_update(Task *task)
         break;
     }
 }
-void dennou_058230(float slide, float speed)
+void dennou_slide_set(float slide, float speed)
 {
     g_dennou_slide = slide;
     g_dennou_slide_speed = speed;
 }
 
-float dennou_05824e(void)
+float dennou_slide_get(void)
 {
     return g_dennou_slide;
 }
 
-float dennou_058264(void)
+float dennou_slide_get_speed(void)
 {
     return g_dennou_slide_speed;
 }
 
-float dennou_058270(void)
+float dennou_slide_step(void)
 {
     g_dennou_slide += g_dennou_slide_speed;
     if (g_dennou_slide < 0.0f) {
@@ -580,25 +580,25 @@ Task *menu_create(void *arg)
     int unused0;
     int unused1;
 
-    task = task_create(0, 0xBF0, menu_05d284, menu_059268, 9, 0, 3, 0);
+    task = task_create(0, 0xBF0, menu_st_transition, menu_destroy, 9, 0, 3, 0);
     if (task == 0) {
         return 0;
     }
     task->user_ptr = arg;
     g_menu_work = task->work;
     memset(g_menu_work, 0, 0xBF0);
-    g_menu_work->next_fn = menu_05d35c;
-    dennou_058230(0.0f, 1.0f / 9.0f);
-    sound_06f278(0, 1);
-    sound_06f278(1, 1);
+    g_menu_work->next_fn = menu_st_top;
+    dennou_slide_set(0.0f, 1.0f / 9.0f);
+    bgm_pause(0, 1);
+    bgm_pause(1, 1);
     bgm_play(27, 2);
     bgm_set_volume(2, 150);
-    menu_05854c();
-    util_073e6c(D_8C08D510, 0, _nj_texture_buffer_st, 0x7FFFFFFF);
+    menu_panels_init_slide();
+    lzss_init(D_8C08D510, 0, _nj_texture_buffer_st, 0x7FFFFFFF);
     pos_parse();
     tex_upload_from_file(_nj_texture_buffer_st, 1, 31, 0);
     B_8C17AAD8[0].f_0C = 0;
-    fx = task_create(0, 208, field_04773a, 0, 1, 31, 3, 0);
+    fx = task_create(0, 208, field_fx_color_fade_update, 0, 1, 31, 3, 0);
     g_menu_work->fx = fx;
     ((DennouFx *)fx->obj)->busy = 1;
     ((DennouFx *)fx->obj)->f_4C = 0.0f;
@@ -607,10 +607,10 @@ Task *menu_create(void *arg)
     fx->scale.x = 2.5f;
     fx->scale.y = 2.5f;
     fx->scale.z = 0.0f;
-    field_047620(fx, 9, 0xFFA0A0A0);
+    field_fx_color_fade_start(fx, 9, 0xFFA0A0A0);
     return task;
 }
-void menu_058490(void)
+void menu_draw_screen_dim(void)
 {
     MRect rect;
 
@@ -621,7 +621,7 @@ void menu_058490(void)
     draw_rect_4color(&rect, -90.0f, 0xC0010101, 0xC0010101, 0xC0010101, 0xC0010101);
 }
 
-void menu_0584d8(float x, float y, float z, int color)
+void menu_draw_color_swatch(float x, float y, float z, int color)
 {
     MRect rect;
 
@@ -632,7 +632,7 @@ void menu_0584d8(float x, float y, float z, int color)
     draw_rect_4color(&rect, z, color, color, color, color);
 }
 
-void menu_05854c(void)
+void menu_panels_init_slide(void)
 {
     int i;
     int n;
@@ -651,24 +651,24 @@ void menu_05854c(void)
     }
 }
 
-void menu_0585b6(MenuPanel *p, int *x, int *y, float t)
+void menu_panel_lerp_pos(MenuPanel *p, int *x, int *y, float t)
 {
     *x = ((float)p->x - p->x0) * t + p->x0;
     *y = ((float)p->y - p->y0) * t + p->y0;
 }
 
-void menu_05861c(int item, int *x, int *y)
+void menu_get_panel_pos(int item, int *x, int *y)
 {
-    menu_0585b6(&menu_d_8C08B4E4[item], x, y, g_dennou_slide);
+    menu_panel_lerp_pos(&menu_d_8C08B4E4[item], x, y, g_dennou_slide);
 }
 
-void menu_05864c(int item, int *x, int *y)
+void menu_get_panel_base_pos(int item, int *x, int *y)
 {
     *x = menu_d_8C08B4E4[item].x;
     *y = menu_d_8C08B4E4[item].y;
 }
 
-void menu_058680(int x, int y, int h, int top, int count, int rows)
+void menu_draw_scroll_arrows(int x, int y, int h, int top, int count, int rows)
 {
     int wob;
 
@@ -681,7 +681,7 @@ void menu_058680(int x, int y, int h, int top, int count, int rows)
     }
 }
 
-void menu_05873c(int *a, int *b)
+void menu_cursor_step_back(int *a, int *b)
 {
     if (*a > 0) {
         (*a)--;
@@ -691,7 +691,7 @@ void menu_05873c(int *a, int *b)
     }
 }
 
-int menu_058770(int *val, int flags, int min, int max, int mode, int se, int step)
+int menu_cursor_move_ex(int *val, int flags, int min, int max, int mode, int se, int step)
 {
     int v;
     int ret;
@@ -776,27 +776,27 @@ int menu_058770(int *val, int flags, int min, int max, int mode, int se, int ste
     return ret;
 }
 
-int menu_05890c(int *val, int flags, int min, int max)
+int menu_cursor_move(int *val, int flags, int min, int max)
 {
-    return menu_058770(val, flags, min, max, 1, 0x80, 1);
+    return menu_cursor_move_ex(val, flags, min, max, 1, 0x80, 1);
 }
 
-int menu_058942(int *val, int flags, int min, int max, int se)
+int menu_cursor_move_se(int *val, int flags, int min, int max, int se)
 {
-    return menu_058770(val, flags, min, max, 1, se, 1);
+    return menu_cursor_move_ex(val, flags, min, max, 1, se, 1);
 }
 
-int menu_058976(int *val, int flags, int min, int max, int step)
+int menu_cursor_move_step(int *val, int flags, int min, int max, int step)
 {
-    return menu_058770(val, flags, min, max, 1, 0x80, step);
+    return menu_cursor_move_ex(val, flags, min, max, 1, 0x80, step);
 }
 
-int menu_0589ae(int *val, int flags, int min, int max)
+int menu_cursor_move_held(int *val, int flags, int min, int max)
 {
-    return menu_058770(val, flags, min, max, 0, -1, 1);
+    return menu_cursor_move_ex(val, flags, min, max, 0, -1, 1);
 }
 
-int menu_0589e4(int *top, int *cur, unsigned int incmask, unsigned int decmask, int tmin, int tmax, int cmin, int cmax)
+int menu_scroll_cursor_move(int *top, int *cur, unsigned int incmask, unsigned int decmask, int tmin, int tmax, int cmin, int cmax)
 {
     int t;
     int c;
@@ -847,7 +847,7 @@ int menu_0589e4(int *top, int *cur, unsigned int incmask, unsigned int decmask, 
     return 1;
 }
 
-void menu_058af0(int i)
+void menu_reset_cursor_slot(int i)
 {
     g_menu_work->cursor[i] = 0;
     g_menu_work->scroll[i] = 0;
@@ -856,7 +856,7 @@ void menu_058af0(int i)
 
 /* The rect is filled by ONE comma expression (a SET_RECT-style macro in the original): as four
  * statements, h lands in r2 instead of r3 before the pool dump (was NEAR 8; map pass 3). */
-void menu_058b38(int x, int y, int z, int w, int h)
+void menu_draw_cursor_rect(int x, int y, int z, int w, int h)
 {
     MRect rect;
     int c0;
@@ -870,17 +870,17 @@ void menu_058b38(int x, int y, int z, int w, int h)
     draw_rect_4color(&rect, z, c0, c0, c1, c1);
 }
 
-void menu_058c00(int x, int y, int w, int h)
+void menu_draw_cursor_bar(int x, int y, int w, int h)
 {
-    menu_058b38(x, y, -25, w, h);
+    menu_draw_cursor_rect(x, y, -25, w, h);
 }
 
-void menu_058c26(int x, int y, int z, int w, int h)
+void menu_draw_cursor_bar_z(int x, int y, int z, int w, int h)
 {
-    menu_058b38(x, y, z, w, h);
+    menu_draw_cursor_rect(x, y, z, w, h);
 }
 
-void menu_058c4c(int *tex, int *cur, int id, int kind)
+void menu_load_preview_tex(int *tex, int *cur, int id, int kind)
 {
     int unused;
     int type;
@@ -899,7 +899,7 @@ void menu_058c4c(int *tex, int *cur, int id, int kind)
     }
 }
 
-void menu_058cb8(float x, float y, float z, float val, int idx, int color)
+void menu_draw_gauge(float x, float y, float z, float val, int idx, int color)
 {
     GaugeDesc g;
     GaugeDef *p;
@@ -918,17 +918,17 @@ void menu_058cb8(float x, float y, float z, float val, int idx, int color)
     draw_gauge(&g);
 }
 
-void menu_058d4c(float x, float y, float z, float val, int idx)
+void menu_draw_vp_gauge(float x, float y, float z, float val, int idx)
 {
-    menu_058cb8(x, y, z, val, idx, 0xFF30A030);
+    menu_draw_gauge(x, y, z, val, idx, 0xFF30A030);
 }
 
-void menu_058d90(float x, float y, float z, float val, int idx)
+void menu_draw_mp_gauge(float x, float y, float z, float val, int idx)
 {
-    menu_058cb8(x, y, z, val, idx, 0xFF3030A0);
+    menu_draw_gauge(x, y, z, val, idx, 0xFF3030A0);
 }
 
-int menu_058dd4(MindSort *list, int mode)
+int menu_build_mind_list(MindSort *list, int mode)
 {
     int i;
     int n;
@@ -985,14 +985,14 @@ int menu_058dd4(MindSort *list, int mode)
     if (mode == 0) {
         return n;
     }
-    util_073b74(0, n, list);
+    sort_items(0, n, list);
     for (i = 0; i < n; i++) {
         list[i].key = p[list[i].id].id;
     }
     return n;
 }
 
-int menu_059176(int one)
+int menu_poll_yesno(int one)
 {
     int ret;
 
@@ -1010,11 +1010,11 @@ int menu_059176(int one)
     return ret;
 }
 
-int menu_0591bc(int id)
+int menu_item_icon_frame(int id)
 {
     int kind;
 
-    switch (kind = util_0740d6(id)) {
+    switch (kind = item_get_type(id)) {
     case 10:
         return 12;
     case 11:
@@ -1030,16 +1030,16 @@ int menu_0591bc(int id)
     case 1:
         return 16;
     }
-    if ((util_0741fc(id) & 1 | 2) == 2) {
+    if ((item_get_flags(id) & 1 | 2) == 2) {
         return 17;
     }
     return 18;
 }
 
-void menu_059268(Task *task)
+void menu_destroy(Task *task)
 {
-    sound_06f278(0, 0);
-    sound_06f278(1, 0);
+    bgm_pause(0, 0);
+    bgm_pause(1, 0);
     bgm_stop(2);
     tex_slot_free(32);
     tex_slot_free(31);
@@ -1050,25 +1050,25 @@ void menu_059268(Task *task)
     }
 }
 
-void menu_0592ec(MRect *rect, int style, int color)
+void menu_draw_framed_rect(MRect *rect, int style, int color)
 {
     draw_rect_4color(rect, -40.0f, color, color, color, color);
     draw_window_frame_inset(rect, style, -30.0f, -1);
 }
 
-void menu_059338(MRect *rect, float z, int style, int color)
+void menu_draw_framed_rect_z(MRect *rect, float z, int style, int color)
 {
     draw_rect_4color(rect, z, color, color, color, color);
     draw_window_frame_inset(rect, style, z + 1.0f, -1);
 }
 
-void menu_059384(MRect *rect, float z, int style, int color, int frame)
+void menu_draw_framed_rect_tint(MRect *rect, float z, int style, int color, int frame)
 {
     draw_rect_4color(rect, z, color, color, color, color);
     draw_window_frame_inset(rect, style, z + 1.0f, frame);
 }
 
-void menu_0593d4(MBox *box, int style, int color)
+void menu_draw_framed_box(MBox *box, int style, int color)
 {
     MRect rect;
 
@@ -1076,11 +1076,11 @@ void menu_0593d4(MBox *box, int style, int color)
     rect.y0 = box->y;
     rect.x1 = box->x + box->w;
     rect.y1 = box->y + box->h;
-    menu_0592ec(&rect, style, color);
+    menu_draw_framed_rect(&rect, style, color);
 }
 
 /* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
-void menu_059414(MBox *box, float z, int style, int color, float scale)
+void menu_draw_scaled_box_z(MBox *box, float z, int style, int color, float scale)
 {
     MRect rect;
     int cx;
@@ -1103,15 +1103,15 @@ void menu_059414(MBox *box, float z, int style, int color, float scale)
     w /= 2.0f;
     h /= 2.0f;
     rect.x0 = cx - w, rect.y0 = cy - h, rect.x1 = cx + w, rect.y1 = cy + h;
-    menu_059338(&rect, z, style, color);
+    menu_draw_framed_rect_z(&rect, z, style, color);
 }
 
-void menu_059518(MBox *box, int style, int color, float scale)
+void menu_draw_scaled_box(MBox *box, int style, int color, float scale)
 {
-    menu_059414(box, -40.0f, style, color, scale);
+    menu_draw_scaled_box_z(box, -40.0f, style, color, scale);
 }
 
-void menu_059540(int x, int y, int w, int h, int style, int c0, int c1, int c2, int c3)
+void menu_draw_framed_quad(int x, int y, int w, int h, int style, int c0, int c1, int c2, int c3)
 {
     MRect rect;
 
@@ -1123,7 +1123,7 @@ void menu_059540(int x, int y, int w, int h, int style, int c0, int c1, int c2, 
     draw_window_frame_inset(&rect, style, -30.0f, -1);
 }
 
-void menu_0595a8(int item, MenuPanel *tab, float z)
+void menu_draw_corner_lines_ex(int item, MenuPanel *tab, float z)
 {
     int unused0;
     int unused1;
@@ -1146,7 +1146,7 @@ void menu_0595a8(int item, MenuPanel *tab, float z)
     lz = -30.0f;
     p = &tab[item];
     inset = 8;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     switch (p->corner) {
     case 0:
         vx = inset;
@@ -1185,23 +1185,23 @@ void menu_0595a8(int item, MenuPanel *tab, float z)
     draw_line(x + vx, y, x + vx, y + p->h, lz, c_c, c_d);
 }
 
-void menu_059724(int item)
+void menu_draw_corner_lines(int item)
 {
-    menu_0595a8(item, menu_d_8C08B4E4, g_dennou_slide);
+    menu_draw_corner_lines_ex(item, menu_d_8C08B4E4, g_dennou_slide);
 }
 
-void menu_059748(int item)
+void menu_draw_playtime_panel(int item)
 {
     char buf[32];
     int x;
     int y;
 
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     x += 12;
     y += 12;
     format_playtime(buf, g_play_time);
     draw_ascii_string(buf, x, y, -20, -1);
-    menu_059724(item);
+    menu_draw_corner_lines(item);
 }
 
 void menu_status_page(int item)
@@ -1234,15 +1234,15 @@ void menu_status_page(int item)
     int icon;
 
     st = &menu_b_8C2EDFB0;
-    menu_059724(item);
-    menu_05861c(item, &x, &y);
+    menu_draw_corner_lines(item);
+    menu_get_panel_pos(item, &x, &y);
     w = menu_d_8C08B4E4[item].w - 24;
     x += 12;
     y += 12;
-    gamedata_04d1be(b34);
-    gamedata_04d10a(b24);
-    gamedata_04d31a(b24, b34, &b44);
-    gamedata_04d45a(b24, b54);
+    gd_player_get_base_stats(b34);
+    gd_equip_get_all(b24);
+    gd_equip_stats(b24, b34, &b44);
+    gd_equip_bonuses(b24, b54);
     line = 24;
     gap = 20;
     z = -20;
@@ -1278,7 +1278,7 @@ void menu_status_page(int item)
     sprintf(text, "Speed     %3d", b44.b);
     draw_ascii_string_desc(text, &desc);
     desc.y += line;
-    maxexp = gamedata_04d200();
+    maxexp = gd_hp_max();
     sprintf(text, "VP    %3d/%3d", st->exp, maxexp);
     draw_ascii_string_desc(text, &desc);
     desc.y += line;
@@ -1296,13 +1296,13 @@ void menu_status_page(int item)
         }
     }
     desc.color = -1;
-    menu_058d4c(x + 96, desc.y, z, (float)st->exp / maxexp, 0);
+    menu_draw_vp_gauge(x + 96, desc.y, z, (float)st->exp / maxexp, 0);
     desc.y += gap;
     draw_ascii_string_desc("Exp.", &desc);
     desc.y += gap;
     sprintf(text, "%5d/", st->f_14);
     if (st->lv < 99) {
-        sprintf(&text[6], "%5d", battle_03a2be(st->lv));
+        sprintf(&text[6], "%5d", battle_level_exp_req(st->lv));
     } else {
         strcpy(&text[6], "-----");
     }
@@ -1313,7 +1313,7 @@ void menu_status_page(int item)
     desc.y += line;
 }
 
-int menu_059d4c(void)
+int menu_get_selected_mind(void)
 {
     PlayerStatus *st;
     int n;
@@ -1326,7 +1326,7 @@ int menu_059d4c(void)
     }
 }
 
-int func_8c059da0(int id)
+int menu_memory_find_slot(int id)
 {
     PlayerStatus *st;
     int i;
@@ -1353,7 +1353,7 @@ int menu_059e02(int a, int b)
     return 0;
 }
 
-void menu_059e40(int item)
+void menu_draw_memory_list(int item)
 {
     PlayerStatus *st;
     MRect rect;
@@ -1371,19 +1371,19 @@ void menu_059e40(int item)
 
     st = &menu_b_8C2EDFB0;
     menu_d_8C08B4E4[item].h = st->mem_size * 24;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     rect.x0 = x;
     rect.y0 = y;
     rect.x1 = menu_d_8C08B4E4[item].w + x;
     rect.y1 = st->mem_size * 20 + y + 24;
-    menu_059384(&rect, -30.0f, 6, 0xC0020202, 0xFFC07010);
+    menu_draw_framed_rect_tint(&rect, -30.0f, 6, 0xC0020202, 0xFFC07010);
     sprite_create_child_a(6, 35, x, y - 20, -20.0f, 0xFFC07010);
     x += 12;
     y += 12;
     gap = 20;
     scale = gap / 24.0f;
     if ((i = g_menu_work->cursor[6]) >= 1) {
-        menu_058c00(x, (i - 1) * gap + y, gap * 7, gap);
+        menu_draw_cursor_bar(x, (i - 1) * gap + y, gap * 7, gap);
     }
     desc.x = x;
     desc.y = y;
@@ -1397,8 +1397,8 @@ void menu_059e40(int item)
             text = D_8C08B4C4[0];
             desc.color = -1;
         } else {
-            text = util_0743ca(st->minds[id].id);
-            if (gamedata_04bfbe(id) < 0) {
+            text = mind_get_name(st->minds[id].id);
+            if (gd_field_pair_find_slot(id) < 0) {
                 if (st->minds[id].dead != 0) {
                     desc.color = 0xFFFF6666;
                 } else {
@@ -1412,7 +1412,7 @@ void menu_059e40(int item)
     }
 }
 
-void menu_05a084(int item)
+void menu_draw_mind_caption(int item)
 {
     int x;
     int y;
@@ -1427,7 +1427,7 @@ void menu_05a084(int item)
     y = 360;
     w = 264;
     z = -30;
-    slide = dennou_05824e();
+    slide = dennou_slide_get();
     if (slide != 1.0f) {
         return;
     }
@@ -1436,14 +1436,14 @@ void menu_05a084(int item)
     desc.z = z;
     desc.flags = 1;
     desc.color = -1;
-    desc.x = util_073432(D_8C08B480[23], w) + x;
+    desc.x = text_center_x24(D_8C08B480[23], w) + x;
     print_text_desc(D_8C08B480[23], &desc);
     desc.y += 24.0f;
-    desc.x = util_073432(D_8C08B480[24], w) + x;
+    desc.x = text_center_x24(D_8C08B480[24], w) + x;
     print_text_desc(D_8C08B480[24], &desc);
 }
 
-void menu_05a150(int item)
+void menu_draw_field_minds(int item)
 {
     PlayerStatus *st;
     int unused0;
@@ -1465,7 +1465,7 @@ void menu_05a150(int item)
     char *text;
 
     st = &menu_b_8C2EDFB0;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     print_text_c(D_8C08B480[15], x, y - 24, 1, -1);
     c0 = c1 = 0xC0020202;
     x += 12;
@@ -1474,7 +1474,7 @@ void menu_05a150(int item)
     gap = 20;
     scale = gap / 24.0f;
     if (g_menu_work->cursor[6] < 1) {
-        menu_058c00(g_menu_work->cursor[7] * gap * 8 + x, y, gap * 7, gap);
+        menu_draw_cursor_bar(g_menu_work->cursor[7] * gap * 8 + x, y, gap * 7, gap);
     }
     color = -1;
     desc.x = x;
@@ -1485,12 +1485,12 @@ void menu_05a150(int item)
     c0 = c1 = 0xC0020202;
     for (i = 0; i < 2; i++) {
         id = st->field_minds[i];
-        menu_059540(i * gap * 8 + x - 4, y - 4, gap * 7 + 8, gap + 8, 1, c0, c0, c1, c1);
+        menu_draw_framed_quad(i * gap * 8 + x - 4, y - 4, gap * 7 + 8, gap + 8, 1, c0, c0, c1, c1);
         if (id < 0) {
             text = D_8C08B4C4[0];
             desc.color = -1;
         } else {
-            text = util_0743ca(st->minds[id].id);
+            text = mind_get_name(st->minds[id].id);
             if (st->minds[id].dead != 0) {
                 desc.color = 0xFFFF6666;
             } else {
@@ -1516,7 +1516,7 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
     int unused2;
     TextDesc desc;
 
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     x += 12;
     y += 12;
     z = -20;
@@ -1527,7 +1527,7 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
     desc.flags = 0;
     desc.color = -1;
     print_text_desc(D_8C08B480[9], &desc);
-    menu_059724(item);
+    menu_draw_corner_lines(item);
     if (mind == 0) {
         desc.x = x + 48;
         desc.y = y + 96;
@@ -1537,10 +1537,10 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
     }
     y += line;
     col = 96;
-    sprintf(buf, "Lv %2d", util_074498(mind->id) + 1);
+    sprintf(buf, "Lv %2d", mind_get_rank(mind->id) + 1);
     draw_ascii_string(buf, x, y, z, -1);
     draw_ascii_string("EL", x + col, y, z, -1);
-    print_text_c(util_0749a2(mind->element), x + col + 88, y, 1, -1);
+    print_text_c(gene_get_name(mind->element), x + col + 88, y, 1, -1);
     y += line;
     {
         SpriteUV uv;
@@ -1550,7 +1550,7 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
         };
         int grade;
 
-        grade = gamedata_04c958(mind);
+        grade = gd_mind_overall_grade(mind);
         uv.x0 = x + 24;
         uv.y0 = y;
         uv.x1 = uv.x0 + 32.0f;
@@ -1609,7 +1609,7 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
     }
     draw_ascii_string(buf, x, y, z, color);
     y += 16;
-    menu_058d4c(x + 112, y + 8, z, (float)mind->hp / mind->hp_max, 2);
+    menu_draw_vp_gauge(x + 112, y + 8, z, (float)mind->hp / mind->hp_max, 2);
     y += 16;
     sprintf(buf, "MP    %3d/%3d", mind->mp, mind->mp_max);
     if (flags & 16) {
@@ -1619,11 +1619,11 @@ void menu_draw_mind_card(int item, Mind *mind, int flags)
     }
     draw_ascii_string(buf, x, y, z, color);
     y += 16;
-    menu_058d90(x + 112, y + 8, z, (float)mind->mp / mind->mp_max, 2);
+    menu_draw_mp_gauge(x + 112, y + 8, z, (float)mind->mp / mind->mp_max, 2);
     y += 16;
 }
 
-void menu_05aa7c(int item, MindDef *def)
+void menu_draw_mind_base_card(int item, MindDef *def)
 {
     PlayerStatus *st;
     int x;
@@ -1637,7 +1637,7 @@ void menu_05aa7c(int item, MindDef *def)
     TextDesc desc;
 
     st = &menu_b_8C2EDFB0;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     color = -1;
     x += 12;
     y += 12;
@@ -1651,7 +1651,7 @@ void menu_05aa7c(int item, MindDef *def)
     desc.color = -1;
     print_text_desc(D_8C08B480[19], &desc);
     y += line;
-    menu_059724(item);
+    menu_draw_corner_lines(item);
     desc.flags = 1;
     if (def == 0) {
         desc.x = x + 48;
@@ -1659,16 +1659,16 @@ void menu_05aa7c(int item, MindDef *def)
         print_text_desc(D_8C08B480[16], &desc);
         return;
     }
-    if (gamedata_04c7c8(def->id) == 0) {
+    if (gd_found_test(def->id) == 0) {
         desc.x = x + 24;
         desc.y = y + 72;
         print_text_desc(D_8C08B480[20], &desc);
         return;
     }
-    sprintf(buf, "Lv %2d", util_074498(def->id) + 1);
+    sprintf(buf, "Lv %2d", mind_get_rank(def->id) + 1);
     draw_ascii_string(buf, x, y, -10, -1);
     draw_ascii_string("EL", x + col, y, -10, -1);
-    print_text_c(util_0749a2(def->element), x + col + 80, y, 1, -1);
+    print_text_c(gene_get_name(def->element), x + col + 80, y, 1, -1);
     y += line;
     sprintf(buf, "Pow %3d", def->atk);
     draw_ascii_string(buf, x + col, y, z, color);
@@ -1687,7 +1687,7 @@ void menu_05aa7c(int item, MindDef *def)
     y += line;
 }
 
-void menu_05ae08(int item, short *list)
+void menu_draw_ability_list(int item, short *list)
 {
     int unused0;
     int unused1;
@@ -1707,7 +1707,7 @@ void menu_05ae08(int item, short *list)
 
     st = &menu_b_8C2EDFB0;
     p = &menu_d_8C08B4E4[item];
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     x += 12;
     y += 12;
     line = 24;
@@ -1720,7 +1720,7 @@ void menu_05ae08(int item, short *list)
     print_text_desc(D_8C08B480[11], &desc);
     y += line;
     draw_line(x - 12, y, x + p->w - 12, y, z, menu_b_8C2EDF90.dark, menu_b_8C2EDF90.light);
-    menu_059724(item);
+    menu_draw_corner_lines(item);
     desc.flags = 1;
     desc.y = y + 48;
     if (list == 0) {
@@ -1742,14 +1742,14 @@ void menu_05ae08(int item, short *list)
         desc.y = i * 24 + y;
         id = list[i];
         if (id >= 0) {
-            menu_0584d8(x, desc.y + 4.0f, z, battle_03baa0(id));
-            text = util_07427a(id);
-            print_text_desc(util_07427a(id), &desc);
+            menu_draw_color_swatch(x, desc.y + 4.0f, z, battle_ability_tab_color(id));
+            text = ability_get_name(id);
+            print_text_desc(ability_get_name(id), &desc);
         }
     }
 }
 
-void menu_05b038(int item)
+void menu_draw_equipped_slots(int item)
 {
     int line;
     PlayerStatus *st;
@@ -1761,30 +1761,30 @@ void menu_05b038(int item)
     char *texts[4] = { 0, 0, 0, 0 };
 
     st = &menu_b_8C2EDFB0;
-    menu_059724(item);
-    menu_05861c(item, &x, &y);
+    menu_draw_corner_lines(item);
+    menu_get_panel_pos(item, &x, &y);
     x += 12;
     y += 12;
     line = 24;
     if (st->equip[0] == -1) {
         texts[0] = D_8C08B480[18];
     } else {
-        texts[0] = util_074088(st->equip[0]);
+        texts[0] = item_get_name(st->equip[0]);
     }
     if (st->equip[1] == -1) {
         texts[1] = D_8C08B480[18];
     } else {
-        texts[1] = util_074088(st->equip[1]);
+        texts[1] = item_get_name(st->equip[1]);
     }
     if (st->equip[2] == -1) {
         texts[2] = D_8C08B480[18];
     } else {
-        texts[2] = util_074088(st->equip[2]);
+        texts[2] = item_get_name(st->equip[2]);
     }
     if (st->equip[3] == -1) {
         texts[3] = D_8C08B480[18];
     } else {
-        texts[3] = util_074088(st->equip[3]);
+        texts[3] = item_get_name(st->equip[3]);
     }
     for (i = 0; i < 4; i++) {
         sprite_create_c(icons[i], x, y, -20.0f);
@@ -1793,7 +1793,7 @@ void menu_05b038(int item)
     }
 }
 
-void menu_05b1a0(int item)
+void menu_draw_roster_panel(int item)
 {
     int i;
     int id;
@@ -1814,8 +1814,8 @@ void menu_05b1a0(int item)
     MRect rect;
 
     st = &menu_b_8C2EDFB0;
-    menu_05861c(item, &x, &y);
-    menu_059724(item);
+    menu_get_panel_pos(item, &x, &y);
+    menu_draw_corner_lines(item);
     x += 12;
     y += 12;
     line = 24;
@@ -1838,25 +1838,25 @@ void menu_05b1a0(int item)
     for (i = 0; i < st->mem_size; i++) {
         id = st->roster[i];
         if (id >= 0) {
-            if (gamedata_04bfbe(id) >= 0) {
+            if (gd_field_pair_find_slot(id) >= 0) {
                 rect.x0 = desc1.x;
                 rect.y0 = desc1.y;
                 rect.x1 = desc1.x + gap * 7;
                 rect.y1 = desc1.y + gap;
                 draw_sprite_rect(&rect, desc1.z, 0xFF505050);
             }
-            if (gamedata_04c6f0(id) == 1) {
+            if (gd_mind_get_dead(id) == 1) {
                 desc1.color = 0xFFFF6666;
             } else {
                 desc1.color = -1;
             }
-            text_render_desc(util_0743ca(st->minds[id].id), &desc1, scale);
-            menu_058d4c(gap * 7 + x + 4, y, -20.0f, gamedata_04c410(id), 1);
+            text_render_desc(mind_get_name(st->minds[id].id), &desc1, scale);
+            menu_draw_vp_gauge(gap * 7 + x + 4, y, -20.0f, gd_mind_hp_ratio(id), 1);
             sprintf(buf, "%3d", st->minds[id].hp);
             desc2.x = valx + x;
             desc2.y = y - 2;
             draw_string_small(buf, &desc2);
-            menu_058d90(gap * 7 + x + 4, y + 12, -20.0f, gamedata_04c44c(id), 1);
+            menu_draw_mp_gauge(gap * 7 + x + 4, y + 12, -20.0f, gd_mind_mp_ratio(id), 1);
             sprintf(buf, "%3d", st->minds[id].mp);
             desc2.x = valx + x;
             desc2.y = y + 10;
@@ -1870,7 +1870,7 @@ void menu_05b1a0(int item)
     }
 }
 
-void menu_05b580(int item)
+void menu_draw_top_commands(int item)
 {
     int i;
     int n;
@@ -1882,8 +1882,8 @@ void menu_05b580(int item)
     TextDesc desc;
 
     n = 5;
-    menu_059724(item);
-    menu_05861c(item, &x, &y);
+    menu_draw_corner_lines(item);
+    menu_get_panel_pos(item, &x, &y);
     x += 12;
     y += 12;
     desc.x = x;
@@ -1894,38 +1894,38 @@ void menu_05b580(int item)
     print_text_desc(D_8C08B480[12], &desc);
     desc.y += 24.0f;
     desc.flags = 1;
-    menu_058c00(x, desc.y + g_menu_work->cursor[0] * 24, 96, 24);
+    menu_draw_cursor_bar(x, desc.y + g_menu_work->cursor[0] * 24, 96, 24);
     for (i = 0; i < n; i++) {
         desc.color = -1;
-        if (i == 3 && gamedata_04dffe() == 0) {
+        if (i == 3 && gd_has_area_map() == 0) {
             desc.color = 0xFF808080;
         }
         print_text_desc(D_8C08B480[i], &desc);
         desc.y += 24.0f;
     }
 }
-int menu_05b6a4(int item)
+int menu_item_has_target(int item)
 {
     int i;
     int n;
     int id;
 
     n = menu_b_8C2EDFB0.mem_size;
-    g_menu_work->f_BD8 = util_074148(item);
+    g_menu_work->f_BD8 = item_get_effect_kind(item);
     switch (g_menu_work->f_BD8) {
     case 10:
-        if (gamedata_04d200() != menu_b_8C2EDFB0.exp) {
+        if (gd_hp_max() != menu_b_8C2EDFB0.exp) {
             return 1;
         }
         for (i = 0; i < n; i++) {
-            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c28e(id) == 1) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gd_mind_needs_hp_heal(id) == 1) {
                 return 1;
             }
         }
         break;
     case 11:
         for (i = 0; i < n; i++) {
-            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c2de(id) == 1) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gd_mind_needs_mp_heal(id) == 1) {
                 return 1;
             }
         }
@@ -1937,7 +1937,7 @@ int menu_05b6a4(int item)
         break;
     case 14:
         for (i = 0; i < n; i++) {
-            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c32e(id) == 1) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gd_mind_is_dead(id) == 1) {
                 return 1;
             }
         }
@@ -1946,7 +1946,7 @@ int menu_05b6a4(int item)
     return 0;
 }
 
-void menu_05b820(int item, int mind)
+void menu_apply_item_effect(int item, int mind)
 {
     int unused;
     int i;
@@ -1955,9 +1955,9 @@ void menu_05b820(int item, int mind)
     int amount;
     int cur;
 
-    kind = util_074148(item);
-    sub = util_074190(item);
-    amount = util_074100(item) * 0.5f;
+    kind = item_get_effect_kind(item);
+    sub = item_get_scope(item);
+    amount = item_get_power(item) * 0.5f;
     g_menu_work->f_BE0 = amount / 10;
     if (g_menu_work->f_BE0 > 30) {
         g_menu_work->f_BE0 = 30;
@@ -2000,7 +2000,7 @@ void menu_05b820(int item, int mind)
 
 /* `+240`: the unary plus keeps the constant from being re-associated with `+ 12` (plain
  * `240 + x - wob + 12` folds to x - wob + 252) and keeps 240 as the left operand. */
-void menu_05ba20(int item, int active)
+void menu_draw_item_list(int item, int active)
 {
     PlayerStatus *st;
     int x;
@@ -2018,7 +2018,7 @@ void menu_05ba20(int item, int active)
     int wob;
 
     st = &menu_b_8C2EDFB0;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     y += 12;
     flags = 0;
     if (active == 1) {
@@ -2030,11 +2030,11 @@ void menu_05ba20(int item, int active)
     x += 36;
     y += 24;
     if (active == 1) {
-        menu_058c00(x - 24, y + g_menu_work->cursor[1] * 24, 264, 24);
+        menu_draw_cursor_bar(x - 24, y + g_menu_work->cursor[1] * 24, 264, 24);
     }
     top = g_menu_work->scroll[1] - g_menu_work->cursor[1];
     if (active == 1) {
-        menu_058680(x + 240, y, 288, top, g_menu_work->f_B70[1], 12);
+        menu_draw_scroll_arrows(x + 240, y, 288, top, g_menu_work->f_B70[1], 12);
     }
     desc.x = x;
     desc.y = y;
@@ -2047,13 +2047,13 @@ void menu_05ba20(int item, int active)
                 break;
             }
             id = g_menu_work->items[i + top].id;
-            if (util_0741fc(id) & 1) {
+            if (item_get_flags(id) & 1) {
                 desc.color = -1;
             } else {
                 desc.color = 0xFF808080;
             }
-            sprite_create_c(menu_0591bc(id), x - 24, desc.y, -20.0f);
-            print_text_desc(util_074088(id), &desc);
+            sprite_create_c(menu_item_icon_frame(id), x - 24, desc.y, -20.0f);
+            print_text_desc(item_get_name(id), &desc);
             sprintf(buf, "%3d", gd_item_get(id));
             draw_ascii_string(buf, x + 192, desc.y, -20, desc.color);
             desc.y += 24.0f;
@@ -2063,10 +2063,10 @@ void menu_05ba20(int item, int active)
         desc.y = y + 144;
         print_text_desc(D_8C08B480[22], &desc);
     }
-    menu_059724(item);
+    menu_draw_corner_lines(item);
 }
 
-void menu_05bda4(int item)
+void menu_draw_item_desc(int item)
 {
     PlayerStatus *st;
     int x;
@@ -2077,7 +2077,7 @@ void menu_05bda4(int item)
     int n;
 
     st = &menu_b_8C2EDFB0;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     if ((id = g_menu_work->items[g_menu_work->scroll[1]].id) < 0) {
         return;
     }
@@ -2085,16 +2085,16 @@ void menu_05bda4(int item)
     y += 12;
     print_text_c(D_8C08B480[13], x + 144, y, 0, -1);
     y += 24;
-    print_text_wrapped0(util_0740ac(id), x, y, 1, -1, 8);
-    kind = menu_0591bc(id);
+    print_text_wrapped0(item_get_desc(id), x, y, 1, -1, 8);
+    kind = menu_item_icon_frame(id);
     if (kind == 16 || kind == 17) {
-        n = battle_target_scope_text(util_074190(id), buf);
+        n = battle_target_scope_text(item_get_scope(id), buf);
         print_text_ex(buf, x + 96, y + 24, -10, 1, n);
     }
-    menu_059724(item);
+    menu_draw_corner_lines(item);
 }
 
-void menu_05beb4(int item, int active)
+void menu_draw_item_targets(int item, int active)
 {
     PlayerStatus *st;
     int x;
@@ -2117,8 +2117,8 @@ void menu_05beb4(int item, int active)
 
     st = &menu_b_8C2EDFB0;
     itemid = g_menu_work->items[g_menu_work->scroll[1]].id;
-    kind = util_074190(itemid);
-    menu_05861c(item, &x, &y);
+    kind = item_get_scope(itemid);
+    menu_get_panel_pos(item, &x, &y);
     x += 12;
     y += 12;
     y += (6 - st->mem_size) * 24;
@@ -2128,13 +2128,13 @@ void menu_05beb4(int item, int active)
     if (active) {
         if (kind == 2 || kind == 3) {
             if (kind == 3) {
-                menu_058c00(x, y, w, 24);
+                menu_draw_cursor_bar(x, y, w, 24);
             }
             for (i = 0; i < menu_b_8C2EDFB0.mem_size; i++) {
-                menu_058c00(x, (i + 1) * 24 + y, w, 24);
+                menu_draw_cursor_bar(x, (i + 1) * 24 + y, w, 24);
             }
         } else {
-            menu_058c00(x, g_menu_work->cursor[9] * 24 + y, w, 24);
+            menu_draw_cursor_bar(x, g_menu_work->cursor[9] * 24 + y, w, 24);
         }
     }
     desc1.x = x;
@@ -2164,12 +2164,12 @@ void menu_05beb4(int item, int active)
         desc1.color = -1;
     }
     text_render_desc(D_8C08B480[5], &desc1, scale);
-    menu_058d4c(x + w, y + 8, -20.0f, (float)st->exp / gamedata_04d200(), 3);
+    menu_draw_vp_gauge(x + w, y + 8, -20.0f, (float)st->exp / gd_hp_max(), 3);
     sprintf(buf, "%3d", st->exp);
     desc2.x = x + w + 72;
     desc2.y = y;
     draw_string_small(buf, &desc2);
-    sprintf(buf, "%3d", gamedata_04d200());
+    sprintf(buf, "%3d", gd_hp_max());
     desc2.x = x + w + 96;
     desc2.y = y + 12;
     draw_string_small(buf, &desc2);
@@ -2178,18 +2178,18 @@ void menu_05beb4(int item, int active)
     for (i = 0; i < menu_b_8C2EDFB0.mem_size; i++) {
         id = menu_b_8C2EDFB0.roster[i];
         if (id >= 0) {
-            if (gamedata_04c6f0(id) == 1) {
+            if (gd_mind_get_dead(id) == 1) {
                 desc1.color = 0xFFFF6666;
             } else {
                 desc1.color = -1;
             }
-            text_render_desc(util_0743ca(st->minds[id].id), &desc1, scale);
-            menu_058d4c(x + w, y + 2, -20.0f, gamedata_04c410(id), 1);
+            text_render_desc(mind_get_name(st->minds[id].id), &desc1, scale);
+            menu_draw_vp_gauge(x + w, y + 2, -20.0f, gd_mind_hp_ratio(id), 1);
             sprintf(buf, "%3d/%3d", st->minds[id].hp, st->minds[id].hp_max);
             desc2.x = x + w + 48;
             desc2.y = y - 2;
             draw_string_small(buf, &desc2);
-            menu_058d90(x + w, y + 14, -20.0f, gamedata_04c44c(id), 1);
+            menu_draw_mp_gauge(x + w, y + 14, -20.0f, gd_mind_mp_ratio(id), 1);
             sprintf(buf, "%3d/%3d", st->minds[id].mp, st->minds[id].mp_max);
             desc2.x = x + w + 48;
             desc2.y = y + 10;
@@ -2201,10 +2201,10 @@ void menu_05beb4(int item, int active)
         y += 24;
         desc1.y = y;
     }
-    menu_059724(item);
+    menu_draw_corner_lines(item);
 }
 
-void menu_05c504(int item, int id)
+void menu_draw_item_picture(int item, int id)
 {
     int slot;
     int x;
@@ -2213,7 +2213,7 @@ void menu_05c504(int item, int id)
     int h;
     SpriteUV uv;
 
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     w = menu_d_8C08B4E4[item].w;
     h = menu_d_8C08B4E4[item].h;
     if (g_menu_work->f_BCC) {
@@ -2237,8 +2237,8 @@ void menu_05c504(int item, int id)
     }
 }
 
-/* `+240`: as menu_05ba20. */
-void menu_05c600(int item)
+/* `+240`: as menu_draw_item_list. */
+void menu_draw_equip_list(int item)
 {
     PlayerStatus *gd;
     int x;
@@ -2256,7 +2256,7 @@ void menu_05c600(int item)
     int wob;
 
     gd = &menu_b_8C2EDFB0;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     y += 12;
     flags = 0;
     wob = nj_sin(B_8C555CE8 * 12 * 65536.0f / 360.0f) * 3.0f;
@@ -2265,10 +2265,10 @@ void menu_05c600(int item)
     print_text_c(D_8C08B87C[g_menu_work->cursor[4]], x + 60, y, flags, -1);
     x += 36;
     y += 24;
-    menu_058c00(x - 24, y + g_menu_work->cursor[3] * 24, 272, 24);
+    menu_draw_cursor_bar(x - 24, y + g_menu_work->cursor[3] * 24, 272, 24);
     top = g_menu_work->scroll[3] - g_menu_work->cursor[3];
     color = -1;
-    menu_058680(x + 264, y, 240, top, g_menu_work->f_B70[3], 10);
+    menu_draw_scroll_arrows(x + 264, y, 240, top, g_menu_work->f_B70[3], 10);
     desc.x = x;
     desc.y = y;
     desc.z = -20.0f;
@@ -2280,11 +2280,11 @@ void menu_05c600(int item)
                 break;
             }
             id = g_menu_work->items[i + top].id;
-            sprite_create_c(menu_0591bc(id), x - 24, desc.y, -20.0f);
-            if (gamedata_04cfc0(id) == 1) {
+            sprite_create_c(menu_item_icon_frame(id), x - 24, desc.y, -20.0f);
+            if (gd_is_item_equipped(id) == 1) {
                 sprite_create_c(19, x - 24, desc.y, -19.5f);
             }
-            print_text_desc(util_074088(id), &desc);
+            print_text_desc(item_get_name(id), &desc);
             sprintf(buf, "%2d", gd_item_get(id));
             draw_ascii_string(buf, x + 216, desc.y, -20, color);
             desc.y += 24.0f;
@@ -2294,25 +2294,25 @@ void menu_05c600(int item)
         desc.y = y + 144;
         print_text_desc(D_8C08B480[22], &desc);
     }
-    menu_059724(item);
+    menu_draw_corner_lines(item);
 }
-void menu_05c970(int item)
+void menu_draw_equip_specs(int item)
 {
     PlayerStatus *st;
     int x;
     int y;
 
     st = &menu_b_8C2EDFB0;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     x += 24;
     y += 12;
     print_text_c(D_8C08B480[14], x + 144, y, 0, -1);
     y += 24;
-    print_text_wrapped0(util_0740ac(g_menu_work->items[g_menu_work->scroll[3]].id), x, y, 1, -1, 8);
-    menu_059724(item);
+    print_text_wrapped0(item_get_desc(g_menu_work->items[g_menu_work->scroll[3]].id), x, y, 1, -1, 8);
+    menu_draw_corner_lines(item);
 }
 
-void menu_05ca18(int a, int x, int y, int oldv, int newv)
+void menu_draw_stat_diff(int a, int x, int y, int oldv, int newv)
 {
     char buf[16];
     int color;
@@ -2354,7 +2354,7 @@ void menu_05ca18(int a, int x, int y, int oldv, int newv)
     draw_ascii_string(buf, w * 5 + x, y, z, color);
 }
 
-void menu_05cb6c(int item)
+void menu_draw_equip_preview(int item)
 {
     char b8[8];
     int x;
@@ -2368,16 +2368,16 @@ void menu_05cb6c(int item)
     int unused1;
     TextDesc desc;
 
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     x += 12;
     y += 12;
-    gamedata_04d1be(b16);
-    gamedata_04d10a(b8);
-    gamedata_04d45a(b8, cur);
-    gamedata_04d232(b8, g_menu_work->items[g_menu_work->scroll[3]].id);
-    gamedata_04d45a(b8, nxt);
-    util_074bf6(cur);
-    util_074bf6(nxt);
+    gd_player_get_base_stats(b16);
+    gd_equip_get_all(b8);
+    gd_equip_bonuses(b8, cur);
+    gd_equip_preview_set(b8, g_menu_work->items[g_menu_work->scroll[3]].id);
+    gd_equip_bonuses(b8, nxt);
+    stat7_clamp(cur);
+    stat7_clamp(nxt);
     w = 48;
     gap = 24;
     desc.x = x;
@@ -2386,20 +2386,20 @@ void menu_05cb6c(int item)
     desc.flags = 1;
     desc.color = -1;
     draw_ascii_string_desc("Atk", &desc);
-    menu_05ca18(1, desc.x + w, desc.y, cur[0], nxt[0]);
+    menu_draw_stat_diff(1, desc.x + w, desc.y, cur[0], nxt[0]);
     desc.y += gap;
     draw_ascii_string_desc("Def", &desc);
-    menu_05ca18(1, desc.x + w, desc.y, cur[1], nxt[1]);
+    menu_draw_stat_diff(1, desc.x + w, desc.y, cur[1], nxt[1]);
     desc.y += gap;
     draw_ascii_string_desc("Spd", &desc);
-    menu_05ca18(1, desc.x + w, desc.y, cur[2], nxt[2]);
+    menu_draw_stat_diff(1, desc.x + w, desc.y, cur[2], nxt[2]);
     desc.y += gap;
     draw_ascii_string_desc("VP", &desc);
-    menu_05ca18(101, x + w, desc.y, cur[3], nxt[3]);
-    menu_059724(item);
+    menu_draw_stat_diff(101, x + w, desc.y, cur[3], nxt[3]);
+    menu_draw_corner_lines(item);
 }
 
-void menu_05cd8c(int item, Mind *mind)
+void menu_draw_ability_cards(int item, Mind *mind)
 {
     int x;
     int y;
@@ -2421,7 +2421,7 @@ void menu_05cd8c(int item, Mind *mind)
     w = menu_d_8C08B4E4[item].w;
     h = menu_d_8C08B4E4[item].h;
     item += 1;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     x += 12;
     y += 12;
     line = 24;
@@ -2437,35 +2437,35 @@ void menu_05cd8c(int item, Mind *mind)
         if (id < 0) {
             break;
         }
-        menu_0584d8(x, y + 4, -20.0f, battle_03baa0(id));
+        menu_draw_color_swatch(x, y + 4, -20.0f, battle_ability_tab_color(id));
         desc.x = x + 12;
         desc.y = y;
-        print_text_desc(util_07427a(id), (TextDesc *)&desc);
+        print_text_desc(ability_get_name(id), (TextDesc *)&desc);
         desc.x = x;
         desc.y = y + line;
-        print_text_wrapped_desc(util_0742a2(id), &desc, 8);
-        desc.color = battle_target_scope_text(util_0742c8(id), buf);
+        print_text_wrapped_desc(ability_get_desc(id), &desc, 8);
+        desc.color = battle_target_scope_text(ability_get_scope(id), buf);
         desc.x = x + 204;
         desc.y = y + line;
         print_text_desc(buf, (TextDesc *)&desc);
         desc.color = -1;
-        sprintf(buf, "MP%3d", util_0742ea(id));
+        sprintf(buf, "MP%3d", ability_get_mp_cost(id));
         desc.x = x + 216;
         desc.y = line * 2 + y;
         draw_ascii_string_desc(buf, (TextDesc *)&desc);
-        menu_059724(item);
+        menu_draw_corner_lines(item);
         y += 78;
         menu_d_8C08B4E4[item].y += 78;
         menu_d_8C08B4E4[item].y0 += 78;
     }
 }
 
-void menu_05d06c(int item, int idx)
+void menu_draw_slot_ability_cards(int item, int idx)
 {
-    menu_05cd8c(item, &g_minds[idx]);
+    menu_draw_ability_cards(item, &g_minds[idx]);
 }
 
-void menu_05d094(int item, int id)
+void menu_draw_release_effect(int item, int id)
 {
     int unused0;
     int x;
@@ -2476,7 +2476,7 @@ void menu_05d094(int item, int id)
     MenuPanel *p;
 
     p = &menu_d_8C08B4E4[item];
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     x += 12;
     y += 12;
     z = -20;
@@ -2490,11 +2490,11 @@ void menu_05d094(int item, int id)
     draw_line(x - 12, desc.y, x + p->w, desc.y, z, menu_b_8C2EDF90.light, menu_b_8C2EDF90.dark);
     desc.scale = 1.0f;
     desc.flags = 1;
-    print_text_wrapped_desc(util_074404(id), &desc, 8);
-    menu_059724(item);
+    print_text_wrapped_desc(mind_get_release_desc(id), &desc, 8);
+    menu_draw_corner_lines(item);
 }
 
-void menu_05d1a4(int item, int mindid)
+void menu_draw_mind_name_panel(int item, int mindid)
 {
     PlayerStatus *st;
     int x;
@@ -2502,115 +2502,115 @@ void menu_05d1a4(int item, int mindid)
     int unused;
 
     st = &menu_b_8C2EDFB0;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     x += 24;
     y += 12;
-    print_text_c(util_0743ca(mindid), x, y, 0, -1);
-    menu_059724(item);
+    print_text_c(mind_get_name(mindid), x, y, 0, -1);
+    menu_draw_corner_lines(item);
 }
 
-void menu_05d210(int item, int idx)
+void menu_draw_slot_name_panel(int item, int idx)
 {
-    menu_05d1a4(item, g_minds[idx].id);
+    menu_draw_mind_name_panel(item, g_minds[idx].id);
 }
 
-void menu_05d238(Task *task, TaskFunc next)
+void menu_change_state(Task *task, TaskFunc next)
 {
     g_menu_work->cur_fn = task->update;
     g_menu_work->next_fn = next;
-    task->update = menu_05d284;
-    dennou_058230(1.0f, -1.0f / 6.0f);
+    task->update = menu_st_transition;
+    dennou_slide_set(1.0f, -1.0f / 6.0f);
 }
 
-void menu_05d284(Task *task)
+void menu_st_transition(Task *task)
 {
     float slide;
 
-    pad_064f0c();
-    if (dennou_058264() < 0.0f) {
-        slide = dennou_058270();
+    pad_suspend();
+    if (dennou_slide_get_speed() < 0.0f) {
+        slide = dennou_slide_step();
         if (g_menu_work->cur_fn) {
             g_menu_work->cur_fn(task);
         }
         if (slide <= 0.0f) {
-            dennou_058230(0.0f, 1.0f / 9.0f);
+            dennou_slide_set(0.0f, 1.0f / 9.0f);
         }
     } else {
         if (g_menu_work->next_fn) {
             g_menu_work->next_fn(task);
         }
-        if (dennou_058270() >= 1.0f) {
-            dennou_058230(1.0f, 0.0f);
+        if (dennou_slide_step() >= 1.0f) {
+            dennou_slide_set(1.0f, 0.0f);
             task->update = g_menu_work->next_fn;
         }
     }
 }
 
-void menu_05d332(Task *task)
+void menu_st_close(Task *task)
 {
     task_kill(task);
 }
 
-void menu_05d35c(Task *task)
+void menu_st_top(Task *task)
 {
     int unused;
     int n;
 
     draw_dialog_box(0, 0);
     n = 5;
-    menu_05890c(&g_menu_work->cursor[0], 3, 0, n - 1);
-    menu_05b580(0);
+    menu_cursor_move(&g_menu_work->cursor[0], 3, 0, n - 1);
+    menu_draw_top_commands(0);
     menu_status_page(1);
-    menu_05b1a0(3);
-    menu_059748(22);
+    menu_draw_roster_panel(3);
+    menu_draw_playtime_panel(22);
     if ((B_8C2EF608.cur->pressed & PAD_Y) | (B_8C2EF608.cur->pressed & PAD_B)) {
         se_play(0x82);
-        menu_05d238(task, menu_05d332);
-        field_047620(g_menu_work->fx, 11, 0x606060);
+        menu_change_state(task, menu_st_close);
+        field_fx_color_fade_start(g_menu_work->fx, 11, 0x606060);
         return;
     }
     if (B_8C2EF608.cur->pressed & PAD_A) {
         switch (g_menu_work->cursor[0]) {
         case 0:
-            menu_05d238(task, menu_05d5b0);
+            menu_change_state(task, menu_st_items);
             g_menu_work->f_BD0 = -1;
-            menu_058af0(2);
-            menu_058af0(1);
+            menu_reset_cursor_slot(2);
+            menu_reset_cursor_slot(1);
             break;
         case 1:
-            menu_05d238(task, menu_05de0c);
+            menu_change_state(task, menu_st_equip);
             g_menu_work->f_BD0 = -1;
-            menu_058af0(4);
-            menu_058af0(3);
+            menu_reset_cursor_slot(4);
+            menu_reset_cursor_slot(3);
             break;
         case 2:
-            if (gamedata_04c3cc()) {
-                menu_058af0(5);
-                menu_058af0(6);
-                menu_058af0(7);
-                menu_058af0(8);
-                menu_05d238(task, menu_05dff0);
+            if (gd_mind_owned_count()) {
+                menu_reset_cursor_slot(5);
+                menu_reset_cursor_slot(6);
+                menu_reset_cursor_slot(7);
+                menu_reset_cursor_slot(8);
+                menu_change_state(task, menu_st_minds);
                 g_menu_work->f_BDC = 0;
                 g_menu_work->f_BC0 = -1;
             } else {
-                sound_06ff2a(8);
+                sys_msg_show(8);
                 se_play(0x83);
                 return;
             }
             break;
         case 3:
-            if (gamedata_04dffe() == 1) {
-                menu_05d238(task, menu_05e404);
-                menu3_062164(&task->user_int);
+            if (gd_has_area_map() == 1) {
+                menu_change_state(task, menu_st_map_wait);
+                map_create(&task->user_int);
             } else {
-                sound_06ff2a(9);
+                sys_msg_show(9);
                 se_play(0x83);
                 return;
             }
             break;
         case 4:
             task->user_int = -1;
-            menu_05d238(task, menu_05e398);
+            menu_change_state(task, menu_st_database_wait);
             break;
         }
         se_play(0x81);
@@ -2618,7 +2618,7 @@ void menu_05d35c(Task *task)
     }
 }
 
-void menu_05d5b0(Task *task)
+void menu_st_items(Task *task)
 {
     int n;
     int sel;
@@ -2627,40 +2627,40 @@ void menu_05d5b0(Task *task)
 
     draw_dialog_box(4, 0);
     sel = 0;
-    if (menu_05890c(&g_menu_work->cursor[2], 5, 0, 4)) {
-        menu_058af0(1);
+    if (menu_cursor_move(&g_menu_work->cursor[2], 5, 0, 4)) {
+        menu_reset_cursor_slot(1);
         sel = 1;
     }
     n = party_get_member(g_menu_work->items, kinds[g_menu_work->cursor[2]]);
-    util_073b74(0, n, g_menu_work->items);
+    sort_items(0, n, g_menu_work->items);
     g_menu_work->f_B70[1] = n;
     if (n != 0 && sel == 0) {
-        menu_0589e4(&g_menu_work->cursor[1], &g_menu_work->scroll[1], 32, 16, 0, 11, 0, n - 1);
+        menu_scroll_cursor_move(&g_menu_work->cursor[1], &g_menu_work->scroll[1], 32, 16, 0, 11, 0, n - 1);
     }
     sel = g_menu_work->items[g_menu_work->scroll[1]].id;
-    menu_058c4c(&g_menu_work->f_BCC, &g_menu_work->f_BD0, sel, 0);
-    menu_05bda4(5);
-    menu_05ba20(4, 1);
-    menu_05c504(8, sel);
-    menu_05beb4(7, 0);
+    menu_load_preview_tex(&g_menu_work->f_BCC, &g_menu_work->f_BD0, sel, 0);
+    menu_draw_item_desc(5);
+    menu_draw_item_list(4, 1);
+    menu_draw_item_picture(8, sel);
+    menu_draw_item_targets(7, 0);
     if (n != 0) {
         if (B_8C2EF608.cur->pressed & PAD_A) {
-            if (util_0741fc(sel) & 1) {
-                if (menu_05b6a4(sel) == 0) {
-                    sound_06ff2a(10);
+            if (item_get_flags(sel) & 1) {
+                if (menu_item_has_target(sel) == 0) {
+                    sys_msg_show(10);
                     se_play(0x83);
                     return;
                 } else {
                     se_play(0x81);
-                    menu_05d83c(g_menu_work->use, sel);
-                    menu_058af0(9);
+                    menu_build_item_targets(g_menu_work->use, sel);
+                    menu_reset_cursor_slot(9);
                     for (i = 0; i < menu_b_8C2EDFB0.mem_size + 1; i++) {
                         if (g_menu_work->use[i].id >= 0) {
                             g_menu_work->cursor[9] = i;
                             break;
                         }
                     }
-                    task->update = menu_05da10;
+                    task->update = menu_st_item_target;
                     return;
                 }
             } else {
@@ -2671,11 +2671,11 @@ void menu_05d5b0(Task *task)
     }
     if (g_menu_work->f_BCC == 0 && (B_8C2EF608.cur->pressed & PAD_B)) {
         se_play(0x82);
-        menu_05d238(task, menu_05d35c);
+        menu_change_state(task, menu_st_top);
     }
 }
 
-int menu_05d83c(MindSort *list, int item)
+int menu_build_item_targets(MindSort *list, int item)
 {
     int i;
     int cnt;
@@ -2689,17 +2689,17 @@ int menu_05d83c(MindSort *list, int item)
         list[i].id = -1;
         list[i].key = 0.0f;
     }
-    kind = util_074148(item);
-    sub = util_074190(item);
+    kind = item_get_effect_kind(item);
+    sub = item_get_scope(item);
     cnt = 0;
     switch (kind) {
     case 10:
-        if (menu_b_8C2EDFB0.exp < gamedata_04d200()) {
+        if (menu_b_8C2EDFB0.exp < gd_hp_max()) {
             list->id = 999;
             cnt++;
         }
         for (i = 0; i < n; i++) {
-            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c28e(id) == 1) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gd_mind_needs_hp_heal(id) == 1) {
                 list[(int)(i + 1)].id = id;
                 cnt++;
             }
@@ -2707,7 +2707,7 @@ int menu_05d83c(MindSort *list, int item)
         break;
     case 11:
         for (i = 0; i < n; i++) {
-            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c2de(id) == 1) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gd_mind_needs_mp_heal(id) == 1) {
                 list[(int)(i + 1)].id = id;
                 cnt++;
             }
@@ -2721,7 +2721,7 @@ int menu_05d83c(MindSort *list, int item)
         break;
     case 14:
         for (i = 0; i < n; i++) {
-            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gamedata_04c32e(id) == 1) {
+            if ((id = menu_b_8C2EDFB0.roster[i]) >= 0 && gd_mind_is_dead(id) == 1) {
                 list[(int)(i + 1)].id = id;
                 cnt++;
             }
@@ -2733,7 +2733,7 @@ int menu_05d83c(MindSort *list, int item)
 
 /* Needs both: cnt declared inside the braced case 1 (a block-local variable) and no `break;` after
  * the last case (found by tools/permute.py). Either alone: NEAR 54 / NEAR 14. */
-void menu_05da10(Task *task)
+void menu_st_item_target(Task *task)
 {
     int i;
     int unused;
@@ -2746,37 +2746,37 @@ void menu_05da10(Task *task)
 
     draw_dialog_box(1, 0);
     it = g_menu_work->items[g_menu_work->scroll[1]].id;
-    kind = util_074148(it);
-    sub = util_074190(it);
+    kind = item_get_effect_kind(it);
+    sub = item_get_scope(it);
     n = menu_b_8C2EDFB0.mem_size;
     if (g_menu_work->f_B70[9] == 0) {
-        menu_05d83c(g_menu_work->use, it);
+        menu_build_item_targets(g_menu_work->use, it);
         g_menu_work->f_B70[9] = 1;
         g_menu_work->state = 0;
     }
     if (sub != 2 && sub != 3 && g_menu_work->state == 0) {
-        menu_05890c(&g_menu_work->cursor[9], 3, 0, menu_b_8C2EDFB0.mem_size);
+        menu_cursor_move(&g_menu_work->cursor[9], 3, 0, menu_b_8C2EDFB0.mem_size);
     }
-    menu_058c4c(&g_menu_work->f_BCC, &g_menu_work->f_BD0, it, 0);
-    menu_05ba20(4, 0);
-    menu_05c504(8, it);
-    menu_05beb4(7, 1);
-    menu_05bda4(5);
+    menu_load_preview_tex(&g_menu_work->f_BCC, &g_menu_work->f_BD0, it, 0);
+    menu_draw_item_list(4, 0);
+    menu_draw_item_picture(8, it);
+    menu_draw_item_targets(7, 1);
+    menu_draw_item_desc(5);
     switch (g_menu_work->state) {
     case 0:
         if (B_8C2EF608.cur->pressed & PAD_A) {
             if (sub == 2 || sub == 3) {
-                menu_05b820(it, 0);
+                menu_apply_item_effect(it, 0);
                 g_menu_work->state = 1;
             } else if ((id = g_menu_work->use[g_menu_work->cursor[9]].id) < 0) {
                 se_play(0x83);
             } else {
-                menu_05b820(it, id);
+                menu_apply_item_effect(it, id);
                 g_menu_work->state = 1;
             }
         } else if (B_8C2EF608.cur->pressed & PAD_B) {
             se_play(0x82);
-            task->update = menu_05d5b0;
+            task->update = menu_st_items;
         }
         break;
     case 1: {
@@ -2795,14 +2795,14 @@ void menu_05da10(Task *task)
                     g_menu_work->use[i].key -= amt;
                     switch (kind) {
                     case 10:
-                        gamedata_04cd20(id, amt);
-                        if (gamedata_04cdf8(id) == 1) {
+                        gd_unit_add_hp(id, amt);
+                        if (gd_unit_is_hp_full(id) == 1) {
                             g_menu_work->use[i].key = 0.0f;
                         }
                         break;
                     case 11:
-                        gamedata_04ce86(id, amt);
-                        if (gamedata_04cf04(id) == 1) {
+                        gd_mind_add_mp(id, amt);
+                        if (gd_mind_is_mp_full(id) == 1) {
                             g_menu_work->use[i].key = 0.0f;
                         }
                         break;
@@ -2817,19 +2817,19 @@ void menu_05da10(Task *task)
     }
     case 2:
         g_menu_work->state = 0;
-        gamedata_04cc84(it);
+        gd_item_consume(it);
         if (gd_item_get(it) == 0) {
-            task->update = menu_05d5b0;
+            task->update = menu_st_items;
             if (g_menu_work->items[(int)(g_menu_work->scroll[1] + 1)].id == -1) {
-                menu_05873c(&g_menu_work->cursor[1], &g_menu_work->scroll[1]);
+                menu_cursor_step_back(&g_menu_work->cursor[1], &g_menu_work->scroll[1]);
             }
-        } else if (menu_05d83c(g_menu_work->use, it) == 0) {
-            task->update = menu_05d5b0;
+        } else if (menu_build_item_targets(g_menu_work->use, it) == 0) {
+            task->update = menu_st_items;
         }
     }
 }
 
-void menu_05de0c(Task *task)
+void menu_st_equip(Task *task)
 {
     int n;
     int moved;
@@ -2841,17 +2841,17 @@ void menu_05de0c(Task *task)
     st = &menu_b_8C2EDFB0;
     draw_dialog_box(5, 0);
     n = g_menu_work->cursor[4];
-    moved = menu_05890c(&g_menu_work->cursor[4], 5, 0, 4);
+    moved = menu_cursor_move(&g_menu_work->cursor[4], 5, 0, 4);
     if (n != g_menu_work->cursor[4]) {
-        menu_058af0(3);
+        menu_reset_cursor_slot(3);
     }
     n = party_get_member(g_menu_work->items, D_8C08B890[g_menu_work->cursor[4]]);
     g_menu_work->f_B70[3] = n;
     if (n != 0 && moved == 0) {
-        menu_0589e4(&g_menu_work->cursor[3], &g_menu_work->scroll[3], 32, 16, 0, 9, 0, n - 1);
+        menu_scroll_cursor_move(&g_menu_work->cursor[3], &g_menu_work->scroll[3], 32, 16, 0, 9, 0, n - 1);
         if (B_8C2EF608.cur->pressed & PAD_A) {
             id = g_menu_work->items[g_menu_work->scroll[3]].id;
-            if (gamedata_04d010(id) == 1) {
+            if (gd_equip_toggle(id) == 1) {
                 snd = crt_074caa(id);
             } else {
                 snd = 103;
@@ -2860,21 +2860,21 @@ void menu_05de0c(Task *task)
         }
     }
     id = g_menu_work->items[g_menu_work->scroll[3]].id;
-    menu_05c600(9);
-    menu_05b038(2);
+    menu_draw_equip_list(9);
+    menu_draw_equipped_slots(2);
     if (n) {
-        menu_05c970(10);
-        menu_05cb6c(11);
-        menu_058c4c(&g_menu_work->f_BCC, &g_menu_work->f_BD0, id, 0);
-        menu_05c504(8, id);
+        menu_draw_equip_specs(10);
+        menu_draw_equip_preview(11);
+        menu_load_preview_tex(&g_menu_work->f_BCC, &g_menu_work->f_BD0, id, 0);
+        menu_draw_item_picture(8, id);
     }
     if (g_menu_work->f_BCC == 0 && (B_8C2EF608.cur->pressed & PAD_B)) {
         se_play(0x82);
-        menu_05d238(task, menu_05d35c);
+        menu_change_state(task, menu_st_top);
     }
 }
 
-void menu_05dff0(Task *task)
+void menu_st_minds(Task *task)
 {
     PlayerStatus *st;
     int unused0;
@@ -2892,23 +2892,23 @@ void menu_05dff0(Task *task)
         draw_dialog_box(3, 0);
     }
     st = &menu_b_8C2EDFB0;
-    moved = menu_05890c(&g_menu_work->cursor[6], 3, 0, st->mem_size);
+    moved = menu_cursor_move(&g_menu_work->cursor[6], 3, 0, st->mem_size);
     k = g_menu_work->cursor[6];
     if (moved == 0 && k < 1) {
-        menu_05890c(&g_menu_work->cursor[7], 5, 0, 1);
+        menu_cursor_move(&g_menu_work->cursor[7], 5, 0, 1);
     }
-    menu_05a150(17);
-    menu_059e40(12);
-    menu_05a084(17);
+    menu_draw_field_minds(17);
+    menu_draw_memory_list(12);
+    menu_draw_mind_caption(17);
     card = 0;
     abil = 0;
-    if ((cur = menu_059d4c()) != -1) {
+    if ((cur = menu_get_selected_mind()) != -1) {
         card = &st->minds[cur];
         abil = card->abilities;
     }
     menu_draw_mind_card(16, card, 0);
-    menu_05ae08(15, abil);
-    sel = menu_059d4c();
+    menu_draw_ability_list(15, abil);
+    sel = menu_get_selected_mind();
     if (B_8C2EF608.cur->pressed & PAD_A) {
         if ((k = g_menu_work->cursor[6]) < 1) {
             if ((k = menu_b_8C2EDFB0.field_minds[g_menu_work->cursor[7]]) >= 0) {
@@ -2919,10 +2919,10 @@ void menu_05dff0(Task *task)
             }
         } else if (sel < 0) {
             se_play(0x83);
-        } else if ((k = gamedata_04bfbe(sel)) >= 0) {
+        } else if ((k = gd_field_pair_find_slot(sel)) >= 0) {
             menu_b_8C2EDFB0.field_minds[k] = -1;
             se_play(0x81);
-        } else if ((k = gamedata_04c05a()) >= 0) {
+        } else if ((k = gd_field_pair_first_free()) >= 0) {
             menu_b_8C2EDFB0.field_minds[k] = sel;
             se_play(0x81);
         } else {
@@ -2935,15 +2935,15 @@ void menu_05dff0(Task *task)
         }
         se_play(0x81);
         B_8C2EF530 = model_slot_load0(st->minds[sel].id, 0);
-        menu_05d238(task, menu_05e44c);
+        menu_change_state(task, menu_st_mind_detail);
         return;
     } else if (B_8C2EF608.cur->pressed & PAD_B) {
         se_play(0x82);
-        menu_05d238(task, menu_05d35c);
+        menu_change_state(task, menu_st_top);
     }
 }
 
-void func_8c05e288(void)
+void menu_debug_list_vmu_files(void)
 {
     int unused;
     int i;
@@ -2975,49 +2975,49 @@ void func_8c05e288(void)
     } while (i < 32);
 }
 
-void func_8c05e37a(Task *task)
+void menu_st_wait_sub_done(Task *task)
 {
     int unused;
 
     if (task->user_int) {
-        task->update = menu_05d35c;
+        task->update = menu_st_top;
     }
 }
 
-void menu_05e398(Task *task)
+void menu_st_database_wait(Task *task)
 {
     int unused;
 
     if (task->user_int == -1) {
-        menu2_060750(&task->user_int);
+        database_create(&task->user_int);
         task->user_int = 0;
     } else if (task->user_int == 1) {
-        menu_05d238(task, menu_05d35c);
-        dennou_058230(0.0f, 1.0f / 9.0f);
+        menu_change_state(task, menu_st_top);
+        dennou_slide_set(0.0f, 1.0f / 9.0f);
         task->user_int = 0;
     }
 }
 
-void menu_05e404(Task *task)
+void menu_st_map_wait(Task *task)
 {
     int unused;
 
     if (task->user_int == 1) {
-        menu_05d238(task, menu_05d35c);
-        dennou_058230(0.0f, 1.0f / 9.0f);
+        menu_change_state(task, menu_st_top);
+        dennou_slide_set(0.0f, 1.0f / 9.0f);
         task->user_int = 0;
     }
 }
 
-void menu_05e44c(Task *task)
+void menu_st_mind_detail(Task *task)
 {
     Vec3f pos;
     Task *m;
 
     draw_dialog_box(18, 0);
-    menu_05d094(21, g_minds[menu_059d4c()].id);
-    menu_05d06c(18, menu_059d4c());
-    menu_05d210(20, menu_059d4c());
+    menu_draw_release_effect(21, g_minds[menu_get_selected_mind()].id);
+    menu_draw_slot_ability_cards(18, menu_get_selected_mind());
+    menu_draw_slot_name_panel(20, menu_get_selected_mind());
     if (B_8C2EF530) {
         if (file_load_done(B_8C2EF530) == 1) {
             pos.x = -8.5f;
@@ -3038,7 +3038,7 @@ void menu_05e44c(Task *task)
         ((DennouFx *)g_menu_work->model->obj)->f_4C = 0.0f;
         model_slot_free(0);
         task_kill(g_menu_work->model);
-        menu_05d238(task, menu_05dff0);
+        menu_change_state(task, menu_st_minds);
     }
 }
 

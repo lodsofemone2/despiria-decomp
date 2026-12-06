@@ -31,7 +31,7 @@ typedef struct FxSprite {
     short f12;                   /* 0x12 */
 } FxSprite;
 
-/* portrait effect work, script_06c53c */
+/* portrait effect work, script_fx_attach */
 typedef struct FxWork {
     int pad00[2];
     int f08;                     /* 0x08 */
@@ -117,7 +117,7 @@ typedef struct ScHeader {
     int str_data;                /* 0x14 */
 } ScHeader;
 
-/* a battle-AI candidate (8 bytes): lists of 9 filled by battle_ai_06e334 / sound_06e542 */
+/* a battle-AI candidate (8 bytes): lists of 9 filled by battle_ai_collect_cands / battle_ai_score_candidates */
 typedef struct AiCand {
     int id;                      /* 0x00: -1 ends the list */
     float d;                     /* 0x04 */
@@ -125,7 +125,7 @@ typedef struct AiCand {
 
 extern AiCand sc_b_8C4529AC[];   /* AI iterator candidates */
 
-/* battle unit (0x194 bytes), battle_0327ce */
+/* battle unit (0x194 bytes), battle_unit_by_ai_id */
 typedef struct BtlUnit {
     char pad000[0x0C];
     short f0c, f0e, f10;         /* 0x00C */
@@ -209,87 +209,87 @@ typedef struct Script {
 } Script;
 Task *task_create(int prio, int size, int a, int b, int c, int d, int e, int f);
 void gd_var_set(int var, int value);
-void levelup_051780(Vec3f *pos, char *s, unsigned int col, int frames);
+void levelup_bounce_text_spawn(Vec3f *pos, char *s, unsigned int col, int frames);
 int sprintf(char *buf, const char *fmt, ...);
 void text_measure(void *text, int *w, int *h);
-void script_06cc3c(short w, short h, short *pos);
+void script_box_center_pos(short w, short h, short *pos);
 int tex_slot_load_afs(int afs, int entry, int slot);
 void se_play_on(short id, int ch);
 void bgm_play(int id, int ch);
 void bgm_volume_fade(int ch, int vol, int frames);
 void bgm_set_volume(int ch, int vol);
-void sound_06ee1c(short ch, int a, int b);
-void sound_06ee54(short ch, int a, int b);
-void sound_06ee98(short ch, int a, int b);
-void sound_06ef06(short ch, int a, int b);
-void sound_06ef5c(short ch, int a, int b);
-void sound_06efb0(short ch, int a, int b);
+void se_set_repeat(short ch, int a, int b);
+void se_set_random_pan(short ch, int a, int b);
+void se_set_random_pitch(short ch, int a, int b);
+void se_set_pan(short ch, int a, int b);
+void se_set_vol(short ch, int a, int b);
+void se_set_pitch(short ch, int a, int b);
 void letterbox_open(Task *t, int frames, int a, int b);
 void letterbox_close(Task *t, int frames);
 void print_text_c(char *s, int x, int y, int a, int col);
-void menu_0593d4(int *rect, int a, u32 c0, u32 c1, u32 c2, u32 c3);
+void menu_draw_framed_box(int *rect, int a, u32 c0, u32 c1, u32 c2, u32 c3);
 int print_text_wrapped_center(void *s, int x, int y, int a, int b, unsigned int col, int width);
-void menu_059338(Rect *rect, float z, int style, unsigned int col);
+void menu_draw_framed_rect_z(Rect *rect, float z, int style, unsigned int col);
 int font_glyph_uv(int font, char *p, Glyph *g);
-void saveload_05eb74(int slot, short *event, short *entry);
-void menu_059414(int *rect, float z, int style, u32 col, float scale);
+void saveload_get_savepoint_event(int slot, short *event, short *entry);
+void menu_draw_scaled_box_z(int *rect, float z, int style, u32 col, float scale);
 void print_text_desc(void *s, TextDesc *desc);
 int random_range(int lo, int hi);
 void tex_upload_from_file(char *buf, int type, int slot, int b);
 char *strcpy(char *dst, const char *src);
-void util_073504(char *s, char c);
+void path_set_char_before_ext(char *s, char c);
 int file_load_name(int afs, char *name, void *dest, int size, int param);
 int file_load_afs(int afs, int entry, void *dest, int size, int param);
 int tex_slot_load_file(int file, char *name, int slot);
-void movie_07271c(int a, int b);
+void movie_set_video_sw(int a, int b);
 int movie_play_file(int ch, int file, char *name);
 int movie_play_afs(int ch, int afs, int entry, char *name);
-void movie_0726b4(int ch, int a);
-void movie_0726e8(int ch, int a);
-void movie_07257e(int ch, int a);
+void movie_set_no_skip(int ch, int a);
+void movie_set_destroy_on_end(int ch, int a);
+void movie_set_loop(int ch, int a);
 void field_turn_to(Task *t, float angle, int speed);
 void fade_set_rect(Task *t, float *rect);
 void fade_retarget(Task *t, int frames, int r, int g, int b, int a);
 int model_slot_load0(int id, int a);
 Task *model_create(float scale, int a, Vec3f pos);
-void gamedata_04bd34(int slot, int id);
-unsigned int util_0730f0(unsigned int a, unsigned int b, float t);
-void sys_070584(int a, int b);
-FxWork *script_06c53c(Task *t, int type);
+void gd_mind_init_default(int slot, int id);
+unsigned int color_lerp_packed(unsigned int a, unsigned int b, float t);
+void sys_set_color_clamp(int a, int b);
+FxWork *script_fx_attach(Task *t, int type);
 int rand(void);
 void script_ctx_init(Script *sc, int id);
-int sound_06e65a(int id);
-int sound_06e682(int id);
-int sound_06e768(int id, int i);
-int util_074382(int c, int grp);
-int sound_06e638(int id);
-int battle_ai_06e334(int set, AiCand *dst);
-void sound_06e542(int mode, AiCand *list);
-void util_073b74(int a, int b, AiCand *pos);
-void sound_06e918(int kind);
-void sound_06e940(int tgt, int a);
-int sound_06e902(void);
-void sound_06e92c(int x);
-int sound_06e6a4(int i);
-int sound_06e6e0(int i);
-int sound_06e71c(int i);
+int battle_ai_own_leader(int id);
+int battle_ai_opp_leader(int id);
+int battle_ai_usable_ability(int id, int i);
+int ability_can_afford_mp(int c, int grp);
+int battle_ai_unit_status(int id);
+int battle_ai_collect_cands(int set, AiCand *dst);
+void battle_ai_score_candidates(int mode, AiCand *list);
+void sort_items(int a, int b, AiCand *pos);
+void battle_ai_set_action_kind(int kind);
+void battle_ai_set_action_args(int tgt, int a);
+int battle_ai_get_actor(void);
+void battle_ai_set_action_target(int x);
+int battle_ai_unit_hp_pct(int i);
+int battle_ai_unit_mp_pct(int i);
+int battle_ai_unit_damage_taken(int i);
 void error_report(int level, char *msg);
-BtlUnit *battle_0327ce(int unit);
-int util_074738(int group, int i);
-int util_074708(int group, int i);
-int util_074254(int idx);
-int util_074312(int c);
-short util_074338(int c);
-int battle_0399c8(int i, int state);
-void battle_ai_06d3d4(Script *sc, short *list);
-int sound_06e832(int i);
-void movie_072e7e(int src, Rgba8 *col);
+BtlUnit *battle_unit_by_ai_id(int unit);
+int enemy_get_attack_id(int group, int i);
+int enemy_get_held_item(int group, int i);
+int item_get_ability(int idx);
+int ability_get_kind(int c);
+short ability_get_power(int c);
+int battle_can_use_ability(int i, int state);
+void battle_ai_find_status(Script *sc, short *list);
+int battle_ai_unit_is_dead(int i);
+void rgba_to_bytes(int src, Rgba8 *col);
 void popup_text_create(PopupText *pt, int x, int y);
-void field_046334(int a, int b, int c, int d, int e, int f);
+void popup_text_set_def(int a, int b, int c, int d, int e, int f);
 
 void *script_get_string(Script *sc, int i);
 
-void battle_ai_06d3d4(Script *sc, short *list)
+void battle_ai_find_status(Script *sc, short *list)
 {
     int c;
     int last;
@@ -298,13 +298,13 @@ void battle_ai_06d3d4(Script *sc, short *list)
 
     n = 0;
     while ((c = *list++) != -1) {
-        if (sound_06e638(c)) {
+        if (battle_ai_unit_status(c)) {
             n++;
             last = c;
         }
     }
     if (n) {
-        sc->var[9] = sound_06e638(last);
+        sc->var[9] = battle_ai_unit_status(last);
         sc->var[8] = last;
         sc->var[7] = n;
     } else {
@@ -312,15 +312,15 @@ void battle_ai_06d3d4(Script *sc, short *list)
     }
 }
 
-void battle_ai_06d44a(Script *sc, int a, int b)
+void battle_ai_pick_best_unit(Script *sc, int a, int b)
 {
     int res;
     int d;
     AiCand list[9];
 
-    res = battle_ai_06e334(b, list);
-    sound_06e542(a, list);
-    util_073b74(0, res, list);
+    res = battle_ai_collect_cands(b, list);
+    battle_ai_score_candidates(a, list);
+    sort_items(0, res, list);
     d = list[0].d;
     if (d < 0) {
         d = -d;
@@ -385,19 +385,19 @@ void sc_ai_do_action(Script *sc)
     err = 0;
     kind = sc->args[0];
     tgt = sc->args[1];
-    sound_06e918(kind);
-    sound_06e940(tgt, sc->args[3]);
+    battle_ai_set_action_kind(kind);
+    battle_ai_set_action_args(tgt, sc->args[3]);
     v = sc->args[2];
-    x = sound_06e902();
+    x = battle_ai_get_actor();
     if (v >= 100) {
         switch (v) {
         case 100:
             break;
         case 101:
-            x = sound_06e65a(x);
+            x = battle_ai_own_leader(x);
             break;
         case 105:
-            x = sound_06e682(x);
+            x = battle_ai_opp_leader(x);
             break;
         default:
             break;
@@ -405,7 +405,7 @@ void sc_ai_do_action(Script *sc)
     } else {
         x = v;
     }
-    sound_06e92c(x);
+    battle_ai_set_action_target(x);
     switch (kind) {
     case 1:
         if (tgt < 0 || tgt >= 3) {
@@ -447,10 +447,10 @@ void sc_ai_get_unit_a(Script *sc)
 
     idx = sc->args[0];
     if (idx < 100) {
-        sc->var[9] = sound_06e6a4(idx);
+        sc->var[9] = battle_ai_unit_hp_pct(idx);
         sc->var[8] = idx;
     } else {
-        battle_ai_06d44a(sc, 0, idx);
+        battle_ai_pick_best_unit(sc, 0, idx);
     }
 }
 
@@ -461,10 +461,10 @@ void sc_ai_get_unit_b(Script *sc)
 
     idx = sc->args[0];
     if (idx < 100) {
-        sc->var[9] = sound_06e6a4(idx);
+        sc->var[9] = battle_ai_unit_hp_pct(idx);
         sc->var[8] = idx;
     } else {
-        battle_ai_06d44a(sc, 1, idx);
+        battle_ai_pick_best_unit(sc, 1, idx);
     }
 }
 
@@ -475,10 +475,10 @@ void sc_ai_get_unit_c(Script *sc)
 
     idx = sc->args[0];
     if (idx < 100) {
-        sc->var[9] = sound_06e6e0(idx);
+        sc->var[9] = battle_ai_unit_mp_pct(idx);
         sc->var[8] = idx;
     } else {
-        battle_ai_06d44a(sc, 2, idx);
+        battle_ai_pick_best_unit(sc, 2, idx);
     }
 }
 
@@ -489,10 +489,10 @@ void sc_ai_get_unit_d(Script *sc)
 
     idx = sc->args[0];
     if (idx < 100) {
-        sc->var[9] = sound_06e6e0(idx);
+        sc->var[9] = battle_ai_unit_mp_pct(idx);
         sc->var[8] = idx;
     } else {
-        battle_ai_06d44a(sc, 3, idx);
+        battle_ai_pick_best_unit(sc, 3, idx);
     }
 }
 
@@ -503,10 +503,10 @@ void sc_ai_get_unit_e(Script *sc)
 
     idx = sc->args[0];
     if (idx < 100) {
-        sc->var[9] = sound_06e71c(idx);
+        sc->var[9] = battle_ai_unit_damage_taken(idx);
         sc->var[8] = idx;
     } else {
-        battle_ai_06d44a(sc, 4, idx);
+        battle_ai_pick_best_unit(sc, 4, idx);
     }
 }
 
@@ -517,30 +517,30 @@ void sc_ai_pick_target(Script *sc)
     int x;
     int i;
 
-    x = sound_06e902();
+    x = battle_ai_get_actor();
     mode = sc->args[0];
     switch (mode) {
     case 102:
-        x = sound_06e65a(x) + 1;
+        x = battle_ai_own_leader(x) + 1;
         n = 2;
         break;
     case 103:
-        x = sound_06e65a(x) + 5;
+        x = battle_ai_own_leader(x) + 5;
         n = 8;
         break;
     case 106:
-        x = sound_06e682(x) + 1;
+        x = battle_ai_opp_leader(x) + 1;
         n = 2;
         break;
     case 107:
-        x = sound_06e682(x) + 5;
+        x = battle_ai_opp_leader(x) + 5;
         n = 8;
         break;
     default:
         n = 0;
     }
     for (i = 0; i < n; i++, x++) {
-        if (battle_0327ce(x)->fe8 == 0) {
+        if (battle_unit_by_ai_id(x)->fe8 == 0) {
             sc->var[9] = x;
             return;
         }
@@ -555,7 +555,7 @@ void sc_ai_query_value(Script *sc)
     int x;
     int unused;
 
-    x = sound_06e902();
+    x = battle_ai_get_actor();
     mode = sc->args[0];
     switch (mode) {
     case 102:
@@ -586,7 +586,7 @@ void sc_ai_enemy_stat(Script *sc)
     EnemyData *e;
     int v;
 
-    idx = util_074738(battle_b_8C2EB9E0, sc->args[0]);
+    idx = enemy_get_attack_id(battle_b_8C2EB9E0, sc->args[0]);
     if (idx == -1) {
         sc->var[9] = -1;
         return;
@@ -654,10 +654,10 @@ void sc_ai_enemy_type(Script *sc)
 {
     int idx;
 
-    if ((idx = util_074708(battle_b_8C2EB9E0, sc->args[0])) == -1) {
+    if ((idx = enemy_get_held_item(battle_b_8C2EB9E0, sc->args[0])) == -1) {
         sc->var[9] = idx;
     } else {
-        sc->var[9] = util_074254(idx);
+        sc->var[9] = item_get_ability(idx);
     }
 }
 
@@ -670,24 +670,24 @@ void sc_ai_select_target(Script *sc)
     if (mode >= 100) {
         switch (mode) {
         case 100:
-            x = sound_06e902();
+            x = battle_ai_get_actor();
             break;
         case 101:
-            x = sound_06e65a(sound_06e902());
+            x = battle_ai_own_leader(battle_ai_get_actor());
             break;
         case 105:
-            x = sound_06e682(sound_06e902());
+            x = battle_ai_opp_leader(battle_ai_get_actor());
             break;
         case 102:
-            battle_ai_06d3d4(sc, battle_b_8C452950.l95c);
+            battle_ai_find_status(sc, battle_b_8C452950.l95c);
             return;
         default:
-            x = sound_06e902();
+            x = battle_ai_get_actor();
         }
     } else {
         x = mode;
     }
-    sc->var[9] = sound_06e638(x);
+    sc->var[9] = battle_ai_unit_status(x);
     sc->var[8] = x;
 }
 
@@ -697,7 +697,7 @@ void sc_ai_unit_stat(Script *sc)
     int unused1;
     BtlUnit *u;
 
-    u = battle_0327ce(sc->args[0]);
+    u = battle_unit_by_ai_id(sc->args[0]);
     if (u == 0) {
         sc->var[9] = -1;
         return;
@@ -764,8 +764,8 @@ void sc_ai_find_unit(Script *sc)
         if (c == -1) {
             break;
         }
-        if (util_074312(c) == sc->args[1]) {
-            v = util_074338(c);
+        if (ability_get_kind(c) == sc->args[1]) {
+            v = ability_get_power(c);
             if (v > best) {
                 best = v;
                 found = c;
@@ -793,7 +793,7 @@ void sc_ai_count_state(Script *sc)
     }
     n = 0;
     for (i = 0; i < 5; i++) {
-        if (battle_0399c8(i, state) == 1) {
+        if (battle_can_use_ability(i, state) == 1) {
             n++;
         }
     }
@@ -903,10 +903,10 @@ void sc_ai_iter_begin(Script *sc)
     B_8C452A3C = sc->args[1];
     if (B_8C452A3C == 5) {
         n = 0;
-        lo = sound_06e65a(battle_b_8C2EB9D8) + 1;
+        lo = battle_ai_own_leader(battle_b_8C2EB9D8) + 1;
         if (B_8C452A38 == 102 || B_8C452A38 == 104) {
             for (i = lo; i < lo + 2; i++) {
-                if (sound_06e832(i) == 1) {
+                if (battle_ai_unit_is_dead(i) == 1) {
                     sc_b_8C4529AC[n++].id = i;
                 }
             }
@@ -914,16 +914,16 @@ void sc_ai_iter_begin(Script *sc)
         lo += 4;
         if (B_8C452A38 == 103 || B_8C452A38 == 104) {
             for (i = lo; i < lo + 8; i++) {
-                if (sound_06e832(i) == 1) {
+                if (battle_ai_unit_is_dead(i) == 1) {
                     sc_b_8C4529AC[n++].id = i;
                 }
             }
         }
         sc_b_8C4529AC[n].id = -1;
     } else {
-        res = battle_ai_06e334(B_8C452A38, sc_b_8C4529AC);
-        sound_06e542(B_8C452A3C, sc_b_8C4529AC);
-        util_073b74(0, res, sc_b_8C4529AC);
+        res = battle_ai_collect_cands(B_8C452A38, sc_b_8C4529AC);
+        battle_ai_score_candidates(B_8C452A3C, sc_b_8C4529AC);
+        sort_items(0, res, sc_b_8C4529AC);
     }
 }
 
@@ -945,7 +945,7 @@ void sc_ai_iter_next(Script *sc)
     B_8C452A34++;
 }
 
-int battle_ai_06e334(int set, AiCand *dst)
+int battle_ai_collect_cands(int set, AiCand *dst)
 {
     int i;
     int n;
@@ -955,10 +955,10 @@ int battle_ai_06e334(int set, AiCand *dst)
         dst->id = battle_b_8C2EB9D8;
         dst++;
     } else if (set == 101) {
-        dst->id = sound_06e65a(battle_b_8C2EB9D8);
+        dst->id = battle_ai_own_leader(battle_b_8C2EB9D8);
         dst++;
     } else if (set == 105) {
-        dst->id = sound_06e682(battle_b_8C2EB9D8);
+        dst->id = battle_ai_opp_leader(battle_b_8C2EB9D8);
         dst++;
     } else if (set == 120) {
         n = 0;
@@ -1017,7 +1017,7 @@ int battle_ai_06e334(int set, AiCand *dst)
     return n;
 }
 
-void sound_06e542(int mode, AiCand *list)
+void battle_ai_score_candidates(int mode, AiCand *list)
 {
     int unused0;
     int id;
@@ -1028,22 +1028,22 @@ void sound_06e542(int mode, AiCand *list)
     for (; (id = list->id) != -1; list++) {
         switch (mode) {
         case 0:
-            list->d = -sound_06e6a4(id);
+            list->d = -battle_ai_unit_hp_pct(id);
             break;
         case 1:
-            list->d = sound_06e6a4(id);
+            list->d = battle_ai_unit_hp_pct(id);
             break;
         case 2:
-            list->d = -sound_06e6e0(id);
+            list->d = -battle_ai_unit_mp_pct(id);
             break;
         case 3:
-            list->d = sound_06e6e0(id);
+            list->d = battle_ai_unit_mp_pct(id);
             break;
         case 4:
-            list->d = -sound_06e71c(id);
+            list->d = -battle_ai_unit_damage_taken(id);
             break;
         case 6:
-            list->d = -util_074338(id);
+            list->d = -ability_get_power(id);
             break;
         }
     }

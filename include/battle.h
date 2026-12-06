@@ -44,7 +44,7 @@ typedef struct BattleUnit {
     /* 0x044 */ s16 heal_amount;                 /* (a) asm 2 */
     /* 0x046 */ s16 f_046;                       /* (b) ld 5, st 5 */
     /* 0x048 */ s16 hit_damage;                  /* (a) asm 2 */
-    /* 0x04A */ s16 delta_atk;                   /* (c) battle_034fd8 (battle core C); asm 2 */
+    /* 0x04A */ s16 delta_atk;                   /* (c) battle_resolve_item (battle core C); asm 2 */
     /* 0x04C */ s16 delta_def;                   /* (c) asm 2 */
     /* 0x04E */ s16 delta_spd;                   /* (c) asm 2 */
     /* 0x050 */ s16 crit_rate;                   /* (a) no asm access seen */
@@ -59,8 +59,8 @@ typedef struct BattleUnit {
     /* 0x06A */ u8 unk_06A[2];                   /* (-) */
     /* 0x06C */ s32 f_06C;                       /* (b) ld 3, st 4 */
     /* 0x070 */ s32 f_070;                       /* (b) ld 4, st 5 */
-    /* 0x074 */ char name[17];                   /* (c) unit name (memcpy 18 bytes from MindDef, battle_030020); no asm access seen */
-    /* 0x085 */ s8 f_085[3];                     /* (c) flag bytes 0x85..0x87 (st 22, ld 4); one array member: battle_02dbd0's `f_085[2] |= 1` compiles value-first (or #imm,r0) only on an array member element */
+    /* 0x074 */ char name[17];                   /* (c) unit name (memcpy 18 bytes from MindDef, battle_init_mind_unit); no asm access seen */
+    /* 0x085 */ s8 f_085[3];                     /* (c) flag bytes 0x85..0x87 (st 22, ld 4); one array member: battle_swirl_update's `f_085[2] |= 1` compiles value-first (or #imm,r0) only on an array member element */
     /* 0x088 */ s16 f_088;                       /* (b) ld 1, st 3 */
     /* 0x08A */ u8 unk_08A[6];                   /* (-) */
     /* 0x090 */ s16 guarding;                    /* (a) asm 2 */
@@ -82,7 +82,7 @@ typedef struct BattleUnit {
     /* 0x0C8 */ s16 f_0C8;                       /* (b) ld 1, st 9 */
     /* 0x0CA */ s16 f_0CA;                       /* (b) ld 3, st 13 */
     /* 0x0CC */ u8 unk_0CC[2];                   /* (-) */
-    /* 0x0CE */ s16 swap_slot;                   /* (c) battle_036058 / battle_03936a (battle core C); asm 2 */
+    /* 0x0CE */ s16 swap_slot;                   /* (c) battle_resolve_ability / battle_release_field_fx (battle core C); asm 2 */
     /* 0x0D0 */ s16 f_0D0;                       /* (c) asm 2 */
     /* 0x0D2 */ s16 swap_mind;                   /* (c) asm 2 */
     /* 0x0D4 */ s16 f_0D4;                       /* (c) asm 2 */
@@ -90,7 +90,7 @@ typedef struct BattleUnit {
     /* 0x0D8 */ s32 exp;                         /* (a) asm 4 */
     /* 0x0DC */ s32 money;                       /* (a) asm 4 */
     /* 0x0E0 */ s32 f_0E0;                       /* (b) ld 3, st 4 */
-    /* 0x0E4 */ s16 f_0E4;                       /* (c) st 2 (battle_030020); no asm access seen */
+    /* 0x0E4 */ s16 f_0E4;                       /* (c) st 2 (battle_init_mind_unit); no asm access seen */
     /* 0x0E6 */ s16 mood;                        /* (a) asm 2 */
     /* 0x0E8 */ s16 f_0E8;                       /* (b) st 30; sign? */
     /* 0x0EA */ u8 unk_0EA[2];                   /* (-) */
@@ -147,7 +147,7 @@ typedef struct BattleUnit {
 
 /* BattleWork: 0x320 bytes. battle_work_alloc: task_create(4, 0x320, 0, 0); work pointer stored at 8C2EBCE8 */
 typedef struct BattleWork {
-    /* 0x000 */ s32 entries[200];                /* (c) 100 x 8-byte {s32 id, key} list: idx*8 + base (battle.c), party_get_member / util_073b74 sort buffer; asm 4 */
+    /* 0x000 */ s32 entries[200];                /* (c) 100 x 8-byte {s32 id, key} list: idx*8 + base (battle.c), party_get_member / sort_items sort buffer; asm 4 */
 } BattleWork;
 
 #endif /* DESPIRIA_BATTLE_H */

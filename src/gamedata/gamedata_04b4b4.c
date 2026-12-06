@@ -93,7 +93,7 @@ typedef struct MindDef {
 } MindDef;                       /* 0x50 */
 
 
-/* sort list entry: index + key (util_073b74 sorts by key) */
+/* sort list entry: index + key (sort_items sorts by key) */
 typedef struct GdSortEnt {
     int idx;
     float key;
@@ -116,14 +116,14 @@ typedef struct ItemDef {
 
 extern ItemDef *g_itemdata;
 
-char util_074498(int id);
-void util_074b42(GdStats *b, short *eq);
-void util_074bf6(GdStats *b);
-void gamedata_04d31a(short *equip, GdStats *base, GdStats *out);
-void util_073b74(int first, int n, GdSortEnt *list);
-int util_0741fc(int id);
-int util_0740d6(int id);
-int script_067538(void);
+char mind_get_rank(int id);
+void gene_calc_stat_bonuses(GdStats *b, short *eq);
+void stat7_clamp(GdStats *b);
+void gd_equip_stats(short *equip, GdStats *base, GdStats *out);
+void sort_items(int first, int n, GdSortEnt *list);
+int item_get_flags(int id);
+int item_get_type(int id);
+int script_get_ctx_param(void);
 void format_playtime(char *dst, int time);
 extern unsigned char D_8C08B238[];
 extern unsigned char D_8C08CFF2[];
@@ -207,15 +207,15 @@ typedef struct SaveFile {
 
 int gd_item_get(int id);
 void gd_item_add(int id, int n);
-void gamedata_04bd34(int slot, int id);
-void gamedata_04c73c(int id);
-int gamedata_04be04(int id);
-int gamedata_04bf28(int slot);
-int gamedata_04ded4(int id);
-int gamedata_04d200(void);
-int gamedata_04deb2(void);
+void gd_mind_init_default(int slot, int id);
+void gd_found_set(int id);
+int gd_mind_find_or_free_slot(int id);
+int gd_mind_slot_id(int slot);
+int dict_get_raw(int id);
+int gd_hp_max(void);
+int gd_save_block_count(void);
 
-void gamedata_04b4b4(void)
+void gd_init(void)
 {
     GdFlags *flags;
     GameData *g;
@@ -253,10 +253,10 @@ void gamedata_04b4b4(void)
     }
     g->reserve[0] = g->party[0] = 0;
     g->reserve[1] = g->party[1] = 1;
-    gamedata_04bd34(0, 0);
-    gamedata_04bd34(1, 7);
+    gd_mind_init_default(0, 0);
+    gd_mind_init_default(1, 7);
 }
-void gamedata_04b61a(int f0e, int f00, int f14)
+void gd_set_player_hp_status_exp(int f0e, int f00, int f14)
 {
     GameData *g;
 
@@ -265,7 +265,7 @@ void gamedata_04b61a(int f0e, int f00, int f14)
     g->f00 = f00;
     g->exp = f14;
 }
-void func_8c04b644(int level, int f0c, int f06, int f08, int f0a, int f10, int f12)
+void gd_set_player_stats(int level, int f0c, int f06, int f08, int f0a, int f10, int f12)
 {
     GameData *g;
 
@@ -278,7 +278,7 @@ void func_8c04b644(int level, int f0c, int f06, int f08, int f0a, int f10, int f
     g->f10 = f10;
     g->f12 = f12;
 }
-void gamedata_04b688(GdStats *d)
+void gd_add_player_stats(GdStats *d)
 {
     GameData *g;
 
@@ -290,14 +290,14 @@ void gamedata_04b688(GdStats *d)
     g->f12 += d->f12;
     g->f0c += d->f0c;
 }
-int gamedata_04b6ec(void)
+int gd_is_party_full_health(void)
 {
     int unused;
     int i;
     int k;
     GdChar *c;
 
-    if (B_8C2EDFB0.f0e != gamedata_04d200()) {
+    if (B_8C2EDFB0.f0e != gd_hp_max()) {
         return 0;
     }
     if (B_8C2EDFB0.f00) {
@@ -319,7 +319,7 @@ int gamedata_04b6ec(void)
     }
     return 1;
 }
-/* per-level value table (gamedata_04b7c2), levels 1..42 */
+/* per-level value table (gd_mind_gene_capacity), levels 1..42 */
 const unsigned short D_8C0793C8[42] = {
     12, 14, 16, 18, 20, 22, 25, 28, 32, 36,
     40, 45, 50, 56, 64, 72, 80, 90, 100, 110,
@@ -327,7 +327,7 @@ const unsigned short D_8C0793C8[42] = {
     370, 400, 430, 460, 500, 550, 600, 675, 750, 850,
     1000, 1188
 };
-int gamedata_04b7c2(void)
+int gd_mind_gene_capacity(void)
 {
     int lv;
 
@@ -337,7 +337,7 @@ int gamedata_04b7c2(void)
     }
     return D_8C0793C8[lv - 1];
 }
-void gamedata_04b7fa(int slot, int id, short *eq)
+void gd_mind_init(int slot, int id, short *eq)
 {
     GdChar *c;
     MindDef *r;
@@ -346,7 +346,7 @@ void gamedata_04b7fa(int slot, int id, short *eq)
 
     c = &B_8C2EDFB0.chars[slot];
     r = &util_b_8C6F4884[id];
-    gamedata_04c73c(id);
+    gd_found_set(id);
     c->id = r->id;
     c->f02 = r->f14;
     c->f04 = r->f16;
@@ -358,14 +358,14 @@ void gamedata_04b7fa(int slot, int id, short *eq)
     c->f36 = r->f46;
     c->f38 = r->f48;
     c->f3a = 0;
-    c->f3c = util_074498(r->id);
+    c->f3c = mind_get_rank(r->id);
     for (i = 0; i < 12; i++) {
         c->eq[i] = eq[i];
     }
     for (i = 0; i < 5; i++) {
         c->v[i] = r->v[i];
     }
-    util_074b42(&st, eq);
+    gene_calc_stat_bonuses(&st, eq);
     st.f06 += r->f14;
     if (st.f06 < 0) {
         st.f06 = 0;
@@ -380,14 +380,14 @@ void gamedata_04b7fa(int slot, int id, short *eq)
     }
     st.f0c += r->f1a;
     st.f0e += r->f1c;
-    util_074bf6(&st);
+    stat7_clamp(&st);
     c->f02 = st.f06;
     c->f04 = st.f08;
     c->f06 = st.f0a;
     c->hpmax = c->hp = st.f0c;
     c->mpmax = c->mp = st.f0e;
 }
-int gamedata_04b9c0(void)
+int gd_minds_compact(void)
 {
     GdChar *src;
     GdChar *dst;
@@ -397,10 +397,10 @@ int gamedata_04b9c0(void)
     int n;
 
     for (i = 0; i < 6; i++) {
-        pidx[i] = gamedata_04bf28(B_8C2EDFB0.party[i]);
+        pidx[i] = gd_mind_slot_id(B_8C2EDFB0.party[i]);
     }
     for (i = 0; i < 2; i++) {
-        ridx[i] = gamedata_04bf28(B_8C2EDFB0.reserve[i]);
+        ridx[i] = gd_mind_slot_id(B_8C2EDFB0.reserve[i]);
     }
     dst = src = &B_8C2EDFB0.chars[65];
     n = 0;
@@ -420,17 +420,17 @@ int gamedata_04b9c0(void)
     }
     for (i = 0; i < 6; i++) {
         if (pidx[i] >= 0) {
-            B_8C2EDFB0.party[i] = gamedata_04be04(pidx[i]);
+            B_8C2EDFB0.party[i] = gd_mind_find_or_free_slot(pidx[i]);
         }
     }
     for (i = 0; i < 2; i++) {
         if (ridx[i] >= 0) {
-            B_8C2EDFB0.reserve[i] = gamedata_04be04(ridx[i]);
+            B_8C2EDFB0.reserve[i] = gd_mind_find_or_free_slot(ridx[i]);
         }
     }
     return n;
 }
-int gamedata_04bb46(GdSortEnt *list, int n)
+int gd_minds_reorder(GdSortEnt *list, int n)
 {
     GdChar *dst;
     int unused;
@@ -441,10 +441,10 @@ int gamedata_04bb46(GdSortEnt *list, int n)
     int ret;
 
     for (i = 0; i < 6; i++) {
-        pidx[i] = gamedata_04bf28(B_8C2EDFB0.party[i]);
+        pidx[i] = gd_mind_slot_id(B_8C2EDFB0.party[i]);
     }
     for (i = 0; i < 2; i++) {
-        ridx[i] = gamedata_04bf28(B_8C2EDFB0.reserve[i]);
+        ridx[i] = gd_mind_slot_id(B_8C2EDFB0.reserve[i]);
     }
     for (i = 0; i < 66; i++) {
         buf[i] = B_8C2EDFB0.chars[i];
@@ -458,21 +458,21 @@ int gamedata_04bb46(GdSortEnt *list, int n)
     }
     for (i = 0; i < 6; i++) {
         if (pidx[i] >= 0) {
-            B_8C2EDFB0.party[i] = gamedata_04be04(pidx[i]);
+            B_8C2EDFB0.party[i] = gd_mind_find_or_free_slot(pidx[i]);
         }
     }
     for (i = 0; i < 2; i++) {
         if (ridx[i] >= 0) {
-            B_8C2EDFB0.reserve[i] = gamedata_04be04(ridx[i]);
+            B_8C2EDFB0.reserve[i] = gd_mind_find_or_free_slot(ridx[i]);
         }
     }
     return ret;
 }
-void gamedata_04bd34(int slot, int id)
+void gd_mind_init_default(int slot, int id)
 {
-    gamedata_04b7fa(slot, id, util_b_8C6F4884[id].eq);
+    gd_mind_init(slot, id, util_b_8C6F4884[id].eq);
 }
-void gamedata_04bd60(int slot, int id, int *src)
+void gd_mind_init_genes32(int slot, int id, int *src)
 {
     int i;
     short eq[12];
@@ -480,23 +480,23 @@ void gamedata_04bd60(int slot, int id, int *src)
     for (i = 0; i < 12; i++) {
         eq[i] = src[i];
     }
-    gamedata_04b7fa(slot, id, eq);
+    gd_mind_init(slot, id, eq);
 }
-void func_8c04bdaa(int *list)
+void gd_memory_set_from_ids(int *list)
 {
     int i;
     int k;
 
     for (i = 0; i < 6; i++) {
         if ((k = *list) >= 0) {
-            B_8C2EDFB0.party[i] = gamedata_04be04(k);
+            B_8C2EDFB0.party[i] = gd_mind_find_or_free_slot(k);
         } else {
             B_8C2EDFB0.party[i] = -1;
         }
         list++;
     }
 }
-int gamedata_04be04(int id)
+int gd_mind_find_or_free_slot(int id)
 {
     GdChar *p;
     int i;
@@ -516,7 +516,7 @@ int gamedata_04be04(int id)
     }
     return free;
 }
-int gamedata_04be6e(int id)
+int gd_mind_is_owned(int id)
 {
     int i;
 
@@ -527,7 +527,7 @@ int gamedata_04be6e(int id)
     }
     return 0;
 }
-int gamedata_04beb6(int id)
+int gd_roster_find_mind_id(int id)
 {
     GameData *t;
     int i;
@@ -543,14 +543,14 @@ int gamedata_04beb6(int id)
     }
     return -1;
 }
-int gamedata_04bf28(int slot)
+int gd_mind_slot_id(int slot)
 {
     if (slot < 0) {
         return slot;
     }
     return B_8C2EDFB0.chars[slot].id;
 }
-int gamedata_04bf58(int id)
+int gd_field_pair_find_mind_id(int id)
 {
     GameData *t;
     int i;
@@ -566,7 +566,7 @@ int gamedata_04bf58(int id)
     }
     return -1;
 }
-int gamedata_04bfbe(int id)
+int gd_field_pair_find_slot(int id)
 {
     GameData *t;
     int i;
@@ -581,7 +581,7 @@ int gamedata_04bfbe(int id)
     }
     return -1;
 }
-int gamedata_04c00a(void)
+int gd_roster_first_free(void)
 {
     GameData *t;
     int i;
@@ -595,7 +595,7 @@ int gamedata_04c00a(void)
     }
     return -1;
 }
-int gamedata_04c05a(void)
+int gd_field_pair_first_free(void)
 {
     GameData *t;
     int i;
@@ -609,7 +609,7 @@ int gamedata_04c05a(void)
     }
     return -1;
 }
-int gamedata_04c0a2(int slot)
+int gd_mind_gene_sum(int slot)
 {
     int i;
     int sum;
@@ -620,7 +620,7 @@ int gamedata_04c0a2(int slot)
     }
     return sum;
 }
-void gamedata_04c0ee(int slot, int *src)
+void gd_mind_set_genes(int slot, int *src)
 {
     int i;
 
@@ -628,7 +628,7 @@ void gamedata_04c0ee(int slot, int *src)
         B_8C2EDFB0.chars[slot].eq[i] = *src++;
     }
 }
-void func_8c04c134(int a, int b)
+void gd_mind_swap_slots(int a, int b)
 {
     GdChar tmp;
 
@@ -636,7 +636,7 @@ void func_8c04c134(int a, int b)
     B_8C2EDFB0.chars[a] = B_8C2EDFB0.chars[b];
     B_8C2EDFB0.chars[b] = tmp;
 }
-void gamedata_04c1a8(int id)
+void gd_mind_remove_by_id(int id)
 {
     GdChar *p;
     int i;
@@ -660,14 +660,14 @@ void gamedata_04c1a8(int id)
         }
     }
 }
-int gamedata_04c25a(int slot)
+int gd_mind_slot_is_empty(int slot)
 {
     if (B_8C2EDFB0.chars[slot].id == -1) {
         return 1;
     }
     return 0;
 }
-int gamedata_04c28e(int slot)
+int gd_mind_needs_hp_heal(int slot)
 {
     GdChar *c;
 
@@ -680,7 +680,7 @@ int gamedata_04c28e(int slot)
     }
     return 0;
 }
-int gamedata_04c2de(int slot)
+int gd_mind_needs_mp_heal(int slot)
 {
     GdChar *c;
 
@@ -693,7 +693,7 @@ int gamedata_04c2de(int slot)
     }
     return 0;
 }
-int gamedata_04c32e(int slot)
+int gd_mind_is_dead(int slot)
 {
     GdChar *c;
 
@@ -706,7 +706,7 @@ int gamedata_04c32e(int slot)
     }
     return 0;
 }
-int gamedata_04c370(void)
+int gd_roster_dead_count(void)
 {
     int i;
     int k;
@@ -720,7 +720,7 @@ int gamedata_04c370(void)
     }
     return n;
 }
-int gamedata_04c3cc(void)
+int gd_mind_owned_count(void)
 {
     int i;
     int n;
@@ -733,15 +733,15 @@ int gamedata_04c3cc(void)
     }
     return n;
 }
-float gamedata_04c410(int slot)
+float gd_mind_hp_ratio(int slot)
 {
     return (float)B_8C2EDFB0.chars[slot].hp / B_8C2EDFB0.chars[slot].hpmax;
 }
-float gamedata_04c44c(int slot)
+float gd_mind_mp_ratio(int slot)
 {
     return (float)B_8C2EDFB0.chars[slot].mp / B_8C2EDFB0.chars[slot].mpmax;
 }
-void gamedata_04c488(int slot, GdStats *out)
+void gd_mind_get_stats(int slot, GdStats *out)
 {
     GdChar *c;
 
@@ -752,7 +752,7 @@ void gamedata_04c488(int slot, GdStats *out)
     out->f0c = c->hpmax;
     out->f0e = c->mpmax;
 }
-int gamedata_04c4d0(int slot)
+int gd_mind_ability_count(int slot)
 {
     int i;
     int n;
@@ -767,7 +767,7 @@ int gamedata_04c4d0(int slot)
     }
     return n;
 }
-void gamedata_04c526(int slot)
+void gd_mind_compact_abilities(int slot)
 {
     int i;
     int n;
@@ -785,7 +785,7 @@ void gamedata_04c526(int slot)
         dst->v[i] = -1;
     }
 }
-void gamedata_04c5b8(int slot)
+void gd_mind_sort_abilities(int slot)
 {
     int i;
     int k;
@@ -799,7 +799,7 @@ void gamedata_04c5b8(int slot)
         }
         ent[i].key = k;
     }
-    util_073b74(0, 5, ent);
+    sort_items(0, 5, ent);
     for (i = 0; i < 5; i++) {
         if ((k = ent[i].key) == 999) {
             k = -1;
@@ -807,7 +807,7 @@ void gamedata_04c5b8(int slot)
         c->v[i] = k;
     }
 }
-int gamedata_04c672(int slot, int id)
+int gd_mind_has_ability(int slot, int id)
 {
     GdChar *c;
     int i;
@@ -820,7 +820,7 @@ int gamedata_04c672(int slot, int id)
     }
     return 0;
 }
-void gamedata_04c6ca(int slot, int val)
+void gd_mind_set_dead(int slot, int val)
 {
     int unused;
     GdChar *c;
@@ -828,11 +828,11 @@ void gamedata_04c6ca(int slot, int val)
     c = &B_8C2EDFB0.chars[slot];
     c->f3a = val;
 }
-int gamedata_04c6f0(int slot)
+int gd_mind_get_dead(int slot)
 {
     return B_8C2EDFB0.chars[slot].f3a;
 }
-void gamedata_04c710(int slot, int hp, int mp)
+void gd_mind_set_hp_mp(int slot, int hp, int mp)
 {
     int unused;
     GdChar *c;
@@ -841,7 +841,7 @@ void gamedata_04c710(int slot, int hp, int mp)
     c->hp = hp;
     c->mp = mp;
 }
-void gamedata_04c73c(int id)
+void gd_found_set(int id)
 {
     int byte;
     int bit;
@@ -850,7 +850,7 @@ void gamedata_04c73c(int id)
     bit = id % 8;
     B_8C2EDFB0.found[byte] |= 1 << bit;
 }
-void gamedata_04c780(int id)
+void gd_found_clear(int id)
 {
     int byte;
     int bit;
@@ -859,7 +859,7 @@ void gamedata_04c780(int id)
     bit = id % 8;
     B_8C2EDFB0.found[byte] &= ~(1 << bit);
 }
-int gamedata_04c7c8(int id)
+int gd_found_test(int id)
 {
     int byte;
     int bit;
@@ -874,7 +874,7 @@ int gamedata_04c7c8(int id)
     }
     return 0;
 }
-void gamedata_04c832(GdChar *c, char *out)
+void gd_mind_stat_grades(GdChar *c, char *out)
 {
     int d;
     char tbl[8] = "FEDCBAS";
@@ -892,11 +892,11 @@ void gamedata_04c832(GdChar *c, char *out)
     *out++ = tbl[d];
     *out = 0;
 }
-/* total-stat thresholds for the overall grade (gamedata_04c958) */
+/* total-stat thresholds for the overall grade (gd_mind_overall_grade) */
 const int D_8C079424[7] = {
     224, 332, 469, 707, 1142, 1999, 9999
 };
-int gamedata_04c958(GdChar *c)
+int gd_mind_overall_grade(GdChar *c)
 {
     int i;
     int sum;
@@ -914,14 +914,14 @@ int gamedata_04c958(GdChar *c)
     }
     return i;
 }
-void gamedata_04c9c8(GdChar *c, char *out)
+void gd_mind_total_grade(GdChar *c, char *out)
 {
     char tbl[8] = "FEDCBAS";
 
-    *out++ = tbl[gamedata_04c958(c)];
+    *out++ = tbl[gd_mind_overall_grade(c)];
     *out = 0;
 }
-void gamedata_04ca10(GdStats *d)
+void gd_clamp_player_stat_deltas(GdStats *d)
 {
     GameData *g;
     int lim;
@@ -944,7 +944,7 @@ void gamedata_04ca10(GdStats *d)
         d->f0c = lim;
     }
 }
-void gamedata_04caa2(short *out)
+void gd_cells_get_all(short *out)
 {
     int i;
 
@@ -952,7 +952,7 @@ void gamedata_04caa2(short *out)
         *out++ = gd_item_get(i + 111);
     }
 }
-void gamedata_04cade(short *in)
+void gd_cells_add_all(short *in)
 {
     int i;
 
@@ -960,7 +960,7 @@ void gamedata_04cade(short *in)
         gd_item_add(i + 111, *in++);
     }
 }
-int gamedata_04cb14(int idx, int bit)
+int gd_bitflag16_test(int idx, int bit)
 {
     if (idx < 0 || idx >= 64) {
         return 0;
@@ -992,7 +992,7 @@ void gd_item_add(int id, int n)
     int k;
     int max;
 
-    flags = util_0741fc(id);
+    flags = item_get_flags(id);
     k = id;
     if (id >= 144) {
         return;
@@ -1016,18 +1016,18 @@ void gd_item_add(int id, int n)
         }
     }
 }
-void gamedata_04cc84(int id)
+void gd_item_consume(int id)
 {
-    if (util_0741fc(id) & 16) {
+    if (item_get_flags(id) & 16) {
         gd_item_add(id, -1);
     }
 }
-int gamedata_04ccac(int pct)
+int gd_player_add_hp_pct(int pct)
 {
     int unused;
     int max;
 
-    max = gamedata_04d200();
+    max = gd_hp_max();
     pct = pct * max / 100;
     B_8C2EDFB0.f0e += pct;
     if (B_8C2EDFB0.f0e > 999) {
@@ -1040,15 +1040,15 @@ int gamedata_04ccac(int pct)
     }
     return pct;
 }
-void gamedata_04cd20(int slot, int n)
+void gd_unit_add_hp(int slot, int n)
 {
     if (slot < 0) {
         return;
     }
     if (slot == 999) {
         B_8C2EDFB0.f0e += n;
-        if (B_8C2EDFB0.f0e > gamedata_04d200()) {
-            B_8C2EDFB0.f0e = gamedata_04d200();
+        if (B_8C2EDFB0.f0e > gd_hp_max()) {
+            B_8C2EDFB0.f0e = gd_hp_max();
         } else if (B_8C2EDFB0.f0e < 0) {
             B_8C2EDFB0.f0e = 0;
         }
@@ -1061,13 +1061,13 @@ void gamedata_04cd20(int slot, int n)
         }
     }
 }
-int gamedata_04cdf8(int slot)
+int gd_unit_is_hp_full(int slot)
 {
     if (slot < 0) {
         return 0;
     }
     if (slot == 999) {
-        if (B_8C2EDFB0.f0e == gamedata_04d200()) {
+        if (B_8C2EDFB0.f0e == gd_hp_max()) {
             return 1;
         }
     } else if (B_8C2EDFB0.chars[slot].hp == B_8C2EDFB0.chars[slot].hpmax) {
@@ -1075,7 +1075,7 @@ int gamedata_04cdf8(int slot)
     }
     return 0;
 }
-void gamedata_04ce86(int slot, int n)
+void gd_mind_add_mp(int slot, int n)
 {
     B_8C2EDFB0.chars[slot].mp += n;
     if (B_8C2EDFB0.chars[slot].mp > B_8C2EDFB0.chars[slot].mpmax) {
@@ -1084,7 +1084,7 @@ void gamedata_04ce86(int slot, int n)
         B_8C2EDFB0.chars[slot].mp = 0;
     }
 }
-int gamedata_04cf04(int slot)
+int gd_mind_is_mp_full(int slot)
 {
     if (slot < 0) {
         return 0;
@@ -1112,7 +1112,7 @@ void gd_exp_add(int n)
         B_8C2EDFB0.exp = 99999;
     }
 }
-int gamedata_04cfc0(int id)
+int gd_is_item_equipped(int id)
 {
     GameData *g;
 
@@ -1122,7 +1122,7 @@ int gamedata_04cfc0(int id)
     }
     return 0;
 }
-int gamedata_04d010(int id)
+int gd_equip_toggle(int id)
 {
     GameData *g;
     int max;
@@ -1130,7 +1130,7 @@ int gamedata_04d010(int id)
 
     g = &B_8C2EDFB0;
     ret = 1;
-    switch (util_0740d6(id)) {
+    switch (item_get_type(id)) {
     case 10:
         if (g->f1c == id) {
             g->f1c = -1;
@@ -1164,13 +1164,13 @@ int gamedata_04d010(int id)
         }
         break;
     }
-    max = gamedata_04d200();
+    max = gd_hp_max();
     if (g->f0e > max) {
         g->f0e = max;
     }
     return ret;
 }
-void gamedata_04d10a(short *out)
+void gd_equip_get_all(short *out)
 {
     GameData *g;
 
@@ -1180,13 +1180,13 @@ void gamedata_04d10a(short *out)
     out[2] = g->f20;
     out[3] = g->f22;
 }
-void gamedata_04d140(int id)
+void gd_equip_set(int id)
 {
     GameData *g;
     int max;
 
     g = &B_8C2EDFB0;
-    switch (util_0740d6(id)) {
+    switch (item_get_type(id)) {
     case 10:
         g->f1c = id;
         break;
@@ -1200,12 +1200,12 @@ void gamedata_04d140(int id)
         g->f22 = id;
         break;
     }
-    max = gamedata_04d200();
+    max = gd_hp_max();
     if (g->f0e > max) {
         g->f0e = max;
     }
 }
-void gamedata_04d1be(GdStats *out)
+void gd_player_get_base_stats(GdStats *out)
 {
     GameData *g;
 
@@ -1217,20 +1217,20 @@ void gamedata_04d1be(GdStats *out)
     out->f10 = g->f10;
     out->f12 = g->f12;
 }
-int gamedata_04d200(void)
+int gd_hp_max(void)
 {
     GdStats base;
     GdStats total;
     short equip[4];
 
-    gamedata_04d1be(&base);
-    gamedata_04d10a(equip);
-    gamedata_04d31a(equip, &base, &total);
+    gd_player_get_base_stats(&base);
+    gd_equip_get_all(equip);
+    gd_equip_stats(equip, &base, &total);
     return total.f0c;
 }
-void gamedata_04d232(short *equip, int id)
+void gd_equip_preview_set(short *equip, int id)
 {
-    switch (util_0740d6(id)) {
+    switch (item_get_type(id)) {
     case 10:
         equip[0] = id;
         break;
@@ -1245,7 +1245,7 @@ void gamedata_04d232(short *equip, int id)
         break;
     }
 }
-void gamedata_04d28c(void)
+void gd_equip_prune_missing(void)
 {
     GameData *g;
     int k;
@@ -1276,7 +1276,7 @@ void gamedata_04d28c(void)
         }
     }
 }
-void gamedata_04d31a(short *equip, GdStats *base, GdStats *out)
+void gd_equip_stats(short *equip, GdStats *base, GdStats *out)
 {
     ItemDef *item;
     short *p;
@@ -1319,7 +1319,7 @@ void gamedata_04d31a(short *equip, GdStats *base, GdStats *out)
         out->f0c = 999;
     }
 }
-void gamedata_04d45a(short *equip, GdStats *out)
+void gd_equip_bonuses(short *equip, GdStats *out)
 {
     ItemDef *item;
     short *p;
@@ -1342,7 +1342,7 @@ void gamedata_04d45a(short *equip, GdStats *out)
             out->f12 += item->f12;
         }
     }
-    util_074bf6(out);
+    stat7_clamp(out);
 }
 void *gd_party_name_level(void *buf)
 {
@@ -1450,7 +1450,7 @@ void *gd_party_name_level(void *buf)
     bh.save_data = save;
     bh.save_size = sizeof(SaveFile);
     if (buf == 0) {
-        out = syMalloc(gamedata_04deb2() * 512);
+        out = syMalloc(gd_save_block_count() * 512);
     } else {
         out = buf;
     }
@@ -1458,7 +1458,7 @@ void *gd_party_name_level(void *buf)
     syFree(save);
     return out;
 }
-void gamedata_04db0c(char *buf)
+void gd_save_image_load(char *buf)
 {
     GdFlags *flags;
     GameData *gd;
@@ -1543,11 +1543,11 @@ void gamedata_04db0c(char *buf)
         src++;
     }
 }
-int gamedata_04deb2(void)
+int gd_save_block_count(void)
 {
     return buCalcBackupFileSize(1, 0, 3424);
 }
-int gamedata_04ded4(int id)
+int dict_get_raw(int id)
 {
     int v;
 
@@ -1571,31 +1571,31 @@ void dict_set_state(int id, char st)
     }
     B_8C2EDFB0.dict[id / 2] = v | st;
 }
-int gamedata_04df68(int id)
+int dict_get_level(int id)
 {
-    return gamedata_04ded4(id) & 3;
+    return dict_get_raw(id) & 3;
 }
 int dict_get_state(int id)
 {
-    return gamedata_04ded4(id) & 7;
+    return dict_get_raw(id) & 7;
 }
-int gamedata_04dfa4(int id)
+int dict_has_alt_image(int id)
 {
-    return gamedata_04ded4(id) & 4;
+    return dict_get_raw(id) & 4;
 }
-int gamedata_04dfc2(int id)
+int dict_is_unread(int id)
 {
-    return gamedata_04ded4(id) & 8;
+    return dict_get_raw(id) & 8;
 }
-void gamedata_04dfe0(int id)
+void dict_clear_unread(int id)
 {
-    dict_set_state(id, gamedata_04ded4(id) & ~8);
+    dict_set_state(id, dict_get_raw(id) & ~8);
 }
-int gamedata_04dffe(void)
+int gd_has_area_map(void)
 {
     int k;
 
-    k = D_8C08B248[script_067538()];
+    k = D_8C08B248[script_get_ctx_param()];
     if (k == 999) {
         return 0;
     }

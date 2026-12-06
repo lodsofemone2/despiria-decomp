@@ -19,14 +19,14 @@
 #define PAD_LTRIG 0x10000
 #define PAD_RTRIG 0x20000
 
-/* PadState.saved: +0x04..+0x14 kept while input is suspended (pad_064f0c) */
+/* PadState.saved: +0x04..+0x14 kept while input is suspended (pad_suspend) */
 typedef struct PadSaved {
     u32 held, f_008, pressed, f_010, repeat;
 } PadSaved;
 
 /* PadState: 0x5C bytes. pad.c pad_init/pad_read_port (2 ports, stride 0x5C at 8C2EF550); NOTES.md Pad */
 typedef struct PadState {
-    /* 0x000 */ u32 flags;                       /* (c) bit 2 = input suspended (pad_064f0c), bit 1 = analog stick as d-pad (pad_read_port); asm 4 */
+    /* 0x000 */ u32 flags;                       /* (c) bit 2 = input suspended (pad_suspend), bit 1 = analog stick as d-pad (pad_read_port); asm 4 */
     /* 0x004 */ u32 held;                        /* (a) asm 4 */
     /* 0x008 */ s32 f_008;                       /* (b) ld 1, st 4 */
     /* 0x00C */ u32 pressed;                     /* (a) asm 4 */
@@ -52,12 +52,12 @@ typedef struct PadState {
     /* 0x03C */ s32 f_03C;                       /* (b) ld 3, st 1 */
     /* 0x040 */ s32 f_040;                       /* (b) ld 3, st 2 */
     /* 0x044 */ void *f_044;                     /* (b) ld 2, st 2 */
-    /* 0x048 */ PadSaved saved;                  /* (c) copy of +0x04..+0x14 while suspended (pad_064f0c); named fields, not an array: the ROM stores through `mov #72,r0; mov.l rN,@(r0,rB)` (pad_064f0c, pad_read_port); asm 4 */
+    /* 0x048 */ PadSaved saved;                  /* (c) copy of +0x04..+0x14 while suspended (pad_suspend); named fields, not an array: the ROM stores through `mov #72,r0; mov.l rN,@(r0,rB)` (pad_suspend, pad_read_port); asm 4 */
 } PadState;
 
 /* The pad file's globals as ONE struct (8C2EF550..8C2EF610). Access the current pad as
  * g_pad_work.cur: SHC reloads a struct member's pool address at every access, as the
- * original does (menu3_0628dc, menu2_061cf8, game_frame, pad_0645f8 MATCH only this way); the
+ * original does (map_st_main, database_st_mind_viewer, game_frame, party_menu_st_top MATCH only this way); the
  * plain `PadState *g_pad` of globals.h keeps the address in a register (docs/compiler.md). */
 typedef struct PadWork {
     /* 0x000 */ PadState state[2];           /* 8C2EF550 g_pad_state */

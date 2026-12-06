@@ -8,7 +8,7 @@ address,name,size,type,source,pool_refs,functions,split_symbol
 0x8C2EF524,g_menu_work,0x4,MenuWork *,semantic: menu_create,99,25,B_8C2EF524
 0x8C6F487C,g_abidata,0x4,void *,semantic: docs/menu_layout.md effect records 0x58,86,31,B_8C6F487C
 0x8C2EF514,g_shop_work,0x4,ShopWork *,semantic: shop_create,79,25,B_8C2EF514
-0x8C2EF53C,g_menu2_work,0x4,Menu2Work *,semantic: menu2_060750,78,13,B_8C2EF53C
+0x8C2EF53C,g_menu2_work,0x4,Menu2Work *,semantic: database_create,78,13,B_8C2EF53C
 0x8C2EE086,g_minds,0xFFC,MindRecord[66],semantic: decomp-notes-synth.md 0.1,74,45,B_8C2EE086
 0x8C2EF534,saveload_b_8C2EF534,0x4,void *,"width: asm accesses (100 ld, 1 st); module of most users",73,22,B_8C2EF534
 0x8C2EC1A8,g_battle_units[3].f_000,0x4,member of BattleUnit: s32 f_000,inside struct array 8C2EBCEC stride 0x194,69,24,B_8C2EC1A8

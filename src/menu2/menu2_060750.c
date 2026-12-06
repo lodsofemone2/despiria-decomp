@@ -7,13 +7,13 @@
 #include "task.h"
 #include <ninja.h>
 
-/* from src/menu2/menu2_0614cc.c */
+/* from src/menu2/database_draw_mind_name.c */
 typedef struct MenuPos {
     short x, y;
     int pad[3];
 } MenuPos;                       /* 16 bytes */
 
-/* Menu2Work: 0x9E8 bytes, task work of menu2_060750; pointer at 8C2EF53C */
+/* Menu2Work: 0x9E8 bytes, task work of database_create; pointer at 8C2EF53C */
 typedef struct M2Slot {
     int id;
     float key;                   /* sort key */
@@ -76,20 +76,20 @@ extern int B_8C2EDFB0;
 extern MenuPos D_8C08B4E4[];
 extern M2Work *g_menu2_work;
 
-char *util_0743ca(int font);
+char *mind_get_name(int font);
 void print_text_c(char *text, int x, int y, int flags, int color);
-void menu_059724(int item);
+void menu_draw_corner_lines(int item);
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 void task_kill(Task *task);
-void dennou_058230(float a, float b);
-float dennou_058264(void);
-float dennou_058270(void);
-void pad_064f0c(void);
-void menu2_0615b8(Task *task);
-void menu2_0607e0(Task *task);
-void menu2_060848(Task *task);
-void menu_05861c(int item, int *x, int *y);
-void menu_058c00(int x, int y, int w, int h);
+void dennou_slide_set(float a, float b);
+float dennou_slide_get_speed(void);
+float dennou_slide_step(void);
+void pad_suspend(void);
+void database_st_top(Task *task);
+void database_destroy(Task *task);
+void database_st_transition(Task *task);
+void menu_get_panel_pos(int item, int *x, int *y);
+void menu_draw_cursor_bar(int x, int y, int w, int h);
 extern char *D_8C08B904[];
 extern char *D_8C08B908[];
 extern char D_8C079F88[];         /* "%3d/%3d" */
@@ -97,9 +97,9 @@ extern char D_8C079F6C[];         /* placeholder dashes */
 int sprintf(char *buf, const char *fmt, ...);
 unsigned long strlen(const char *s);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
-void menu_058680(int x, int y, int w, int top, int count, int rows);
-int gamedata_04df68(int id);
-int gamedata_04dfc2(int id);
+void menu_draw_scroll_arrows(int x, int y, int w, int top, int count, int rows);
+int dict_get_level(int id);
+int dict_is_unread(int id);
 void text_render_desc(char *text, TextDesc *desc, float scale);
 void draw_ascii_string_desc(char *text, TextDesc *desc);
 void text_render_glyphs(char *text, TextDesc *desc, int count);
@@ -108,13 +108,13 @@ extern char *D_8C08B900[];
 extern unsigned int B_8C555CE8;   /* frame counter */
 #include "pad.h"
 int file_load_done(int handle);
-int gamedata_04dfa4(int id);
-void menu_058c4c(int *handle, int *buf, int file, int a);
+int dict_has_alt_image(int id);
+void menu_load_preview_tex(int *handle, int *buf, int file, int a);
 int tex_slot_ready(int tex);
 void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
 void draw_vgradient(M2Rect *rect, float z, int col0, int col1);
 int crt_074d10(int c);
-int gamedata_04c7c8(int id);
+int gd_found_test(int id);
 extern M2Colors D_8C079FA0;
 extern char D_8C079F90[];
 extern M2Name *B_8C6F4890;
@@ -125,25 +125,25 @@ extern unsigned short B_8C2EDF84;
 extern unsigned short B_8C2EDF86;
 extern unsigned short B_8C2EDF88;
 extern unsigned short B_8C2EDF8A;
-void util_073b74(int a, int n, M2Slot *list);
-void util_074660(M2Work *w, int a);
+void sort_items(int a, int n, M2Slot *list);
+void mind_sort_list_by_key(M2Work *w, int a);
 void draw_dialog_box(int a, int b);
 void se_play(int id);
-int menu_05890c(int *p, int a, int b, int c);
-void menu2_06185c(Task *task);
-void menu2_061b44(Task *task);
-void menu2_0607c4(Task *task);
-void menu2_0607fe(Task *task, TaskFunc next);
-void menu2_060904(int item);
-int menu_0589e4(int *row, int *top, int a, int b, int c, int d, int e, int max);
-void gamedata_04dfe0(int id);
+int menu_cursor_move(int *p, int a, int b, int c);
+void database_st_entries(Task *task);
+void database_st_mind_grid(Task *task);
+void database_st_close(Task *task);
+void database_change_state(Task *task, TaskFunc next);
+void database_draw_top_menu(int item);
+int menu_scroll_cursor_move(int *row, int *top, int a, int b, int c, int d, int e, int max);
+void dict_clear_unread(int id);
 int model_slot_load0(int id, int a);
-void menu2_0609d8(int item);
-void menu2_060cb8(int item);
-void menu2_060f30(int item);
-void menu2_06111c(void);
-void menu2_0615b8(Task *task);
-void menu2_061cf8(Task *task);
+void database_draw_entry_list(int item);
+void database_draw_entry_text(int item);
+void database_draw_entry_pic(int item);
+void database_draw_mind_grid(void);
+void database_st_top(Task *task);
+void database_st_mind_viewer(Task *task);
 
 typedef struct M2Obj {
     u8 pad00[0x4C];
@@ -161,24 +161,24 @@ typedef struct M2Mind {
 
 extern M2Mind *B_8C6F4884;
 extern unsigned char D_8C079FB0[];
-void menu_05ae08(int a, short *abil);
-void menu_05aa7c(int a, M2Mind *m);
-void menu_05d094(int a, int id);
+void menu_draw_ability_list(int a, short *abil);
+void menu_draw_mind_base_card(int a, M2Mind *m);
+void menu_draw_release_effect(int a, int id);
 Task *model_create(float scale, int a, Vec3f pos);
-void movie_072c3c(float x, float y, float z);
-void movie_072bfc(float ry, float rx, float dist);
-void movie_072c7c(void);
+void movie_cam_set_target(float x, float y, float z);
+void movie_cam_set_orbit(float ry, float rx, float dist);
+void movie_cam_reset(void);
 void model_set_motion(M2Obj *obj, int motion);
 void model_slot_free(int slot);
 int abs(int n);
-void menu2_0614cc(int item);
+void database_draw_mind_name(int item);
 
-Task *menu2_060750(int *result)
+Task *database_create(int *result)
 {
     Task *task;
     int unused;
 
-    task = task_create(0, sizeof(M2Work), menu2_0615b8, menu2_0607e0, 9, 0, 3, 0);
+    task = task_create(0, sizeof(M2Work), database_st_top, database_destroy, 9, 0, 3, 0);
     if (task == NULL) {
         return NULL;
     }
@@ -187,11 +187,11 @@ Task *menu2_060750(int *result)
     g_menu2_work = task->work;
     return task;
 }
-void menu2_0607c4(Task *task)
+void database_st_close(Task *task)
 {
     task_kill(task);
 }
-void menu2_0607e0(Task *task)
+void database_destroy(Task *task)
 {
     int unused;
 
@@ -199,37 +199,37 @@ void menu2_0607e0(Task *task)
         *(int *)task->user_ptr = 1;
     }
 }
-void menu2_0607fe(Task *task, TaskFunc next)
+void database_change_state(Task *task, TaskFunc next)
 {
     g_menu2_work->prev = task->update;
     g_menu2_work->next = next;
-    task->update = menu2_060848;
-    dennou_058230(1.0f, -1.0f / 6.0f);
+    task->update = database_st_transition;
+    dennou_slide_set(1.0f, -1.0f / 6.0f);
 }
-void menu2_060848(Task *task)
+void database_st_transition(Task *task)
 {
     float f;
 
-    pad_064f0c();
-    if (dennou_058264() < 0.0f) {
-        f = dennou_058270();
+    pad_suspend();
+    if (dennou_slide_get_speed() < 0.0f) {
+        f = dennou_slide_step();
         if (g_menu2_work->prev != NULL) {
             g_menu2_work->prev(task);
         }
         if (f <= 0.0f) {
-            dennou_058230(0.0f, 1.0f / 9.0f);
+            dennou_slide_set(0.0f, 1.0f / 9.0f);
         }
     } else {
         if (g_menu2_work->next != NULL) {
             g_menu2_work->next(task);
         }
-        if (dennou_058270() >= 1.0f) {
-            dennou_058230(1.0f, 0.0f);
+        if (dennou_slide_step() >= 1.0f) {
+            dennou_slide_set(1.0f, 0.0f);
             task->update = g_menu2_work->next;
         }
     }
 }
-void menu2_060904(int item)
+void database_draw_top_menu(int item)
 {
     int i;
     int n;
@@ -239,18 +239,18 @@ void menu2_060904(int item)
     int y;
 
     n = 3;
-    menu_059724(item);
-    menu_05861c(item, &x, &y);
+    menu_draw_corner_lines(item);
+    menu_get_panel_pos(item, &x, &y);
     x += 12;
     y += 12;
     print_text_c(D_8C08B904[0], x, y, 0, -1);
     y += 24;
-    menu_058c00(x, y + g_menu2_work->sel[0] * 24, 144, 24);
+    menu_draw_cursor_bar(x, y + g_menu2_work->sel[0] * 24, 144, 24);
     for (i = 0; i < n; i++) {
         print_text_c(D_8C08B908[i], x, i * 24 + y, 1, -1);
     }
 }
-void menu2_0609d8(int item)
+void database_draw_entry_list(int item)
 {
     int i;
     int ok;
@@ -270,7 +270,7 @@ void menu2_0609d8(int item)
     TextDesc desc;
     int ox;
 
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     sprintf(buf, D_8C079F88, g_menu2_work->top[1] + 1, g_menu2_work->count);
     draw_ascii_string(buf, x + 168, y - 24, -20, -1);
     color = -1;
@@ -279,9 +279,9 @@ void menu2_0609d8(int item)
     } else {
         off = 180;
     }
-    menu_058c00(x, y + g_menu2_work->sel[1] * 24, 288, 24);
+    menu_draw_cursor_bar(x, y + g_menu2_work->sel[1] * 24, 288, 24);
     top = g_menu2_work->top[1] - g_menu2_work->sel[1];
-    menu_058680(x + 288, y, 360, top, g_menu2_work->count, 15);
+    menu_draw_scroll_arrows(x + 288, y, 360, top, g_menu2_work->count, 15);
     desc.x = x;
     desc.y = y;
     desc.z = -20.0f;
@@ -289,12 +289,12 @@ void menu2_0609d8(int item)
     desc.color = color;
     for (i = 0; i < 15; i++) {
         id = g_menu2_work->items[i + top].id;
-        ok = gamedata_04df68(id + off);
+        ok = dict_get_level(id + off);
         desc.y = i * 24 + y;
         scale = 1.0f;
         if (ok) {
             ox = -((int)strlen(g_menu2_work->names[id].name) / 2.0f / 2.0f * scale * 24.0f) + 144.0f;
-            if (gamedata_04dfc2(id + off)) {
+            if (dict_is_unread(id + off)) {
                 color = 0xFFD8D880;
             } else {
                 color = -1;
@@ -313,7 +313,7 @@ void menu2_0609d8(int item)
     }
     return;
 }
-void menu2_060cb8(int item)
+void database_draw_entry_text(int item)
 {
     int unused1;
     int ok;
@@ -333,7 +333,7 @@ void menu2_060cb8(int item)
     int unused10;
 
     g_menu2_work->timer = 999;
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     if (g_menu2_work->sel[0] == 0) {
         off = 0;
     } else {
@@ -345,8 +345,8 @@ void menu2_060cb8(int item)
     desc.flags = 0;
     desc.color = -1;
     id = g_menu2_work->items[g_menu2_work->top[1]].id;
-    if ((ok = gamedata_04df68(id + off)) != 0) {
-        if (gamedata_04dfc2(id + off)) {
+    if ((ok = dict_get_level(id + off)) != 0) {
+        if (dict_is_unread(id + off)) {
             desc.x = x + 16;
             desc.y = y + 160;
             desc.color = (unsigned int)(njCos((int)(B_8C555CE8 * 8 * 65536.0f / 360.0f)) * 40.0f + 210.0f) << 24 | 0x00FFFFFF;
@@ -374,7 +374,7 @@ void menu2_060cb8(int item)
         draw_ascii_string_desc(D_8C08B8FC[0], &desc);
     }
 }
-void menu2_060f30(int item)
+void database_draw_entry_pic(int item)
 {
     int unused1;
     int flag;
@@ -402,16 +402,16 @@ void menu2_060f30(int item)
         id = 180;
     }
     id += g_menu2_work->items[g_menu2_work->top[1]].id;
-    if (gamedata_04df68(id) == 0 || gamedata_04dfc2(id)) {
+    if (dict_get_level(id) == 0 || dict_is_unread(id)) {
         return;
     }
-    if (gamedata_04dfa4(id)) {
+    if (dict_has_alt_image(id)) {
         flag = 1;
     } else {
         flag = 0;
     }
     if ((flag = g_menu2_work->names[id].file[flag]) != 0) {
-        menu_058c4c(&g_menu2_work->load, &g_menu2_work->load_buf, flag, 1);
+        menu_load_preview_tex(&g_menu2_work->load, &g_menu2_work->load_buf, flag, 1);
     }
     if (g_menu2_work->load != 0) {
         if (file_load_done(g_menu2_work->load) == 1) {
@@ -419,7 +419,7 @@ void menu2_060f30(int item)
         }
         return;
     }
-    menu_05861c(item, &x, &y);
+    menu_get_panel_pos(item, &x, &y);
     w = h = 256;
     tex = 32;
     if (tex_slot_ready(tex) == 1) {
@@ -433,7 +433,7 @@ void menu2_060f30(int item)
     }
 }
 /* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
-void menu2_06111c(void)
+void database_draw_mind_grid(void)
 {
     int j;
     int unused1;
@@ -470,10 +470,10 @@ void menu2_06111c(void)
     rowh = 22;
     scale = 0.8f;
     w = scale * 168.0f;
-    fade = dennou_058270();
+    fade = dennou_slide_step();
     ys[0] = fade * (y0 + 480.0f) - 480.0f;
     ys[1] = fade * (y0 - 480.0f) + 480.0f;
-    menu_058c00(g_menu2_work->sel[2] * colw + x0, ys[0] + g_menu2_work->sel[3] * rowh, w, rowh);
+    menu_draw_cursor_bar(g_menu2_work->sel[2] * colw + x0, ys[0] + g_menu2_work->sel[3] * rowh, w, rowh);
     i = 0;
     for (j = 0; j < 4; j++) {
         colors = D_8C079FA0;
@@ -488,8 +488,8 @@ void menu2_06111c(void)
     desc.color = -1;
     for (; i < 66; i++) {
         id = g_menu2_work->items[i].id;
-        if (gamedata_04c7c8(id) == 1) {
-            text = util_0743ca(id);
+        if (gd_found_test(id) == 1) {
+            text = mind_get_name(id);
             desc.color = -1;
         } else {
             text = D_8C079F90;
@@ -501,7 +501,7 @@ void menu2_06111c(void)
         text_render_desc(text, &desc, scale);
     }
 }
-void menu2_0614cc(int item)
+void database_draw_mind_name(int item)
 {
     int *gd;
     int x;
@@ -513,11 +513,11 @@ void menu2_0614cc(int item)
     y = D_8C08B4E4[item].y;
     x += 12;
     y += 12;
-    print_text_c(util_0743ca(g_menu2_work->msg_font), x, y, 0, -1);
+    print_text_c(mind_get_name(g_menu2_work->msg_font), x, y, 0, -1);
     y += 24;
-    menu_059724(item);
+    menu_draw_corner_lines(item);
 }
-void menu2_061554(M2Slot *list, M2Name *names, int n)
+void database_sort_entries(M2Slot *list, M2Name *names, int n)
 {
     int i;
 
@@ -526,12 +526,12 @@ void menu2_061554(M2Slot *list, M2Name *names, int n)
         list[i].key = names->sort;
         names++;
     }
-    util_073b74(0, n, list);
+    sort_items(0, n, list);
 }
-/* NEAR: menu2_0607fe is reached with bsr here because 06111c (NEAR) is 6 bytes short (orig: jsr,
+/* NEAR: database_change_state is reached with bsr here because 06111c (NEAR) is 6 bytes short (orig: jsr,
  * just out of bsr range); and the `else if (g_pad->pressed & 2)` branch uses r3 (orig r2, as in
  * saveload save_check_file). */
-void menu2_0615b8(Task *task)
+void database_st_top(Task *task)
 {
     int n;
     int unused;
@@ -550,8 +550,8 @@ void menu2_0615b8(Task *task)
     }
     draw_dialog_box(1, 0);
     n = 3;
-    menu_05890c(&g_menu2_work->sel[0], 3, 0, n - 1);
-    menu2_060904(25);
+    menu_cursor_move(&g_menu2_work->sel[0], 3, 0, n - 1);
+    database_draw_top_menu(25);
     if (task->user_int != 0) {
         if (g_pad_work.cur->pressed & 4) {
             g_menu2_work->load = 0;
@@ -563,30 +563,30 @@ void menu2_0615b8(Task *task)
                 g_menu2_work->names = g_menu2_work->names_tab[0];
                 g_menu2_work->glyphs = g_menu2_work->glyph_tab[0];
                 g_menu2_work->count = g_menu2_work->count_tab[0];
-                menu2_061554(g_menu2_work->items, g_menu2_work->names_tab[0], g_menu2_work->num_tab[0]);
+                database_sort_entries(g_menu2_work->items, g_menu2_work->names_tab[0], g_menu2_work->num_tab[0]);
                 g_menu2_work->sel[1] = B_8C2EDF86;
                 g_menu2_work->top[1] = B_8C2EDF84;
-                menu2_0607fe(task, menu2_06185c);
+                database_change_state(task, database_st_entries);
                 break;
             case 1:
                 g_menu2_work->names = g_menu2_work->names_tab[1];
                 g_menu2_work->glyphs = g_menu2_work->glyph_tab[1];
                 g_menu2_work->count = g_menu2_work->count_tab[1];
-                menu2_061554(g_menu2_work->items, g_menu2_work->names_tab[1], g_menu2_work->num_tab[1]);
+                database_sort_entries(g_menu2_work->items, g_menu2_work->names_tab[1], g_menu2_work->num_tab[1]);
                 g_menu2_work->sel[1] = B_8C2EDF8A;
                 g_menu2_work->top[1] = B_8C2EDF88;
-                menu2_0607fe(task, menu2_06185c);
+                database_change_state(task, database_st_entries);
                 break;
             case 2:
                 g_menu2_work->sel[2] = 0;
                 g_menu2_work->sel[3] = 0;
-                util_074660(g_menu2_work, 0);
-                menu2_0607fe(task, menu2_061b44);
+                mind_sort_list_by_key(g_menu2_work, 0);
+                database_change_state(task, database_st_mind_grid);
                 break;
             }
             se_play(0x81);
         } else if (g_pad_work.cur->pressed & 2) {
-            menu2_0607fe(task, menu2_0607c4);
+            database_change_state(task, database_st_close);
             se_play(0x82);
         }
     }
@@ -594,7 +594,7 @@ void menu2_0615b8(Task *task)
 /* The forced pool dump in the final `scroll == 0` test lands where the ROM has it only with
  * `a && b` + a nested `if (pressed & 4)` here: three nested ifs dump it 2 instructions early
  * (the nesting costs nothing in bytes but counts toward SHC's pool-distance budget). */
-void menu2_06185c(Task *task)
+void database_st_entries(Task *task)
 {
     int n;
     int pad1;
@@ -604,7 +604,7 @@ void menu2_06185c(Task *task)
     draw_dialog_box(6, 0);
     old = g_menu2_work->top[1];
     if (g_menu2_work->scroll == 0) {
-        if (menu_0589e4(&g_menu2_work->sel[1], &g_menu2_work->top[1], 32, 16, 0, 14, 0,
+        if (menu_scroll_cursor_move(&g_menu2_work->sel[1], &g_menu2_work->top[1], 32, 16, 0, 14, 0,
                         g_menu2_work->count - 1) == 0) {
             if (g_pad_work.cur->repeat & 0x80) {
                 g_menu2_work->scroll = 15;
@@ -648,17 +648,17 @@ void menu2_06185c(Task *task)
     if (old != g_menu2_work->top[1]) {
         g_menu2_work->timer = 0;
     }
-    if (gamedata_04df68(n) && gamedata_04dfc2(n)) {
+    if (dict_get_level(n) && dict_is_unread(n)) {
         if (g_pad_work.cur->pressed & 4) {
             se_play(0x81);
-            gamedata_04dfe0(n);
+            dict_clear_unread(n);
             g_menu2_work->timer = 0;
         }
     }
-    menu2_0609d8(30);
-    menu2_060cb8(31);
+    database_draw_entry_list(30);
+    database_draw_entry_text(31);
     if (g_menu2_work->sel[0] == 0) {
-        menu2_060f30(32);
+        database_draw_entry_pic(32);
     }
     if ((g_pad_work.cur->pressed & 2) && g_menu2_work->scroll == 0) {
         if (g_menu2_work->sel[0] == 0) {
@@ -668,12 +668,12 @@ void menu2_06185c(Task *task)
             B_8C2EDF8A = g_menu2_work->sel[1];
             B_8C2EDF88 = g_menu2_work->top[1];
         }
-        menu2_0607fe(task, menu2_0615b8);
+        database_change_state(task, database_st_top);
         se_play(0x82);
     }
 }
 
-void menu2_061b44(Task *task)
+void database_st_mind_grid(Task *task)
 {
     int id;
     int max;
@@ -684,15 +684,15 @@ void menu2_061b44(Task *task)
     } else {
         max = 1;
     }
-    if (menu_05890c(&g_menu2_work->sel[2], 5, 0, max) == 0) {
+    if (menu_cursor_move(&g_menu2_work->sel[2], 5, 0, max) == 0) {
         if (g_menu2_work->sel[2] >= 2) {
             max = 15;
         } else {
             max = 16;
         }
-        menu_05890c(&g_menu2_work->sel[3], 3, 0, max);
+        menu_cursor_move(&g_menu2_work->sel[3], 3, 0, max);
     }
-    menu2_06111c();
+    database_draw_mind_grid();
     id = g_menu2_work->sel[2] + g_menu2_work->sel[3] * 4;
     if (id >= 66) {
         id = -1;
@@ -700,7 +700,7 @@ void menu2_061b44(Task *task)
         id = g_menu2_work->items[id].id;
     }
     if (g_pad_work.cur->pressed & 0x204) {
-        if (gamedata_04c7c8(id) == 0) {
+        if (gd_found_test(id) == 0) {
             se_play(0x83);
             return;
         }
@@ -708,17 +708,17 @@ void menu2_061b44(Task *task)
         g_menu2_work->load = model_slot_load0(id, 0);
         g_menu2_work->msg_font = id;
         g_menu2_work->f9c0 = 1;
-        task->update = menu2_061cf8;
+        task->update = database_st_mind_viewer;
         return;
     }
     if (g_pad_work.cur->pressed & 2) {
-        menu2_0607fe(task, menu2_0615b8);
+        database_change_state(task, database_st_top);
         se_play(0x82);
     }
 }
 /* g_pad as the struct member g_pad_work.cur: the ROM reloads its pool word between the two
  * statements (compiler.md, struct-member globals). */
-void menu2_061cf8(Task *task)
+void database_st_mind_viewer(Task *task)
 {
     int x;
     int y;
@@ -726,10 +726,10 @@ void menu2_061cf8(Task *task)
 
     draw_dialog_box(8, 0);
     if (g_menu2_work->f9c0) {
-        menu_05ae08(27, B_8C6F4884[g_menu2_work->msg_font].abil);
-        menu_05aa7c(28, &B_8C6F4884[g_menu2_work->msg_font]);
-        menu_05d094(21, g_menu2_work->msg_font);
-        menu2_0614cc(26);
+        menu_draw_ability_list(27, B_8C6F4884[g_menu2_work->msg_font].abil);
+        menu_draw_mind_base_card(28, &B_8C6F4884[g_menu2_work->msg_font]);
+        menu_draw_release_effect(21, g_menu2_work->msg_font);
+        database_draw_mind_name(26);
     }
     if (g_menu2_work->load) {
         if (file_load_done(g_menu2_work->load) == 1) {
@@ -742,7 +742,7 @@ void menu2_061cf8(Task *task)
             ((M2Obj *)model->obj)->alpha = 1.0f;
             g_menu2_work->load = 0;
             g_menu2_work->motion = 0;
-            movie_072c3c(model->pos.x, model->pos.y, model->pos.z);
+            movie_cam_set_target(model->pos.x, model->pos.y, model->pos.z);
             g_menu2_work->rot_y = g_menu2_work->rot_x = 0.0f;
             g_menu2_work->dist = 30.0f;
         } else {
@@ -794,7 +794,7 @@ void menu2_061cf8(Task *task)
             }
         }
     }
-    movie_072bfc(g_menu2_work->rot_y, g_menu2_work->rot_x, g_menu2_work->dist);
+    movie_cam_set_orbit(g_menu2_work->rot_y, g_menu2_work->rot_x, g_menu2_work->dist);
     if (g_pad_work.cur->pressed & 0x200) {
         g_menu2_work->f9c0 ^= 1;
     }
@@ -814,7 +814,7 @@ void menu2_061cf8(Task *task)
         ((M2Obj *)g_menu2_work->model->obj)->show = 0;
         model_slot_free(0);
         task_kill(g_menu2_work->model);
-        task->update = menu2_061b44;
-        movie_072c7c();
+        task->update = database_st_mind_grid;
+        movie_cam_reset();
     }
 }

@@ -55,11 +55,11 @@ char *strcpy(char *d, const char *s);
 unsigned int strlen(const char *s);
 int strcmp(const char *a, const char *b);
 void ADXF_LoadPartition(int ptid, char *fname, void *dir, void *ptinfo);
-int movie_072e0e(int bits, int a, int b);
+int next_set_bit_cyclic(int bits, int a, int b);
 void lib_8c0c6ab8(int adxf);
-void file_065fb0(void);
-void file_065dac(char *path);
-void file_065f88(int afs);
+void file_reset_root_dir(void);
+void file_change_dir(char *path);
+void file_set_dir_noop(int afs);
 int lib_8c0c692e(char *name, int mode);
 int lib_8c0c6a0c(int afs, int entry);
 void error_report(int code, char *name);
@@ -69,7 +69,7 @@ int ADXF_GetStat(int adxf);
 int ADXF_ReadNw32(int adxf, int nsct, void *buf);
 void *sys_malloc(int size);
 void sys_free(void *p);
-void util_073e6c(void *src, int size, void *dst, int work);
+void lzss_init(void *src, int size, void *dst, int work);
 void tex_upload_from_file(char *buf, int type, int slot, int b);
 void model_bind_textures(FileRequest *r);
 void model_bind_textures2(FileRequest *r);
@@ -101,7 +101,7 @@ extern int B_8C6F489C;
 extern NJS_TEXMEMLIST *D_8C16B5FC;
 extern Uint32 D_8C16B600;
 
-int movie_072db8(int v);
+int reloc_offsets(int v);
 void tex_slot_free(int slot);
 void tex_slot_set_size(NJS_PVRHEADERDATA *pvrh, int gidx);
 void tex_slot_set_flag(int gidx, int flag);
@@ -128,10 +128,10 @@ typedef struct VmuDrive {
 } VmuDrive;
 
 extern VmuDrive B_8C386228[8];
-void sys_066718(void);
+void vmu_init_callbacks(void);
 extern int B_8C386538;
 extern int B_8C38653C;
-VmuDrive *sys_066500(int drive);
+VmuDrive *vmu_get_drive(int drive);
 extern int D_8C08BAF0;
 extern int D_8C08BAF4;
 extern int D_8C08BAF8;
@@ -148,28 +148,28 @@ typedef struct TextDesc {
 
 int save_vmu_info(int drive);
 extern char D_8C08B8A4[];
-int gamedata_04deb2(void);
-int saveload_05ebb0(void *rec);
-int sys_066950(int drive);
+int gd_save_block_count(void);
+int saveload_validate_record(void *rec);
+int vmu_get_free_blocks(int drive);
 void print_text_desc(char *text, TextDesc *desc);
 void task_kill(Task *task);
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
-int sys_0707a4(void);
+int sys_get_boot_flags(void);
 void dennou_create(void);
-void sys_066c78(Task *task);
+void vmu_boot_check_update(Task *task);
 extern Uint8 D_8C08C9F0[];
-void sys_0666c0(int drive);
-Sint32 sys_066744(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param);
-Sint32 sys_066820(Sint32 drive, Sint32 op, Sint32 count, Uint32 max);
-void pad_065726(int port, int code);
+void vmu_clear_drive(int drive);
+Sint32 vmu_complete_callback(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param);
+Sint32 vmu_progress_callback(Sint32 drive, Sint32 op, Sint32 count, Uint32 max);
+void file_gdfs_error_callback(int port, int code);
 
 
-/* from src/pad/pad_065726.c */
+/* from src/pad/file_gdfs_error_callback.c */
 extern int B_8C555CFC;
 extern int B_8C555CE0;
 
-int sys_070752(void);
-void sound_06fc00(void);
+int sys_get_reset_flags(void);
+void sbExitSystem(void);
 void lib_8c0d0594(void);
 /* from src/script/script_op_compare.c */
 typedef struct ScOperand {
@@ -230,9 +230,9 @@ typedef struct ScObj {
     int visible;            /* 0x5C */
 } ScObj;
 
-ScVm *script_0674ba(void);
+ScVm *script_get_main_ctx(void);
 int gd_var_get(int id);
-int script_06cd1e(int id);
+int script_area_to_group(int id);
 extern int B_8C386520[5];
 extern int B_8C386534;
 extern PadState B_8C2EF5AC[];
@@ -252,11 +252,11 @@ void battle_ai_pre_cmd(ScVm *vm, int op);
 void battle_ai_post_cmd(ScVm *vm, int op);
 extern void (*D_8C08C0C4[])(ScVm *vm);
 extern void (*D_8C08BBA4[])(ScVm *vm);
-void script_067f9a(ScVm *vm);
-void script_067ffc(ScVm *vm);
-void script_067498(void);
-void script_06cc10(int *p);
-void script_06cbcc(int *p);
+void script_portraits_clear(ScVm *vm);
+void script_msgwins_close_all(ScVm *vm);
+void script_pause(void);
+void script_task_kill_ptr(int *p);
+void script_msgwin_close(int *p);
 
 typedef struct TexSize {
     int type;
@@ -282,10 +282,10 @@ void script_on_loaded(ScVm *vm);
 void script_battle_hook(ScVm *vm);
 void script_run(ScVm *vm);
 void field_create(void);
-void field_049f0c(void);
+void field_set_script_wait(void);
 int file_load_done(unsigned int bits);
 
-void pad_065208(void)
+void file_load_partitions(void)
 {
     AfsPartition *p;
     int i;
@@ -301,7 +301,7 @@ void pad_065208(void)
     }
 }
 
-void pad_065260(void)
+void file_load_init(void)
 {
     FileRequest *r;
     unsigned int i;
@@ -315,10 +315,10 @@ void pad_065260(void)
         r->state = 0;
         r++;
     }
-    file_065fb0();
+    file_reset_root_dir();
 }
 
-void pad_0652c0(void)
+void file_load_stop_all(void)
 {
     GDFS h;
     FileRequest *r;
@@ -358,7 +358,7 @@ void file_load_service(void)
         switch (r->state) {
         case 1:
             if (r->is_afs == 0) {
-                file_065f88(r->afs);
+                file_set_dir_noop(r->afs);
                 if ((r->adxf = lib_8c0c692e(r->name, 0)) == 0) {
                     error_report(1, r->name);
                     return;
@@ -369,7 +369,7 @@ void file_load_service(void)
                 r->sectors = ADXF_GetFsizeSct(r->adxf);
                 r->size_aligned = r->sectors << 11;
             } else {
-                file_065f88(0);
+                file_set_dir_noop(0);
                 if ((r->adxf = lib_8c0c6a0c(r->afs, r->entry)) == 0) {
                     error_report(1, r->name);
                     return;
@@ -420,7 +420,7 @@ void file_load_service(void)
             lib_8c0c6ab8(r->adxf);
             r->adxf = 0;
             if (r->packed) {
-                util_073e6c(r->buffer, r->size, r->data, 0x16800);
+                lzss_init(r->buffer, r->size, r->data, 0x16800);
                 r->buffer = r->data;
                 r->state = 6;
                 return;
@@ -462,13 +462,13 @@ void file_load_service(void)
         }
     }
 }
-void pad_065726(int port, int code)
+void file_gdfs_error_callback(int port, int code)
 {
     if (code == -23 || code == -33) {
         B_8C555CFC |= 8;
         B_8C555CE0 = 1;
-        if ((sys_070752() & 4) == 0) {
-            sound_06fc00();
+        if ((sys_get_reset_flags() & 4) == 0) {
+            sbExitSystem();
             lib_8c0d0594();
         }
     }
@@ -542,7 +542,7 @@ int file_open(int afs, char *name, void *dest, int size)
     FileRequest *r;
     int bit;
 
-    file_065f88(afs);
+    file_set_dir_noop(afs);
     r = &g_file_ring[g_file_ring_head.head];
     strcpy(r->name, name);
     r->dest = dest;
@@ -572,7 +572,7 @@ int file_open(int afs, char *name, void *dest, int size)
     bit = 1 << g_file_ring_head.head;
     return bit;
 }
-void *file_065ad8(char *name, int *psize)
+void *file_read_alloc(char *name, int *psize)
 {
     void *buf;
     GDFS h;
@@ -589,39 +589,39 @@ void *file_065ad8(char *name, int *psize)
     gdFsClose(h);
     return buf;
 }
-void file_065b5c(int req, int v)
+void file_load_set_is_afs(int req, int v)
 {
-    g_file_ring[movie_072e0e(req, 0, 1)].is_afs = v;
+    g_file_ring[next_set_bit_cyclic(req, 0, 1)].is_afs = v;
 }
-void file_065b90(int req, int v)
+void file_load_set_packed(int req, int v)
 {
-    g_file_ring[movie_072e0e(req, 0, 1)].packed = v;
+    g_file_ring[next_set_bit_cyclic(req, 0, 1)].packed = v;
 }
-void file_065bc4(int req, int v)
+void file_load_set_cache_tex(int req, int v)
 {
-    g_file_ring[movie_072e0e(req, 0, 1)].f_068 = v;
+    g_file_ring[next_set_bit_cyclic(req, 0, 1)].f_068 = v;
 }
-void func_8c065bf8(int req, int v)
+void file_load_set_entry(int req, int v)
 {
-    g_file_ring[movie_072e0e(req, 0, 1)].entry = v;
+    g_file_ring[next_set_bit_cyclic(req, 0, 1)].entry = v;
 }
 void *file_load_get_ptr(int req)
 {
-    return g_file_ring[movie_072e0e(req, 0, 1)].data;
+    return g_file_ring[next_set_bit_cyclic(req, 0, 1)].data;
 }
-int file_065c5c(int req)
+int file_load_get_size(int req)
 {
-    return g_file_ring[movie_072e0e(req, 0, 1)].size;
+    return g_file_ring[next_set_bit_cyclic(req, 0, 1)].size;
 }
-void file_065c90(int req, int v)
+void file_load_set_param(int req, int v)
 {
-    g_file_ring[movie_072e0e(req, 0, 1)].param = v;
+    g_file_ring[next_set_bit_cyclic(req, 0, 1)].param = v;
 }
 void file_load_set_slot(int req, int a, int b)
 {
     FileRequest *r;
 
-    r = &g_file_ring[movie_072e0e(req, 0, 1)];
+    r = &g_file_ring[next_set_bit_cyclic(req, 0, 1)];
     r->f_050 = a;
     r->f_054 = b;
 }
@@ -640,7 +640,7 @@ int file_load_done(unsigned int bits)
     }
     return 1;
 }
-int file_065d5c(void)
+int file_load_all_done(void)
 {
     unsigned int i;
     int st;
@@ -654,7 +654,7 @@ int file_065d5c(void)
     }
     return 1;
 }
-void file_065dac(char *path)
+void file_change_dir(char *path)
 {
     int n;
     char buf[32];
@@ -679,7 +679,7 @@ void file_065dac(char *path)
         gdFsChangeDir(buf);
     }
 }
-char **func_8c065e32(char *path)
+char **file_list_dir(char *path)
 {
     Uint32 i;
     int n;
@@ -712,21 +712,21 @@ char **func_8c065e32(char *path)
     }
     return list;
 }
-void file_065f88(int afs)
+void file_set_dir_noop(int afs)
 {
     return;
-    file_065dac(D_8C07A38C); /* disabled: unreachable, but pr is still saved */
+    file_change_dir(D_8C07A38C); /* disabled: unreachable, but pr is still saved */
 }
-int file_065f9e(void)
+int file_get_cur_dir(void)
 {
     return B_8C386224;
 }
-void file_065fb0(void)
+void file_reset_root_dir(void)
 {
     B_8C386224 = 0;
-    file_065dac(D_8C07A38C);
+    file_change_dir(D_8C07A38C);
 }
-void func_8c065fcc(int i, int v)
+void file_set_data_table(int i, int v)
 {
     B_8C2F0428[i] = v;
     B_8C2F049C[i] = D_8C08C97C[i];
@@ -735,7 +735,7 @@ void sys_066000(void)
 {
     int unused[6];
 }
-void sys_066008(void)
+void sys_init_data_tables(void)
 {
     int i;
     int v;
@@ -745,7 +745,7 @@ void sys_066008(void)
         if (D_8C08B9EC[i]) {
             v = D_8C0C496C[i];
             B_8C2F0428[i] = v;
-            B_8C2F049C[i] = movie_072db8(v);
+            B_8C2F049C[i] = reloc_offsets(v);
         }
     }
     p = D_8C08BA60;
@@ -753,10 +753,10 @@ void sys_066008(void)
         *p->dst = D_8C0C493C[i];
         p++;
     }
-    movie_072db8(B_8C6F4898);
-    movie_072db8(B_8C6F489C);
+    reloc_offsets(B_8C6F4898);
+    reloc_offsets(B_8C6F489C);
 }
-char *sys_0660c8(char *p)
+char *tex_pvr_next(char *p)
 {
     int unused;
 
@@ -766,7 +766,7 @@ char *sys_0660c8(char *p)
     p += *(int *)p + 4;
     return p;
 }
-void sys_0660fa(NJS_PVRHEADERDATA *surface, int gidx)
+void sys_tex_init_surface(NJS_PVRHEADERDATA *surface, int gidx)
 {
     NJS_TEXMEMLIST *t;
     int found;
@@ -807,7 +807,7 @@ void tex_upload_from_file(char *buf, int type, int slot, int b)
     idx = 0;
     for (;;) {
         data = njLoadPvrHeader(&pvrh, &gidx, (Uint32 *)p);
-        size = (int)sys_0660c8(p) - (int)p - (int)data + (int)p;
+        size = (int)tex_pvr_next(p) - (int)p - (int)data + (int)p;
         if (data == 0) {
             return;
         }
@@ -824,7 +824,7 @@ void tex_upload_from_file(char *buf, int type, int slot, int b)
             list = model_slot_data(slot);
             break;
         }
-        p = sys_0660c8(p);
+        p = tex_pvr_next(p);
         list->textures[idx].texaddr = gidx;
         tex = tex_cache_find(gidx, &hit);
         if (type == 4 && hit == 1) {
@@ -878,11 +878,11 @@ int afs_find_by_name(int id)
     if (id == 28) return 14;
     return -1;
 }
-void sys_06647a(void)
+void sys_init_gdfs_err_cb(void)
 {
-    gdFsEntryErrFuncAll((GDFS_ERRFUNC)pad_065726, 0);
+    gdFsEntryErrFuncAll((GDFS_ERRFUNC)file_gdfs_error_callback, 0);
 }
-void sys_066494(int slot)
+void tex_upload_cached(int slot)
 {
     tex_upload_from_file(B_8C360520, 1, slot, 0);
 }

@@ -41,8 +41,8 @@ C include directory (5.1r13's `bin/include` has C++ headers only), so all use th
   `-subcommand=` file (5.1 reads it the same way; 5.1r11 that way = default, verified).
 * SHC 5.0 (r26-r32) cannot compile the SDK R10.1 header `sg_pdkbd.h` (`//` comments with SJIS
   text: `2500 (E) Illegal token "@"`, lines 131-137 / 250-252), so the 5 TU files that include
-  Shinobi's keyboard header fail: gamedata_04b4b4, text_draw_string, pad_065208, obj_model_init,
-  sys_0664b4. Not fixed (the header is SDK data; 5.0 loses everywhere else anyway).
+  Shinobi's keyboard header fail: gd_init, text_draw_string, file_load_partitions, obj_model_init,
+  vmu_init. Not fixed (the header is SDK data; 5.0 loses everywhere else anyway).
 
 ## Whole-game table (every TU file compiled with the release)
 
@@ -63,40 +63,40 @@ C include directory (5.1r13's `bin/include` has C++ headers only), so all use th
 
 Per-file breakdown of gains: none (no release gains a function in any file).
 Losses, per file:
-* 5.1r13: script_get_string -2 (script_06ca88 NEAR 7, script_06cb16 EQUIV as a knock-on).
-* 5.1r03: battle_02e3b4 -6, text_draw_string -8, sys_0664b4 -4.
+* 5.1r13: script_get_string -2 (script_msgwin_slide_update NEAR 7, script_fx_fade_out_update EQUIV as a knock-on).
+* 5.1r03: battle_target_cursor_reset -6, text_draw_string -8, vmu_init -4.
 * 5.1r01: 300 functions in 26 files. 5.0r31/r32: 965 in 39 files. 5.0r26/r28: 1,135 in 45 files.
   (5.0r26 = 5.0r28 and 5.0r31 = 5.0r32 in every verdict.)
 
 ## The 25 non-matching functions, per release
 
-FAIL = the file does not compile with that release (5.0r10: options; 5.0 r26-r32 on sys_0664b4:
+FAIL = the file does not compile with that release (5.0r10: options; 5.0 r26-r32 on vmu_init:
 sg_pdkbd.h). Lower NEAR is better; nothing improves anywhere.
 
 | function | default | 5.0r10 | 5.0r26 | 5.0r28 | 5.0r31 | 5.0r32 | 5.1r01 | 5.1r03 | 5.1r04 | 5.1r08 | 5.1r11 | 5.1r13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| battle_03f848 | NEAR 3 | FAIL 0 | NEAR 218 | NEAR 218 | NEAR 220 | NEAR 220 | NEAR 3 | NEAR 3 | NEAR 3 | NEAR 3 | NEAR 3 | NEAR 3 |
-| battle_0402d6 | NEAR 24 | FAIL 0 | NEAR 133 | NEAR 133 | NEAR 131 | NEAR 131 | NEAR 104 | NEAR 24 | NEAR 24 | NEAR 24 | NEAR 24 | NEAR 24 |
+| battle_alua_flee | NEAR 3 | FAIL 0 | NEAR 218 | NEAR 218 | NEAR 220 | NEAR 220 | NEAR 3 | NEAR 3 | NEAR 3 | NEAR 3 | NEAR 3 | NEAR 3 |
+| battle_check_mind_abils | NEAR 24 | FAIL 0 | NEAR 133 | NEAR 133 | NEAR 131 | NEAR 131 | NEAR 104 | NEAR 24 | NEAR 24 | NEAR 24 | NEAR 24 | NEAR 24 |
 | battle_menu_abilities | NEAR 66 | FAIL 0 | NEAR 935 | NEAR 935 | NEAR 959 | NEAR 959 | NEAR 529 | NEAR 66 | NEAR 66 | NEAR 66 | NEAR 66 | NEAR 66 |
 | battle_st_exp | NEAR 6 | FAIL 0 | NEAR 11 | NEAR 11 | NEAR 6 | NEAR 6 | NEAR 6 | NEAR 6 | NEAR 6 | NEAR 6 | NEAR 6 | NEAR 6 |
 | battle_st_exp_wait | NEAR 5 | FAIL 0 | NEAR 10 | NEAR 10 | NEAR 5 | NEAR 5 | NEAR 5 | NEAR 5 | NEAR 5 | NEAR 5 | NEAR 5 | NEAR 5 |
-| menu_05ba20 | NEAR 24 | FAIL 0 | NEAR 203 | NEAR 203 | NEAR 180 | NEAR 180 | NEAR 24 | NEAR 24 | NEAR 24 | NEAR 24 | NEAR 24 | NEAR 24 |
-| menu_05c600 | NEAR 22 | FAIL 0 | NEAR 216 | NEAR 216 | NEAR 183 | NEAR 183 | NEAR 22 | NEAR 22 | NEAR 22 | NEAR 22 | NEAR 22 | NEAR 22 |
-| menu_05da10 | NEAR 54 | FAIL 0 | NEAR 322 | NEAR 322 | NEAR 298 | NEAR 298 | NEAR 54 | NEAR 54 | NEAR 54 | NEAR 54 | NEAR 54 | NEAR 54 |
-| menu_05de0c | EQUIV | FAIL 0 | NEAR 100 | NEAR 100 | NEAR 112 | NEAR 112 | EQUIV | EQUIV | EQUIV | EQUIV | EQUIV | EQUIV |
-| menu_05dff0 | EQUIV | FAIL 0 | NEAR 176 | NEAR 176 | NEAR 165 | NEAR 165 | NEAR 73 | EQUIV | EQUIV | EQUIV | EQUIV | EQUIV |
-| func_8c070184 | NEAR 4 | FAIL 0 | NEAR 13 | NEAR 13 | NEAR 16 | NEAR 16 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 |
-| mem_0701ea | NEAR 23 | FAIL 0 | NEAR 28 | NEAR 28 | NEAR 47 | NEAR 47 | NEAR 23 | NEAR 23 | NEAR 23 | NEAR 23 | NEAR 23 | NEAR 23 |
+| menu_draw_item_list | NEAR 24 | FAIL 0 | NEAR 203 | NEAR 203 | NEAR 180 | NEAR 180 | NEAR 24 | NEAR 24 | NEAR 24 | NEAR 24 | NEAR 24 | NEAR 24 |
+| menu_draw_equip_list | NEAR 22 | FAIL 0 | NEAR 216 | NEAR 216 | NEAR 183 | NEAR 183 | NEAR 22 | NEAR 22 | NEAR 22 | NEAR 22 | NEAR 22 | NEAR 22 |
+| menu_st_item_target | NEAR 54 | FAIL 0 | NEAR 322 | NEAR 322 | NEAR 298 | NEAR 298 | NEAR 54 | NEAR 54 | NEAR 54 | NEAR 54 | NEAR 54 | NEAR 54 |
+| menu_st_equip | EQUIV | FAIL 0 | NEAR 100 | NEAR 100 | NEAR 112 | NEAR 112 | EQUIV | EQUIV | EQUIV | EQUIV | EQUIV | EQUIV |
+| menu_st_minds | EQUIV | FAIL 0 | NEAR 176 | NEAR 176 | NEAR 165 | NEAR 165 | NEAR 73 | EQUIV | EQUIV | EQUIV | EQUIV | EQUIV |
+| mem_check_coalesced | NEAR 4 | FAIL 0 | NEAR 13 | NEAR 13 | NEAR 16 | NEAR 16 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 |
+| mem_check_links | NEAR 23 | FAIL 0 | NEAR 28 | NEAR 28 | NEAR 47 | NEAR 47 | NEAR 23 | NEAR 23 | NEAR 23 | NEAR 23 | NEAR 23 | NEAR 23 |
 | mem_alloc | NEAR 8 | FAIL 0 | NEAR 20 | NEAR 20 | NEAR 21 | NEAR 21 | NEAR 8 | NEAR 8 | NEAR 8 | NEAR 8 | NEAR 8 | NEAR 8 |
-| saveload_06004c | NEAR 2 | FAIL 0 | NEAR 107 | NEAR 107 | NEAR 107 | NEAR 107 | NEAR 15 | NEAR 2 | NEAR 2 | NEAR 2 | NEAR 2 | NEAR 2 |
+| saveload_st_save_select | NEAR 2 | FAIL 0 | NEAR 107 | NEAR 107 | NEAR 107 | NEAR 107 | NEAR 15 | NEAR 2 | NEAR 2 | NEAR 2 | NEAR 2 | NEAR 2 |
 | sc_msg_close | NEAR 11 | FAIL 0 | NEAR 66 | NEAR 66 | NEAR 87 | NEAR 87 | NEAR 11 | NEAR 11 | NEAR 11 | NEAR 11 | NEAR 11 | NEAR 11 |
 | script_msg_show | NEAR 7 | FAIL 0 | NEAR 90 | NEAR 90 | NEAR 98 | NEAR 98 | NEAR 7 | NEAR 7 | NEAR 7 | NEAR 7 | NEAR 7 | NEAR 7 |
 | script_decode_operand | NEAR 6 | FAIL 0 | FAIL 0 | FAIL 0 | FAIL 0 | FAIL 0 | NEAR 6 | NEAR 6 | NEAR 6 | NEAR 6 | NEAR 6 | NEAR 6 |
 | script_run | NEAR 5 | FAIL 0 | FAIL 0 | FAIL 0 | FAIL 0 | FAIL 0 | NEAR 5 | NEAR 12 | NEAR 5 | NEAR 5 | NEAR 5 | NEAR 5 |
-| func_8c0718e0 | NEAR 4 | FAIL 0 | NEAR 12 | NEAR 12 | NEAR 22 | NEAR 22 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 |
-| sys_070ed0 | NEAR 4 | FAIL 0 | NEAR 9 | NEAR 9 | NEAR 9 | NEAR 9 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 |
-| sys_071952 | NEAR 2 | FAIL 0 | NEAR 6 | NEAR 6 | NEAR 4 | NEAR 4 | NEAR 2 | NEAR 2 | NEAR 2 | NEAR 2 | NEAR 2 | NEAR 2 |
-| sys_071988 | NEAR 12 | FAIL 0 | NEAR 14 | NEAR 14 | NEAR 12 | NEAR 12 | NEAR 12 | NEAR 12 | NEAR 12 | NEAR 12 | NEAR 12 | NEAR 12 |
+| task_iter_first | NEAR 4 | FAIL 0 | NEAR 12 | NEAR 12 | NEAR 22 | NEAR 22 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 |
+| task_reap_killed | NEAR 4 | FAIL 0 | NEAR 9 | NEAR 9 | NEAR 9 | NEAR 9 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 | NEAR 4 |
+| task_iter_next | NEAR 2 | FAIL 0 | NEAR 6 | NEAR 6 | NEAR 4 | NEAR 4 | NEAR 2 | NEAR 2 | NEAR 2 | NEAR 2 | NEAR 2 | NEAR 2 |
+| task_count_or_kill_type | NEAR 12 | FAIL 0 | NEAR 14 | NEAR 14 | NEAR 12 | NEAR 12 | NEAR 12 | NEAR 12 | NEAR 12 | NEAR 12 | NEAR 12 | NEAR 12 |
 | task_create | NEAR 36 | FAIL 0 | NEAR 212 | NEAR 212 | NEAR 175 | NEAR 175 | NEAR 67 | NEAR 36 | NEAR 36 | NEAR 36 | NEAR 36 | NEAR 36 |
 | task_run_all | NEAR 32 | FAIL 0 | NEAR 368 | NEAR 368 | NEAR 377 | NEAR 377 | NEAR 41 | NEAR 32 | NEAR 32 | NEAR 32 | NEAR 32 | NEAR 32 |
 | pos_parse | NEAR 94 | FAIL 0 | NEAR 110 | NEAR 110 | NEAR 104 | NEAR 104 | NEAR 104 | NEAR 94 | NEAR 94 | NEAR 94 | NEAR 94 | NEAR 94 |
@@ -105,7 +105,7 @@ sg_pdkbd.h). Lower NEAR is better; nothing improves anywhere.
 
 * **5.1r04, 5.1r08**: none. All 46 TU files compile to byte-identical objects (whole file, stubs
   included).
-* **5.1r13**: one function, script_06ca88: an `a = a + b * c` float update compiles to `fmac`
+* **5.1r13**: one function, script_msgwin_slide_update: an `a = a + b * c` float update compiles to `fmac`
   with other FP registers (two extra `fmov` to shuffle fr0/fr3 into place, +6 bytes); integer
   code is unchanged everywhere. 45 of 46 objects byte-identical.
 * **5.1r03**: addressing-mode choice for byte array reads: our r11 C `s[i + 1]` gives

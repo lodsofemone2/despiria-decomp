@@ -9,7 +9,7 @@
 #include "globals.h"
 #include "task.h"
 
-/* popup text: a row of letter tasks that fly in along up to 4 keys (battle_045d78) */
+/* popup text: a row of letter tasks that fly in along up to 4 keys (battle_popup_letter_update) */
 typedef struct PopupDef {
     short wait;                 /* 0x00: per-letter delay of the last phase */
     short step;                 /* 0x02 */
@@ -60,8 +60,8 @@ extern float D_8C08B0DC[];
 extern float D_8C08B114[];
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
 void text_measure(char *s, int *len, int *width);
-void util_0737c0(int mode, PopupPos *pos);
-void battle_045d78(Task *task);
+void random_popup_pos(int mode, PopupPos *pos);
+void battle_popup_letter_update(Task *task);
 int rand(void);
 
 void popup_text_create(PopupText *text, int x, int y)
@@ -99,7 +99,7 @@ void popup_text_create(PopupText *text, int x, int y)
         vertical = 1;
     }
     for (i = 0; i < len; i++) {
-        task = task_create(3, 104, battle_045d78, 0, 6, 0, 3, 0);
+        task = task_create(3, 104, battle_popup_letter_update, 0, 6, 0, 3, 0);
         work = task->work;
         obj = task->obj;
         work->phase = 0;
@@ -146,7 +146,7 @@ void popup_text_create(PopupText *text, int x, int y)
             if (mode >= 0) {
                 pos.x = key->x;
                 pos.y = key->y;
-                util_0737c0(mode, &pos);
+                random_popup_pos(mode, &pos);
                 key->x = pos.x;
                 key->y = pos.y;
             }
@@ -187,7 +187,7 @@ void popup_text_create(PopupText *text, int x, int y)
     }
 }
 
-/* ---- field effects (formerly field_046334.c) ---- */
+/* ---- field effects (formerly popup_text_set_def.c) ---- */
 
 float njCos(int ang);
 float njSin(int ang);
@@ -233,11 +233,11 @@ extern int D_8C08B1F4;          /* frames per scroll step */
 extern float D_8C08B1F8;        /* fade-in step */
 
 int se_play(int id);
-void sound_06efb0(int handle, int a, int b);
-void sys_071a34(Task *task, float a, float r, float g, float b);
+void se_set_pitch(int handle, int a, int b);
+void task_set_obj_color_f(Task *task, float a, float r, float g, float b);
 int movie_is_playing(int id);
-void movie_0726b4(int id, int a);
-void movie_0725d2(int id);
+void movie_set_no_skip(int id, int a);
+void movie_skip(int id);
 
 /* 0x24-byte object record: table field_d_8C08A3CC[], also the head of the light work */
 typedef struct FieldObj {
@@ -274,7 +274,7 @@ extern LabelBox D_8C08B184;
 
 /* NEAR 10 as a file head (r2/r3 swapped in the first stores); MATCH after popup_text_create.
  * Writes f_0 twice (b overwrites a): as in the original. */
-void field_046334(int a, int b, int c, int d, int e, int f)
+void popup_text_set_def(int a, int b, int c, int d, int e, int f)
 {
     LabelBox *p;
 
@@ -286,7 +286,7 @@ void field_046334(int a, int b, int c, int d, int e, int f)
     p->f_8 = e;
     p->f_A = f;
 }
-void field_046370(Task *task)
+void field_fx_orbit_light_update(Task *task)
 {
     LightWork *w;
     FieldObj *o;
@@ -321,11 +321,11 @@ void field_046370(Task *task)
         break;
     }
 }
-void field_046534(void)
+void field_fx_orbit_light_create(void)
 {
-    task_create(2, sizeof(LightWork), field_046370, 0, 9, 0, 3, 0);
+    task_create(2, sizeof(LightWork), field_fx_orbit_light_update, 0, 9, 0, 3, 0);
 }
-void field_04655a(Task *task)
+void field_fx_flash_light_update(Task *task)
 {
     LightWork *w;
     FieldObj *o;
@@ -361,12 +361,12 @@ void field_04655a(Task *task)
         break;
     }
 }
-void field_0466e8(void)
+void field_fx_flash_light_create(void)
 {
-    task_create(2, sizeof(LightWork), field_04655a, 0, 9, 0, 3, 0);
+    task_create(2, sizeof(LightWork), field_fx_flash_light_update, 0, 9, 0, 3, 0);
     return;
 }
-void field_046720(Task *task)
+void field_fx_bounce_sprite_update(Task *task)
 {
     BounceWork *w;
     float ang;
@@ -415,7 +415,7 @@ void field_046720(Task *task)
     }
     sprite_anim_update2(task);
 }
-Task *func_8c04696c(int arg)
+Task *field_fx_bounce_trail_spawn(int arg)
 {
     Task *t;
     int i;
@@ -430,7 +430,7 @@ Task *func_8c04696c(int arg)
     ang = (int)((rand() % (spread + spread) - spread + 180) * 65536.0f / 360.0f);
     len = 50.0f - rand() % 20;
     for (i = 0; i < 6; i++) {
-        t = task_create(2, sizeof(BounceWork), field_046720, 0, 1, arg, 3, 0);
+        t = task_create(2, sizeof(BounceWork), field_fx_bounce_sprite_update, 0, 1, arg, 3, 0);
         t->pos.x = 320.0f;
         t->pos.y = 400.0f;
         t->pos.z = 0.0f;
@@ -445,7 +445,7 @@ Task *func_8c04696c(int arg)
     }
     return t;
 }
-void field_046acc(Task *task)
+void field_fx_zoom_sprite_update(Task *task)
 {
     BounceWork *w;
     int unused;
@@ -484,7 +484,7 @@ void field_046acc(Task *task)
         break;
     }
 }
-Task *func_8c046c88(int arg)
+Task *field_fx_converge_spawn(int arg)
 {
     Task *t;
     int i;
@@ -499,7 +499,7 @@ Task *func_8c046c88(int arg)
         y = rand() % 300 + 90;
         z = rand() % 100 - 100;
         for (j = 0; j < 3; j++) {
-            t = task_create(2, sizeof(BounceWork), field_046acc, 0, 1, arg, 3, 0);
+            t = task_create(2, sizeof(BounceWork), field_fx_zoom_sprite_update, 0, 1, arg, 3, 0);
             t->pos.x = x;
             t->pos.y = y;
             t->pos.z = 0.0f;
@@ -518,7 +518,7 @@ Task *func_8c046c88(int arg)
     }
     return t;
 }
-void field_046e04(Task *task)
+void field_fx_fog_scroll_update(Task *task)
 {
     BounceWork *w;
     SprQuad q;
@@ -585,12 +585,12 @@ void field_046e04(Task *task)
     q.v1 = v1;
     draw_sprite_uv(&q, task->user_int, task->pos.z, 1, B_8C2EDF5C, B_8C2EDF60, B_8C2EDF5C, B_8C2EDF60);
 }
-Task *func_8c0471a0(int tex)
+Task *field_fx_fog_scroll_create(int tex)
 {
     Task *t;
     int unused;
 
-    t = task_create(2, sizeof(BounceWork), field_046e04, 0, 9, 0, 3, 0);
+    t = task_create(2, sizeof(BounceWork), field_fx_fog_scroll_update, 0, 9, 0, 3, 0);
     t->user_int = tex;
     t->pos.x = 320.0f;
     t->pos.y = 240.0f;
@@ -601,7 +601,7 @@ Task *func_8c0471a0(int tex)
     ((FieldSprite *)t->obj)->visible = 1;
     return t;
 }
-void field_04723c(Task *task)
+void field_fx_sweep_quad_update(Task *task)
 {
     BounceWork *w = task->work;
     SprQuad q;
@@ -633,18 +633,18 @@ void field_04723c(Task *task)
     color = colors[task->user_int];
     draw_sprite_uv(&q, 30, task->pos.z, 1, color, color, color, color);
 }
-void func_8c0473d4(void)
+void field_fx_sweep_quads_spawn(void)
 {
     Task *t;
 
-    t = task_create(2, sizeof(BounceWork), field_04723c, 0, 9, 0, 3, 0);
+    t = task_create(2, sizeof(BounceWork), field_fx_sweep_quad_update, 0, 9, 0, 3, 0);
     t->user_int = 0;
-    t = task_create(2, sizeof(BounceWork), field_04723c, 0, 9, 0, 3, 0);
+    t = task_create(2, sizeof(BounceWork), field_fx_sweep_quad_update, 0, 9, 0, 3, 0);
     t->user_int = 1;
-    t = task_create(2, sizeof(BounceWork), field_04723c, 0, 9, 0, 3, 0);
+    t = task_create(2, sizeof(BounceWork), field_fx_sweep_quad_update, 0, 9, 0, 3, 0);
     t->user_int = 2;
 }
-void field_047464(Task *task)
+void field_fx_zoom_in_sprite_update(Task *task)
 {
     float s;
     float k;
@@ -675,14 +675,14 @@ void field_047464(Task *task)
         task->scale.z = 1.0f;
     }
 }
-void func_8c0475a2(void)
+void field_fx_zoom_in_spr20(void)
 {
     Task *t;
 
-    t = task_create(0, 0, field_047464, 0, 1, 20, 3, 0);
+    t = task_create(0, 0, field_fx_zoom_in_sprite_update, 0, 1, 20, 3, 0);
     t->user_int = 0;
 }
-void func_8c0475e0(Task *task)
+void field_sprite_kill_timer(Task *task)
 {
     if (task->user_int <= 0) {
         task_kill(task);
@@ -692,7 +692,7 @@ void func_8c0475e0(Task *task)
     }
 }
 /* colour fade: v[0..3] target a,r,g,b, v[4..7] start, v[8] step, v[9] t */
-void field_047620(Task *task, int frames, u32 color)
+void field_fx_color_fade_start(Task *task, int frames, u32 color)
 {
     BounceWork *w;
 
@@ -711,7 +711,7 @@ void field_047620(Task *task, int frames, u32 color)
     w->v[8] = 1.0f / frames;
     w->v[9] = 0.0f;
 }
-void field_04773a(Task *task)
+void field_fx_color_fade_update(Task *task)
 {
     BounceWork *w;
     float t;
@@ -730,7 +730,7 @@ void field_04773a(Task *task)
         ((FieldSprite *)task->obj)->b = w->v[7] + (w->v[3] - w->v[7]) * t;
     }
 }
-void func_8c04782e(Task *task)
+void field_sprite_show_timer(Task *task)
 {
     if (task->user_int == 0) {
         ((FieldSprite *)task->obj)->visible = 1;
@@ -738,17 +738,17 @@ void func_8c04782e(Task *task)
         task->user_int--;
     }
 }
-void field_04785c(Task *task)
+void field_fx_glyph_reveal_update(Task *task)
 {
     if (task->user_int == 0) {
         ((FieldSprite *)task->obj)->visible = 1;
-        sound_06efb0(se_play(22), 0x200, 0);
+        se_set_pitch(se_play(22), 0x200, 0);
         task->update = NULL;
     } else {
         task->user_int--;
     }
 }
-void field_0478b4(Task *task)
+void field_fx_glyph_fade_out_update(Task *task)
 {
     if (task->user_int <= 0) {
         task_kill(task);
@@ -762,7 +762,7 @@ void field_0478b4(Task *task)
     }
 }
 /* fade in / hold / fade out: v[0] in frames, v[1] hold, v[2] out, v[3] counter, v[4] skippable */
-void field_047924(Task *task)
+void field_fx_splash_fade_update(Task *task)
 {
     BounceWork *w;
     float f;
@@ -803,9 +803,9 @@ void field_047924(Task *task)
     default:
         f = 0.0f;
     }
-    sys_071a34(task, 1.0f, f, f, f);
+    task_set_obj_color_f(task, 1.0f, f, f, f);
 }
-void field_047a94(Task *task, int in, int hold, int out)
+void field_fx_splash_fade_start(Task *task, int in, int hold, int out)
 {
     BounceWork *w;
 
@@ -817,18 +817,18 @@ void field_047a94(Task *task, int in, int hold, int out)
     w->v[4] = 1.0f;
     w->step = 0;
     ((FieldSprite *)task->obj)->visible = 1;
-    sys_071a34(task, 1.0f, 0.0f, 0.0f, 0.0f);
-    task->update = field_047924;
+    task_set_obj_color_f(task, 1.0f, 0.0f, 0.0f, 0.0f);
+    task->update = field_fx_splash_fade_update;
 }
-void field_047b24(Task *task, int in, int hold, int out)
+void field_fx_splash_fade_noskip(Task *task, int in, int hold, int out)
 {
     BounceWork *w;
 
     w = task->work;
-    field_047a94(task, in, hold, out);
+    field_fx_splash_fade_start(task, in, hold, out);
     w->v[4] = 0.0f;
 }
-void field_047b56(Task *task)
+void field_fx_movie_wait_update(Task *task)
 {
     BounceWork *w;
     int unused1;
@@ -848,8 +848,8 @@ void field_047b56(Task *task)
         }
         break;
     case 1:
-        movie_0726b4(id, 0);
-        movie_0725d2(id);
+        movie_set_no_skip(id, 0);
+        movie_skip(id);
         w->step = 2;
         break;
     case 2:
@@ -857,7 +857,7 @@ void field_047b56(Task *task)
         break;
     }
 }
-void field_047c10(Task *task, int id, int b)
+void field_fx_movie_wait_start(Task *task, int id, int b)
 {
     BounceWork *w;
 
@@ -867,9 +867,9 @@ void field_047c10(Task *task, int id, int b)
     w->v[3] = 0.0f;
     w->step = 0;
     task->user_int = 0;
-    task->update = field_047b56;
+    task->update = field_fx_movie_wait_update;
 }
-void func_8c047c68(Task *task)
+void field_debug_wave_amp(Task *task)
 {
     float d;
     FieldSprite *o;

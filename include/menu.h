@@ -8,7 +8,7 @@
 #include "types.h"
 #include "task.h"
 
-/* MenuWork: 0xBF0 bytes. menu_create: task_create(0, 0xBF0, menu_05d284, menu_059268); pointer 8C2EF524 */
+/* MenuWork: 0xBF0 bytes. menu_create: task_create(0, 0xBF0, menu_st_transition, menu_destroy); pointer 8C2EF524 */
 typedef struct MenuWork {
     /* 0x000 */ s32 f_000;                       /* (b) ld 2 */
     /* 0x004 */ u8 unk_004[2780];                /* (-) */
@@ -52,7 +52,7 @@ typedef struct MenuWork {
     /* 0xBEC */ void *f_BEC;                     /* (b) ld 4, st 1 */
 } MenuWork;
 
-/* Menu2Work: 0x9E8 bytes. menu2_060750: task_create(0, 0x9E8, menu2_0615b8, menu2_0607e0); pointer 8C2EF53C */
+/* Menu2Work: 0x9E8 bytes. database_create: task_create(0, 0x9E8, database_st_top, database_destroy); pointer 8C2EF53C */
 typedef struct Menu2Work {
     /* 0x000 */ u8 unk_000[2408];                /* (-) */
     /* 0x968 */ s32 f_968;                       /* (b) ld 6 */
@@ -88,7 +88,7 @@ typedef struct Menu2Work {
     /* 0x9E4 */ void *f_9E4;                     /* (b) ld 3, st 5 */
 } Menu2Work;
 
-/* ShopWork: 0x93C bytes. shop_create: task_create(0, 0x93C, shop_04e9e4, 0); pointer 8C2EF514 */
+/* ShopWork: 0x93C bytes. shop_create: task_create(0, 0x93C, shop_st_transition, 0); pointer 8C2EF514 */
 typedef struct ShopWork {
     /* 0x000 */ u8 unk_000[2240];                /* (-) */
     /* 0x8C0 */ s32 f_8C0;                       /* (b) ld 6 */

@@ -120,7 +120,7 @@ typedef struct ModelObj {
     s32   f60;                   /* 0x60 */
 } ModelObj;
 
-/* {family, score} pair sorted by util_073b74 (synth_052160) */
+/* {family, score} pair sorted by sort_items (synth_select_result_mind) */
 typedef struct SynRank {
     s32   family;
     f32   score;
@@ -153,8 +153,8 @@ typedef struct SynFrame {
 } SynFrame;
 extern SynFrame menu_b_8C555CE8;
 extern char *D_8C08B404[];               /* top-menu item labels */
-extern s32 D_8C08B3C0[];                 /* movie frame counts (synth_052304) */
-extern s32 D_8C08B3D0[];                 /* synth_052394 */
+extern s32 D_8C08B3C0[];                 /* movie frame counts (synth_play_result_movie) */
+extern s32 D_8C08B3D0[];                 /* synth_mind_cost */
 extern s32 g_money;                      /* 8C2EDFC8 */
 /* master globals (B_8C2EDF68, 40 bytes); g_movie_flags only matches as a member */
 typedef struct SynMaster {
@@ -171,156 +171,156 @@ typedef struct SynPad {
 extern SynPad B_8C2EF608;                /* 8C2EF608: g_pad */
 extern u16 g_memory_size;                /* 8C2EDFDE */
 extern s16 g_memory_roster[6];           /* 8C2EDFE0 */
-extern s16 g_field_minds[2];             /* 8C2EDFEC */                 /* per-family score bias (synth_052160) */
+extern s16 g_field_minds[2];             /* 8C2EDFEC */                 /* per-family score bias (synth_select_result_mind) */
 
 void *memset(void *dst, int c, unsigned long n);
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
 void task_kill(Task *t);
-void menu_05854c(void);
-void dennou_058230(float a, float b);
+void menu_panels_init_slide(void);
+void dennou_slide_set(float a, float b);
 s32 tex_slot_load_afs(s32 afs, s32 entry, s32 slot);
-void file_065b90(s32 h, s32 b);
+void file_load_set_packed(s32 h, s32 b);
 s32 model_slot_load_parts(s32 afs, s32 a, s32 b, s32 c, s32 slot);
 
 void synth_update(Task *task);
-void synth_051da8(Task *task, TaskFunc next);
-void synth_054782(Task *task);
-void synth_0557cc(Task *task);
-void synth_055a68(Task *task);
-void synth_055e4c(Task *task);
-void synth_056076(Task *task);
-void synth_056340(Task *task);
-void synth_05647c(Task *task);
-void synth_0566a4(Task *task);
-void synth_056800(Task *task);
-void synth_05616c(Task *task);
-void synth_056d0c(Task *task);
-void synth_056f3c(Task *task);
-void synth_05703a(Task *task);
-void synth_057278(Task *task);
-void synth_057680(Task *task);
-void synth_05795c(Task *task);
+void synth_start_transition(Task *task, TaskFunc next);
+void synth_st_top_menu(Task *task);
+void synth_st_enhance_pick(Task *task);
+void synth_st_enhance_genes(Task *task);
+void synth_st_level_change_confirm(Task *task);
+void synth_st_level_change_movie(Task *task);
+void synth_st_level_change_result(Task *task);
+void synth_st_inherit_select(Task *task);
+void synth_st_inherit_confirm(Task *task);
+void synth_st_enhance_sweep(Task *task);
+void synth_st_enhance_confirm(Task *task);
+void synth_st_decompose_pick(Task *task);
+void synth_st_decompose_confirm(Task *task);
+void synth_st_decompose_drain(Task *task);
+void synth_st_create_genes(Task *task);
+void synth_st_create_confirm(Task *task);
+void synth_st_create_movie(Task *task);
 void mind_special_show(Task *task);
-void synth_055274(Task *task);
-void synth_057c12(Task *task);
-void synth_051ce8(Task *task);
-void objdraw_04e0f4(u32 color);
+void synth_st_swap(Task *task);
+void synth_st_detail_view(Task *task);
+void synth_close(Task *task);
+void objdraw_panorama_set_color(u32 color);
 int file_load_done(int h);
 s32 sprite_anim_bind(const char *a, const char *b, s32 slot);
 void model_apply_transform(Task *t);
 s32 crt_074cf8(s32 i);
-void movie_072eb4(s32 m, float *x, float *y, float *z, float *w);
+void argb_to_floats(s32 m, float *x, float *y, float *z, float *w);
 void model_set_pos(void *obj, float x, float y, float z);
 void tex_slot_free(s32 slot);
-void pad_064f0c(void);
-float dennou_058264(void);
+void pad_suspend(void);
+float dennou_slide_get_speed(void);
 Task *model_create(Vec3f pos, float scale, s32 flags);
-s32 util_0745f8(s32 *genes);
-void util_073b74(s32 a, s32 n, void *list);
-s32 util_0745ce(s32 id, s32 n);
-s32 gamedata_04be6e(s32 id);
-void sound_06f278(s32 a, s32 b);
+s32 mind_rank_from_genes(s32 *genes);
+void sort_items(s32 a, s32 n, void *list);
+s32 mind_from_rank_element(s32 id, s32 n);
+s32 gd_mind_is_owned(s32 id);
+void bgm_pause(s32 a, s32 b);
 void movie_play_afs(s32 a, s32 b, s32 c, s32 d);
-void movie_07257e(s32 a, s32 b);
-void movie_07271c(s32 a, s32 b);
-s32 util_074498(s32 id);
-s32 menu_058dd4(SynBank *w, s32 mode);
-void gamedata_04bb46(SynBank *w, s32 n);
+void movie_set_loop(s32 a, s32 b);
+void movie_set_video_sw(s32 a, s32 b);
+s32 mind_get_rank(s32 id);
+s32 menu_build_mind_list(SynBank *w, s32 mode);
+void gd_minds_reorder(SynBank *w, s32 n);
 void se_play(s32 id);
-void menu_05d094(s32 rect, s32 id);
-void menu_05cd8c(s32 rect, MindRecord *m);
-void menu_05d1a4(s32 rect, s32 id);
-s32 util_0744f8(s32 id);
-void menu_05aa7c(s32 rect, MindDef *def);
+void menu_draw_release_effect(s32 rect, s32 id);
+void menu_draw_ability_cards(s32 rect, MindRecord *m);
+void menu_draw_mind_name_panel(s32 rect, s32 id);
+s32 mind_get_rank_special(s32 id);
+void menu_draw_mind_base_card(s32 rect, MindDef *def);
 void gd_item_add(s32 id, s32 n);
 void draw_rect_4color(Rect *r, float z, u32 c0, u32 c1, u32 c2, u32 c3);
 void draw_line(s32 x0, s32 y0, s32 x1, s32 y1, float z, u32 c0, u32 c1);
-s32 gamedata_04beb6(s32 id);
-s32 gamedata_04bf58(s32 id);
-void gamedata_04c1a8(s32 id);
-void gamedata_04c5b8(s32 slot);
-void menu_05d210(s32 rect, s32 slot);
-void menu_05d06c(s32 rect, s32 slot);
-void gamedata_04c526(s32 slot);
-s32 movie_0724f0(s32 a);
-void gamedata_04c73c(s32 id);
-void gamedata_04cade(s16 *cells);
-void gamedata_04c0ee(s32 slot, s32 *genes);
-void util_07444c(s32 id, SynStats *st);
-void util_074b42(SynStats *st, s16 *genes);
-void util_074a82(SynStats *dst, SynStats *a, SynStats *b);
-void util_074bf6(SynStats *st);
-void gamedata_04c488(s32 slot, SynStats *st);
-void util_074ade(SynStats *a, SynStats *b, SynStats *delta);
-s32 menu_059176(s32 cur);
+s32 gd_roster_find_mind_id(s32 id);
+s32 gd_field_pair_find_mind_id(s32 id);
+void gd_mind_remove_by_id(s32 id);
+void gd_mind_sort_abilities(s32 slot);
+void menu_draw_slot_name_panel(s32 rect, s32 slot);
+void menu_draw_slot_ability_cards(s32 rect, s32 slot);
+void gd_mind_compact_abilities(s32 slot);
+s32 movie_is_active(s32 a);
+void gd_found_set(s32 id);
+void gd_cells_add_all(s16 *cells);
+void gd_mind_set_genes(s32 slot, s32 *genes);
+void mind_get_base_stats(s32 id, SynStats *st);
+void gene_calc_stat_bonuses(SynStats *st, s16 *genes);
+void stat5_add(SynStats *dst, SynStats *a, SynStats *b);
+void stat7_clamp(SynStats *st);
+void gd_mind_get_stats(s32 slot, SynStats *st);
+void stat5_sub(SynStats *a, SynStats *b, SynStats *delta);
+s32 menu_poll_yesno(s32 cur);
 void gd_money_add(s32 n);
-s32 gamedata_04c7c8(s32 id);
-void gamedata_04bd60(s32 slot, s32 id, s32 *genes);
-void gamedata_04c780(s32 id);
-s32 gamedata_04c4d0(s32 slot);
-s32 menu_058942(s32 *cur, s32 a, s32 lo, s32 hi, s32 se);
-void menu_058976(s32 *val, s32 a, s32 lo, s32 hi, s32 se);
-s32 gamedata_04be04(s32 id);
-s32 gamedata_04c25a(s32 fam);
-s32 gamedata_04c0a2(s32 slot);
-s32 gamedata_04c6f0(s32 slot);
+s32 gd_found_test(s32 id);
+void gd_mind_init_genes32(s32 slot, s32 id, s32 *genes);
+void gd_found_clear(s32 id);
+s32 gd_mind_ability_count(s32 slot);
+s32 menu_cursor_move_se(s32 *cur, s32 a, s32 lo, s32 hi, s32 se);
+void menu_cursor_move_step(s32 *val, s32 a, s32 lo, s32 hi, s32 se);
+s32 gd_mind_find_or_free_slot(s32 id);
+s32 gd_mind_slot_is_empty(s32 fam);
+s32 gd_mind_gene_sum(s32 slot);
+s32 gd_mind_get_dead(s32 slot);
 void draw_dialog_box(s32 page, s32 b);
 void menu_draw_mind_card(s32 rect, MindRecord *m, s32 changed);
-void menu_05ae08(s32 rect, s16 *abilities);
-s32 gamedata_04b9c0(void);
-s32 gamedata_04c00a(void);
-s32 gamedata_04c05a(void);
-void menu_05873c(s32 *cur, s32 *target);
+void menu_draw_ability_list(s32 rect, s16 *abilities);
+s32 gd_minds_compact(void);
+s32 gd_roster_first_free(void);
+s32 gd_field_pair_first_free(void);
+void menu_cursor_step_back(s32 *cur, s32 *target);
 s32 model_slot_load0(s32 id, s32 b);
-void menu_058680(s32 x, s32 y, s32 h, s32 top, s32 count, s32 rows);
-s32 util_07347c(char *s, s32 w);
+void menu_draw_scroll_arrows(s32 x, s32 y, s32 h, s32 top, s32 count, s32 rows);
+s32 text_center_x16(char *s, s32 w);
 void draw_ascii_string_desc(char *s, SynSprite *desc);
-char *util_0743ca(s32 id);
+char *mind_get_name(s32 id);
 void text_render_desc(char *s, SynSprite *desc, float scale);
-s32 gamedata_04c3cc(void);
-void sound_06ff2a(s32 id);
-void gamedata_04caa2(s16 *cells);
-s32 gamedata_04c672(s32 slot, s32 ab);
-void menu_0584d8(float x, float y, float z, u32 icon);
-char *util_0742a2(s32 ab);
+s32 gd_mind_owned_count(void);
+void sys_msg_show(s32 id);
+void gd_cells_get_all(s16 *cells);
+s32 gd_mind_has_ability(s32 slot, s32 ab);
+void menu_draw_color_swatch(float x, float y, float z, u32 icon);
+char *ability_get_desc(s32 ab);
 void print_text_wrapped0(char *s, s32 x, s32 y, s32 a, s32 col, s32 n);
-s16 util_0742ea(s32 ab);
-s16 util_0742c8(s32 ab);
+s16 ability_get_mp_cost(s32 ab);
+s16 ability_get_scope(s32 ab);
 s32 battle_target_scope_text(s32 scope, char *buf);
 void print_text_ex(char *s, s32 x, s32 y, s32 z, s32 a, s32 col);
 char *strcat(char *dst, const char *src);
-s32 util_0731f0(s32 n);
-void util_07322c(char *buf, s32 n, s32 digits);
-s32 util_074578(s32 id);
-s32 util_073432(char *s, s32 w);
-void menu_058c26(s32 x, s32 y, s32 z, s32 w, s32 h);
-void menu_059338(Rect *r, float z, s32 style, u32 color);
+s32 int_digit_count(s32 n);
+void format_sjis_int_padded(char *buf, s32 n, s32 digits);
+s32 mind_is_special(s32 id);
+s32 text_center_x24(char *s, s32 w);
+void menu_draw_cursor_bar_z(s32 x, s32 y, s32 z, s32 w, s32 h);
+void menu_draw_framed_rect_z(Rect *r, float z, s32 style, u32 color);
 s32 gd_item_get(s32 id);
-u32 battle_03baa0(s32 ability);
-char *util_07427a(s32 ability);
-void menu_05864c(int item, int *x, int *y);
-s32 gamedata_04b7c2(void);
+u32 battle_ability_tab_color(s32 ability);
+char *ability_get_name(s32 ability);
+void menu_get_panel_base_pos(int item, int *x, int *y);
+s32 gd_mind_gene_capacity(void);
 Task *sprite_create_child_a(s32 slot, s32 id, float x, float y, float z, u32 color);
-char *util_0749a2(s32 gene);
+char *gene_get_name(s32 gene);
 s32 crt_074d10(s32 family);
-void menu_059384(s32 *r, float z, s32 style, s32 color, u32 color2);
+void menu_draw_framed_rect_tint(s32 *r, float z, s32 style, s32 color, u32 color2);
 unsigned long strlen(const char *s);
-void menu_059518(Rect *r, s32 style, u32 color, float t);
+void menu_draw_scaled_box(Rect *r, s32 style, u32 color, float t);
 void print_text_desc(char *s, SynSprite *desc);
 float njSin(int a);
 float njCos(int a);
 int rand(void);
 void njDrawPoint3D(SynPoint3Col *p, int n, int attr);
 int sprintf(char *buf, const char *fmt, ...);
-void menu_05861c(int item, int *x, int *y);
+void menu_get_panel_pos(int item, int *x, int *y);
 void sprite_create_a(s32 slot, s32 id, float x, float y, float z);
-float dennou_05824e(void);
-void menu_059414(Rect *r, float z, s32 style, u32 color, float t);
+float dennou_slide_get(void);
+void menu_draw_scaled_box_z(Rect *r, float z, s32 style, u32 color, float t);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
 void print_text_c(char *text, int x, int y, int flags, int color);
-s32 menu_05890c(s32 *cur, s32 a, s32 lo, s32 hi);
-s32 menu_0589e4(s32 *cur, s32 *target, s32 a, s32 b, s32 c, s32 d, s32 lo, s32 hi);
-float dennou_058270(void);
+s32 menu_cursor_move(s32 *cur, s32 a, s32 lo, s32 hi);
+s32 menu_scroll_cursor_move(s32 *cur, s32 *target, s32 a, s32 b, s32 c, s32 d, s32 lo, s32 hi);
+float dennou_slide_step(void);
 void model_slot_free(s32 slot);
 
 Task *synth_create(s32 *done)
@@ -339,10 +339,10 @@ Task *synth_create(s32 *done)
         g_synth_work = task->work;
         memset(g_synth_work, 0, 0xA78);
         *done = 0;
-        menu_05854c();
-        dennou_058230(1.0f, 0.0f);
+        menu_panels_init_slide();
+        dennou_slide_set(1.0f, 0.0f);
         g_synth_work->tex_handle = tex = tex_slot_load_afs(8, 7, 26);
-        file_065b90(tex, 1);
+        file_load_set_packed(tex, 1);
         g_synth_work->model_handle = model_slot_load_parts(8, 0, 1, -1, 10);
         g_synth_work->model_handle |= model_slot_load_parts(8, 2, 3, -1, 11);
         g_synth_work->model_handle |= model_slot_load_parts(8, 8, 9, -1, 12);
@@ -375,7 +375,7 @@ void synth_update(Task *task)
             g_synth_work->ring_anim = 1.0f;
         }
         i = 255.0f - g_synth_work->ring_anim * 170.0f;
-        objdraw_04e0f4(i << 16 | i << 8 | i | 0xFF000000);
+        objdraw_panorama_set_color(i << 16 | i << 8 | i | 0xFF000000);
     }
     if (g_synth_work->tex_handle) {
         if (file_load_done(g_synth_work->tex_handle) == 1) {
@@ -406,16 +406,16 @@ void synth_update(Task *task)
             obj->pos.z = z;
             obj->rot.y = i * 30;
             ((ModelObj *)obj->obj)->visible = 1;
-            movie_072eb4(crt_074cf8(i), &px, &py, &pz, &pw);
+            argb_to_floats(crt_074cf8(i), &px, &py, &pz, &pw);
             model_set_pos(((ModelObj *)obj->obj), px + off, py + off, pz + off);
             g_synth_work->obj_tasks[i + 1] = obj;
         }
-        synth_051da8(task, synth_054782);
-        dennou_058230(0.0f, 1.0f / 12.0f);
+        synth_start_transition(task, synth_st_top_menu);
+        dennou_slide_set(0.0f, 1.0f / 12.0f);
         }
     }
 }
-void synth_051ce8(Task *task)
+void synth_close(Task *task)
 {
     Task *obj;
     s32 i;
@@ -423,7 +423,7 @@ void synth_051ce8(Task *task)
     if (task->user_ptr) {
         *(s32 *)task->user_ptr = 1;
     }
-    objdraw_04e0f4(0xFFFFFFFF);
+    objdraw_panorama_set_color(0xFFFFFFFF);
     for (i = 0; i < 14; i++) {
         if ((obj = g_synth_work->obj_tasks[i]) != 0) {
             ((ModelObj *)obj->obj)->visible = 0;
@@ -437,49 +437,49 @@ void synth_051ce8(Task *task)
     model_slot_free(12);
     task_kill(task);
 }
-void synth_051df4(Task *task);
+void synth_transition_update(Task *task);
 
-void synth_051da8(Task *task, TaskFunc next)
+void synth_start_transition(Task *task, TaskFunc next)
 {
     g_synth_work->trans_fn[0] = task->update;
     g_synth_work->trans_fn[1] = next;
-    task->update = synth_051df4;
-    dennou_058230(1.0f, -1.0f / 6.0f);
+    task->update = synth_transition_update;
+    dennou_slide_set(1.0f, -1.0f / 6.0f);
 }
-void synth_051df4(Task *task)
+void synth_transition_update(Task *task)
 {
     float t;
 
-    pad_064f0c();
-    if (dennou_058264() < 0.0f) {
-        t = dennou_058270();
+    pad_suspend();
+    if (dennou_slide_get_speed() < 0.0f) {
+        t = dennou_slide_step();
         if (g_synth_work->trans_fn[0]) {
             g_synth_work->trans_fn[0](task);
         }
         if (t <= 0.0f) {
-            dennou_058230(0.0f, 1.0f / 12.0f);
+            dennou_slide_set(0.0f, 1.0f / 12.0f);
         }
     } else {
         if (g_synth_work->trans_fn[1]) {
             g_synth_work->trans_fn[1](task);
         }
-        if (dennou_058270() >= 1.0f) {
-            dennou_058230(1.0f, 0.0f);
+        if (dennou_slide_step() >= 1.0f) {
+            dennou_slide_set(1.0f, 0.0f);
             task->update = g_synth_work->trans_fn[1];
         }
     }
 }
-void synth_051eb0(s32 n)
+void synth_cursor_reset(s32 n)
 {
     g_synth_work->cursor[n] = 0;
     g_synth_work->cursor_target[n] = 0;
     g_synth_work->cursor_aux[n] = 0;
 }
-void synth_051ef8(s32 n, s32 v)
+void synth_cursor_set(s32 n, s32 v)
 {
     g_synth_work->cursor[n] = g_synth_work->cursor_target[n] = v;
 }
-void synth_051f24(void)
+void synth_genes_clear(void)
 {
     s32 i;
 
@@ -488,7 +488,7 @@ void synth_051f24(void)
         g_synth_work->genes_orig[i] = 0;
     }
 }
-void synth_051f6e(s32 slot)
+void synth_genes_load_from_slot(s32 slot)
 {
     s32 i;
 
@@ -496,7 +496,7 @@ void synth_051f6e(s32 slot)
         g_synth_work->genes_edit[i] = g_synth_work->genes_orig[i] = g_minds[slot].genes[i];
     }
 }
-s32 synth_051fca(s32 *genes)
+s32 synth_genes_sum(s32 *genes)
 {
     s32 i;
     s32 sum;
@@ -507,7 +507,7 @@ s32 synth_051fca(s32 *genes)
     }
     return sum;
 }
-s32 synth_052012(void)
+s32 synth_mind_model_ready(void)
 {
     Task *obj;
     Vec3f pos;
@@ -539,7 +539,7 @@ s32 synth_052012(void)
     }
     return 1;
 }
-s32 synth_052160(s32 *genes)
+s32 synth_select_result_mind(s32 *genes)
 {
     s32 i;
     s32 n;
@@ -548,13 +548,13 @@ s32 synth_052160(s32 *genes)
     SynRank rank[5];
 
     memset(rank, 0, sizeof(rank));
-    id = util_0745f8(genes);
+    id = mind_rank_from_genes(genes);
     for (i = 0; i < 12; i++) {
         rank[i / 3].family = i / 3;
         rank[i / 3].score -= (float)genes[i];
     }
     rank[4].family = -1;
-    util_073b74(0, 4, rank);
+    sort_items(0, 4, rank);
     n = 1;
     for (i = 0; i < 11; i++) {
         if (rank[i].score == rank[i + 1].score) {
@@ -567,17 +567,17 @@ s32 synth_052160(s32 *genes)
         for (i = 0; i < n; i++) {
             rank[i].score += (float)D_8C08B3B0[rank[i].family];
         }
-        util_073b74(0, n, rank);
+        sort_items(0, n, rank);
     }
     for (i = 0; i < n; i++) {
-        r = util_0745ce(id, rank[i].family + 12);
-        if (!gamedata_04be6e(r)) {
+        r = mind_from_rank_element(id, rank[i].family + 12);
+        if (!gd_mind_is_owned(r)) {
             return r;
         }
     }
-    return util_0745ce(id, rank[0].family + 12);
+    return mind_from_rank_element(id, rank[0].family + 12);
 }
-void synth_052304(void)
+void synth_play_result_movie(void)
 {
     s32 movie;
 
@@ -593,23 +593,23 @@ void synth_052304(void)
         }
         break;
     }
-    sound_06f278(0, 1);
-    sound_06f278(1, 1);
+    bgm_pause(0, 1);
+    bgm_pause(1, 1);
     movie_play_afs(0, 14, movie, D_8C08B3C0[movie]);
-    movie_07257e(0, 0);
-    movie_07271c(0, 1);
+    movie_set_loop(0, 0);
+    movie_set_video_sw(0, 1);
     B_8C2EDF68.movie_flags |= 1;
 }
-s32 synth_052394(s32 id)
+s32 synth_mind_cost(s32 id)
 {
-    return D_8C08B3D0[util_074498(id)];
+    return D_8C08B3D0[mind_get_rank(id)];
 }
-s32 synth_0523d8(void)
+s32 synth_mind_list_update(void)
 {
     s32 tmp;
     float pos;
 
-    g_synth_work->cursor_aux[7] = menu_058dd4(g_synth_work->bank, 0x1000);
+    g_synth_work->cursor_aux[7] = menu_build_mind_list(g_synth_work->bank, 0x1000);
     if (g_synth_work->side_anim > 0.0f) {
         g_synth_work->side_anim -= 0.125f;
         if (g_synth_work->side_anim <= 0.0f) {
@@ -624,23 +624,23 @@ s32 synth_0523d8(void)
             g_synth_work->sort_mode = 1;
         }
         g_synth_work->sort_label_frames = 20;
-        tmp = menu_058dd4(g_synth_work->bank, g_synth_work->sort_mode);
-        gamedata_04bb46(g_synth_work->bank, tmp);
-        menu_058dd4(g_synth_work->bank, g_synth_work->sort_mode | 0x1000);
+        tmp = menu_build_mind_list(g_synth_work->bank, g_synth_work->sort_mode);
+        gd_minds_reorder(g_synth_work->bank, tmp);
+        menu_build_mind_list(g_synth_work->bank, g_synth_work->sort_mode | 0x1000);
         se_play(0x81);
-    } else if (menu_05890c(&g_synth_work->cursor_target[5], 4, 0, 1)) {
+    } else if (menu_cursor_move(&g_synth_work->cursor_target[5], 4, 0, 1)) {
         g_synth_work->side_anim = 1.0f;
     } else if (g_synth_work->cursor[5] == 0) {
-        menu_05890c(&g_synth_work->cursor[6], 3, 0, g_memory_size - 1);
+        menu_cursor_move(&g_synth_work->cursor[6], 3, 0, g_memory_size - 1);
     } else if (g_synth_work->cursor_aux[7]) {
-        menu_0589e4(&g_synth_work->cursor[7], &g_synth_work->cursor_target[7], 32, 16, 0, 5, 0, g_synth_work->cursor_aux[7] - 1);
+        menu_scroll_cursor_move(&g_synth_work->cursor[7], &g_synth_work->cursor_target[7], 32, 16, 0, 5, 0, g_synth_work->cursor_aux[7] - 1);
     }
     if (g_synth_work->cursor[5] == 0) {
         return g_memory_roster[g_synth_work->cursor[6]];
     }
     return g_synth_work->bank[g_synth_work->cursor_target[7]].slot;
 }
-void synth_052624(s32 kind)
+void synth_draw_warning_badge(s32 kind)
 {
     Rect r;
     s32 x;
@@ -652,7 +652,7 @@ void synth_052624(s32 kind)
     s32 spr_blink;
 
     z = -50;
-    menu_05861c(35, &x, &y);
+    menu_get_panel_pos(35, &x, &y);
     x += 96, y += 0xD0;
     switch (kind) {
     case 0:
@@ -673,7 +673,7 @@ void synth_052624(s32 kind)
         sprite_create_a(26, spr_blink, x, y, z);
     }
 }
-void synth_0526ec(s32 unused)
+void synth_draw_money_box(s32 unused)
 {
     SynGameData *gd;
     s32 x;
@@ -689,18 +689,18 @@ void synth_0526ec(s32 unused)
     x = 0x140 - w / 2;
     y = 0x130;
     z = -20;
-    t = dennou_05824e();
+    t = dennou_slide_get();
     r.x = x;
     r.y = y;
     r.w = w;
     r.h = 24;
-    menu_059414(&r, z - 2, 1, 0xC0020202, t);
+    menu_draw_scaled_box_z(&r, z - 2, 1, 0xC0020202, t);
     if (t == 1.0f) {
         sprintf(buf, "$%7d", gd->money);
         draw_ascii_string(buf, x + 8, y, z, -1);
     }
 }
-void synth_0527a8(void)
+void synth_draw_header(void)
 {
     char *str;
     Rect r;
@@ -718,18 +718,18 @@ void synth_0527a8(void)
     h = 36;
     z = -20.0f;
     item = g_synth_work->cursor[0];
-    t = dennou_05824e();
+    t = dennou_slide_get();
     r.x = x;
     r.y = y;
     r.w = w;
     r.h = h;
-    menu_059414(&r, z - 2.0f, 4, 0xC0020202, t);
+    menu_draw_scaled_box_z(&r, z - 2.0f, 4, 0xC0020202, t);
     if (t == 1.0f) {
         str = D_8C08B404[item];
         print_text_c(str, x + 6, y + 6, 0, -1);
     }
 }
-void synth_052864(void)
+void synth_draw_gene_ring_3d(void)
 {
     Task *o;
     Task *center;
@@ -752,7 +752,7 @@ void synth_052864(void)
     float d;
     float q;
 
-    t = dennou_05824e();
+    t = dennou_slide_get();
     center = g_synth_work->obj_tasks[0];
     center->pos.y = 24.0f - t * 18.0f;
     o = g_synth_work->obj_tasks[13];
@@ -796,7 +796,7 @@ void synth_052864(void)
         }
     }
 }
-void synth_052c64(s32 rect)
+void synth_draw_menu_wheel(s32 rect)
 {
     s32 i;
     s32 n;
@@ -835,7 +835,7 @@ void synth_052c64(s32 rect)
         cur = 4;
     }
     pos = ((float)cur - (float)tgt) * g_synth_work->menu_anim + (float)tgt;
-    rad = dennou_05824e();
+    rad = dennou_slide_get();
     ang = 90.0f - pos * 90.0f;
     scale = 72.0f;
     for (i = 0; i < 4; i++) {
@@ -854,7 +854,7 @@ void synth_052c64(s32 rect)
     }
     sprite_create_a(26, 4, cx, cy - scale * rad, z + 10);
 }
-void synth_052efc(s32 rect)
+void synth_draw_menu_desc(s32 rect)
 {
     s32 x;
     s32 y;
@@ -878,12 +878,12 @@ void synth_052efc(s32 rect)
     z = -30;
     item = g_synth_work->cursor[0];
     cx = w / 2 + x;
-    t = dennou_05824e();
+    t = dennou_slide_get();
     r.x = x;
     r.y = y;
     r.w = w;
     r.h = h;
-    menu_059518(&r, 0, 0xC0020202, t);
+    menu_draw_scaled_box(&r, 0, 0xC0020202, t);
     if (t == 1.0f) {
         x += 12;
         y += 12;
@@ -917,7 +917,7 @@ void synth_052efc(s32 rect)
 }
 /* NEAR 12: register choice r3/r2 vs r2/r0 for y and sp*i in the first gene-value
  * draw_ascii_string (the second one matches); tried lh + y, col = col - shift */
-void synth_053230(s32 rect)
+void synth_draw_gene_editor(s32 rect)
 {
     s32 i;
     s32 cur;
@@ -940,19 +940,19 @@ void synth_053230(s32 rect)
     SynSprite desc;
     float base;
 
-    menu_05861c(rect, &x, &y);
+    menu_get_panel_pos(rect, &x, &y);
     z = -20;
     f = 1.0f;
     lh = f * 24.0f;
-    cap = gamedata_04b7c2();
-    total = synth_051fca(g_synth_work->genes_edit);
+    cap = gd_mind_gene_capacity();
+    total = synth_genes_sum(g_synth_work->genes_edit);
     sprite_create_child_a(26, 15, x, y, z + 4, -1);
     sprite_create_child_a(26, 16, x + 80, y, z + 4, -1);
     col = (u32)(njCos((float)(menu_b_8C555CE8.count * 8) * 65536.0f / 360.0f) * 16.0f) + 16;
     col = col << 16 | col << 8 | col;
     col += 0xFFC01010;
     ((ModelObj *)sprite_create_child_a(6, 1, x + 0xA8, y, z + 5, col)->obj)->f60 = 0x80;
-    if (synth_051fca(g_synth_work->genes_orig) == total && total != 0) {
+    if (synth_genes_sum(g_synth_work->genes_orig) == total && total != 0) {
         col = 0xFFD0D060;
     } else {
         col = -1;
@@ -1004,7 +1004,7 @@ void synth_053230(s32 rect)
         }
         desc.x = (float)(i * sp) + base + 24.0f;
         desc.b = -1 - shift;
-        print_text_desc(util_0749a2(g), &desc);
+        print_text_desc(gene_get_name(g), &desc);
         diff = g_synth_work->genes_edit[g] - g_synth_work->genes_orig[g];
         v = g_synth_work->genes_edit[g];
         sprintf(buf, "%3d", v);
@@ -1027,7 +1027,7 @@ void synth_053230(s32 rect)
         r.y = desc.y;
         r.w = desc.x + 40.0f;
         r.h = desc.y + 72.0f;
-        menu_059384(&r.x, z - 2, 1, c, col);
+        menu_draw_framed_rect_tint(&r.x, z - 2, 1, c, col);
     }
     {
         Task *t;
@@ -1042,9 +1042,9 @@ void synth_053230(s32 rect)
         }
         t->rot.y = (float)(-(g_synth_work->cursor[2] * 360) / 12) - a * (1.0f - g_synth_work->ring_anim);
     }
-    synth_052864();
+    synth_draw_gene_ring_3d();
 }
-void synth_05398c(s32 rect)
+void synth_draw_mind_genes(s32 rect)
 {
     s32 x;
     s32 y;
@@ -1060,13 +1060,13 @@ void synth_05398c(s32 rect)
 
     w = 0x138;
     h = 84;
-    t = dennou_05824e();
-    menu_05864c(rect, &x, &y);
+    t = dennou_slide_get();
+    menu_get_panel_base_pos(rect, &x, &y);
     r.x = x;
     r.y = y;
     r.w = w;
     r.h = h;
-    menu_059414(&r, -30.0f, 1, 0xC0020202, t);
+    menu_draw_scaled_box_z(&r, -30.0f, 1, 0xC0020202, t);
     if (t != 1.0f) {
         return;
     }
@@ -1094,10 +1094,10 @@ void synth_05398c(s32 rect)
         desc.y = i % 3 * 24 + y;
         sprintf(buf, "%2d", *genes++);
         draw_ascii_string(buf, desc.x + 32.0f, desc.y, -20, -1);
-        print_text_desc(util_0749a2(i), &desc);
+        print_text_desc(gene_get_name(i), &desc);
     }
 }
-void synth_053be0(s32 rect)
+void synth_draw_cell_counts(s32 rect)
 {
     s32 x;
     s32 y;
@@ -1116,12 +1116,12 @@ void synth_053be0(s32 rect)
     z = -10;
     w = 0x178;
     h = 84;
-    menu_05861c(rect, &x, &y);
+    menu_get_panel_pos(rect, &x, &y);
     r.x = x;
     r.y = y;
     r.w = x + w;
     r.h = y + h;
-    menu_059338(&r, z - 2, 1, 0xC0020202);
+    menu_draw_framed_rect_z(&r, z - 2, 1, 0xC0020202);
     x += 12;
     y += 6;
     slot = g_synth_work->slot;
@@ -1144,10 +1144,10 @@ void synth_053be0(s32 rect)
             col = -1;
         }
         draw_ascii_string(buf, desc.x + 32.0f, desc.y, desc.z, col);
-        print_text_desc(util_0749a2(i), &desc);
+        print_text_desc(gene_get_name(i), &desc);
     }
 }
-void func_8c053dd8(s32 unused0)
+void synth_draw_bank_abilities(s32 unused0)
 {
     MindRecord *m;
     SynGameData *gd;
@@ -1176,13 +1176,13 @@ void func_8c053dd8(s32 unused0)
     for (i = 0; i < 5; i++) {
         id = m->abilities[i];
         if (id >= 0) {
-            desc.b = battle_03baa0(id);
+            desc.b = battle_ability_tab_color(id);
             desc.y = i * 24 + y;
-            print_text_desc(util_07427a(id), &desc);
+            print_text_desc(ability_get_name(id), &desc);
         }
     }
 }
-void synth_053ef0(s32 unused, s32 kind)
+void synth_draw_confirm_dialog(s32 unused, s32 kind)
 {
     s32 sel;
     SynSprite desc;
@@ -1203,15 +1203,15 @@ void synth_053ef0(s32 unused, s32 kind)
     h = 48;
     if (kind == 3 || kind == 2) {
         h = 64;
-        digits = util_0731f0(g_synth_work->cost);
-        util_07322c(buf, g_synth_work->cost, digits);
+        digits = int_digit_count(g_synth_work->cost);
+        format_sjis_int_padded(buf, g_synth_work->cost, digits);
         strcat(buf, D_8C08B3A0[0]);
         len = strlen(buf);
         if (w < len) {
             w = len;
         }
     } else if (kind == 1) {
-        if (util_074578(g_minds[g_synth_work->slot].id) == 1) {
+        if (mind_is_special(g_minds[g_synth_work->slot].id) == 1) {
             h += 48;
         }
     }
@@ -1221,12 +1221,12 @@ void synth_053ef0(s32 unused, s32 kind)
     z = -10;
     col = 0xC0020202;
     style = 1;
-    t = dennou_05824e();
+    t = dennou_slide_get();
     r.x = x - 12;
     r.y = y - 12;
     r.w = w + 24;
     r.h = h + 24;
-    menu_059414(&r, z - 2, style, col, t);
+    menu_draw_scaled_box_z(&r, z - 2, style, col, t);
     if (t != 1.0f) {
         return;
     }
@@ -1235,18 +1235,18 @@ void synth_053ef0(s32 unused, s32 kind)
     desc.z = z;
     desc.a = 1;
     desc.b = -1;
-    desc.x = util_073432(D_8C08B448[kind], w) + x;
+    desc.x = text_center_x24(D_8C08B448[kind], w) + x;
     print_text_desc(D_8C08B448[kind], &desc);
     if (kind == 3 || kind == 2) {
         desc.y += 24.0f;
-        desc.x = util_073432(buf, w) + x;
+        desc.x = text_center_x24(buf, w) + x;
         print_text_desc(buf, &desc);
         y += 24;
     } else if (kind == 1 && h > 48) {
-        desc.x = util_073432(D_8C08B45C[0], w) + x;
+        desc.x = text_center_x24(D_8C08B45C[0], w) + x;
         desc.y += 24.0f;
         print_text_desc(D_8C08B45C[0], &desc);
-        desc.x = util_073432(D_8C08B458[0], w) + x;
+        desc.x = text_center_x24(D_8C08B458[0], w) + x;
         desc.y += 24.0f;
         print_text_desc(D_8C08B458[0], &desc);
         y += 48;
@@ -1254,9 +1254,9 @@ void synth_053ef0(s32 unused, s32 kind)
     y += 24;
     draw_ascii_string("YES NO", 0x110, y, z, -1);
     sel = g_synth_work->cursor[3];
-    menu_058c26(sel * 56 + 0x110, y, z - 1, 48, 24);
+    menu_draw_cursor_bar_z(sel * 56 + 0x110, y, z - 1, 48, 24);
 }
-void synth_0542b0(s32 unused)
+void synth_draw_inherit_desc(s32 unused)
 {
     SynGameData *gd;
     MindRecord *m;
@@ -1282,12 +1282,12 @@ void synth_0542b0(s32 unused)
     w = 0xD8;
     h = 96;
     z = -20;
-    t = dennou_05824e();
+    t = dennou_slide_get();
     r.x = x;
     r.y = y;
     r.w = w;
     r.h = h;
-    menu_059518(&r, 1, 0xC0020202, t);
+    menu_draw_scaled_box(&r, 1, 0xC0020202, t);
     x += 12;
     y += 12;
     lh = 24;
@@ -1306,14 +1306,14 @@ void synth_0542b0(s32 unused)
         return;
     }
     ab = m->abilities[sel];
-    print_text_wrapped0(util_0742a2(ab), x, y, 1, col, 8);
+    print_text_wrapped0(ability_get_desc(ab), x, y, 1, col, 8);
     y += lh * 2;
-    sprintf(buf, "MP%3d", util_0742ea(ab));
+    sprintf(buf, "MP%3d", ability_get_mp_cost(ab));
     draw_ascii_string(buf, x, y, -20, col);
-    col = battle_target_scope_text(util_0742c8(ab), buf);
+    col = battle_target_scope_text(ability_get_scope(ab), buf);
     print_text_ex(buf, x + 96, y, z, 1, col);
 }
-void synth_0544d0(s32 unused)
+void synth_draw_inherit_list(s32 unused)
 {
     MindRecord *m;
     SynGameData *gd;
@@ -1342,14 +1342,14 @@ void synth_0544d0(s32 unused)
     title.y = desc.y - 6.0f;
     title.w = 0xE4;
     title.h = 36;
-    menu_059414(&title, desc.z - 2.0f, 4, 0xC0020202, 1.0f);
+    menu_draw_scaled_box_z(&title, desc.z - 2.0f, 4, 0xC0020202, 1.0f);
     print_text_desc(D_8C08B398[0], &desc);
     gd = &menu_b_8C2EDFB0;
     x = 84;
     y = 0x100;
     lh = 24;
     z = -30;
-    menu_058c26(x, g_synth_work->cursor[4] * 24 + y, z, 0x90, 24);
+    menu_draw_cursor_bar_z(x, g_synth_work->cursor[4] * 24 + y, z, 0x90, 24);
     new_slot = g_synth_work->new_slot;
     old_slot = g_synth_work->old_slot;
     m = &gd->minds[old_slot];
@@ -1363,13 +1363,13 @@ void synth_0544d0(s32 unused)
     for (i = 0; i < 5; i++) {
         ab = m->abilities[i];
         if (ab >= 0) {
-            if (gamedata_04c672(new_slot, ab) == 1) {
+            if (gd_mind_has_ability(new_slot, ab) == 1) {
                 desc.b = 0xFF808080;
             } else {
                 desc.b = -1;
             }
-            menu_0584d8(x - 16, desc.y + 4.0f, desc.z, battle_03baa0(ab));
-            print_text_desc(util_07427a(ab), &desc);
+            menu_draw_color_swatch(x - 16, desc.y + 4.0f, desc.z, battle_ability_tab_color(ab));
+            print_text_desc(ability_get_name(ab), &desc);
             desc.y += lh;
         }
     }
@@ -1378,9 +1378,9 @@ void synth_0544d0(s32 unused)
     frame.y = y - 6;
     frame.w = x + 0xA8;
     frame.h = desc.y + 6.0f;
-    menu_059338(&frame, z - 2, 1, 0xC0020202);
+    menu_draw_framed_rect_z(&frame, z - 2, 1, 0xC0020202);
 }
-void synth_054782(Task *task)
+void synth_st_top_menu(Task *task)
 {
     s32 n;
     s32 sel;
@@ -1412,70 +1412,70 @@ void synth_054782(Task *task)
             g_synth_work->cursor[0] = g_synth_work->cursor_target[0];
         }
     }
-    synth_052c64(33);
-    synth_052efc(48);
+    synth_draw_menu_wheel(33);
+    synth_draw_menu_desc(48);
     if (g_synth_work->menu_anim != 0.0f) {
         return;
     }
     if (B_8C2EF608.cur->pressed & 4) {
-        i = gamedata_04c3cc();
+        i = gd_mind_owned_count();
         if (!i && g_synth_work->cursor[0] != 1) {
-            sound_06ff2a(8);
+            sys_msg_show(8);
             se_play(0x83);
             return;
         }
         switch (g_synth_work->cursor[0]) {
         case 0:
-            gamedata_04caa2(g_synth_work->cells);
-            synth_051eb0(1);
-            g_synth_work->cursor_aux[1] = menu_058dd4(g_synth_work->bank, 0x1000);
-            synth_051da8(task, synth_0557cc);
+            gd_cells_get_all(g_synth_work->cells);
+            synth_cursor_reset(1);
+            g_synth_work->cursor_aux[1] = menu_build_mind_list(g_synth_work->bank, 0x1000);
+            synth_start_transition(task, synth_st_enhance_pick);
             g_synth_work->sort_label_frames = 0;
             se_play(0x81);
             break;
         case 3:
-            synth_051eb0(1);
-            g_synth_work->cursor_aux[1] = menu_058dd4(g_synth_work->bank, 0x1000);
-            synth_051da8(task, synth_056d0c);
+            synth_cursor_reset(1);
+            g_synth_work->cursor_aux[1] = menu_build_mind_list(g_synth_work->bank, 0x1000);
+            synth_start_transition(task, synth_st_decompose_pick);
             g_synth_work->sort_label_frames = 0;
             se_play(0x81);
             break;
         case 1:
             for (i = 0; i < 13; i++) {
                 for (j = 12; j <= 15; j++) {
-                    if (!gamedata_04be6e(util_0745ce(i, j))) {
+                    if (!gd_mind_is_owned(mind_from_rank_element(i, j))) {
                         goto found;
                     }
                 }
             }
         found:
             if (i == 13) {
-                sound_06ff2a(5);
+                sys_msg_show(5);
                 se_play(0x83);
             } else {
-                gamedata_04caa2(g_synth_work->cells);
-                synth_051f24();
-                synth_051ef8(2, 1);
-                synth_051da8(task, synth_057278);
+                gd_cells_get_all(g_synth_work->cells);
+                synth_genes_clear();
+                synth_cursor_set(2, 1);
+                synth_start_transition(task, synth_st_create_genes);
                 se_play(0x81);
             }
             break;
         case 2:
-            synth_051da8(task, synth_055274);
+            synth_start_transition(task, synth_st_swap);
             g_synth_work->sort_label_frames = 0;
             se_play(0x81);
             break;
         }
-        synth_051eb0(5);
-        synth_051eb0(6);
-        synth_051eb0(7);
+        synth_cursor_reset(5);
+        synth_cursor_reset(6);
+        synth_cursor_reset(7);
         return;
     } else if (B_8C2EF608.cur->pressed & 2) {
         se_play(0x82);
-        synth_051da8(task, synth_051ce8);
+        synth_start_transition(task, synth_close);
     }
 }
-void synth_054b10(s32 rect)
+void synth_draw_memory_list(s32 rect)
 {
     SynGameData *gd;
     s32 r[4];
@@ -1505,7 +1505,7 @@ void synth_054b10(s32 rect)
         z = -50;
         col = 0xFFA0A0A0;
     }
-    menu_05861c(rect, &x, &y);
+    menu_get_panel_pos(rect, &x, &y);
     x -= (0.5f - fabs(g_synth_work->side_anim - 0.5f)) * 56.0f;
     c1 = c0 = 0xC0020202;
     r[0] = x;
@@ -1517,12 +1517,12 @@ void synth_054b10(s32 rect)
     } else {
         frame_col = 0xFF804000;
     }
-    menu_059384(r, z, 6, c1, frame_col);
+    menu_draw_framed_rect_tint(r, z, 6, c1, frame_col);
     sprite_create_child_a(6, 35, x, y - 20, z + 5, frame_col);
     x += 12;
     y += 12;
     if (g_synth_work->cursor[5] == 0) {
-        menu_058c26(x, g_synth_work->cursor[6] * lh + y, z + 2.5f, lh * 7, lh);
+        menu_draw_cursor_bar_z(x, g_synth_work->cursor[6] * lh + y, z + 2.5f, lh * 7, lh);
     }
     desc.x = x;
     desc.y = y;
@@ -1541,11 +1541,11 @@ void synth_054b10(s32 rect)
             } else {
                 desc.b = col;
             }
-            text_render_desc(util_0743ca(gd->minds[slot].id), &desc, scale);
+            text_render_desc(mind_get_name(gd->minds[slot].id), &desc, scale);
         }
     }
 }
-void synth_054e24(s32 rect)
+void synth_draw_bank_list(s32 rect)
 {
     SynGameData *gd;
     Rect r;
@@ -1567,7 +1567,7 @@ void synth_054e24(s32 rect)
     u32 c0;
 
     gd = &menu_b_8C2EDFB0;
-    menu_05861c(rect, &x, &y);
+    menu_get_panel_pos(rect, &x, &y);
     x += (0.5f - fabs(g_synth_work->side_anim - 0.5f)) * 56.0f;
     c1 = c0 = 0xC0020202;
     if (g_synth_work->cursor[5] == 1) {
@@ -1587,16 +1587,16 @@ void synth_054e24(s32 rect)
         frame_col = 0xFF707080;
     }
     sprite_create_child_a(6, 36, x + 96, y - 18, z + 5, frame_col);
-    menu_059384(&r.x, z, 5, c1, frame_col);
+    menu_draw_framed_rect_tint(&r.x, z, 5, c1, frame_col);
     y += 12;
     x += 12;
     lh = 20;
     scale = (float)lh / 24.0f;
     if (g_synth_work->cursor[5] == 1) {
-        menu_058c26(x, g_synth_work->cursor[7] * lh + y, z + 2.5f, lh * 7, lh);
+        menu_draw_cursor_bar_z(x, g_synth_work->cursor[7] * lh + y, z + 2.5f, lh * 7, lh);
     }
     top = g_synth_work->cursor_target[7] - g_synth_work->cursor[7];
-    menu_058680(lh * 7 + x, y, lh * 6, top, g_synth_work->cursor_aux[7], 6);
+    menu_draw_scroll_arrows(lh * 7 + x, y, lh * 6, top, g_synth_work->cursor_aux[7], 6);
     desc.x = x;
     desc.y = y;
     desc.z = z + 5.0f;
@@ -1613,7 +1613,7 @@ void synth_054e24(s32 rect)
         }
         id = g_synth_work->bank[top + i].key;
         desc.y = lh * i + y;
-        text_render_desc(util_0743ca(id), &desc, scale);
+        text_render_desc(mind_get_name(id), &desc, scale);
     }
     if (g_synth_work->sort_label_frames > 0) {
         g_synth_work->sort_label_frames--;
@@ -1626,12 +1626,12 @@ void synth_054e24(s32 rect)
         r.y = desc.y;
         r.w = desc.x + 54.0f;
         r.h = desc.y + 24.0f;
-        menu_059384(&r.x, desc.z - 2.0f, 1, c1, frame_col);
-        desc.x += util_07347c(D_8C08B460[g_synth_work->sort_mode], 48);
+        menu_draw_framed_rect_tint(&r.x, desc.z - 2.0f, 1, c1, frame_col);
+        desc.x += text_center_x16(D_8C08B460[g_synth_work->sort_mode], 48);
         draw_ascii_string_desc(D_8C08B460[g_synth_work->sort_mode], &desc);
     }
 }
-void synth_055274(Task *task)
+void synth_st_swap(Task *task)
 {
     s32 i;
     s32 blink;
@@ -1640,17 +1640,17 @@ void synth_055274(Task *task)
     s32 unused;
     s32 idx;
 
-    synth_0527a8();
+    synth_draw_header();
     if (g_synth_work->cursor[5] == 1) {
         draw_dialog_box(12, 0);
     } else {
         draw_dialog_box(11, 0);
     }
-    synth_0523d8();
+    synth_mind_list_update();
     blink = njCos((float)(menu_b_8C555CE8.count * 16) * 65536.0f / 360.0f) * 8.0f;
-    synth_054b10(44);
-    synth_054e24(45);
-    if (dennou_05824e() == 1.0f) {
+    synth_draw_memory_list(44);
+    synth_draw_bank_list(45);
+    if (dennou_slide_get() == 1.0f) {
         u32 col1;
         u32 col2;
         float ya;
@@ -1680,17 +1680,17 @@ void synth_055274(Task *task)
     }
     if (sel >= 0) {
         menu_draw_mind_card(16, &g_minds[sel], 0);
-        menu_05ae08(15, g_minds[sel].abilities);
+        menu_draw_ability_list(15, g_minds[sel].abilities);
     } else {
         menu_draw_mind_card(16, 0, 0);
-        menu_05ae08(15, 0);
+        menu_draw_ability_list(15, 0);
     }
     if (g_synth_work->side_anim != 0.0f) {
         return;
     }
     if (B_8C2EF608.cur->pressed & 2) {
         se_play(0x82);
-        synth_051da8(task, synth_054782);
+        synth_start_transition(task, synth_st_top_menu);
     } else if (B_8C2EF608.cur->pressed & 4) {
         if (g_synth_work->cursor[5] == 0) {
             idx = g_synth_work->cursor[6];
@@ -1705,7 +1705,7 @@ void synth_055274(Task *task)
                 }
                 tmp = g_minds[m];
                 g_minds[m].id = -1;
-                g_minds[65 - gamedata_04b9c0()] = tmp;
+                g_minds[65 - gd_minds_compact()] = tmp;
                 menu_b_8C2EDFB0.party[idx] = -1;
                 se_play(0x81);
             } else {
@@ -1717,19 +1717,19 @@ void synth_055274(Task *task)
             if (g_synth_work->cursor_aux[7] == 0) {
                 return;
             }
-            m = gamedata_04c00a();
+            m = gd_roster_first_free();
             if (m == -1) {
                 se_play(0x83);
-                sound_06ff2a(4);
+                sys_msg_show(4);
             } else {
                 menu_b_8C2EDFB0.party[m] = g_synth_work->bank[g_synth_work->cursor_target[7]].slot;
-                field = gamedata_04c05a();
+                field = gd_field_pair_first_free();
                 if (field != -1) {
                     menu_b_8C2EDFB0.field[field] = menu_b_8C2EDFB0.party[m];
                 }
                 se_play(0x81);
                 if (g_synth_work->bank[g_synth_work->cursor_target[7] + 1].slot == -1) {
-                    menu_05873c(&g_synth_work->cursor[7], &g_synth_work->cursor_target[7]);
+                    menu_cursor_step_back(&g_synth_work->cursor[7], &g_synth_work->cursor_target[7]);
                 }
             }
         }
@@ -1739,55 +1739,55 @@ void synth_055274(Task *task)
         g_synth_work->slot = sel;
         g_synth_work->side_view = 1;
         se_play(0x81);
-        synth_051da8(task, synth_057c12);
+        synth_start_transition(task, synth_st_detail_view);
     }
 }
-void synth_0557cc(Task *task)
+void synth_st_enhance_pick(Task *task)
 {
     s32 unused1;
     s32 unused2;
     s32 unused3;
     s32 sel;
 
-    synth_0527a8();
+    synth_draw_header();
     if (g_synth_work->cursor[5] == 1) {
         draw_dialog_box(10, 0);
     } else {
         draw_dialog_box(9, 0);
     }
-    sel = synth_0523d8();
-    synth_054b10(44);
-    synth_054e24(45);
+    sel = synth_mind_list_update();
+    synth_draw_memory_list(44);
+    synth_draw_bank_list(45);
     if (sel >= 0) {
-        menu_05ae08(37, g_minds[sel].abilities);
+        menu_draw_ability_list(37, g_minds[sel].abilities);
         menu_draw_mind_card(35, &g_minds[sel], 0);
     } else {
-        menu_05ae08(37, 0);
+        menu_draw_ability_list(37, 0);
         menu_draw_mind_card(35, 0, 0);
     }
-    if (sel >= 0 && gamedata_04c0a2(sel) >= gamedata_04b7c2()) {
-        synth_052624(1);
+    if (sel >= 0 && gd_mind_gene_sum(sel) >= gd_mind_gene_capacity()) {
+        synth_draw_warning_badge(1);
     }
     if (g_synth_work->side_anim != 0.0f) {
         return;
     }
     if (B_8C2EF608.cur->pressed & 2) {
         se_play(0x82);
-        synth_051da8(task, synth_054782);
+        synth_start_transition(task, synth_st_top_menu);
     } else if (sel >= 0) {
         if (B_8C2EF608.cur->pressed & 4) {
-            if (gamedata_04c6f0(sel) == 1) {
+            if (gd_mind_get_dead(sel) == 1) {
                 se_play(0x83);
-                sound_06ff2a(2);
-            } else if (gamedata_04c0a2(sel) >= gamedata_04b7c2()) {
+                sys_msg_show(2);
+            } else if (gd_mind_gene_sum(sel) >= gd_mind_gene_capacity()) {
                 se_play(0x83);
-                sound_06ff2a(1);
+                sys_msg_show(1);
             } else {
                 se_play(0x81);
-                synth_051ef8(2, 1);
-                synth_051f6e(sel);
+                synth_cursor_set(2, 1);
+                synth_genes_load_from_slot(sel);
                 g_synth_work->slot = sel;
-                synth_051da8(task, synth_055a68);
+                synth_start_transition(task, synth_st_enhance_genes);
                 return;
             }
             se_play(0x83);
@@ -1796,12 +1796,12 @@ void synth_0557cc(Task *task)
             g_synth_work->return_state = task->update;
             g_synth_work->slot = sel;
             g_synth_work->side_view = 1;
-            synth_051da8(task, synth_057c12);
+            synth_start_transition(task, synth_st_detail_view);
             se_play(0x81);
         }
     }
 }
-void synth_055a68(Task *task)
+void synth_st_enhance_genes(Task *task)
 {
     s32 unused1;
     s32 unused2;
@@ -1817,7 +1817,7 @@ void synth_055a68(Task *task)
     s32 fam;
     s32 new_id;
 
-    synth_0527a8();
+    synth_draw_header();
     draw_dialog_box(13, 0);
     if (g_synth_work->ring_anim) {
         busy = 1;
@@ -1827,7 +1827,7 @@ void synth_055a68(Task *task)
             g_synth_work->cursor[2] = g_synth_work->cursor_target[2];
         }
     } else {
-        busy = menu_058942(&g_synth_work->cursor_target[2], 5, 0, 11, 26);
+        busy = menu_cursor_move_se(&g_synth_work->cursor_target[2], 5, 0, 11, 26);
         if (busy) {
             g_synth_work->ring_anim = 1.0f;
         }
@@ -1836,8 +1836,8 @@ void synth_055a68(Task *task)
     gi = g_synth_work->cursor[2];
     orig = g_synth_work->genes_orig[gi];
     max = cells[gi] + orig;
-    cap = gamedata_04b7c2();
-    total = synth_051fca(g_synth_work->genes_edit);
+    cap = gd_mind_gene_capacity();
+    total = synth_genes_sum(g_synth_work->genes_edit);
     if (max > 99) {
         max = 99;
     }
@@ -1845,53 +1845,53 @@ void synth_055a68(Task *task)
         max = g_synth_work->genes_edit[gi];
     }
     if (!busy) {
-        menu_058976(&g_synth_work->genes_edit[gi], 8, orig, max, 5);
+        menu_cursor_move_step(&g_synth_work->genes_edit[gi], 8, orig, max, 5);
     }
-    if (gamedata_04b7c2() < synth_051fca(g_synth_work->genes_edit)) {
-        g_synth_work->genes_edit[gi] -= synth_051fca(g_synth_work->genes_edit) - gamedata_04b7c2();
+    if (gd_mind_gene_capacity() < synth_genes_sum(g_synth_work->genes_edit)) {
+        g_synth_work->genes_edit[gi] -= synth_genes_sum(g_synth_work->genes_edit) - gd_mind_gene_capacity();
     }
     gi = g_synth_work->slot;
-    synth_053230(36);
-    menu_05ae08(37, g_minds[gi].abilities);
+    synth_draw_gene_editor(36);
+    menu_draw_ability_list(37, g_minds[gi].abilities);
     menu_draw_mind_card(35, &g_minds[gi], 0);
-    id = util_0745f8(g_synth_work->genes_edit);
-    if (id > util_074498(g_minds[gi].id)) {
-        new_id = synth_052160(g_synth_work->genes_edit);
-        fam = gamedata_04be04(new_id);
-        if (gamedata_04c25a(fam) == 1) {
+    id = mind_rank_from_genes(g_synth_work->genes_edit);
+    if (id > mind_get_rank(g_minds[gi].id)) {
+        new_id = synth_select_result_mind(g_synth_work->genes_edit);
+        fam = gd_mind_find_or_free_slot(new_id);
+        if (gd_mind_slot_is_empty(fam) == 1) {
             g_synth_work->result_id = new_id;
-            g_synth_work->cost = synth_052394(new_id) - synth_052394(g_minds[gi].id);
+            g_synth_work->cost = synth_mind_cost(new_id) - synth_mind_cost(g_minds[gi].id);
         } else {
             g_synth_work->result_id = -1;
         }
     } else {
         g_synth_work->result_id = -1;
     }
-    total = synth_051fca(g_synth_work->genes_edit);
-    if (g_synth_work->result_id >= 0 && total != synth_051fca(g_synth_work->genes_orig)) {
-        synth_052624(2);
+    total = synth_genes_sum(g_synth_work->genes_edit);
+    if (g_synth_work->result_id >= 0 && total != synth_genes_sum(g_synth_work->genes_orig)) {
+        synth_draw_warning_badge(2);
     }
     if (B_8C2EF608.cur->pressed & 2) {
         se_play(0x82);
-        synth_051da8(task, synth_0557cc);
+        synth_start_transition(task, synth_st_enhance_pick);
         g_synth_work->sort_label_frames = 0;
     } else if (B_8C2EF608.cur->pressed & 4) {
-        if (total != synth_051fca(g_synth_work->genes_orig)) {
+        if (total != synth_genes_sum(g_synth_work->genes_orig)) {
             se_play(0x81);
-            synth_051eb0(3);
+            synth_cursor_reset(3);
             if (g_synth_work->result_id >= 0) {
                 g_synth_work->cursor[3] = 1;
-                task->update = synth_055e4c;
+                task->update = synth_st_level_change_confirm;
             } else {
-                task->update = synth_05616c;
+                task->update = synth_st_enhance_confirm;
             }
         } else {
-            sound_06ff2a(6);
+            sys_msg_show(6);
             se_play(0x83);
         }
     }
 }
-void synth_055e4c(Task *task)
+void synth_st_level_change_confirm(Task *task)
 {
     s32 unused1;
     s32 unused2;
@@ -1903,66 +1903,66 @@ void synth_055e4c(Task *task)
     char buf[32];
     s32 known;
 
-    synth_0527a8();
-    menu_05890c(&g_synth_work->cursor[3], 4, 0, 1);
+    synth_draw_header();
+    menu_cursor_move(&g_synth_work->cursor[3], 4, 0, 1);
     slot = g_synth_work->slot;
-    synth_053ef0(41, 3);
-    synth_053230(36);
-    menu_05ae08(37, g_minds[slot].abilities);
-    synth_0526ec(0);
+    synth_draw_confirm_dialog(41, 3);
+    synth_draw_gene_editor(36);
+    menu_draw_ability_list(37, g_minds[slot].abilities);
+    synth_draw_money_box(0);
     menu_draw_mind_card(35, &g_minds[slot], 0);
-    r = menu_059176(g_synth_work->cursor[3]);
+    r = menu_poll_yesno(g_synth_work->cursor[3]);
     switch (r) {
     case 1:
         if (g_money < g_synth_work->cost) {
             se_play(0x83);
-            sound_06ff2a(22);
-            task->update = synth_055a68;
+            sys_msg_show(22);
+            task->update = synth_st_enhance_genes;
             break;
         }
         gd_money_add(-g_synth_work->cost);
         id = g_synth_work->result_id;
-        new_slot = gamedata_04be04(id);
-        known = gamedata_04c7c8(id);
-        gamedata_04bd60(new_slot, id, g_synth_work->genes_edit);
+        new_slot = gd_mind_find_or_free_slot(id);
+        known = gd_found_test(id);
+        gd_mind_init_genes32(new_slot, id, g_synth_work->genes_edit);
         if (known != 1) {
-            gamedata_04c780(id);
+            gd_found_clear(id);
         }
         g_synth_work->old_slot = g_synth_work->slot;
         g_synth_work->new_slot = new_slot;
-        g_synth_work->new_ability_count = gamedata_04c4d0(new_slot);
+        g_synth_work->new_ability_count = gd_mind_ability_count(new_slot);
         se_play(0x81);
-        synth_052304();
+        synth_play_result_movie();
         g_synth_work->load_handle = model_slot_load0(g_synth_work->result_id, 0);
-        synth_051da8(task, synth_056076);
+        synth_start_transition(task, synth_st_level_change_movie);
         break;
     case 2:
-        synth_051eb0(3);
+        synth_cursor_reset(3);
         se_play(0x82);
-        task->update = synth_05616c;
+        task->update = synth_st_enhance_confirm;
         break;
     }
 }
-void synth_056076(Task *task)
+void synth_st_level_change_movie(Task *task)
 {
     s32 i;
 
-    if (!movie_0724f0(0)) {
-        gamedata_04c73c(g_synth_work->result_id);
+    if (!movie_is_active(0)) {
+        gd_found_set(g_synth_work->result_id);
         for (i = 0; i < 12; i++) {
             g_synth_work->cells[i] = -g_synth_work->genes_edit[i] + g_synth_work->genes_orig[i];
         }
-        gamedata_04cade(g_synth_work->cells);
+        gd_cells_add_all(g_synth_work->cells);
         B_8C2EDF68.movie_flags &= ~1;
         g_synth_work->side_view = 1;
-        task->update = synth_056340;
+        task->update = synth_st_level_change_result;
         menu_b_8C555CE8.flash_color = 0xFFC0C0C0;
         menu_b_8C555CE8.flash_alpha = 1.0f;
-        sound_06f278(0, 0);
-        sound_06f278(1, 0);
+        bgm_pause(0, 0);
+        bgm_pause(1, 0);
     }
 }
-void synth_05616c(Task *task)
+void synth_st_enhance_confirm(Task *task)
 {
     s32 unused1;
     s32 unused2;
@@ -1974,38 +1974,38 @@ void synth_05616c(Task *task)
     SynStats old;
     MindRecord *m;
 
-    synth_0527a8();
-    menu_05890c(&g_synth_work->cursor[3], 4, 0, 1);
+    synth_draw_header();
+    menu_cursor_move(&g_synth_work->cursor[3], 4, 0, 1);
     slot = g_synth_work->slot;
-    synth_053ef0(38, 0);
-    synth_053230(36);
-    menu_05ae08(37, g_minds[slot].abilities);
+    synth_draw_confirm_dialog(38, 0);
+    synth_draw_gene_editor(36);
+    menu_draw_ability_list(37, g_minds[slot].abilities);
     menu_draw_mind_card(35, &g_minds[slot], 0);
-    r = menu_059176(g_synth_work->cursor[3]);
+    r = menu_poll_yesno(g_synth_work->cursor[3]);
     switch (r) {
     case 1:
         m = &g_minds[slot];
-        gamedata_04c0ee(slot, g_synth_work->genes_edit);
-        util_07444c(m->id, &stats);
-        util_074b42(&base, m->genes);
-        util_074a82(&stats, &base, &stats);
-        util_074bf6(&stats);
-        gamedata_04c488(slot, &old);
-        util_074ade(&stats, &old, &g_synth_work->stat_delta);
+        gd_mind_set_genes(slot, g_synth_work->genes_edit);
+        mind_get_base_stats(m->id, &stats);
+        gene_calc_stat_bonuses(&base, m->genes);
+        stat5_add(&stats, &base, &stats);
+        stat7_clamp(&stats);
+        gd_mind_get_stats(slot, &old);
+        stat5_sub(&stats, &old, &g_synth_work->stat_delta);
         g_synth_work->new_stats = stats;
         g_synth_work->enhance_t = 0.0f;
         g_synth_work->anim_step = 0;
         g_synth_work->changed_mask = 0;
         se_play(0x81);
-        task->update = synth_056800;
+        task->update = synth_st_enhance_sweep;
         break;
     case 2:
         se_play(0x82);
-        task->update = synth_055a68;
+        task->update = synth_st_enhance_genes;
         break;
     }
 }
-void synth_056340(Task *task)
+void synth_st_level_change_result(Task *task)
 {
     s32 unused1;
     s32 x;
@@ -2023,13 +2023,13 @@ void synth_056340(Task *task)
             menu_b_8C555CE8.flash_alpha = 0.0f;
         }
     }
-    if (!synth_052012()) {
+    if (!synth_mind_model_ready()) {
         return;
     }
     slot = g_synth_work->new_slot;
     id = g_minds[slot].id;
-    menu_05d210(20, slot);
-    menu_05ae08(37, g_minds[slot].abilities);
+    menu_draw_slot_name_panel(20, slot);
+    menu_draw_ability_list(37, g_minds[slot].abilities);
     menu_draw_mind_card(35, &g_minds[slot], 0);
     if (menu_b_8C555CE8.flash_alpha != 0.0f) {
         return;
@@ -2040,10 +2040,10 @@ void synth_056340(Task *task)
         task_kill(g_synth_work->mind_model_task);
         model_slot_free(0);
         g_synth_work->cursor[4] = 1;
-        task->update = synth_05647c;
+        task->update = synth_st_inherit_select;
     }
 }
-void synth_05647c(Task *task)
+void synth_st_inherit_select(Task *task)
 {
     MindRecord *m_old;
     MindRecord *m_new;
@@ -2056,30 +2056,30 @@ void synth_05647c(Task *task)
     char buf[24];
 
     draw_dialog_box(14, 0);
-    n_old = gamedata_04c4d0(g_synth_work->old_slot);
-    menu_05890c(&g_synth_work->cursor[4], 2, 0, n_old);
-    synth_0544d0(0);
-    synth_0542b0(0);
-    menu_05d06c(18, g_synth_work->new_slot);
+    n_old = gd_mind_ability_count(g_synth_work->old_slot);
+    menu_cursor_move(&g_synth_work->cursor[4], 2, 0, n_old);
+    synth_draw_inherit_list(0);
+    synth_draw_inherit_desc(0);
+    menu_draw_slot_ability_cards(18, g_synth_work->new_slot);
     sel = g_synth_work->cursor[4] - 1;
     m_old = &g_minds[g_synth_work->old_slot];
     m_new = &g_minds[g_synth_work->new_slot];
-    n_new = gamedata_04c4d0(g_synth_work->new_slot);
+    n_new = gd_mind_ability_count(g_synth_work->new_slot);
     if (B_8C2EF608.cur->pressed & 4) {
         if (sel < 0) {
             se_play(0x81);
-            synth_051eb0(3);
-            task->update = synth_0566a4;
+            synth_cursor_reset(3);
+            task->update = synth_st_inherit_confirm;
             return;
         }
-        if (gamedata_04c672(g_synth_work->new_slot, m_old->abilities[sel]) == 1) {
+        if (gd_mind_has_ability(g_synth_work->new_slot, m_old->abilities[sel]) == 1) {
             se_play(0x83);
         } else if (n_new == 5) {
             se_play(0x83);
         } else {
             m_new->abilities[n_new++] = m_old->abilities[sel];
             m_old->abilities[sel] = -1;
-            gamedata_04c526(g_synth_work->old_slot);
+            gd_mind_compact_abilities(g_synth_work->old_slot);
             se_play(0x81);
             if (n_new == 5) {
                 g_synth_work->cursor[4] = 0;
@@ -2095,7 +2095,7 @@ void synth_05647c(Task *task)
         }
     }
 }
-void synth_0566a4(Task *task)
+void synth_st_inherit_confirm(Task *task)
 {
     s32 unused1;
     s32 r;
@@ -2104,36 +2104,36 @@ void synth_0566a4(Task *task)
     s32 fi;
     s32 id;
 
-    menu_05890c(&g_synth_work->cursor[3], 4, 0, 1);
-    synth_053ef0(42, 4);
-    synth_0544d0(0);
-    synth_0542b0(0);
-    menu_05d06c(18, g_synth_work->new_slot);
-    r = menu_059176(g_synth_work->cursor[3]);
+    menu_cursor_move(&g_synth_work->cursor[3], 4, 0, 1);
+    synth_draw_confirm_dialog(42, 4);
+    synth_draw_inherit_list(0);
+    synth_draw_inherit_desc(0);
+    menu_draw_slot_ability_cards(18, g_synth_work->new_slot);
+    r = menu_poll_yesno(g_synth_work->cursor[3]);
     switch (r) {
     case 1:
         id = g_minds[g_synth_work->slot].id;
-        ri = gamedata_04beb6(id);
-        fi = gamedata_04bf58(id);
-        gamedata_04c1a8(id);
+        ri = gd_roster_find_mind_id(id);
+        fi = gd_field_pair_find_mind_id(id);
+        gd_mind_remove_by_id(id);
         if (ri != -1) {
             menu_b_8C2EDFB0.party[ri] = g_synth_work->new_slot;
             if (fi != -1) {
                 menu_b_8C2EDFB0.field[fi] = g_synth_work->new_slot;
             }
         }
-        gamedata_04c5b8(g_synth_work->new_slot);
+        gd_mind_sort_abilities(g_synth_work->new_slot);
         se_play(0x81);
-        task->update = synth_054782;
+        task->update = synth_st_top_menu;
         break;
     case 2:
         g_synth_work->cursor[4] = 0;
         se_play(0x82);
-        task->update = synth_05647c;
+        task->update = synth_st_inherit_select;
         break;
     }
 }
-void synth_056800(Task *task)
+void synth_st_enhance_sweep(Task *task)
 {
     s32 i;
     s32 slot;
@@ -2144,11 +2144,11 @@ void synth_056800(Task *task)
     s32 z;
     MindRecord *m;
 
-    synth_0527a8();
+    synth_draw_header();
     slot = g_synth_work->slot;
     m = &g_minds[slot];
-    synth_053230(36);
-    menu_05ae08(37, g_minds[slot].abilities);
+    synth_draw_gene_editor(36);
+    menu_draw_ability_list(37, g_minds[slot].abilities);
     menu_draw_mind_card(35, &g_minds[slot], g_synth_work->changed_mask);
     if (g_synth_work->enhance_t < 1.0f) {
         MenuRect *bar;
@@ -2226,7 +2226,7 @@ void synth_056800(Task *task)
         SynSprite desc;
 
         text = D_8C08B3AC[0];
-        t = dennou_05824e();
+        t = dennou_slide_get();
         w = (s32)strlen(text) * 24 / 2 + 24;
         h = 36;
         x = 0x140 - w / 2;
@@ -2244,41 +2244,41 @@ void synth_056800(Task *task)
         r.y = y;
         r.w = w;
         r.h = h;
-        menu_059414(&r, z - 1, 1, 0xC0020202, t);
+        menu_draw_scaled_box_z(&r, z - 1, 1, 0xC0020202, t);
         if (B_8C2EF608.cur->pressed & 6) {
             for (i = 0; i < 12; i++) {
                 g_synth_work->cells[i] = -g_synth_work->genes_edit[i] + g_synth_work->genes_orig[i];
             }
-            gamedata_04cade(g_synth_work->cells);
+            gd_cells_add_all(g_synth_work->cells);
             se_play(0x81);
-            synth_051da8(task, synth_0557cc);
+            synth_start_transition(task, synth_st_enhance_pick);
             g_synth_work->sort_label_frames = 0;
-            gamedata_04caa2(g_synth_work->cells);
+            gd_cells_get_all(g_synth_work->cells);
         }
     }
 }
-void synth_056d0c(Task *task)
+void synth_st_decompose_pick(Task *task)
 {
     s32 unused1;
     s32 unused2;
     s32 sel;
 
-    synth_0527a8();
+    synth_draw_header();
     if (g_synth_work->cursor[5] == 1) {
         draw_dialog_box(10, 0);
     } else {
         draw_dialog_box(9, 0);
     }
-    sel = synth_0523d8();
-    synth_054b10(44);
-    synth_054e24(45);
+    sel = synth_mind_list_update();
+    synth_draw_memory_list(44);
+    synth_draw_bank_list(45);
     g_synth_work->slot = sel;
-    synth_05398c(46);
+    synth_draw_mind_genes(46);
     if (sel >= 0) {
-        menu_05ae08(37, g_minds[sel].abilities);
+        menu_draw_ability_list(37, g_minds[sel].abilities);
         menu_draw_mind_card(35, &g_minds[sel], 0);
     } else {
-        menu_05ae08(37, 0);
+        menu_draw_ability_list(37, 0);
         menu_draw_mind_card(35, 0, 0);
     }
     if (g_synth_work->side_anim != 0.0f) {
@@ -2286,18 +2286,18 @@ void synth_056d0c(Task *task)
     }
     if (B_8C2EF608.cur->pressed & 2) {
         se_play(0x82);
-        synth_051da8(task, synth_054782);
+        synth_start_transition(task, synth_st_top_menu);
     } else if (sel >= 0) {
         if (B_8C2EF608.cur->pressed & 4) {
-            if (gamedata_04c6f0(sel) != 1) {
+            if (gd_mind_get_dead(sel) != 1) {
                 se_play(0x81);
-                task->update = synth_056f3c;
+                task->update = synth_st_decompose_confirm;
                 g_synth_work->slot = sel;
-                synth_051eb0(3);
+                synth_cursor_reset(3);
                 g_synth_work->cursor[3] = 1;
             } else {
                 se_play(0x83);
-                sound_06ff2a(2);
+                sys_msg_show(2);
             }
         } else if (B_8C2EF608.cur->pressed & 0x200) {
             g_synth_work->load_handle = model_slot_load0(g_minds[sel].id, 0);
@@ -2305,11 +2305,11 @@ void synth_056d0c(Task *task)
             g_synth_work->slot = sel;
             g_synth_work->side_view = 1;
             se_play(0x81);
-            synth_051da8(task, synth_057c12);
+            synth_start_transition(task, synth_st_detail_view);
         }
     }
 }
-void synth_056f3c(Task *task)
+void synth_st_decompose_confirm(Task *task)
 {
     s32 unused1;
     s32 slot;
@@ -2317,27 +2317,27 @@ void synth_056f3c(Task *task)
     s32 unused2;
     s32 unused3;
 
-    synth_0527a8();
-    menu_05890c(&g_synth_work->cursor[3], 4, 0, 1);
+    synth_draw_header();
+    menu_cursor_move(&g_synth_work->cursor[3], 4, 0, 1);
     slot = g_synth_work->slot;
-    synth_05398c(46);
-    synth_053ef0(39, 1);
-    synth_054b10(44);
-    synth_054e24(45);
-    menu_05ae08(37, g_minds[slot].abilities);
+    synth_draw_mind_genes(46);
+    synth_draw_confirm_dialog(39, 1);
+    synth_draw_memory_list(44);
+    synth_draw_bank_list(45);
+    menu_draw_ability_list(37, g_minds[slot].abilities);
     menu_draw_mind_card(35, &g_minds[slot], 0);
-    r = menu_059176(g_synth_work->cursor[3]);
+    r = menu_poll_yesno(g_synth_work->cursor[3]);
     switch (r) {
     case 1:
         se_play(0x81);
-        task->update = synth_05703a;
+        task->update = synth_st_decompose_drain;
         break;
     case 2:
         se_play(0x82);
-        task->update = synth_056d0c;
+        task->update = synth_st_decompose_pick;
     }
 }
-void synth_05703a(Task *task)
+void synth_st_decompose_drain(Task *task)
 {
     s32 unused1;
     s32 unused2;
@@ -2349,17 +2349,17 @@ void synth_05703a(Task *task)
     s16 *genes;
     s32 any;
 
-    synth_0527a8();
+    synth_draw_header();
     slot = g_synth_work->slot;
-    synth_054b10(44);
-    synth_054e24(45);
-    synth_05398c(46);
-    synth_053be0(47);
+    synth_draw_memory_list(44);
+    synth_draw_bank_list(45);
+    synth_draw_mind_genes(46);
+    synth_draw_cell_counts(47);
     if (slot >= 0) {
-        menu_05ae08(37, g_minds[slot].abilities);
+        menu_draw_ability_list(37, g_minds[slot].abilities);
         menu_draw_mind_card(35, &g_minds[slot], 0);
     } else {
-        menu_05ae08(37, 0);
+        menu_draw_ability_list(37, 0);
         menu_draw_mind_card(35, 0, 0);
         return;
     }
@@ -2383,24 +2383,24 @@ void synth_05703a(Task *task)
     }
     if (!any && (B_8C2EF608.cur->pressed & 6)) {
         se_play(0x81);
-        gamedata_04c1a8(g_minds[g_synth_work->slot].id);
-        if (gamedata_04c3cc()) {
+        gd_mind_remove_by_id(g_minds[g_synth_work->slot].id);
+        if (gd_mind_owned_count()) {
             if (g_synth_work->cursor[5] == 1) {
                 if (g_synth_work->bank[g_synth_work->cursor_target[7] + 1].slot == -1) {
-                    menu_05873c(&g_synth_work->cursor[7], &g_synth_work->cursor_target[7]);
+                    menu_cursor_step_back(&g_synth_work->cursor[7], &g_synth_work->cursor_target[7]);
                 }
             }
-            task->update = synth_056d0c;
+            task->update = synth_st_decompose_pick;
         } else {
             g_synth_work->slot = -1;
-            synth_051da8(task, synth_054782);
+            synth_start_transition(task, synth_st_top_menu);
         }
     }
 }
 void func_8c057260(s32 unused)
 {
 }
-void synth_057278(Task *task)
+void synth_st_create_genes(Task *task)
 {
     s32 unused1;
     s32 unused2;
@@ -2412,7 +2412,7 @@ void synth_057278(Task *task)
     s32 max;
     s32 busy;
 
-    synth_0527a8();
+    synth_draw_header();
     draw_dialog_box(15, 0);
     if (g_synth_work->ring_anim) {
         busy = 1;
@@ -2422,7 +2422,7 @@ void synth_057278(Task *task)
             g_synth_work->cursor[2] = g_synth_work->cursor_target[2];
         }
     } else {
-        busy = menu_058942(&g_synth_work->cursor_target[2], 5, 0, 11, 26);
+        busy = menu_cursor_move_se(&g_synth_work->cursor_target[2], 5, 0, 11, 26);
         if (busy) {
             g_synth_work->ring_anim = 1.0f;
         }
@@ -2430,8 +2430,8 @@ void synth_057278(Task *task)
     cells = g_synth_work->cells;
     gi = g_synth_work->cursor[2];
     max = cells[gi];
-    cap = gamedata_04b7c2();
-    total = synth_051fca(g_synth_work->genes_edit);
+    cap = gd_mind_gene_capacity();
+    total = synth_genes_sum(g_synth_work->genes_edit);
     if (max > 99) {
         max = 99;
     }
@@ -2439,63 +2439,63 @@ void synth_057278(Task *task)
         max = g_synth_work->genes_edit[gi];
     }
     if (!busy) {
-        menu_058976(&g_synth_work->genes_edit[gi], 8, 0, max, 5);
+        menu_cursor_move_step(&g_synth_work->genes_edit[gi], 8, 0, max, 5);
     }
-    if (gamedata_04b7c2() < synth_051fca(g_synth_work->genes_edit)) {
-        g_synth_work->genes_edit[gi] -= synth_051fca(g_synth_work->genes_edit) - gamedata_04b7c2();
+    if (gd_mind_gene_capacity() < synth_genes_sum(g_synth_work->genes_edit)) {
+        g_synth_work->genes_edit[gi] -= synth_genes_sum(g_synth_work->genes_edit) - gd_mind_gene_capacity();
     }
-    total = synth_051fca(g_synth_work->genes_edit);
+    total = synth_genes_sum(g_synth_work->genes_edit);
     if (total) {
-        gi = synth_052160(g_synth_work->genes_edit);
+        gi = synth_select_result_mind(g_synth_work->genes_edit);
     }
-    synth_053230(36);
+    synth_draw_gene_editor(36);
     if (total) {
-        if (!gamedata_04c7c8(gi)) {
-            menu_05ae08(37, (s16 *)2);
+        if (!gd_found_test(gi)) {
+            menu_draw_ability_list(37, (s16 *)2);
         } else {
-            menu_05ae08(37, util_b_8C6F4884[gi].abilities);
+            menu_draw_ability_list(37, util_b_8C6F4884[gi].abilities);
         }
-        menu_05aa7c(35, &util_b_8C6F4884[gi]);
+        menu_draw_mind_base_card(35, &util_b_8C6F4884[gi]);
     } else {
-        menu_05ae08(37, 0);
-        menu_05aa7c(35, 0);
+        menu_draw_ability_list(37, 0);
+        menu_draw_mind_base_card(35, 0);
     }
     if (total) {
-        fam = gamedata_04be04(gi);
-        if (!gamedata_04c25a(fam)) {
-            synth_052624(0);
+        fam = gd_mind_find_or_free_slot(gi);
+        if (!gd_mind_slot_is_empty(fam)) {
+            synth_draw_warning_badge(0);
         }
     }
-    fam = gamedata_04be04(gi);
+    fam = gd_mind_find_or_free_slot(gi);
     g_synth_work->result_id = gi;
     if (B_8C2EF608.cur->pressed & 2) {
-        synth_051da8(task, synth_054782);
+        synth_start_transition(task, synth_st_top_menu);
         se_play(0x82);
     } else if (B_8C2EF608.cur->pressed & 4) {
-        if (synth_051fca(g_synth_work->genes_edit)) {
-            if (!gamedata_04c25a(fam)) {
-                sound_06ff2a(3);
+        if (synth_genes_sum(g_synth_work->genes_edit)) {
+            if (!gd_mind_slot_is_empty(fam)) {
+                sys_msg_show(3);
                 se_play(0x83);
             } else {
                 se_play(0x81);
-                g_synth_work->cost = synth_052394(gi);
-                task->update = synth_057680;
-                synth_051eb0(3);
+                g_synth_work->cost = synth_mind_cost(gi);
+                task->update = synth_st_create_confirm;
+                synth_cursor_reset(3);
             }
         } else {
-            sound_06ff2a(6);
+            sys_msg_show(6);
             se_play(0x83);
         }
-    } else if ((B_8C2EF608.cur->pressed & 0x200) && total && gamedata_04c7c8(gi) == 1) {
+    } else if ((B_8C2EF608.cur->pressed & 0x200) && total && gd_found_test(gi) == 1) {
         g_synth_work->load_handle = model_slot_load0(gi, 0);
         g_synth_work->return_state = task->update;
         g_synth_work->slot = 1000;
         g_synth_work->side_view = 1;
-        synth_051da8(task, synth_057c12);
+        synth_start_transition(task, synth_st_detail_view);
         se_play(0x81);
     }
 }
-void synth_057680(Task *task)
+void synth_st_create_confirm(Task *task)
 {
     s32 unused1;
     s32 unused2;
@@ -2511,84 +2511,84 @@ void synth_057680(Task *task)
     s32 sp;
     s32 fam;
 
-    synth_0527a8();
+    synth_draw_header();
     id = g_synth_work->result_id;
-    menu_05890c(&g_synth_work->cursor[3], 4, 0, 1);
-    synth_053230(36);
-    synth_053ef0(40, 2);
-    menu_05aa7c(35, &util_b_8C6F4884[id]);
-    if (!gamedata_04c7c8(id)) {
-        menu_05ae08(37, (s16 *)2);
+    menu_cursor_move(&g_synth_work->cursor[3], 4, 0, 1);
+    synth_draw_gene_editor(36);
+    synth_draw_confirm_dialog(40, 2);
+    menu_draw_mind_base_card(35, &util_b_8C6F4884[id]);
+    if (!gd_found_test(id)) {
+        menu_draw_ability_list(37, (s16 *)2);
     } else {
-        menu_05ae08(37, util_b_8C6F4884[id].abilities);
+        menu_draw_ability_list(37, util_b_8C6F4884[id].abilities);
     }
-    synth_0526ec(0);
-    r = menu_059176(g_synth_work->cursor[3]);
+    synth_draw_money_box(0);
+    r = menu_poll_yesno(g_synth_work->cursor[3]);
     switch (r) {
     case 1:
         if (g_money < g_synth_work->cost) {
             se_play(0x83);
-            sound_06ff2a(22);
-            task->update = synth_057278;
+            sys_msg_show(22);
+            task->update = synth_st_create_genes;
             break;
         }
         gd_money_add(-g_synth_work->cost);
-        gamedata_04b9c0();
+        gd_minds_compact();
         g_synth_work->special = 0;
         if (gd_item_get(104)) {
             chance = 50;
         } else {
             chance = 10;
         }
-        if (rand() % 99 <= chance && gamedata_04c7c8(id) == 1 && util_b_8C6F4884[id].kind == 13) {
-            sp = util_0744f8(id);
+        if (rand() % 99 <= chance && gd_found_test(id) == 1 && util_b_8C6F4884[id].kind == 13) {
+            sp = mind_get_rank_special(id);
             if (sp >= 0) {
-                fam = gamedata_04be04(sp);
-                if (gamedata_04c25a(fam) == 1) {
+                fam = gd_mind_find_or_free_slot(sp);
+                if (gd_mind_slot_is_empty(fam) == 1) {
                     g_synth_work->result_id = id = sp;
                     g_synth_work->special = 1;
                 }
             }
         }
-        slot = gamedata_04be04(id);
-        known = gamedata_04c7c8(id);
-        gamedata_04bd60(slot, id, g_synth_work->genes_edit);
+        slot = gd_mind_find_or_free_slot(id);
+        known = gd_found_test(id);
+        gd_mind_init_genes32(slot, id, g_synth_work->genes_edit);
         if (known != 1) {
-            gamedata_04c780(id);
+            gd_found_clear(id);
         }
-        ri = gamedata_04c00a();
+        ri = gd_roster_first_free();
         if (ri != -1) {
             menu_b_8C2EDFB0.party[ri] = slot;
         }
         se_play(0x81);
-        synth_052304();
+        synth_play_result_movie();
         g_synth_work->load_handle = model_slot_load0(g_synth_work->result_id, 0);
-        synth_051da8(task, synth_05795c);
+        synth_start_transition(task, synth_st_create_movie);
         break;
     case 2:
         se_play(0x82);
-        task->update = synth_057278;
+        task->update = synth_st_create_genes;
         break;
     }
 }
-void synth_05795c(Task *task)
+void synth_st_create_movie(Task *task)
 {
     s32 i;
 
-    if (!movie_0724f0(0)) {
-        gamedata_04c73c(g_synth_work->result_id);
+    if (!movie_is_active(0)) {
+        gd_found_set(g_synth_work->result_id);
         for (i = 0; i < 12; i++) {
             g_synth_work->cells[i] = -g_synth_work->genes_edit[i];
         }
-        gamedata_04cade(g_synth_work->cells);
+        gd_cells_add_all(g_synth_work->cells);
         B_8C2EDF68.movie_flags &= ~1;
         g_synth_work->side_view = 1;
-        synth_051da8(task, mind_special_show);
-        dennou_058230(0.0f, 1.0f / 12.0f);
+        synth_start_transition(task, mind_special_show);
+        dennou_slide_set(0.0f, 1.0f / 12.0f);
         menu_b_8C555CE8.flash_color = 0xFFC0C0C0;
         menu_b_8C555CE8.flash_alpha = 1.0f;
-        sound_06f278(0, 0);
-        sound_06f278(1, 0);
+        bgm_pause(0, 0);
+        bgm_pause(1, 0);
     }
 }
 void mind_special_show(Task *task)
@@ -2608,16 +2608,16 @@ void mind_special_show(Task *task)
             menu_b_8C555CE8.flash_alpha = 0.0f;
         }
     }
-    if (!synth_052012()) {
+    if (!synth_mind_model_ready()) {
         return;
     }
-    if (g_synth_work->special && dennou_05824e() == 1.0f) {
+    if (g_synth_work->special && dennou_slide_get() == 1.0f) {
         col = (s32)(njCos((float)(menu_b_8C555CE8.count * 8) * 65536.0f / 360.0f) * 96.0f) + 150 << 24 | 0x00CD784E;
         draw_ascii_string("SPECIAL MIND", 64, 0xC4, -10, col);
     }
-    slot = gamedata_04be04(id);
-    menu_05d210(20, slot);
-    menu_05ae08(37, g_minds[slot].abilities);
+    slot = gd_mind_find_or_free_slot(id);
+    menu_draw_slot_name_panel(20, slot);
+    menu_draw_ability_list(37, g_minds[slot].abilities);
     menu_draw_mind_card(35, &g_minds[slot], 0);
     if (menu_b_8C555CE8.flash_alpha != 0.0f) {
         return;
@@ -2627,10 +2627,10 @@ void mind_special_show(Task *task)
         ((ModelObj *)g_synth_work->mind_model_task->obj)->visible = 0;
         task_kill(g_synth_work->mind_model_task);
         model_slot_free(0);
-        synth_051da8(task, synth_054782);
+        synth_start_transition(task, synth_st_top_menu);
     }
 }
-void synth_057c12(Task *task)
+void synth_st_detail_view(Task *task)
 {
     s32 i;
     MindRecord tmp;
@@ -2642,15 +2642,15 @@ void synth_057c12(Task *task)
         for (i = 0; i < 5; i++) {
             tmp.abilities[i] = util_b_8C6F4884[id].abilities[i];
         }
-        menu_05d094(21, id);
-        menu_05cd8c(18, &tmp);
-        menu_05d1a4(20, id);
+        menu_draw_release_effect(21, id);
+        menu_draw_ability_cards(18, &tmp);
+        menu_draw_mind_name_panel(20, id);
     } else {
-        menu_05d094(21, g_minds[g_synth_work->slot].id);
-        menu_05d06c(18, g_synth_work->slot);
-        menu_05d210(20, g_synth_work->slot);
+        menu_draw_release_effect(21, g_minds[g_synth_work->slot].id);
+        menu_draw_slot_ability_cards(18, g_synth_work->slot);
+        menu_draw_slot_name_panel(20, g_synth_work->slot);
     }
-    if (!synth_052012()) {
+    if (!synth_mind_model_ready()) {
         return;
     }
     if (B_8C2EF608.cur->pressed & 0x202) {
@@ -2658,6 +2658,6 @@ void synth_057c12(Task *task)
         ((ModelObj *)g_synth_work->mind_model_task->obj)->visible = 0;
         task_kill(g_synth_work->mind_model_task);
         model_slot_free(0);
-        synth_051da8(task, g_synth_work->return_state);
+        synth_start_transition(task, g_synth_work->return_state);
     }
 }

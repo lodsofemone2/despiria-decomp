@@ -14,16 +14,16 @@ unsigned int color_rgba_to_argb(unsigned int rgba)
 {
     return ((rgba >> 8) & 0x00FFFFFF) | ((rgba << 24) & 0xFF000000);
 }
-void util_073024(Color *dst, float t, Color target)
+void color_lerp_bytes(Color *dst, float t, Color target)
 {
     dst->c[3] = ((float)target.c[3] - (float)dst->c[3]) * t + dst->c[3];
     dst->c[2] = ((float)target.c[2] - (float)dst->c[2]) * t + dst->c[2];
     dst->c[1] = ((float)target.c[1] - (float)dst->c[1]) * t + dst->c[1];
     dst->c[0] = ((float)target.c[0] - (float)dst->c[0]) * t + dst->c[0];
 }
-/* util_0730f0 + util_07319e: byte-identical (checked with a by-address compare); util_07319e
+/* color_lerp_packed + digits_to_int: byte-identical (checked with a by-address compare); digits_to_int
  * (0x8C07319E, 82 bytes) is a hidden function (tools/split.py). */
-unsigned int util_0730f0(unsigned int a, unsigned int b, float t)
+unsigned int color_lerp_packed(unsigned int a, unsigned int b, float t)
 {
     float fb;
     float fa;
@@ -44,7 +44,7 @@ unsigned int util_0730f0(unsigned int a, unsigned int b, float t)
 }
 extern int D_8C07B220[];
 
-int util_07319e(char *digits, int n)
+int digits_to_int(char *digits, int n)
 {
     int i;
     int j;
@@ -57,7 +57,7 @@ int util_07319e(char *digits, int n)
     }
     return sum;
 }
-int util_0731f0(int n)
+int int_digit_count(int n)
 {
     int digits;
     int p;
@@ -70,7 +70,7 @@ int util_0731f0(int n)
     }
     return digits;
 }
-void util_07322c(unsigned short *dst, int value, int ndigits)
+void format_sjis_int_padded(unsigned short *dst, int value, int ndigits)
 {
     int i;
     int j;
@@ -92,8 +92,8 @@ void util_07322c(unsigned short *dst, int value, int ndigits)
     dst[j++] = ((value + 0x824F) >> 8 & 0xFF) | ((value + 0x824F) & 0xFF) << 8;
     dst[j] = 0;
 }
-/* `continue` in an if/else whose else holds the digit store (cf. util_07322c above). */
-void util_07330c(unsigned short *dst, int value, int ndigits)
+/* `continue` in an if/else whose else holds the digit store (cf. format_sjis_int_padded above). */
+void format_sjis_int(unsigned short *dst, int value, int ndigits)
 {
     int i;
     int j;
@@ -116,7 +116,7 @@ void util_07330c(unsigned short *dst, int value, int ndigits)
     dst[j++] = ((value + 0x824F) >> 8 & 0xFF) | ((value + 0x824F) & 0xFF) << 8;
     dst[j] = 0;
 }
-int util_0733e0(char *list, char *key)
+int sjis_find_char_index(char *list, char *key)
 {
     int i;
     int unused;
@@ -130,7 +130,7 @@ int util_0733e0(char *list, char *key)
 }
 extern int strlen(const char *s);
 
-int util_073432(char *s, int width)
+int text_center_x24(char *s, int width)
 {
     int w;
     int len;
@@ -140,7 +140,7 @@ int util_073432(char *s, int width)
     len *= w;
     return (width - len) / 2;
 }
-int util_07347c(char *s, int width)
+int text_center_x16(char *s, int width)
 {
     int w;
     int len;
@@ -150,7 +150,7 @@ int util_07347c(char *s, int width)
     len *= w;
     return (width - len) / 2;
 }
-char util_0734bc(char *s)
+char path_char_before_ext(char *s)
 {
     unsigned int i;
 
@@ -162,7 +162,7 @@ char util_0734bc(char *s)
         }
     }
 }
-void util_073504(char *s, char c)
+void path_set_char_before_ext(char *s, char c)
 {
     unsigned int i;
 
@@ -175,7 +175,7 @@ void util_073504(char *s, char c)
         }
     }
 }
-void util_07354e(char *s, char *ext)
+void path_set_ext(char *s, char *ext)
 {
     unsigned int i;
 
@@ -218,7 +218,7 @@ void format_playtime(char *buf, int frames)
     }
     sprintf(buf, D_8C07B240, h, m, s);
 }
-void func_8c07364c(char *buf, int frames)
+void format_seconds_centi(char *buf, int frames)
 {
     int s;
     int c;
@@ -231,7 +231,7 @@ void func_8c07364c(char *buf, int frames)
     }
     sprintf(buf, D_8C07B250, s, c);
 }
-int util_0736bc(unsigned short v)
+int bcd_to_int(unsigned short v)
 {
     int i;
     int q;
@@ -255,7 +255,7 @@ int random_range(int lo, int hi)
 {
     return rand() % (hi - lo + 1) + lo;
 }
-int util_073780(int n)
+int random_signed_nonzero(int n)
 {
     int r;
 
@@ -271,7 +271,7 @@ typedef struct Pos16 {
 } Pos16;
 
 /* x, y are long (s32): with an int y, `480 + y` loads y before the 480 pool constant. */
-void util_0737c0(int mode, Pos16 *pos)
+void random_popup_pos(int mode, Pos16 *pos)
 {
     s32 x;
     s32 y;;
@@ -332,11 +332,11 @@ extern unsigned int syTmrDiffCount(unsigned int c1, unsigned int c2);
 extern unsigned int syTmrCountToMicro(unsigned int count);
 extern unsigned int B_8C6F383C;
 
-void util_073a2a(void)
+void prof_begin(void)
 {
     B_8C6F383C = syTmrGetCount();
 }
-unsigned int util_073a3c(void)
+unsigned int prof_end_us(void)
 {
     return syTmrCountToMicro(syTmrDiffCount(B_8C6F383C, syTmrGetCount()));
 }
@@ -345,7 +345,7 @@ typedef struct SortItem {
     float key;
 } SortItem;
 
-void util_073a74(unsigned short lo, unsigned short hi, SortItem *a)
+void sort_items_insertion(unsigned short lo, unsigned short hi, SortItem *a)
 {
     SortItem tmp;
     unsigned int i;
@@ -361,7 +361,7 @@ void util_073a74(unsigned short lo, unsigned short hi, SortItem *a)
         a[j + 1] = tmp;
     }
 }
-void func_8c073b3c(SortItem *a, SortItem *b)
+void sort_item_swap(SortItem *a, SortItem *b)
 {
     SortItem tmp;
 
@@ -369,7 +369,7 @@ void func_8c073b3c(SortItem *a, SortItem *b)
     *a = *b;
     *b = tmp;
 }
-void util_073b74(short lo, short n, SortItem *a)
+void sort_items(short lo, short n, SortItem *a)
 {
     unsigned int i;
     unsigned int j;
@@ -422,11 +422,11 @@ void util_073b74(short lo, short n, SortItem *a)
             r = i - 1;
         }
     }
-    util_073a74(lo, n, a);
+    sort_items_insertion(lo, n, a);
 }
-/* func_8c073db8 + util_073dfe: byte-identical; util_073dfe (0x8C073DFE, 110 bytes) is a hidden
+/* center_scaled_span + compact_nonneg_ints: byte-identical; compact_nonneg_ints (0x8C073DFE, 110 bytes) is a hidden
  * function (tools/split.py). */
-int func_8c073db8(int a, int b, float scale)
+int center_scaled_span(int a, int b, float scale)
 {
     int c;
 
@@ -434,7 +434,7 @@ int func_8c073db8(int a, int b, float scale)
     b *= scale;
     return c - b / 2;
 }
-void util_073dfe(int *list, int n)
+void compact_nonneg_ints(int *list, int n)
 {
     int i;
     int k;

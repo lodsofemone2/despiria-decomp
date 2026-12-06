@@ -9,34 +9,34 @@
 #include "globals.h"
 #include <machine.h>
 
-void sound_06ea08(void);
-void sound_06eff4(void);
-void sound_06ea6c(void);
-void sound_06f444(void);
+void se_open_ports(void);
+void bgm_create_all(void);
+void se_update(void);
+void bgm_update(void);
 void sdSndSetPanMode(int mode);
 int game_init(void);
 int game_frame(void);
 void njRenderStart(void);
 void njFlipFrameBuffer(void);
 void pdExecPeripheralServer(void);
-int sys_070752(void);
+int sys_get_reset_flags(void);
 void movie_stop_all(void);
 void sdSndStopAll(void);
-void sound_06ec88(void);
-void sound_06f64c(void);
-void sys_0664d6(void);
+void se_close_ports(void);
+void bgm_destroy_all(void);
+void vmu_exit(void);
 void njWaitVSync(void);
 void njExitPrint(void);
 void njReleaseTextureAll(void);
-void pad_0652c0(void);
+void file_load_stop_all(void);
 void lib_8c0ce316(void);
-void sys_070720(void);
+void sys_shutdown(void);
 void lib_8c0d0594(void);
-void sys_07045c(void);
+void sys_init_3d(void);
 void game_reset_init(void);
 void *memset(void *p, int c, unsigned int n);
 int gdFsInit(int files, unsigned char *work, int buffers, unsigned char *curdir);
-void sys_06647a(void);
+void sys_init_gdfs_err_cb(void);
 void syHwInit(void);
 void syHwInit2(void);
 void syHwFinish(void);
@@ -49,9 +49,9 @@ void pdExitPeripheral(void);
 void syRtcInit(void);
 void syRtcFinish(void);
 void gdFsFinish(void);
-void sound_06fc00(void);
-void sound_06fb26(void);
-void sound_06fa9c(void);
+void sbExitSystem(void);
+void sb_init_heap(void);
+void sb_init_gdfs(void);
 
 extern unsigned char *_BSG32_BGN;
 extern unsigned char B_8C552EE4[];   /* gdfswork */
@@ -94,13 +94,13 @@ unsigned int strlen(const char *s);
 void print_text_desc(char *s, TextDesc *desc);
 void draw_rect_4color(ErrRect *rect, float z, int c0, int c1, int c2, int c3);
 void draw_window_frame_inset(ErrRect *rect, int style, float z, int col);
-void pad_064f0c(void);
-void sound_06fd1c(int id, int *width, int *lines);
+void pad_suspend(void);
+void sys_msg_size(int id, int *width, int *lines);
 
 extern s32 B_8C2EDF78;
 extern s32 sys_b_8C555CFC;
 
-void sound_06fa9c(void)
+void sb_init_gdfs(void)
 {
     unsigned char *wk;
     unsigned char *dir;
@@ -112,38 +112,38 @@ void sound_06fa9c(void)
     for (i = 8; i > 0; i--) {
         err = gdFsInit(8, wk, 150, dir);
         if (err == -23 || err == -33) {
-            sound_06fc00();
+            sbExitSystem();
             lib_8c0d0594();
         } else if (err == 0) {
             break;
         }
     }
     if (i == 0) {
-        sound_06fc00();
+        sbExitSystem();
         lib_8c0d0594();
     }
-    sys_06647a();
+    sys_init_gdfs_err_cb();
 }
-void sound_06fb26(void)
+void sb_init_heap(void)
 {
     lib_8c0ce2bc((void *)((((unsigned int)_BSG32_BGN | 0x80000000) & 0xffffffe0) + 0x20),
                  (((unsigned int)_BSG32_BGN & 0xe0000000) | 0x0d000000)
                      - ((((unsigned int)_BSG32_BGN | 0x80000000) & 0xffffffe0) + 0x20));
 }
-void sound_06fb7c(int mode, int frame, int count)
+void sbInitSystem(int mode, int frame, int count)
 {
     set_imask(15);
     syHwInit();
-    sound_06fb26();
+    sb_init_heap();
     njSetTextureMemorySize(0x15C000);
     njInitSystem(mode, frame, count);
     syHwInit2();
     pdInitPeripheral(0, B_8C53AEA4, B_8C546EC4);
     syRtcInit();
     set_imask(0);
-    sound_06fa9c();
+    sb_init_gdfs();
 }
-void sound_06fc00(void)
+void sbExitSystem(void)
 {
     gdFsFinish();
     syRtcFinish();

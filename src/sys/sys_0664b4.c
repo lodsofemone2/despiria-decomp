@@ -53,11 +53,11 @@ char *strcpy(char *d, const char *s);
 unsigned int strlen(const char *s);
 int strcmp(const char *a, const char *b);
 void ADXF_LoadPartition(int ptid, char *fname, void *dir, void *ptinfo);
-int movie_072e0e(int bits, int a, int b);
+int next_set_bit_cyclic(int bits, int a, int b);
 void lib_8c0c6ab8(int adxf);
-void file_065fb0(void);
-void file_065dac(char *path);
-void file_065f88(int afs);
+void file_reset_root_dir(void);
+void file_change_dir(char *path);
+void file_set_dir_noop(int afs);
 int lib_8c0c692e(char *name, int mode);
 int lib_8c0c6a0c(int afs, int entry);
 void error_report(int code, char *name);
@@ -67,7 +67,7 @@ int ADXF_GetStat(int adxf);
 int ADXF_ReadNw32(int adxf, int nsct, void *buf);
 void *sys_malloc(int size);
 void sys_free(void *p);
-void util_073e6c(void *src, int size, void *dst, int work);
+void lzss_init(void *src, int size, void *dst, int work);
 void tex_upload_from_file(char *buf, int type, int slot, int b);
 void model_bind_textures(FileRequest *r);
 void model_bind_textures2(FileRequest *r);
@@ -99,7 +99,7 @@ extern int B_8C6F489C;
 extern NJS_TEXMEMLIST *D_8C16B5FC;
 extern Uint32 D_8C16B600;
 
-int movie_072db8(int v);
+int reloc_offsets(int v);
 void tex_slot_free(int slot);
 void tex_slot_set_size(NJS_PVRHEADERDATA *pvrh, int gidx);
 void tex_slot_set_flag(int gidx, int flag);
@@ -126,10 +126,10 @@ typedef struct VmuDrive {
 } VmuDrive;
 
 extern VmuDrive B_8C386228[8];
-void sys_066718(void);
+void vmu_init_callbacks(void);
 extern int B_8C386538;
 extern int B_8C38653C;
-VmuDrive *sys_066500(int drive);
+VmuDrive *vmu_get_drive(int drive);
 extern int D_8C08BAF0;
 extern Uint32 D_8C08BAF4;
 extern Uint32 D_8C08BAF8;
@@ -151,28 +151,28 @@ typedef struct TextDesc {
 
 int save_vmu_info(int drive);
 extern char D_8C08B8A4[];
-int gamedata_04deb2(void);
-int saveload_05ebb0(void *rec);
-int sys_066950(int drive);
+int gd_save_block_count(void);
+int saveload_validate_record(void *rec);
+int vmu_get_free_blocks(int drive);
 void print_text_desc(char *text, TextDesc *desc);
 void task_kill(Task *task);
 Task *task_create(int prio, int work_size, TaskFunc update, int d, int layer, int f, int g, int h);
-int sys_0707a4(void);
+int sys_get_boot_flags(void);
 void dennou_create(void);
-void sys_066c78(Task *task);
+void vmu_boot_check_update(Task *task);
 extern Uint8 D_8C08C9F0[];
-void sys_0666c0(int drive);
-Sint32 sys_066744(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param);
-Sint32 sys_066820(Sint32 drive, Sint32 op, Sint32 count, Uint32 max);
-void pad_065726(int port, int code);
+void vmu_clear_drive(int drive);
+Sint32 vmu_complete_callback(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param);
+Sint32 vmu_progress_callback(Sint32 drive, Sint32 op, Sint32 count, Uint32 max);
+void file_gdfs_error_callback(int port, int code);
 
 
-/* from src/pad/pad_065726.c */
+/* from src/pad/file_gdfs_error_callback.c */
 extern int B_8C555CFC;
 extern int B_8C555CE0;
 
-int sys_070752(void);
-void sound_06fc00(void);
+int sys_get_reset_flags(void);
+void sbExitSystem(void);
 void lib_8c0d0594(void);
 /* from src/script/script_op_compare.c */
 typedef struct ScOperand {
@@ -219,7 +219,7 @@ void script_decode_operand(ScVm *vm, ScOperand *opnd);
 void script_operand_value(ScVm *vm, unsigned char *p, unsigned short type, ScOperand *opnd);
 /* the script system's globals at 8C38650C are one struct: script_system_create's clearing loop
  * loads the constant before the array address only for members (as two arrays: NEAR 4); script_task_update and
- * func_8c06745c match with it too */
+ * script_free_all_ctx match with it too */
 typedef struct ScriptSys {
     ScVm *vm[5];            /* 0x00 */
     int f_14[5];            /* 0x14: B_8C386520 */
@@ -239,9 +239,9 @@ typedef struct ScObj {
     int visible;            /* 0x5C */
 } ScObj;
 
-ScVm *script_0674ba(void);
+ScVm *script_get_main_ctx(void);
 int gd_var_get(int id);
-int script_06cd1e(int id);
+int script_area_to_group(int id);
 extern int B_8C386534;
 extern PadState B_8C2EF5AC[];
 extern int D_8C08BB84;
@@ -265,11 +265,11 @@ typedef struct ScCmd {
 } ScCmd;
 extern ScCmd D_8C08C0C4[];
 extern ScCmd D_8C08BBA4[];
-void script_067f9a(ScVm *vm);
-void script_067ffc(ScVm *vm);
-void script_067498(void);
-void script_06cc10(int *p);
-void script_06cbcc(int *p);
+void script_portraits_clear(ScVm *vm);
+void script_msgwins_close_all(ScVm *vm);
+void script_pause(void);
+void script_task_kill_ptr(int *p);
+void script_msgwin_close(int *p);
 
 typedef struct TexSize {
     int type;
@@ -295,7 +295,7 @@ void script_on_loaded(ScVm *vm);
 void script_battle_hook(ScVm *vm);
 void script_run(ScVm *vm);
 void field_create(void);
-void field_049f0c(void);
+void field_set_script_wait(void);
 int file_load_done(unsigned int bits);
 
 
@@ -306,25 +306,25 @@ int file_load_done(unsigned int bits);
 int file_load_afs(int afs, int entry, void *dest, int size, int param);
 void *file_load_get_ptr(int req);
 
-void sys_0664b4(void)
+void vmu_init(void)
 {
     memset(B_8C386228, 0, sizeof(B_8C386228));
-    buInit(122, 3, 0, sys_066718);
+    buInit(122, 3, 0, vmu_init_callbacks);
 }
-void sys_0664d6(void)
+void vmu_exit(void)
 {
     do {
     } while (buExit());
 }
-VmuDrive *sys_066500(int drive)
+VmuDrive *vmu_get_drive(int drive)
 {
     return &B_8C386228[drive];
 }
-int sys_06651c(int drive, char *fname, void *buf)
+int vmu_load_file(int drive, char *fname, void *buf)
 {
     return buLoadFile(drive, fname, buf, 0);
 }
-int sys_06654c(int drive, char *fname, void *buf, int nblock)
+int vmu_save_file(int drive, char *fname, void *buf, int nblock)
 {
     SYS_RTC_DATE date;
     char unused[96];
@@ -332,11 +332,11 @@ int sys_06654c(int drive, char *fname, void *buf, int nblock)
     syRtcGetDate(&date);
     return buSaveFile(drive, fname, buf, nblock, (BUS_TIME *)&date, 0x80000000);
 }
-int func_8c0665b4(int drive, char *fname)
+int sys_vmu_delete_file(int drive, char *fname)
 {
     return buDeleteFile(drive, fname);
 }
-void sys_0665dc(int drive)
+void vmu_mount_drive(int drive)
 {
     VmuDrive *d;
 
@@ -347,7 +347,7 @@ void sys_0665dc(int drive)
     d->work = sys_malloc(d->worksize);
     buMountDisk(drive, d->work, d->worksize);
 }
-void sys_066644(int drive)
+void vmu_reset_progress(int drive)
 {
     VmuDrive *d;
 
@@ -355,7 +355,7 @@ void sys_066644(int drive)
     d->count = 0;
     d->max = 0;
 }
-void func_8c066666(int drive)
+void sys_vmu_unmount(int drive)
 {
     VmuDrive *d;
     int unused;
@@ -366,10 +366,10 @@ void func_8c066666(int drive)
     }
     if (buUnmount(drive) == 0) {
         sys_free(d->work);
-        sys_0666c0(drive);
+        vmu_clear_drive(drive);
     }
 }
-void sys_0666c0(int drive)
+void vmu_clear_drive(int drive)
 {
     VmuDrive *d;
 
@@ -382,14 +382,14 @@ void sys_0666c0(int drive)
     d->work = 0;
     memset(&d->info, 0, sizeof(d->info));
 }
-void sys_066718(void)
+void vmu_init_callbacks(void)
 {
     int unused;
 
-    buSetCompleteCallback(sys_066744);
-    buSetProgressCallback(sys_066820);
+    buSetCompleteCallback(vmu_complete_callback);
+    buSetProgressCallback(vmu_progress_callback);
 }
-Sint32 sys_066744(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
+Sint32 vmu_complete_callback(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
 {
     VmuDrive *d;
     int ret;
@@ -400,7 +400,7 @@ Sint32 sys_066744(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
         d->connected = 1;
         d->worksize = (stat << 9) + 32;
         d->capacity = stat;
-        sys_0665dc(drive);
+        vmu_mount_drive(drive);
         break;
     case 1:
         if (stat == 0) {
@@ -415,7 +415,7 @@ Sint32 sys_066744(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
         if (d->work) {
             sys_free(d->work);
         }
-        sys_0666c0(drive);
+        vmu_clear_drive(drive);
         d->connected = 0;
         break;
     default:
@@ -425,7 +425,7 @@ Sint32 sys_066744(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
     d->op = 0;
     return 0;
 }
-Sint32 sys_066820(Sint32 drive, Sint32 op, Sint32 count, Uint32 max)
+Sint32 vmu_progress_callback(Sint32 drive, Sint32 op, Sint32 count, Uint32 max)
 {
     VmuDrive *d;
 
@@ -435,12 +435,12 @@ Sint32 sys_066820(Sint32 drive, Sint32 op, Sint32 count, Uint32 max)
     d->op = op;
     return 0;
 }
-void func_8c06685c(int x, int y, int drive)
+void sys_vmu_debug_print(int x, int y, int drive)
 {
     VmuDrive *d;
     BUS_DISKINFO *info;
 
-    d = sys_066500(drive);
+    d = vmu_get_drive(drive);
     info = &d->info;
     njPrintColor(0xFFC0C080);
     njPrint(NJM_LOCATION(x, y), "MEM #%d", drive);
@@ -458,14 +458,14 @@ void func_8c06685c(int x, int y, int drive)
         njPrint(NJM_LOCATION(x, y), "--------");
     }
 }
-int sys_066950(int drive)
+int vmu_get_free_blocks(int drive)
 {
     VmuDrive *d;
 
     d = &B_8C386228[drive];
     return d->info.free_blocks;
 }
-void sys_066974(void)
+void vmu_update_lcd(void)
 {
     int ret;
 
@@ -482,7 +482,7 @@ void sys_066974(void)
 /* The debug cursor D_8C08BAF4/F8 is unsigned (the NJM_LOCATION halves add it as Uint32: the y half's
  * register choice only matches with unsigned globals, not with (Uint32) casts on int globals);
  * the clamps cast it back to int (signed cmp/pz, cmp/ge in the ROM). */
-void func_8c0669c8(void)
+void sys_vmu_lcd_debug_edit(void)
 {
     int j;
     int i;
@@ -541,22 +541,22 @@ void func_8c0669c8(void)
     }
     njPrintSize(16);
 }
-void sys_066bf8(void)
+void vmu_boot_check_start(void)
 {
     int unused;
     Task *t;
 
-    if (sys_0707a4() & 1) {
+    if (sys_get_boot_flags() & 1) {
         dennou_create();
         return;
     }
-    t = task_create(0, 8, sys_066c78, 0, 9, 0, 3, 0);
+    t = task_create(0, 8, vmu_boot_check_update, 0, 9, 0, 3, 0);
     B_8C386508 = t->work;
     memset(B_8C386508, 0, 8);
 }
 /* B_8C386508 points to a struct (->state): as `int *` with [1], SHC keeps the loaded pointer
  * across the `!= 0` test where the original reloads it (was NEAR 15; map pass 3). */
-void sys_066c78(Task *task)
+void vmu_boot_check_update(Task *task)
 {
     unsigned int i;
 
@@ -622,7 +622,7 @@ int save_vmu_info(int drive)
     Sint32 unused[6];
     char buf[512];
 
-    d = sys_066500(drive);
+    d = vmu_get_drive(drive);
     if (d->connected == 0) {
         return 0x1001;
     }
@@ -646,7 +646,7 @@ int save_vmu_info(int drive)
             while (buStat(drive) == -1) {
             }
             if (buGetLastError(drive) == 0) {
-                if (saveload_05ebb0(buf + 128) == 1) {
+                if (saveload_validate_record(buf + 128) == 1) {
                     return 1;
                 }
             }
@@ -657,7 +657,7 @@ int save_vmu_info(int drive)
                 buLoadFileEx(drive, D_8C08B8A4, buf, 1, 1);
                 while (buStat(drive) == -1) {
                 }
-                if (buGetLastError(drive) == 0 && saveload_05ebb0(buf + 128) == 1) {
+                if (buGetLastError(drive) == 0 && saveload_validate_record(buf + 128) == 1) {
                     return 1;
                 }
             }
@@ -666,29 +666,29 @@ int save_vmu_info(int drive)
             return 1;
         }
     }
-    free = sys_066950(drive);
-    if (free >= gamedata_04deb2()) {
+    free = vmu_get_free_blocks(drive);
+    if (free >= gd_save_block_count()) {
         return 0;
     }
     return 0x1002;
 }
-int sys_0670e8(int drive)
+int vmu_is_connected(int drive)
 {
-    return sys_066500(drive)->connected;
+    return vmu_get_drive(drive)->connected;
 }
-int sys_06710a(int drive)
+int vmu_get_op(int drive)
 {
-    return sys_066500(drive)->op;
+    return vmu_get_drive(drive)->op;
 }
-int sys_067128(int drive)
+int sys_vmu_is_ready(int drive)
 {
-    return sys_066500(drive)->ready;
+    return vmu_get_drive(drive)->ready;
 }
-void sys_067148(int drive, int op)
+void vmu_set_op(int drive, int op)
 {
     B_8C386228[drive].op = op;
 }
-void sys_067168(int a, int b)
+void script_set_start_event(int a, int b)
 {
     B_8C386538 = a;
     B_8C38653C = b;
@@ -724,7 +724,7 @@ void func_8c067274(Task *task)
 
     obj = task->obj;
 }
-void func_8c067286(void)
+void script_debug_blend_select(void)
 {
     if (B_8C2EF5AC[0].pressed & PAD_UP) {
         D_8C08BB84++;
@@ -752,7 +752,7 @@ void func_8c067286(void)
     }
     njPrint(NJM_LOCATION(2, 3), D_8C07A7FC, D_8C08BB54[D_8C08BB84], D_8C08BB54[D_8C08BB88]);
 }
-void func_8c067348(void)
+void script_debug_blend_apply(void)
 {
     njColorBlendingMode(0, D_8C08BB24[D_8C08BB84]);
     njColorBlendingMode(1, D_8C08BB24[D_8C08BB88]);
@@ -778,7 +778,7 @@ void script_task_update(Task *task)
             } else if (vm->flags & 0x40) {
                 if (file_load_done(vm->load_req) == 1) {
                     script_on_loaded(vm);
-                    field_049f0c();
+                    field_set_script_wait();
                     vm->flags = 0;
                 }
             } else if (vm->flags == 8) {
@@ -792,7 +792,7 @@ void script_task_update(Task *task)
         }
     }
 }
-void func_8c06745c(void)
+void script_free_all_ctx(void)
 {
     unsigned int i;
 
@@ -802,39 +802,39 @@ void func_8c06745c(void)
         }
     }
 }
-void script_067498(void)
+void script_pause(void)
 {
     B_8C386534 = 1;
 }
-void script_0674b0(void)
+void script_resume(void)
 {
     B_8C386534 = 0;
 }
-ScVm *script_0674ba(void)
+ScVm *script_get_main_ctx(void)
 {
     return g_script_ctx.vm[0];
 }
-int *script_0674d0(void)
+int *script_get_map_cursor_pos(void)
 {
-    return &script_0674ba()->pos[gd_var_get(0)];
+    return &script_get_main_ctx()->pos[gd_var_get(0)];
 }
-int script_0674f8(void)
+int script_is_fade_visible(void)
 {
     Task *t;
 
-    t = script_0674ba()->fade;
+    t = script_get_main_ctx()->fade;
     if (((ScObj *)t->obj)->visible == 0) {
         return 0;
     }
     return 1;
 }
-int script_067538(void)
+int script_get_ctx_param(void)
 {
-    return script_0674ba()->f_4C4;
+    return script_get_main_ctx()->f_4C4;
 }
-int script_06754e(void)
+int script_get_area_group(void)
 {
-    return script_06cd1e(script_0674ba()->f_378);
+    return script_area_to_group(script_get_main_ctx()->f_378);
 }
 void script_battle_hook(ScVm *vm)
 {
@@ -874,7 +874,7 @@ void script_ctx_init(ScVm *vm, unsigned short id)
     vm->data = 0;
     vm->f_378 = 1;
 }
-void script_0676e0(ScVm *vm)
+void script_ctx_destroy(ScVm *vm)
 {
     int unused1;
     int unused2;
@@ -887,8 +887,8 @@ void script_0676e0(ScVm *vm)
         task_kill(t);
     }
     script_free(vm);
-    script_067f9a(vm);
-    script_067ffc(vm);
+    script_portraits_clear(vm);
+    script_msgwins_close_all(vm);
 }
 void script_load_event(ScVm *vm)
 {
@@ -1178,7 +1178,7 @@ void script_operand_value(ScVm *vm, unsigned char *p, unsigned short type, ScOpe
     }
     opnd->value = value;
 }
-void script_067f9a(ScVm *vm)
+void script_portraits_clear(ScVm *vm)
 {
     int unused;
     int i;
@@ -1188,29 +1188,29 @@ void script_067f9a(ScVm *vm)
         tex_slot_free(i);
     }
     for (i = 0; i < 8; i++) {
-        script_06cc10(&vm->f_38C[i]);
+        script_task_kill_ptr(&vm->f_38C[i]);
     }
 }
-void script_067ffc(ScVm *vm)
+void script_msgwins_close_all(ScVm *vm)
 {
     int unused;
     int i;
 
     i = 0;
     for (i = 0; i < 8; i++) {
-        script_06cbcc(vm->f_3AC[i]);
+        script_msgwin_close(vm->f_3AC[i]);
     }
 }
-void script_068040(void)
+void script_suspend_for_battle(void)
 {
     int i;
 
     i = 0;
-    script_067f9a(g_script_ctx.vm[i]);
-    script_067ffc(g_script_ctx.vm[i]);
-    script_067498();
+    script_portraits_clear(g_script_ctx.vm[i]);
+    script_msgwins_close_all(g_script_ctx.vm[i]);
+    script_pause();
 }
-void script_06806c(TexSize *out, Uint32 gidx)
+void script_find_tex_surface_info(TexSize *out, Uint32 gidx)
 {
     Uint32 i;
     NJS_TEXSURFACE surf;

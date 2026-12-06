@@ -15,7 +15,7 @@ typedef struct M3Uv {
     float u0, v0, u1, v1;
 } M3Uv;
 
-/* M3Work: 0x40 bytes, task work of menu3_062164 (the map screen); pointer at 8C2EF540 */
+/* M3Work: 0x40 bytes, task work of map_create (the map screen); pointer at 8C2EF540 */
 typedef struct M3Work {
     int f00;                     /* 0x00 */
     int load;                    /* 0x04: tex_slot_load_afs handle */
@@ -49,13 +49,13 @@ typedef struct SpriteObj {
 /* LvWork: 0x18 bytes, task work of levelup_create (the level-up screen) */
 typedef struct LvWork {
     int load;                    /* 0x00: tex_slot_load_afs handle */
-    Task *text[4];               /* 0x04: levelup_051594 */
+    Task *text[4];               /* 0x04: levelup_stat_popup_create */
     int f14;                     /* 0x14 */
 } LvWork;
 
 extern int B_8C2EDFC4;
 
-/* LvText: argument of levelup_051594 (one line of the level-up stats) */
+/* LvText: argument of levelup_stat_popup_create (one line of the level-up stats) */
 typedef struct LvText {
     char text[44];               /* 0x00 */
     float x0;                    /* 0x2C */
@@ -83,7 +83,7 @@ typedef struct MenuPos {
 
 extern MenuPos D_8C08B4E4[];
 
-/* PmWork: 0x10 bytes, task work of menu3_0632e0 (party menu); pointer at 8C2EF548 */
+/* PmWork: 0x10 bytes, task work of sysmenu_create (party menu); pointer at 8C2EF548 */
 typedef struct PmWork {
     int cursor;
     int f04;
@@ -167,99 +167,99 @@ extern M3Work *B_8C2EF540;
 extern M3Arrow D_8C08B914[];
 Task *sprite_create_c(int id, float x, float y, float z);
 typedef struct M3Pos { short x, y; } M3Pos;
-M3Pos *script_0674d0(void);
-void menu3_062884(Task *task);
+M3Pos *script_get_map_cursor_pos(void);
+void map_st_close(Task *task);
 void draw_dialog_box(int a, int b);
 int se_play(short id);
-int battle_03a218(int a, int level, short *stats);
-void file_065b90(int handle, int a);
+int battle_check_levelup(int a, int level, short *stats);
+void file_load_set_packed(int handle, int a);
 void bgm_volume_fade(int a, int b, int c);
-void menu3_062de0(Task *task);
-void menu3_062e10(Task *task);
-void menu3_062ed8(Task *task);
-void menu3_062fa0(Task *task);
+void levelup_destroy(Task *task);
+void levelup_st_load(Task *task);
+void levelup_st_fade_in(Task *task);
+void levelup_st_apply(Task *task);
 void bgm_play(int id, int a);
-void menu3_063204(Task *task);
-void gamedata_04ca10(short *stats);
-void gamedata_04b688(short *stats);
+void levelup_st_wait(Task *task);
+void gd_clamp_player_stat_deltas(short *stats);
+void gd_add_player_stats(short *stats);
 int sprintf(char *buf, const char *fmt, ...);
 char *strcpy(char *dst, const char *src);
-Task *levelup_051594(LvText *desc);
+Task *levelup_stat_popup_create(LvText *desc);
 void bgm_stop(int a);
-void dennou_058230(float a, float b);
-void menu3_063370(Task *task);
-void menu3_063384(Task *task);
-void menu3_0637dc(Task *task);
-void menu3_06313c(Task *task);
-void menu_0595a8(int item, MenuPos *pos, int a);
-void menu3_0633b4(int item);
+void dennou_slide_set(float a, float b);
+void sysmenu_st_init(Task *task);
+void sysmenu_destroy(Task *task);
+void sysmenu_st_main(Task *task);
+void levelup_st_fade_out(Task *task);
+void menu_draw_corner_lines_ex(int item, MenuPos *pos, int a);
+void sysmenu_draw_corner_lines(int item);
 void print_text_desc(char *text, TextDesc *desc);
 unsigned long strlen(const char *s);
-void menu_058c26(int x, int y, int z, int w, int h);
+void menu_draw_cursor_bar_z(int x, int y, int z, int w, int h);
 void draw_rect_4color(M3Rect *rect, float z, u32 c0, u32 c1, u32 c2, u32 c3);
-void menu_058c00(int x, int y, int w, int h);
+void menu_draw_cursor_bar(int x, int y, int w, int h);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
-int menu_05890c(int *p, int a, int b, int c);
-void menu_058490(void);
-int menu_0589ae(int *p, int a, int b, int c);
-void menu3_063698(int item);
+int menu_cursor_move(int *p, int a, int b, int c);
+void menu_draw_screen_dim(void);
+int menu_cursor_move_held(int *p, int a, int b, int c);
+void sysmenu_draw_debug_colors(int item);
 void draw_window_frame_inset(M3Rect *rect, int style, float z, u32 color);
 void draw_ascii_string_desc(char *text, TextDesc *desc);
-int menu_059176(int sel);
-void menu3_063b00(int item);
-void pad_0645f8(Task *task);
-void menu3_063df4(Task *task, TaskFunc next);
-void menu3_063e3c(Task *task);
-void menu_05854c(void);
-void objdraw_04e0f4(int a);
-float dennou_058264(void);
-float dennou_058270(void);
-void pad_064f0c(void);
-int util_074498(int id);
-int menu3_063ef4(int id);
-int menu3_063f5c(void);
-void util_07330c(char *buf, int val, int digits);
+int menu_poll_yesno(int sel);
+void sysmenu_draw_reset_prompt(int item);
+void party_menu_st_top(Task *task);
+void party_menu_change_state(Task *task, TaskFunc next);
+void party_menu_st_transition(Task *task);
+void menu_panels_init_slide(void);
+void objdraw_panorama_set_color(int a);
+float dennou_slide_get_speed(void);
+float dennou_slide_step(void);
+void pad_suspend(void);
+int mind_get_rank(int id);
+int party_menu_revive_cost(int id);
+int party_menu_heal_cost(void);
+void format_sjis_int(char *buf, int val, int digits);
 char *strcat(char *dst, const char *src);
-int util_073432(char *text, int w);
-void menu_059338(M3Rect *rect, float z, int style, u32 color);
-float dennou_05824e(void);
-char *util_0743ca(int id);
-int gamedata_04b6ec(void);
-int gamedata_04c370(void);
-void sound_06ff2a(int id);
-void pad_064800(Task *task);
-void pad_064938(Task *task);
-void pad_064224(void);
-void menu3_063db4(Task *task);
-void pad_064a70(Task *task);
-void pad_06437e(void);
-void pad_064528(int item);
-void menu3_063f8c(void);
+int text_center_x24(char *text, int w);
+void menu_draw_framed_rect_z(M3Rect *rect, float z, int style, u32 color);
+float dennou_slide_get(void);
+char *mind_get_name(int id);
+int gd_is_party_full_health(void);
+int gd_roster_dead_count(void);
+void sys_msg_show(int id);
+void party_menu_st_revive_pick(Task *task);
+void party_menu_st_heal_confirm(Task *task);
+void party_menu_draw_options(void);
+void party_menu_st_close(Task *task);
+void party_menu_st_revive_confirm(Task *task);
+void party_menu_draw_mind_list(void);
+void party_menu_draw_money(int item);
+void party_menu_draw_confirm(void);
 void menu_draw_mind_card(int a, MindRecord *mind, int b);
-void menu_05ae08(int a, s16 *abil);
-int gamedata_04d200(void);
+void menu_draw_ability_list(int a, s16 *abil);
+int gd_hp_max(void);
 void gd_money_add(int n);
 int *pdGetPeripheralInfo(int port);
 void pad_read_port(int port);
 PadInfo *pdGetPeripheral(int port);
 int abs(int n);
-void menu_059518(M3Rect *rect, int style, u32 color, float alpha);
-void menu3_0633d8(int item);
-void menu3_0635c8(void);
-void menu3_0638dc(Task *task);
-void menu3_063c80(Task *task);
+void menu_draw_scaled_box(M3Rect *rect, int style, u32 color, float alpha);
+void sysmenu_draw_options(int item);
+void sysmenu_draw_help_bar(void);
+void sysmenu_st_debug_colors(Task *task);
+void sysmenu_st_reset_prompt(Task *task);
 extern char D_8C07A010[];
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 void task_kill(Task *task);
 void *memset(void *p, int c, unsigned long n);
-int script_067538(void);
+int script_get_ctx_param(void);
 int tex_slot_load_afs(int a, int file, int slot);
 void tex_slot_free(int slot);
 void sprite_anim_loop_update(Task *task);
-void menu3_062270(Task *task);
-void menu3_062810(Task *task);
-void menu3_0628dc(Task *task);
+void map_destroy(Task *task);
+void map_st_open(Task *task);
+void map_st_main(Task *task);
 int file_load_done(int handle);
 
 typedef struct SprQuad {
@@ -281,30 +281,30 @@ void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr);
 
 
 
-/* Heads its own file (NEAR 10 after its predecessor menu3_063c80, entry registers). */
+/* Heads its own file (NEAR 10 after its predecessor sysmenu_st_reset_prompt, entry registers). */
 Task *party_menu_create(int *done)
 {
     Task *task;
     int i;
 
-    task = task_create(0, sizeof(PtWork), pad_0645f8, 0, 9, 0, 3, 0);
+    task = task_create(0, sizeof(PtWork), party_menu_st_top, 0, 9, 0, 3, 0);
     task->user_ptr = done;
     B_8C2EF54C = task->work;
     memset(B_8C2EF54C, 0, sizeof(PtWork));
     *done = 0;
-    menu3_063df4(task, pad_0645f8);
-    dennou_058230(0.0f, 0.125f);
+    party_menu_change_state(task, party_menu_st_top);
+    dennou_slide_set(0.0f, 0.125f);
     B_8C2EF54C->f48 = 0.0f;
     B_8C2EF54C->f4c = 0.125f;
-    menu_05854c();
+    menu_panels_init_slide();
     return task;
 }
 
-void menu3_063db4(Task *task)
+void party_menu_st_close(Task *task)
 {
     int i;
 
-    objdraw_04e0f4(-1);
+    objdraw_panorama_set_color(-1);
     task_kill(task);
     if (task->user_ptr) {
         *(int *)task->user_ptr = 1;
@@ -314,49 +314,49 @@ void menu3_063df0(void)
 {
 }
 
-void menu3_063df4(Task *task, TaskFunc next)
+void party_menu_change_state(Task *task, TaskFunc next)
 {
     B_8C2EF54C->prev = task->update;
     B_8C2EF54C->next = next;
-    task->update = menu3_063e3c;
-    dennou_058230(1.0f, -0.2f);
+    task->update = party_menu_st_transition;
+    dennou_slide_set(1.0f, -0.2f);
 }
 
-/* the diff in TU context is only the stubbed pad_064f0c (same file, so bsr while it is a stub;
+/* the diff in TU context is only the stubbed pad_suspend (same file, so bsr while it is a stub;
  * the original is out of bsr range and uses jsr). */
-void menu3_063e3c(Task *task)
+void party_menu_st_transition(Task *task)
 {
     float f;
 
-    pad_064f0c();
-    if (dennou_058264() < 0.0f) {
-        f = dennou_058270();
+    pad_suspend();
+    if (dennou_slide_get_speed() < 0.0f) {
+        f = dennou_slide_step();
         if (B_8C2EF54C->prev) {
             B_8C2EF54C->prev(task);
         }
         if (f <= 0.0f) {
-            dennou_058230(0.0f, 0.125f);
+            dennou_slide_set(0.0f, 0.125f);
         }
     } else {
         if (B_8C2EF54C->next) {
             B_8C2EF54C->next(task);
         }
-        if (dennou_058270() >= 1.0f) {
-            dennou_058230(1.0f, 0.0f);
+        if (dennou_slide_step() >= 1.0f) {
+            dennou_slide_set(1.0f, 0.0f);
             task->update = B_8C2EF54C->next;
         }
     }
 }
-int menu3_063ef4(int id)
+int party_menu_revive_cost(int id)
 {
     int v;
 
-    v = util_074498(id);
+    v = mind_get_rank(id);
     v = (v + 1) * 7500 * (float)g_alua_level / 99.0f;
     return ((v - 1) / 100 + 1) * 100;
 }
 
-int menu3_063f5c(void)
+int party_menu_heal_cost(void)
 {
     int v;
 
@@ -366,7 +366,7 @@ int menu3_063f5c(void)
     }
     return v;
 }
-void menu3_063f8c(void)
+void party_menu_draw_confirm(void)
 {
     int pad;
     TextDesc desc;
@@ -387,40 +387,40 @@ void menu3_063f8c(void)
     y = 240 - h / 2;
     z = -10;
     if (B_8C2EF54C->sel[0] == 0) {
-        val = menu3_063f5c();
+        val = party_menu_heal_cost();
         i = 0;
     } else {
         i = B_8C2EF54C->ent[B_8C2EF54C->sel[1]].id;
-        val = menu3_063ef4(g_minds[i].id);
+        val = party_menu_revive_cost(g_minds[i].id);
         i = 1;
     }
-    util_07330c(buf, val, 7);
+    format_sjis_int(buf, val, 7);
     strcat(buf, D_8C08B9B8[0]);
     desc.x = x;
     desc.y = y;
     desc.z = z;
     desc.flags = 1;
     desc.color = -1;
-    desc.x = util_073432(D_8C08B9B0[i], w) + x;
+    desc.x = text_center_x24(D_8C08B9B0[i], w) + x;
     print_text_desc(D_8C08B9B0[i], &desc);
     desc.y += 24.0f;
-    desc.x = util_073432(buf, w) + x;
+    desc.x = text_center_x24(buf, w) + x;
     print_text_desc(buf, &desc);
     desc.y += 24.0f;
-    desc.x = util_073432(D_8C08B9BC[0], w) + x;
+    desc.x = text_center_x24(D_8C08B9BC[0], w) + x;
     print_text_desc(D_8C08B9BC[0], &desc);
     desc.y += 24.0f;
     draw_ascii_string(D_8C07A1A0, 272, desc.y, z, -1);
     cur = B_8C2EF54C->sel[2];
-    menu_058c26(cur * 56 + 272, desc.y, z - 1, 48, 24);
+    menu_draw_cursor_bar_z(cur * 56 + 272, desc.y, z - 1, 48, 24);
     rect.x0 = x;
     rect.y0 = y;
     rect.x1 = x + w;
     rect.y1 = y + h;
-    menu_059338(&rect, z - 2, 1, 0xC0020202);
+    menu_draw_framed_rect_z(&rect, z - 2, 1, 0xC0020202);
 }
 /* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
-void pad_064224(void)
+void party_menu_draw_options(void)
 {
     int x;
     int y;
@@ -444,13 +444,13 @@ void pad_064224(void)
     b = 8;
     z = -30;
     style = 0;
-    f = dennou_05824e();
+    f = dennou_slide_get();
     rect.x0 = x - b, rect.y0 = y - b, rect.x1 = b * 2 + w, rect.y1 = b * 2 + h;
-    menu_059518(&rect, style, 0xC0020202, f);
+    menu_draw_scaled_box(&rect, style, 0xC0020202, f);
     if (f != 1.0f) {
         return;
     }
-    menu_058c26(x, B_8C2EF54C->sel[0] * 24 + y, z - 2, 144, 24);
+    menu_draw_cursor_bar_z(x, B_8C2EF54C->sel[0] * 24 + y, z - 2, 144, 24);
     n = 2;
     desc.x = x;
     desc.y = y;
@@ -462,7 +462,7 @@ void pad_064224(void)
         desc.y += 24.0f;
     }
 }
-void pad_06437e(void)
+void party_menu_draw_mind_list(void)
 {
     int x;
     int y;
@@ -486,18 +486,18 @@ void pad_06437e(void)
             break;
         }
     }
-    f = dennou_05824e();
+    f = dennou_slide_get();
     rect.x0 = x;
     rect.y0 = y;
     rect.x1 = w;
     rect.y1 = (n + 1) * 24;
-    menu_059518(&rect, 1, 0xC0020202, f);
+    menu_draw_scaled_box(&rect, 1, 0xC0020202, f);
     if (n == 0 || f != 1.0f) {
         return;
     }
     x += 12;
     y += 12;
-    menu_058c26(x, y + B_8C2EF54C->sel[1] * 24, z - 1, 168, 24);
+    menu_draw_cursor_bar_z(x, y + B_8C2EF54C->sel[1] * 24, z - 1, 168, 24);
     desc.x = x;
     desc.y = y;
     desc.z = z;
@@ -508,11 +508,11 @@ void pad_06437e(void)
             break;
         }
         desc.y = i * 24 + y;
-        print_text_desc(util_0743ca(g_minds[id].id), &desc);
+        print_text_desc(mind_get_name(g_minds[id].id), &desc);
     }
 }
 /* The rect is filled by one comma expression (map pass 3; four statements were NEAR). */
-void pad_064528(int item)
+void party_menu_draw_money(int item)
 {
     int x;
     int y;
@@ -530,7 +530,7 @@ void pad_064528(int item)
     y = 300;
     z = -20;
     rect.x0 = x, rect.y0 = y, rect.x1 = x + w, rect.y1 = y + 24;
-    menu_059338(&rect, z - 2, 1, 0xC0020202);
+    menu_draw_framed_rect_z(&rect, z - 2, 1, 0xC0020202);
     desc.x = x + 8;
     desc.y = y;
     desc.z = z;
@@ -540,7 +540,7 @@ void pad_064528(int item)
     draw_ascii_string_desc(buf, &desc);
 }
 
-void pad_0645f8(Task *task)
+void party_menu_st_top(Task *task)
 {
     int a;
     int b;
@@ -560,39 +560,39 @@ void pad_0645f8(Task *task)
             B_8C2EF54C->f4c = 0.0f;
         }
         v = 255.0f - B_8C2EF54C->f48 * 150.0f;
-        objdraw_04e0f4(v << 16 | v << 8 | v | 0xFF000000);
+        objdraw_panorama_set_color(v << 16 | v << 8 | v | 0xFF000000);
     }
-    menu_05890c(&B_8C2EF54C->sel[0], 3, 0, 1);
-    cost = menu3_063f5c();
-    pad_064224();
+    menu_cursor_move(&B_8C2EF54C->sel[0], 3, 0, 1);
+    cost = party_menu_heal_cost();
+    party_menu_draw_options();
     if (g_pad_work.cur->pressed & 4) {
         switch (B_8C2EF54C->sel[0]) {
         case 0:
-            if (gamedata_04b6ec() == 1) {
-                sound_06ff2a(27);
+            if (gd_is_party_full_health() == 1) {
+                sys_msg_show(27);
                 se_play(0x83);
                 return;
             }
             if (g_money < cost) {
-                sound_06ff2a(22);
+                sys_msg_show(22);
                 se_play(0x83);
                 return;
             }
-            task->update = pad_064938;
+            task->update = party_menu_st_heal_confirm;
             se_play(0x81);
             break;
         case 1:
-            if (gamedata_04c370()) {
-                menu3_063df4(task, pad_064800);
+            if (gd_roster_dead_count()) {
+                party_menu_change_state(task, party_menu_st_revive_pick);
                 se_play(0x81);
             } else {
-                sound_06ff2a(26);
+                sys_msg_show(26);
                 se_play(0x83);
             }
             break;
         }
     } else if (g_pad_work.cur->pressed & 2) {
-        menu3_063df4(task, menu3_063db4);
+        party_menu_change_state(task, party_menu_st_close);
         B_8C2EF54C->f4c = -0.2f;
         se_play(0x82);
     }
@@ -600,7 +600,7 @@ void pad_0645f8(Task *task)
 /* The pool dump after `mov.w #0x81,r4` lands where the ROM has it only with the roster test as
  * two nested ifs (`id >= 0 && dead == 1` dumps it 3 instructions late: the nesting counts toward
  * SHC's pool-distance budget). */
-void pad_064800(Task *task)
+void party_menu_st_revive_pick(Task *task)
 {
     MindRecord *mind;
     int i;
@@ -621,24 +621,24 @@ void pad_064800(Task *task)
         }
     }
     B_8C2EF54C->ent[n].id = -1;
-    menu_05890c(&B_8C2EF54C->sel[1], 3, 0, n - 1);
+    menu_cursor_move(&B_8C2EF54C->sel[1], 3, 0, n - 1);
     sel = B_8C2EF54C->ent[B_8C2EF54C->sel[1]].id;
-    pad_06437e();
+    party_menu_draw_mind_list();
     mind = &g_minds[sel];
     abil = mind->abilities;
     menu_draw_mind_card(16, mind, 0);
-    menu_05ae08(15, abil);
+    menu_draw_ability_list(15, abil);
     if (g_pad_work.cur->pressed & 4) {
         se_play(0x81);
-        task->update = pad_064a70;
+        task->update = party_menu_st_revive_confirm;
     } else if (g_pad_work.cur->pressed & 2) {
-        menu3_063df4(task, pad_0645f8);
+        party_menu_change_state(task, party_menu_st_top);
         se_play(0x82);
     }
 }
 
 /* `id >= 0` and the `dead` test as nested ifs (one `&&` chain rotates r1/r3 and reuses #62). */
-void pad_064938(Task *task)
+void party_menu_st_heal_confirm(Task *task)
 {
     int cost;
     int r;
@@ -646,15 +646,15 @@ void pad_064938(Task *task)
     int i;
     int id;
 
-    menu_05890c(&B_8C2EF54C->sel[2], 4, 0, 1);
-    pad_064224();
-    menu3_063f8c();
-    pad_064528(0);
-    cost = menu3_063f5c();
-    r = menu_059176(B_8C2EF54C->sel[2]);
+    menu_cursor_move(&B_8C2EF54C->sel[2], 4, 0, 1);
+    party_menu_draw_options();
+    party_menu_draw_confirm();
+    party_menu_draw_money(0);
+    cost = party_menu_heal_cost();
+    r = menu_poll_yesno(B_8C2EF54C->sel[2]);
     switch (r) {
     case 1:
-        menu_b_8C2EDFB0.exp = gamedata_04d200();
+        menu_b_8C2EDFB0.exp = gd_hp_max();
         menu_b_8C2EDFB0.flags = 0;
         for (i = 0; i < menu_b_8C2EDFB0.mem_size; i++) {
             id = menu_b_8C2EDFB0.roster[i];
@@ -667,14 +667,14 @@ void pad_064938(Task *task)
         }
         gd_money_add(-cost);
         se_play(0xAA);
-        task->update = pad_0645f8;
+        task->update = party_menu_st_top;
         break;
     case 2:
         se_play(0x82);
-        task->update = pad_0645f8;
+        task->update = party_menu_st_top;
     }
 }
-void pad_064a70(Task *task)
+void party_menu_st_revive_confirm(Task *task)
 {
     int cost;
     int sel;
@@ -686,23 +686,23 @@ void pad_064a70(Task *task)
     s16 *abil;
 
     mind = 0;
-    menu_05890c(&B_8C2EF54C->sel[2], 4, 0, 1);
-    menu3_063f8c();
-    pad_064528(0);
-    pad_06437e();
+    menu_cursor_move(&B_8C2EF54C->sel[2], 4, 0, 1);
+    party_menu_draw_confirm();
+    party_menu_draw_money(0);
+    party_menu_draw_mind_list();
     sel = B_8C2EF54C->ent[B_8C2EF54C->sel[1]].id;
     mind = &g_minds[sel];
     abil = mind->abilities;
     menu_draw_mind_card(16, mind, 0);
-    menu_05ae08(15, abil);
+    menu_draw_ability_list(15, abil);
     sel = B_8C2EF54C->ent[B_8C2EF54C->sel[1]].id;
-    cost = menu3_063ef4(g_minds[sel].id);
-    r = menu_059176(B_8C2EF54C->sel[2]);
+    cost = party_menu_revive_cost(g_minds[sel].id);
+    r = menu_poll_yesno(B_8C2EF54C->sel[2]);
     switch (r) {
     case 1:
         if (g_money < cost) {
-            sound_06ff2a(22);
-            task->update = pad_064800;
+            sys_msg_show(22);
+            task->update = party_menu_st_revive_pick;
             se_play(0x83);
             return;
         }
@@ -711,15 +711,15 @@ void pad_064a70(Task *task)
         g_minds[sel].mp = g_minds[sel].mp_max;
         gd_money_add(-cost);
         se_play(0xAA);
-        if (gamedata_04c370() == 0) {
-            menu3_063df4(task, pad_0645f8);
+        if (gd_roster_dead_count() == 0) {
+            party_menu_change_state(task, party_menu_st_top);
         } else {
-            task->update = pad_064800;
+            task->update = party_menu_st_revive_pick;
         }
         break;
     case 2:
         se_play(0x82);
-        task->update = pad_064800;
+        task->update = party_menu_st_revive_pick;
     }
 }
 

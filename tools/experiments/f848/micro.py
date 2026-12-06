@@ -1,6 +1,6 @@
 # Test compile of a small C snippet (HDR declares G0..G4, S, F[], call) through
 # tools/tu.py compile_text(listing=True); prints the instruction listing. Reproduces
-# battle_03f848 register patterns in under a second. Usage: python3 micro.py m1.c
+# battle_alua_flee register patterns in under a second. Usage: python3 micro.py m1.c
 # mr.py: same for blocks separated by "\n====\n" in one file, one line each.
 # mrun2.py: case-0 variants A (braced) / B (unbraced) x case-1 "test\n--\nstores" blocks
 # (example: cases_example.txt); prints the case-1 store sequence.

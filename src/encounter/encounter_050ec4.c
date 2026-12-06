@@ -6,7 +6,7 @@
 
 void tex_slot_free(int slot);
 
-void encounter_050ec4(Task *task)
+void encounter_shop_close(Task *task)
 {
     int unused;
 

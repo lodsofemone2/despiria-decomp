@@ -29,9 +29,9 @@ extern EncState B_8C2EBA24;
 extern EncPlayer *B_8C6F3838;
 
 int rand(void);
-int encounter_050fac(int area);
-int encounter_050f84(int area);
-int encounter_050fd4(int area);
+int encounter_area_steps(int area);
+int encounter_area_level(int area);
+int encounter_roll_range(int area);
 
 int encounter_pick(int area)
 {
@@ -52,23 +52,23 @@ int encounter_pick(int area)
     return 0;
 }
 
-int encounter_050f84(int area)
+int encounter_area_level(int area)
 {
     return B_8C2EF518[area].level;
 }
 
-int encounter_050fac(int area)
+int encounter_area_steps(int area)
 {
     return B_8C2EF518[area].steps;
 }
 
-int encounter_050fd4(int area)
+int encounter_roll_range(int area)
 {
     int steps;
     float scale;
 
-    steps = encounter_050fac(area) - 40;
-    scale = 100.0f / encounter_050f84(area);
+    steps = encounter_area_steps(area) - 40;
+    scale = 100.0f / encounter_area_level(area);
     return steps * 100 * scale;
 }
 
@@ -79,9 +79,9 @@ int encounter_check(void)
     int unused;
 
     if (B_8C2EBA24.enabled != 0) {
-        if (rand() % encounter_050fd4(B_8C2EBA24.area) < 99) {
+        if (rand() % encounter_roll_range(B_8C2EBA24.area) < 99) {
             steps = B_8C6F3838->steps;
-            if (steps > 25 && steps <= encounter_050fac(B_8C2EBA24.area) - 15) {
+            if (steps > 25 && steps <= encounter_area_steps(B_8C2EBA24.area) - 15) {
                 if (B_8C2EBA24.last_steps != 0 && steps <= B_8C2EBA24.last_steps + 30) {
                     return 0;
                 }

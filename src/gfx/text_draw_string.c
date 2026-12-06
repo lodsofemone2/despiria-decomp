@@ -788,7 +788,7 @@ Task *msg_glyph_spawn(Task *ref, Font *src, int *state, float speed, int search,
     t->pos.x -= 2.0f;
     return t;
 }
-int func_8c012f12(char *s, int len)
+int text_count_line_chars(char *s, int len)
 {
     int i;
     int n;
@@ -895,10 +895,10 @@ int msgwin_is_done(Task *t)
     }
     return 0;
 }
-int util_0736bc(int id);
+int bcd_to_int(int id);
 int dict_get_state(int id);
 void dict_set_state(int id, unsigned char state);
-int script_0674f8(void);
+int script_is_fade_visible(void);
 
 /* The switch end: the ROM's out-of-range jump and cases 8-11 go straight to the switch end, and
  * an unreached `bra end` with the pool after it follows case 20/21's `break`. That second bra
@@ -1023,7 +1023,7 @@ void msgwin_update(Task *t)
                     }
                     code = *(unsigned short *)(w->text + w->pos + 2);
                     bit = (unsigned char)code & 7;
-                    code = util_0736bc(code >> 4);
+                    code = bcd_to_int(code >> 4);
                     if (dict_get_state(base + code) != bit) {
                         dict_set_state(base + code, bit | 8);
                         w->color.r = w->color.b = 90;
@@ -1061,7 +1061,7 @@ void msgwin_update(Task *t)
             font.shadow.c.r = w->shadow.r;
             font.shadow.c.g = w->shadow.g;
             font.shadow.c.b = w->shadow.b;
-            if (w->vertical == 0 && script_0674f8() == 0) {
+            if (w->vertical == 0 && script_is_fade_visible() == 0) {
                 if (w->at.x == 0.0f) {
                     font.flags = 1;
                 } else if (w->text[w->pos + 2] == 0 && w->text[w->pos + 2 + 1] == 0) {
@@ -1212,7 +1212,7 @@ extern NJS_TEXMEMLIST B_8C17AF70[];
 extern Uint32 B_8C29D040[];
 extern int B_8C29D020;
 
-int util_0733e0(char *chars, char *c);
+int sjis_find_char_index(char *chars, char *c);
 
 int font_glyph_uv(int font, char *c, SprQuad *q)
 {
@@ -1223,7 +1223,7 @@ int font_glyph_uv(int font, char *c, SprQuad *q)
     int unused1[2];
     TexFont *f;
 
-    if ((n = util_0733e0(D_8C081088[font].chars, c)) == -1) {
+    if ((n = sjis_find_char_index(D_8C081088[font].chars, c)) == -1) {
         return 0;
     }
     f = &D_8C081088[font];
@@ -1237,8 +1237,8 @@ int font_glyph_uv(int font, char *c, SprQuad *q)
 }
 
 /* MATCHes once draw_sprite_uv_c (0x8C017514) is out of bsr range: with the stubs in between it is
- * still close enough for a bsr (checked with the stub removed: gfx_013c08..gfx_clear_flag MATCH). */
-void gfx_013c08(char *s, DigitPos *pos, int tex)
+ * still close enough for a bsr (checked with the stub removed: font_draw_string..gfx_clear_flag MATCH). */
+void font_draw_string(char *s, DigitPos *pos, int tex)
 {
     SprQuad q;
     int size;
@@ -1269,7 +1269,7 @@ void gfx_init(void)
     njInitVertexBuffer(80000, 0, -200000, 0, 0);
 }
 
-Sint8 *gfx_013cde(void)
+Sint8 *gfx_get_tex_buf(void)
 {
     return B_8C17D020;
 }
@@ -1349,7 +1349,7 @@ void gfx_reset(void)
     njClipZ(-100.0f, -30000.0f);
 }
 
-void nop_13ecc(void)
+void gfx_boot_nop(void)
 {
     int unused;
 }
@@ -1800,10 +1800,10 @@ typedef struct TexHdr {
     unsigned short h;        /* 0x06 */
 } TexHdr;
 
-void file_065f88(char *dir);
-void script_06806c(TexHdr *hdr, int n);
+void file_set_dir_noop(char *dir);
+void script_find_tex_surface_info(TexHdr *hdr, int n);
 
-int func_8c01595c(char *dir, char *name, int slot)
+int tex_slot_load_sync(char *dir, char *name, int slot)
 {
     TexHdr hdr;
     int unused;
@@ -1816,11 +1816,11 @@ int func_8c01595c(char *dir, char *name, int slot)
     B_8C2EB594[slot].filename = name;
     B_8C2EB594[slot].texaddr = slot;
     B_8C2EB594[slot].attr = 0x800000;
-    file_065f88(dir);
+    file_set_dir_noop(dir);
     if (njLoadTextureNum(slot) != 1) {
         return 0;
     }
-    script_06806c(&hdr, slot);
+    script_find_tex_surface_info(&hdr, slot);
     g_tex_slots[slot].w = hdr.w;
     g_tex_slots[slot].h = hdr.h;
     g_tex_slots[slot].f08 = slot;
@@ -1884,7 +1884,7 @@ extern const Vec3 D_8C078694;
 void *sys_malloc(unsigned long size);
 void sys_free(void *p);
 void syCacheOCWB(void *address, Uint32 size);
-void movie_07271c(int a, int b);
+void movie_set_video_sw(int a, int b);
 void tex_slot_upload(int slot, int w, int h);
 
 /* the captured screen texture (slot overlay_b_8C17AF40), shrunk to 320x240 and drawn once.
@@ -1930,7 +1930,7 @@ int overlay_draw(void)
         njReLoadTexturePartNum(overlay_b_8C17AF40, (Sint8 *)buf, ofs, size);
         sys_free(buf);
         B_8C17AF3C = 0;
-        movie_07271c(0, 0);
+        movie_set_video_sw(0, 0);
         njUnitMatrix(&obj.m);
         obj.f50 = 1;
         obj.slot = overlay_b_8C17AF40;
@@ -2120,7 +2120,7 @@ int sprite_create(int type, int frame, float x, float y, float z)
     return 1;
 }
 
-int func_8c016488(int type, int frame, float x, float y, float z, float r, float g, float b, float a)
+int sprite_create_rgba(int type, int frame, float x, float y, float z, float r, float g, float b, float a)
 {
     Task *t;
     SprDrawObj *o;
@@ -2204,14 +2204,14 @@ Task *sprite_create_ex(int type, int frame, float x, float y, float z, float a, 
     return t;
 }
 
-void sys_071a9c(Task *t, Task *parent);
+void task_set_obj_color(Task *t, Task *parent);
 
 Task *sprite_create_child(int type, int frame, float x, float y, float z, Task *parent, float sx, float sy)
 {
     Task *t;
 
     t = sprite_create_ex(type, frame, x, y, z, 0.0f, sx, sy);
-    sys_071a9c(t, parent);
+    task_set_obj_color(t, parent);
     return t;
 }
 Task *sprite_create_a(int type, int frame, float x, float y, float z)
@@ -2239,7 +2239,7 @@ extern char D_8C089864[];
 extern char D_8C0898A3[];
 
 /* a string drawn with the sprite font of type 35 (characters looked up in D_8C089864) */
-void sprite_01692a(char *s, float x, float y, float z)
+void sprite_draw_text_16(char *s, float x, float y, float z)
 {
     int idx;
     int i;
@@ -2254,11 +2254,11 @@ void sprite_01692a(char *s, float x, float y, float z)
                 break;
             }
         }
-        func_8c016488(35, idx, x + i * 16, y, z, 0.0f, 0.0f, 0.0f, 1.0f);
+        sprite_create_rgba(35, idx, x + i * 16, y, z, 0.0f, 0.0f, 0.0f, 1.0f);
     }
 }
 
-void sprite_0169ca(char *s, float x, float y, float z, float r, float g, float b, float a)
+void sprite_draw_text_24_raw(char *s, float x, float y, float z, float r, float g, float b, float a)
 {
     int idx;
     int i;
@@ -2273,12 +2273,12 @@ void sprite_0169ca(char *s, float x, float y, float z, float r, float g, float b
                 break;
             }
         }
-        func_8c016488(34, idx + 31, x + i * 24, y, z, r, g, b, a);
+        sprite_create_rgba(34, idx + 31, x + i * 24, y, z, r, g, b, a);
     }
 }
 extern char D_8C0898CB[];
 
-void sprite_016a92(char *s, float x, float y, float z, float r, float g, float b, float a, int step, int base)
+void sprite_draw_text_ex(char *s, float x, float y, float z, float r, float g, float b, float a, int step, int base)
 {
     int idx;
     int i;
@@ -2292,16 +2292,16 @@ void sprite_016a92(char *s, float x, float y, float z, float r, float g, float b
             }
         }
         if (*q != 0) {
-            func_8c016488(34, base + idx, x + i * step, y, z, r, g, b, a);
+            sprite_create_rgba(34, base + idx, x + i * step, y, z, r, g, b, a);
         }
     }
 }
 
-void sprite_016b60(char *s, float x, float y, float z, float r, float g, float b, float a)
+void sprite_draw_text_24(char *s, float x, float y, float z, float r, float g, float b, float a)
 {
-    sprite_016a92(s, x, y, z, r, g, b, a, 24, 31);
+    sprite_draw_text_ex(s, x, y, z, r, g, b, a, 24, 31);
 }
-void movie_072fa0(int r, int g, int b, int a, int *col);
+void rgba_pack_argb(int r, int g, int b, int a, int *col);
 void draw_ascii_string(char *s, int x, int y, int z, int col);
 
 void draw_color_quad_f(char *s, float x, float y, float z, float r, float g, float b, float a)
@@ -2324,7 +2324,7 @@ void draw_color_quad_f(char *s, float x, float y, float z, float r, float g, flo
     if (a > 255.0f) {
         a = 255.0f;
     }
-    movie_072fa0(r, g, b, a, &col);
+    rgba_pack_argb(r, g, b, a, &col);
     draw_ascii_string(s, x, y, z, col);
 }
 void draw_digit(int ch, DigitPos *p)
@@ -2433,19 +2433,19 @@ void texlist_release(NJS_TEXLIST *tl)
     }
 }
 
-void sprite_016f80(void);
+void tex_err_clear(void);
 
-int func_8c016f62(void)
+int tex_err_init(void)
 {
     int unused;
 
-    sprite_016f80();
+    tex_err_clear();
     goto end; /* RESIDUE: goto l; l: -- an empty bra to the next statement */
 end:
     return 1;
 }
 
-void sprite_016f80(void)
+void tex_err_clear(void)
 {
     _nj_texerr_.n = -1;
     _nj_texerr_.globalIndex = -1;
@@ -2587,7 +2587,7 @@ void draw_sprite_uv_c(SprQuad *q, int tex, float z, int attr)
     draw_sprite_uv(q, tex, z, 0, attr, attr, attr, attr);
 }
 /* a line through the point at t between the ends, coloured c0 / c1 / c2 */
-void func_8c01754a(int x0, int y0, int x1, int y1, float z, float t, Uint32 c0, Uint32 c1, Uint32 c2)
+void draw_line_3color(int x0, int y0, int x1, int y1, float z, float t, Uint32 c0, Uint32 c1, Uint32 c2)
 {
     NJS_POINT2COL pc;
     NJS_POINT2 pts[3];
@@ -2824,7 +2824,7 @@ typedef struct Gauge {
     int frame;               /* 0x24: < 0 none, 100 plain rectangle, else window frame */
 } Gauge;
 
-void util_073024(Argb *dst, float t, Argb target);
+void color_lerp_bytes(Argb *dst, float t, Argb target);
 void draw_rect_4color(Rect *rect, float z, int c0, int c1, int c2, int c3);
 
 void draw_gauge(Gauge *g)
@@ -2844,7 +2844,7 @@ void draw_gauge(Gauge *g)
             blink.argb = 0x80A0A0A0;
             blink.c.a = c0.c.a;
             t = (10.0f - g->frac * 10.0f) / 2.0f;
-            util_073024(&c0, (njSin(NJM_DEG_ANG((menu_b_8C555CE8 << t) % 360)) + 1.0f) / 2.0f, blink);
+            color_lerp_bytes(&c0, (njSin(NJM_DEG_ANG((menu_b_8C555CE8 << t) % 360)) + 1.0f) / 2.0f, blink);
         }
         r.x0 = g->x;
         r.y0 = g->y;
@@ -2874,7 +2874,7 @@ void draw_gauge(Gauge *g)
     }
 }
 /* the four corners of sprite frame n as textured vertices (the last y adds w: original bug) */
-void func_8c018054(NJS_SPRITE *sp, int n, float pri, NJS_TEXTUREH_VTX *vtx)
+void sprite_build_quad_vtx(NJS_SPRITE *sp, int n, float pri, NJS_TEXTUREH_VTX *vtx)
 {
     float x0;
     float y0;
@@ -2942,13 +2942,13 @@ void sprite_set_frame(Task *t, int frame)
     o->frame = frame;
 }
 
-void util_073e6c(char *name, int a, void *buf, int size);
+void lzss_init(char *name, int a, void *buf, int size);
 void pos_parse(void);
 void tex_upload_from_file(void *buf, int a, int n, int b);
 
 void load_pos_file(char *name, int n)
 {
-    util_073e6c(name, 0, _nj_texture_buffer_st, 0x7FFFFFFF);
+    lzss_init(name, 0, _nj_texture_buffer_st, 0x7FFFFFFF);
     pos_parse();
     tex_upload_from_file(_nj_texture_buffer_st, 1, n, 0);
 }

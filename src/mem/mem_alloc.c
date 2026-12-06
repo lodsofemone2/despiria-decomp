@@ -23,8 +23,8 @@ typedef struct MemHeap {
 
 extern MemHeap *D_8C08C29C;
 
-void mem_0700e4(MemBlock *blk, int size);
-void mem_070144(MemBlock *blk);
+void mem_split(MemBlock *blk, int size);
+void mem_merge_next(MemBlock *blk);
 
 void *mem_alloc(int size, int flags)
 {
@@ -40,7 +40,7 @@ void *mem_alloc(int size, int flags)
         }
         if (blk->size >= size) {
             if (blk->size - size > 64) {
-                mem_0700e4(blk, size);
+                mem_split(blk, size);
             }
             break;
         }
@@ -64,10 +64,10 @@ void mem_free(void *p)
         return;
     }
     blk->used = 0;
-    mem_070144(blk);
-    mem_070144(blk->prev);
+    mem_merge_next(blk);
+    mem_merge_next(blk->prev);
 }
-void mem_0700e4(MemBlock *blk, int size)
+void mem_split(MemBlock *blk, int size)
 {
     MemBlock *nb;
 
@@ -83,7 +83,7 @@ void mem_0700e4(MemBlock *blk, int size)
         D_8C08C29C->top.prev = nb;
     }
 }
-void mem_070144(MemBlock *blk)
+void mem_merge_next(MemBlock *blk)
 {
     if (blk->used == 0 && blk->next->used == 0) {
         blk->size += blk->next->size + 32;
@@ -91,7 +91,7 @@ void mem_070144(MemBlock *blk)
         blk->next = blk->next->next;
     }
 }
-int func_8c070184(void)
+int mem_check_coalesced(void)
 {
     MemBlock *blk;
     int run;
@@ -112,7 +112,7 @@ int func_8c070184(void)
     return 1;
 }
 /* 0x8C0701EA: hidden function (tools/split.py find_hidden) */
-int mem_0701ea(void)
+int mem_check_links(void)
 {
     MemBlock *blk;
     int nfwd;
@@ -139,11 +139,11 @@ int mem_0701ea(void)
 extern int B_8C656068;
 extern int B_8C65606C[];
 extern void lib_8c0ce31a(int *a, int *b);
-void mem_070260(void)
+void mem_sample_reset(void)
 {
     B_8C656068 = 0;
 }
-void mem_07026a(void)
+void mem_sample_record(void)
 {
     int a;
     int b;
@@ -156,7 +156,7 @@ extern int B_8C555CE8;
 extern int sdSysServer(void);
 extern int gdFsGetDrvStat(void);
 extern int gdFsReqDrvStat(void);
-void mem_0702a8(void)
+void sys_vsync_callback(void)
 {
     int stat;
 

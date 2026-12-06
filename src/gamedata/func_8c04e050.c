@@ -1,5 +1,5 @@
 /* func_8c04e050.c -- translation unit func_8c04e050 (gamedata), 0x8C04E050-0x8C04E800, 4 functions:
- * the object draw file (view scale/offset, objdraw_04e0b0..objdraw_04e104); func_8c04e050 is in
+ * the object draw file (view scale/offset, objdraw_panorama_init..objdraw_panorama_draw); objdraw_set_view_rect is in
  * module gamedata by the old analysis only.
  * Every function of the TU, in original order: real C, or a one-line stub marked STUB.
  * Workflow: docs/WORKFLOW.md. */
@@ -10,9 +10,9 @@
 #include "pad.h"
 #include <ninja.h>
 
-/* from src/shop/shop_04fa8c.c */
-void shop_04f994(int arg);
-/* from src/shop/shop_04faa0.c */
+/* from src/shop/shop_draw_sell_yesno.c */
+void shop_draw_yesno(int arg);
+/* from src/shop/shop_draw_equip_preview.c */
 typedef struct ShopItem {
     int id;
     int price;
@@ -72,7 +72,7 @@ typedef struct TexSlot {
     u8 pad02[38];
 } TexSlot;                   /* 0x28 */
 
-/* view scale and offset (func_8c04e050 sets sx/sy/x/y; objdraw_04e104 applies all six) */
+/* view scale and offset (objdraw_set_view_rect sets sx/sy/x/y; objdraw_panorama_draw applies all six) */
 typedef struct ObjView {
     float sx;                    /* 0x00 */
     float sy;                    /* 0x04 */
@@ -98,16 +98,16 @@ extern ShopRect shop_d_8C08B2A4[];
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 void *memset(void *p, int c, unsigned int n);
 int tex_slot_load_afs(int a, int b, int c);
-void file_065b90(int tex, int b);
-void dennou_058230(float, float);
-float dennou_058264(void);
-float dennou_05824e(void);
-float dennou_058270(void);
-void pad_064f0c(void);
+void file_load_set_packed(int tex, int b);
+void dennou_slide_set(float, float);
+float dennou_slide_get_speed(void);
+float dennou_slide_get(void);
+float dennou_slide_step(void);
+void pad_suspend(void);
 int se_play(short);
-void sound_06efb0(short, int, int);
-void menu_059518(void *, int, int, float);
-void shop_04e800(char *a, int b, int c, int d);
+void se_set_pitch(short, int, int);
+void menu_draw_scaled_box(void *, int, int, float);
+void shop_set_message(char *a, int b, int c, int d);
 void sprite_create_child_a(int a, int b, float x, float y, float z, int color);
 void sprite_create_a(int a, int b, float x, float y, float z);
 
@@ -116,11 +116,11 @@ typedef struct Rect {
 } Rect;
 
 void draw_rect_4color(Rect *rect, float z, int c0, int c1, int c2, int c3);
-int util_0740d6(int i);
-int util_0741fc(int i);
-int util_0741d8(int i);
-char *util_0740ac(int i);
-int util_074190(int i);
+int item_get_type(int i);
+int item_get_flags(int i);
+int item_get_price(int i);
+char *item_get_desc(int i);
+int item_get_scope(int i);
 void sprite_create_child(int a, int b, float x, float y, float z, int color, float sx, float sy);
 
 typedef struct TextDesc {
@@ -133,7 +133,7 @@ typedef struct TextDesc {
 void print_text_desc(char *s, TextDesc *desc);
 void print_text_wrapped_desc(char *s, TextDesc *desc, int lines);
 int battle_target_scope_text(int scope, char *buf);
-int menu_0591bc(int item);
+int menu_item_icon_frame(int item);
 int sprintf(char *buf, const char *fmt, ...);
 typedef struct GameState {
     u8 pad00[0x18];
@@ -143,41 +143,41 @@ typedef struct GameState {
 extern GameState menu_b_8C2EDFB0;
 extern char *D_8C08B388[];
 void print_text_c(char *s, int x, int y, int flags, int color);
-void menu_058c00(int x, int y, int w, int h);
+void menu_draw_cursor_bar(int x, int y, int w, int h);
 void sprite_create_c(int spr, float x, float y, float z);
-char *util_074088(int i);
+char *item_get_name(int i);
 int gd_item_get(int id);
-int gamedata_04cfc0(int id);
-void menu_058680(int x, int y, int w, int top, int count, int rows);
+int gd_is_item_equipped(int id);
+void menu_draw_scroll_arrows(int x, int y, int w, int top, int count, int rows);
 extern char *D_8C08B374[];
 extern char *D_8C08B354[];
 extern char D_8C079484[];
 extern char D_8C07948C[];
 extern int g_money;
-int menu_05890c(int *p, int a, int b, int c);
+int menu_cursor_move(int *p, int a, int b, int c);
 int file_load_done(int tex);
 int sprite_anim_bind(char *a, char *b, int c);
-void encounter_050ec4(Task *task);
-void sound_06ff2a(int n);
-void util_07322c(unsigned short *dst, int value, int ndigits);
-void shop_050154(Task *task);
-void shop_050bb4(Task *task);
-void shop_0505d0(Task *task);
-void shop_0504b8(Task *task);
-int menu_059176(int sel);
+void encounter_shop_close(Task *task);
+void sys_msg_show(int n);
+void format_sjis_int_padded(unsigned short *dst, int value, int ndigits);
+void shop_st_buy_list(Task *task);
+void shop_st_sell_category(Task *task);
+void shop_st_buy_qty(Task *task);
+void shop_st_equip_prompt(Task *task);
+int menu_poll_yesno(int sel);
 void gd_item_add(int id, int n);
 void gd_money_add(int n);
-int util_074040(int id);
-void gamedata_04d140(int id);
-void gamedata_04d28c(void);
+int item_is_equipment(int id);
+void gd_equip_set(int id);
+void gd_equip_prune_missing(void);
 int party_get_member(ShopItem *list, int kind);
-void menu_05873c(int *a, int *b);
-void util_073b74(int from, int n, ShopItem *list);
-void shop_050d0c(Task *task);
-void shop_050334(Task *task);
-void shop_0507a0(Task *task);
-void shop_050a08(Task *task);
-void menu_0589e4(int *a, int *b, int c, int d, int e, int f, int g, int h);
+void menu_cursor_step_back(int *a, int *b);
+void sort_items(int from, int n, ShopItem *list);
+void shop_st_sell_list(Task *task);
+void shop_st_buy_confirm(Task *task);
+void shop_st_sell_confirm(Task *task);
+void shop_st_sell_qty(Task *task);
+void menu_scroll_cursor_move(int *a, int *b, int c, int d, int e, int f, int g, int h);
 int crt_074caa(int id);
 extern char D_8C079460[];
 extern char D_8C079464[];
@@ -185,8 +185,8 @@ extern char D_8C07946C[];
 unsigned int strlen(const char *s);
 extern char D_8C07945C[];
 extern u32 menu_b_8C555CE8;
-void shop_04e99a(Task *task, TaskFunc next);
-void shop_04e9e4(Task *task);
+void shop_change_state(Task *task, TaskFunc next);
+void shop_st_transition(Task *task);
 void shop_load(Task *task);
 
 extern ShopState *B_8C2EF514;
@@ -195,17 +195,17 @@ extern char D_8C079478[];
 extern char D_8C07947C[];
 extern char D_8C079480[];
 
-void shop_04ece4(int shop);
-void shop_04eafc(int shop, int *x, int *y);
-void gamedata_04d1be(char *buf);
-void gamedata_04d10a(char *buf);
-void gamedata_04d45a(char *buf, short *stats);
-void gamedata_04d232(char *buf, int item);
-void util_074bf6(short *stats);
+void shop_draw_panel_frame(int shop);
+void shop_get_panel_pos(int shop, int *x, int *y);
+void gd_player_get_base_stats(char *buf);
+void gd_equip_get_all(char *buf);
+void gd_equip_bonuses(char *buf, short *stats);
+void gd_equip_preview_set(char *buf, int item);
+void stat7_clamp(short *stats);
 void draw_ascii_string(char *s, int x, int y, int z, int color);
-void menu_05ca18(int kind, int x, int y, int now, int after);
+void menu_draw_stat_diff(int kind, int x, int y, int now, int after);
 
-void func_8c04e050(float x, float y, float w, float h)
+void objdraw_set_view_rect(float x, float y, float w, float h)
 {
     D_8C08B264.sx = w / 640.0f;
     D_8C08B264.sy = h / 480.0f;
@@ -213,7 +213,7 @@ void func_8c04e050(float x, float y, float w, float h)
     D_8C08B264.y = y;
 }
 
-int objdraw_04e0b0(ObjDrawWork *w, int arg)
+int objdraw_panorama_init(ObjDrawWork *w, int arg)
 {
     w->f64 = 300;
     w->f68 = 1;
@@ -222,12 +222,12 @@ int objdraw_04e0b0(ObjDrawWork *w, int arg)
     D_8C08B27C = -1;
     return 1;
 }
-void objdraw_04e0f4(int v)
+void objdraw_panorama_set_color(int v)
 {
     D_8C08B27C = v;
 }
 /* The sqrt term loads x and y twice each (no reuse) only with array elements (map pass 3: was NEAR 111). */
-void objdraw_04e104(ObjDraw *obj, float t, NJS_POINT3 pos, NJS_POINT3 scl)
+void objdraw_panorama_draw(ObjDraw *obj, float t, NJS_POINT3 pos, NJS_POINT3 scl)
 {
     int off;
     int k;

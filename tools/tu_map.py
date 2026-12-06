@@ -41,10 +41,10 @@ Evidence (docs/compiler.md, SHC 5.1 at -optimize=0), per pair of adjacent functi
             the first function of its file starts a TU); the evidence column says how
     match   two experimental forms, both rows of config/tu_overrides.csv with the experiment:
             * head only matches as a file head (fresh register state) or after its real
-              predecessor's C -> boundary / same (e.g. encounter_pick, field_046334);
+              predecessor's C -> boundary / same (e.g. encounter_pick, popup_text_set_def);
             * pool placement: compiled together, F's final literal pool is deferred into G
               (SHC dumps a pending pool at a later dump point of the same file), so a pool that
-              the ROM has right after F means F ends a file (e.g. sound_06f920 | main).
+              the ROM has right after F means F ends a file (e.g. sound_set_stereo | main).
   same file, low:
     default no evidence either way: the function is assumed to continue its neighbour's file.
   hint only (shown in the evidence column, no verdict):

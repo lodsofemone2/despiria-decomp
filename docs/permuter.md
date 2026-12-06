@@ -19,7 +19,7 @@ Useful options:
 * `--src FILE`: start from another copy of the TU file (validation: a scratch copy with a known fix
   reverted).
 * `--focus REGEX [--focus-lines N]`: 85 % of mutations land on tokens within N lines of body lines
-  matching REGEX (one expression, e.g. menu_05ba20's `240 + x - wob + 12`).
+  matching REGEX (one expression, e.g. menu_draw_item_list's `240 + x - wob + 12`).
 * `--weights cast=1,literal=2,register=1`: per-mutation weights (names: `DEFAULT_WEIGHTS` in
   tools/cmut.py; `register` and `literal` are 0 by default). `--narrow` adds short/char types to the
   local retyping, `--temp-types` / `--cast-types` set the types tried for temporaries and casts.
@@ -73,7 +73,7 @@ jump in a switch), `for_while` (`for (;;)` <-> `while (1)`), `for_to_while`, `wh
 (`&a[0]` <-> `a`), `arrow` (`p->f` <-> `(*p).f`), `cast`, `register`, `stmt_swap`, `literal`
 (`240` -> `240U`, `0xF0`, `(short)240`, ...).
 
-Validation (2026-11-15, known fixes reverted in scratch copies): battle_032700 (`int i, n` instead
+Validation (2026-11-15, known fixes reverted in scratch copies): battle_str_char_count (`int i, n` instead
 of the unsigned pair) solved in 92 s (`unsigned long i, n;`), battle_st_main (outer nested if merged)
 in 11 s, master_st_field (`if (1) { break; } break;` reduced to `break;`) in 150 s
 (`break; do { break; } while (0);`: the same "bound label between two breaks").

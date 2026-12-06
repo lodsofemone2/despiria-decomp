@@ -44,7 +44,7 @@ typedef struct ModelObj {
 
 extern ModelSlot model_d_8C0898FC[];
 
-void movie_072ca0(void);
+void movie_cam_apply(void);
 void battle_lights_setup(Vec3 *amb);
 
 int obj_model_init(ModelObj *o, int slot)
@@ -72,7 +72,7 @@ int model_draw(ModelObj *o)
     NJS_MOTION_LINK link;
 
     slot = o->slot;
-    movie_072ca0();
+    movie_cam_apply();
     battle_lights_setup(&o->amb);
     njControl3D(0x820);
     njSetConstantAttr(-1, 0x800);
@@ -204,7 +204,7 @@ int model_slot_load_afs(int afs, int entry, int slot)
     return ok;
 }
 /* the model, texture and motion files of a slot by name (0 = none) */
-int sprite_0187e2(int afs, char * mdl, char * tex, char * mot, int slot)
+int model_slot_load_names(int afs, char * mdl, char * tex, char * mot, int slot)
 {
     ModelSlot *m;
     int unused0;
@@ -271,7 +271,7 @@ void *mem_alloc(int size, char *name);
 extern char D_8C078A64[];
 
 /* reads a Ninja binary file into slot buffer idx and binds its chunks */
-int func_8c0189ec(ModelSlot *m, char *fname, int idx)
+int model_slot_read_nj(ModelSlot *m, char *fname, int idx)
 {
     GDFS fd;
     Sint32 sectors;

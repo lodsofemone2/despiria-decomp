@@ -10,8 +10,8 @@
 
 #include "battle.h"
 
-BattleUnit *battle_0327ce(int id);
-int battle_0399c8(int slot, int id);
+BattleUnit *battle_unit_by_ai_id(int id);
+int battle_can_use_ability(int slot, int id);
 
 /* One sound-effect port (8 at sound_b_8C452A40), 0x44 bytes. */
 typedef struct SePort {
@@ -45,7 +45,7 @@ extern s32 B_8C2EB9CC;
 extern s32 battle_b_8C2EB9D0;
 extern s32 B_8C2EB9D4;
 
-short util_0742ea(int ability);
+short ability_get_mp_cost(int ability);
 void sdShotResetAllPrm(void);
 void *memset(void *p, int c, unsigned int n);
 int sdShotOpenPort(SePort *port);
@@ -61,7 +61,7 @@ int sdShotStopAll(void);
 int sdShotStop(void *h);
 int se_play(short no);
 void se_play_on(short no, int port);
-void sound_06ee1c(short port, int repeat, int interval);
+void se_set_repeat(short port, int repeat, int interval);
 
 /* BGM channel (3 at sound_b_8C452C60), 0x60 bytes. */
 typedef struct BgmChan {
@@ -95,9 +95,9 @@ extern BgmChan sound_b_8C452C60[3];
 extern char B_8C52ED80[3][0x4060];  /* ADXT work */
 
 void *ADXT_Create(int maxch, void *work, int worksize);
-void sound_06f08c(int ch);
-int sound_06f558(int v);
-void sound_06f694(void *adxt, int vol);
+void bgm_chan_init(int ch);
+int bgm_vol_to_db(int v);
+void bgm_set_out_vol(void *adxt, int vol);
 void bgm_load(int no, int ch);
 void ADXT_Stop(void *adxt);
 void ADXT_StartMem(void *adxt, void *buf);
@@ -107,13 +107,13 @@ void ADXT_Init(void);
 void lib_8c0c55ee(void *adxt, int vol);
 int file_load_afs(int dir, int no, void *buf, int a, int b);
 int file_load_done(int req);
-int file_065c5c(int req);
+int file_load_get_size(int req);
 int file_open(int dir, char *name, int a, int b, int c);
 void *file_load_get_ptr(int fh);
-void *file_065ad8(char *name, int *size);
+void *file_read_alloc(char *name, int *size);
 void sys_free(void *p);
 void lib_8c0ce316(void);
-void sound_06fb26(void);
+void sb_init_heap(void);
 int sdLibInit(void *a, int b, int c);
 int sdMemBlkCreate(void **mb);
 int sdMemBlkSetPrm(void *mb, void *p, int size, int a, int b);
@@ -134,70 +134,70 @@ typedef struct BankFile {
 extern BankFile D_8C08C268[];
 extern char D_8C07AA7C[];
 extern char D_8C07AA88[];
-int sound_06eedc(int v);
+int se_clamp_s8(int v);
 
-int sound_06e638(int id)
+int battle_ai_unit_status(int id)
 {
-    return battle_0327ce(id)->status;
+    return battle_unit_by_ai_id(id)->status;
 }
-int sound_06e65a(int x)
+int battle_ai_own_leader(int x)
 {
     if (x >= 13) {
         return 13;
     }
     return 0;
 }
-int sound_06e682(int x)
+int battle_ai_opp_leader(int x)
 {
     if (x >= 13) {
         return 0;
     }
     return 13;
 }
-int sound_06e6a4(int id)
+int battle_ai_unit_hp_pct(int id)
 {
     BattleUnit *u;
 
-    u = battle_0327ce(id);
+    u = battle_unit_by_ai_id(id);
     return u->hp * 100 / u->hp_max;
 }
-int sound_06e6e0(int id)
+int battle_ai_unit_mp_pct(int id)
 {
     BattleUnit *u;
 
-    u = battle_0327ce(id);
+    u = battle_unit_by_ai_id(id);
     return u->mp * 100 / u->mp_max;
 }
-int sound_06e71c(int id)
+int battle_ai_unit_damage_taken(int id)
 {
     BattleUnit *u;
 
-    u = battle_0327ce(id);
+    u = battle_unit_by_ai_id(id);
     return u->f_0E0;
 }
-int sound_06e740(int id)
+int battle_ai_unit_mp(int id)
 {
     BattleUnit *u;
 
-    u = battle_0327ce(id);
+    u = battle_unit_by_ai_id(id);
     return u->mp;
 }
-int sound_06e768(int id, int slot)
+int battle_ai_usable_ability(int id, int slot)
 {
     BattleUnit *u;
 
-    u = battle_0327ce(id);
-    if (battle_0399c8(slot, id) == 1) {
+    u = battle_unit_by_ai_id(id);
+    if (battle_can_use_ability(slot, id) == 1) {
         return u->abilities[slot];
     }
     return -1;
 }
-int sound_06e7bc(int id)
+int battle_ai_unit_is_alive(int id)
 {
     u32 st;
     BattleUnit *u;
 
-    u = battle_0327ce(id);
+    u = battle_unit_by_ai_id(id);
     if (u == 0) {
         return 0;
     }
@@ -213,12 +213,12 @@ int sound_06e7bc(int id)
     }
     return 1;
 }
-int sound_06e832(int id)
+int battle_ai_unit_is_dead(int id)
 {
     u32 st;
     BattleUnit *u;
 
-    u = battle_0327ce(id);
+    u = battle_unit_by_ai_id(id);
     if (u == 0) {
         return 0;
     }
@@ -231,7 +231,7 @@ int sound_06e832(int id)
     return 0;
 }
 /* 0x8C06E892, 112 bytes: hidden function */
-int sound_06e892(int id)
+int battle_ai_has_usable_ability(int id)
 {
     BattleUnit *u;
     int i;
@@ -239,7 +239,7 @@ int sound_06e892(int id)
     int ab;
     int mp;
 
-    u = battle_0327ce(id);
+    u = battle_unit_by_ai_id(id);
     mp = u->mp;
     i = 0;
     while (1) {
@@ -247,25 +247,25 @@ int sound_06e892(int id)
         if (ab < 0) {
             break;
         }
-        if (util_0742ea(ab) <= mp) {
+        if (ability_get_mp_cost(ab) <= mp) {
             return 1;
         }
     }
     return 0;
 }
-int sound_06e902(void)
+int battle_ai_get_actor(void)
 {
     return battle_b_8C2EB9D8;
 }
-void sound_06e918(s32 x)
+void battle_ai_set_action_kind(s32 x)
 {
     B_8C2EB9C4 = x;
 }
-void sound_06e92c(s32 x)
+void battle_ai_set_action_target(s32 x)
 {
     B_8C2EB9CC = x;
 }
-void sound_06e940(s32 a, s32 b)
+void battle_ai_set_action_args(s32 a, s32 b)
 {
     battle_b_8C2EB9D0 = a;
     B_8C2EB9D4 = b;

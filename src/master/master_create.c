@@ -187,19 +187,19 @@ void tex_slot_set_flag(int slot, int flag);
 void sprite_anim_bind(void *a, void *b, int c);
 void sprite_anims_bind_a(int c);
 void sys_066000(void);
-void nop_13ecc(void);
-void gamedata_04b4b4(void);
-void field_046534(void);
-void sys_066bf8(void);
-int movie_0724f0(int a);
-int movie_072550(int a);
+void gfx_boot_nop(void);
+void gd_init(void);
+void field_fx_orbit_light_create(void);
+void vmu_boot_check_start(void);
+int movie_is_active(int a);
+int movie_get_short_name(int a);
 int encounter_check(void);
 int encounter_pick(int a);
-void script_0674b0(void);
-void script_068040(void);
+void script_resume(void);
+void script_suspend_for_battle(void);
 void bgm_stop(int a);
-void sound_06f22c(int a);
-int sound_06f342(int a);
+void bgm_start_mem(int a);
+int bgm_get_state(int a);
 Task *battle_start(void);
 int se_play(short id);
 void sys_free(void *p);
@@ -213,24 +213,24 @@ char *strcpy(char *d, const char *s);
 int strcmp(const char *a, const char *b);
 int afs_find_by_name();       /* called with a name string and with a file number */
 int tex_slot_load_file(char *archive, char *name, int slot);
-void file_065c90(int mask, int a);
-void util_073504(char *s, int a);
-void util_07354e(char *s, char *ext);
-int script_06754e(void);
-void script_067498(void);
+void file_load_set_param(int mask, int a);
+void path_set_char_before_ext(char *s, int a);
+void path_set_ext(char *s, char *ext);
+int script_get_area_group(void);
+void script_pause(void);
 void field_st_fade_in_setup(Task *task);
 void field_st_fade_in(Task *task);
 void field_st_main(Task *task);
 void field_st_zoom(Task *task);
 void field_draw_cursor(FieldState *work, float alpha);
 void field_draw_hotspot(Task *task);
-int movie_072e0e(int a, int cur, int dir);
-int gamedata_04cb14(int a, int b);
+int next_set_bit_cyclic(int a, int cur, int dir);
+int gd_bitflag16_test(int a, int b);
 float njSin(int ang);
 float njCos(int ang);
 int abs(int x);
 void menu_create(FieldState *work);
-void menu3_0632e0(FieldState *work);
+void sysmenu_create(FieldState *work);
 Task *sprite_create_child_a(int a, int b, float x, float y, float z, unsigned int color);
 void sprite_create_c(int a, float x, float y, float z);
 int movie_state(int a);
@@ -240,7 +240,7 @@ void field_turn_to(Task *task, float angle, int frames);
 void field_st_idle(Task *task);
 void task_kill(Task *task);
 void overlay_hide(void);
-void objdraw_04e0f4(unsigned int c);
+void objdraw_panorama_set_color(unsigned int c);
 void field_hotspot_test(PosFile *pos, HotspotQuery *q, unsigned int mask);
 void field_draw(unsigned char alpha, Vec3f pos, Vec3f size);
 void draw_rect_color(Vec3f *rect, char r, char g, char b, char a);
@@ -248,58 +248,58 @@ void njUnitMatrix(float *m);
 void sprite_draw(SpriteDraw *sd, float f, Vec3f pos, Vec3f size);
 Task *sprite_create_b(int a, float x, float y, float z, float k, float sx, float sy);
 int strlen(const char *s);
-int script_0674ba(void);
+int script_get_main_ctx(void);
 unsigned short *script_get_string(int set, int id);
 void print_text_small(unsigned short *s, int x, int y, int a, unsigned int color);
-void menu_059384(int *rect, float z, int a, unsigned int c0, unsigned int c1);
-void sys_067168(int a, int b);
+void menu_draw_framed_rect_tint(int *rect, float z, int a, unsigned int c0, unsigned int c1);
+void script_set_start_event(int a, int b);
 void *sys_malloc(int size);
 void syCfgInit(void *buf);
 void syCfgGetSoundMode(int *mode);
 void syCfgExit(void);
-void sound_06f920(int a);
+void sound_set_stereo(int a);
 void njSetBackColor(unsigned int a, unsigned int b, unsigned int c);
 void title_update(Task *task);
 void tex_slot_free(int slot);
 int syTmrGetCount(void);
 void srand(unsigned int seed);
-void sys_07077c(int a);
-void master_047f9c(int state);
-int master_047fac(void);
-void field_04a118(Task *task);
-void field_04a14c(int on);
+void sys_or_boot_flags(int a);
+void master_set_state(int state);
+int master_get_state(void);
+void title_st_wait_field_load(Task *task);
+void title_set_sprites_visible(int on);
 void script_system_create(void);
 Task *sprite_create_child(int a, int b, float x, float y, float z, unsigned int color, float sx, float sy);
-void file_065b90(int mask, int a);
+void file_load_set_packed(int mask, int a);
 void load_pos_file(void *name, int slot);
 void sprite_set_frame(Task *t, int frame);
-unsigned int sys_0707a4(void);
+unsigned int sys_get_boot_flags(void);
 void movie_play_afs(int a, int b, int c, void *d);
-void movie_07257e(int a, int b);
-void movie_07271c(int a, int b);
-void movie_0726b4(int a, int b);
+void movie_set_loop(int a, int b);
+void movie_set_video_sw(int a, int b);
+void movie_set_no_skip(int a, int b);
 int movie_is_playing(int a);
-void movie_0725d2(int a);
-void movie_07267c(int a, int b);
+void movie_skip(int a);
+void movie_set_volume(int a, int b);
 int save_vmu_info(int port);
-int menu_05890c(int *sel, int a, int b, int max);
+int menu_cursor_move(int *sel, int a, int b, int max);
 void saveload_create(int *state, int a);
-void saveload_05eb74(int a, short *x, short *y);
+void saveload_get_savepoint_event(int a, short *x, short *y);
 void draw_rect_4color(int *rect, float z, int c0, int c1, int c2, int c3);
-void field_04a05c(Task *task);
-void field_04a1a8(void);
-void title_04af84(Task *task);
-void title_04acc4(void);
-void title_04b0c8(Task *task);
-void title_04b32c(Task *task);
+void title_st_start_game(Task *task);
+void title_draw_menu(void);
+void title_st_options(Task *task);
+void title_draw_options(void);
+void title_st_color_check(Task *task);
+void title_st_movie_list(Task *task);
 void syCfgSetSoundMode(int mode);
-void title_04b23c(void);
-void menu_0589e4(int *sel, int *top, int a, int b, int c, int d, int e, int max);
+void title_draw_movie_list(void);
+void menu_scroll_cursor_move(int *sel, int *top, int a, int b, int c, int d, int e, int max);
 void movie_play_file(int a, int name, char *s);
-void menu_058c00(int x, int y, int w, int h);
+void menu_draw_cursor_bar(int x, int y, int w, int h);
 void print_text_wrapped_desc(char *s, TextDesc *d, int w);
 void draw_sprite_uv_c(float *q, int slot, float z, unsigned int color);
-void menu_059338(IRect *rect, float z, int a, unsigned int color);
+void menu_draw_framed_rect_z(IRect *rect, float z, int a, unsigned int color);
 void draw_ascii_string(char *s, int x, int y, int z, unsigned int color);
 void master_st_boot(Task *task);
 void master_st_field_init(Task *task);
@@ -337,8 +337,8 @@ void master_st_boot(Task *task)
     if (file_load_done(B_8C2EDF68.load_mask) == 1) {
         task->update = master_st_field_init;
         sys_066000();
-        nop_13ecc();
-        gamedata_04b4b4();
+        gfx_boot_nop();
+        gd_init();
     }
     return;
 }
@@ -348,12 +348,12 @@ void master_st_field_init(Task *task)
     MasterWork *work;
 
     work = task->work;
-    field_046534();
+    field_fx_orbit_light_create();
     B_8C2EDF90 = 0xC04545D0;
     B_8C2EDF94 = 0xC0202020;
     B_8C2EDF98 = 1;
     g_options = 0;
-    sys_066bf8();
+    vmu_boot_check_start();
     work->active = 1;
     work->f04 = 0;
     task->update = master_st_field_load;
@@ -385,12 +385,12 @@ void master_st_field_load(Task *task)
     return;
 }
 
-void master_047f9c(int state)
+void master_set_state(int state)
 {
     B_8C2EDF68.state = state;
 }
 
-int master_047fac(void)
+int master_get_state(void)
 {
     return B_8C2EDF68.state;
 }
@@ -413,7 +413,7 @@ void master_st_field(Task *task)
         B_8C2EF3E4.play_time = 10799999;
     }
     if (B_8C2EDF68.state == 0) {
-        if ((B_8C2EF3E4.mode_bits & 5) == 0 && movie_0724f0(0) == 1 && movie_072550(0) == 0
+        if ((B_8C2EF3E4.mode_bits & 5) == 0 && movie_is_active(0) == 1 && movie_get_short_name(0) == 0
             && encounter_check() == 1) {
             B_8C2EBA28 = 0;
             B_8C2EDF68.state = 1;
@@ -422,18 +422,18 @@ void master_st_field(Task *task)
             B_8C2EBA34 = 1;
         }
     } else if (B_8C2EDF68.state == 3) {
-        script_0674b0();
+        script_resume();
         work->battle = 0;
         B_8C2EDF68.state = 0;
         bgm_stop(2);
         if (B_8C2EDFA0 >= 0) {
-            sound_06f22c(0);
+            bgm_start_mem(0);
         }
         if (B_8C2EDFA4 >= 0) {
-            sound_06f22c(1);
+            bgm_start_mem(1);
         }
     } else if (B_8C2EDF68.state == 1) {
-        script_068040();
+        script_suspend_for_battle();
         B_8C2EDF68.state = 2;
         work->battle = battle_start();
         if (B_8C2EBA34 == 1) {
@@ -441,10 +441,10 @@ void master_st_field(Task *task)
         }
         B_8C2EDFA0 = -1;
         B_8C2EDFA4 = -1;
-        if (sound_06f342(0) == 2) {
+        if (bgm_get_state(0) == 2) {
             B_8C2EDFA0 = 1;
         }
-        if (sound_06f342(1) == 2) {
+        if (bgm_get_state(1) == 2) {
             B_8C2EDFA4 = 1;
         }
     }
@@ -459,26 +459,26 @@ void master_st_field(Task *task)
         break;
     }
 }
-void master_04817e(int v)
+void master_set_save_slot(int v)
 {
     B_8C2EDF68.f14 = v;
 }
 
-void master_048194(int v)
+void master_set_save_drive(int v)
 {
     B_8C2EDF68.f18 = v;
 }
 
-int master_0481a4(void)
+int master_get_save_slot(void)
 {
     return B_8C2EDF68.f14;
 }
 
-int master_0481b8(void)
+int master_get_save_drive(void)
 {
     return B_8C2EDF68.f18;
 }
-/* empty function (hidden in master_0481b8's old extent) */
+/* empty function (hidden in master_get_save_drive's old extent) */
 void master_0481c4(void)
 {
 }
