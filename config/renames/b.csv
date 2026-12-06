@@ -1,0 +1,170 @@
+address,old_name,new_name,confidence,evidence
+0x8c04e800,shop_04e800,shop_set_message,medium,"stores prompt string a into g_shop_work->f90c (read by shop_04f50c); meaning of extra int args b/c/d -> f910..f918 is unknown (always 0, never read)"
+0x8c04e99a,shop_04e99a,shop_change_state,high,"saves task->update as prev and next state in g_shop_work, sets task->update to shop_04e9e4, and starts slide-out via dennou_058230"
+0x8c04e9e4,shop_04e9e4,shop_st_transition,high,advances dennou_058270 each frame to slide out prev and slide in next before setting task->update = next
+0x8c04eaa0,shop_04eaa0,shop_draw_scaled_box,high,draws shop_d_8C08B2A4[i] as a style-3 framed box scaled by dennou_05824e via menu_059518; called by shop_04ece4
+0x8c04eafc,shop_04eafc,shop_get_panel_pos,high,"interpolates shop_d_8C08B2A4[i] from (x0, y0) to (x, y) by dennou_05824e; called by all shop panel drawers"
+0x8c04eb9c,shop_04eb9c,shop_draw_active_glow,high,"draws a cosine-pulsing highlight sprite in slot 31 over the focused panel header (sell list 3, buy list 4, or qty box 5)"
+0x8c04ece4,shop_04ece4,shop_draw_panel_frame,high,draws the border sprites and dark fill rect (or scaled window via shop_04eaa0) for shop panel k (0..10)
+0x8c04f190,shop_04f190,shop_draw_digits,high,"renders an ASCII number string as green 16 px digit sprites in texture slot 31; called for prices, money, and counts"
+0x8c04f214,shop_04f214,shop_filter_sellable,high,filters a -1-terminated ShopItem list in place to items with sellable flag (util_0741fc & 4) and returns the count
+0x8c04f284,shop_04f284,shop_draw_item_info,high,"draws panel 7 with wrapped item description, target scope text, and buy or half-price sell unit cost"
+0x8c04f41c,shop_04f41c,shop_draw_top_menu,high,draws panel 0 with cursor bar menu_058c00 and the 3 top-level shop command labels D_8C08B388; called by shop_load
+0x8c04f50c,shop_04f50c,shop_draw_message_bar,high,draws the full-width translucent banner at rect k and centers g_shop_work->f90c with print_text_c
+0x8c04f614,shop_04f614,shop_draw_money,high,draws purse panel 2 and formats player money menu_b_8C2EDFB0.money with shop_04f190
+0x8c04f67c,shop_04f67c,shop_draw_total_price,high,"draws panel 10 with selected item price * quantity (adjusted for buy rate or half-price sell, capped at 9999999)"
+0x8c04f778,shop_04f778,shop_draw_buy_list,high,"draws buy stock panel 4 with menu_058c00 cursor bar, item icons via menu_0591bc, and item names via util_074088"
+0x8c04f8a0,shop_04f8a0,shop_draw_qty_panel,high,draws panel 5 with selected quantity (optionally blinking) and current inventory count gd_item_get(id)
+0x8c04f97c,shop_04f97c,shop_draw_buy_qty,high,"forwards (k, blink) to shop_04f8a0; called by the buy states shop_050154, shop_050334, shop_0504b8, and shop_0505d0"
+0x8c04f994,shop_04f994,shop_draw_yesno,high,draws confirmation panel 6 with cursor bar at f8c0[5] and YES/NO strings D_8C079464 and D_8C07946C
+0x8c04fa8c,shop_04fa8c,shop_draw_sell_yesno,high,forwards panel index to shop_04f994; called by sell confirmation state shop_0507a0
+0x8c04faa0,shop_04faa0,shop_draw_equip_preview,high,computes current vs trial-equipped stats via gamedata_04d232/04d45a and draws 4 comparison rows in panel 9 with menu_05ca18
+0x8c04fc7c,shop_04fc7c,shop_draw_sell_qty,high,"forwards (k, blink) to shop_04f8a0; called by the sell states shop_0507a0, shop_050a08, and shop_050d0c"
+0x8c04fc94,shop_04fc94,shop_draw_sell_categories,high,draws sell category panel 8 with cursor bar at f8c0[4] and the two category labels D_8C08B374[0..1]
+0x8c04fd80,shop_04fd80,shop_draw_sell_list,high,"draws 6-row scrollable sell list panel 3 with scroll arrows menu_058680, item icons, equipped badge sprite 19, and names"
+0x8c050154,shop_050154,shop_st_buy_list,high,"buy list task state: moves stock cursor f8c0[1], draws buy panels, checks money and 99-item cap on A, and enters shop_0505d0"
+0x8c050334,shop_050334,shop_st_buy_confirm,high,"buy confirm task state: polls YES/NO via menu_059176, adds items and deducts money on YES, and offers equip prompt for gear"
+0x8c0504b8,shop_0504b8,shop_st_equip_prompt,high,post-purchase equip prompt task state: polls YES/NO and equips bought gear via gamedata_04d140 before returning to shop_050154
+0x8c0505d0,shop_0505d0,shop_st_buy_qty,high,"buy quantity task state: adjusts f8c0[3] up to min(g_money / price, 99 - have) and advances to shop_050334 on A"
+0x8c0507a0,shop_0507a0,shop_st_sell_confirm,high,"sell confirm task state: polls YES/NO, removes sold items, unequips depleted gear via gamedata_04d28c, adds money, and refreshes list"
+0x8c050a08,shop_050a08,shop_st_sell_qty,high,"sell quantity task state: adjusts f8c0[3] in 1..have, flags selling-equipped in f924 on A, and advances to shop_0507a0"
+0x8c050bb4,shop_050bb4,shop_st_sell_category,high,"sell category task state: picks items or gear (f8c0[4]), builds and filters sellable list via shop_04f214, and enters shop_050d0c"
+0x8c050d0c,shop_050d0c,shop_st_sell_list,high,"sell list task state: scrolls sellable items with menu_0589e4, draws sell panels, and enters quantity state shop_050a08 on A"
+0x8c058490,menu_058490,menu_draw_screen_dim,high,draws a 640x480 translucent dark rect (0xC0010101 at z = -90) via draw_rect_4color; called by the system menu in menu3_0632e0.c
+0x8c0584d8,menu_0584d8,menu_draw_color_swatch,high,"draws a solid 10x16 color rect at (x, y, z) via draw_rect_4color; used for ability element swatches in menu_05ae08 and menu_05cd8c"
+0x8c05854c,menu_05854c,menu_panels_init_slide,high,"initializes offscreen slide-in start (x0, y0) for all 52 entries in menu_d_8C08B4E4; called by menu_create, synth_create, and party_menu_create"
+0x8c0585b6,menu_0585b6,menu_panel_lerp_pos,high,"linearly interpolates a MenuPanel position from (x0, y0) to (x, y) by factor t; called by menu_05861c"
+0x8c05861c,menu_05861c,menu_get_panel_pos,high,"computes slid (x, y) of menu_d_8C08B4E4[item] at g_dennou_slide via menu_0585b6; called by menu, menu2, and synth panel drawers"
+0x8c05864c,menu_05864c,menu_get_panel_base_pos,high,"reads static target (x, y) from menu_d_8C08B4E4[item] without slide interpolation; called by synth_create.c"
+0x8c058680,menu_058680,menu_draw_scroll_arrows,high,draws bobbing up/down arrow glyphs (0x9481/0x9581) via print_number when a list has items above top or below top + rows
+0x8c05873c,menu_05873c,menu_cursor_step_back,high,"decrements both row and scroll indices when positive; used after removing the last list entry in menu, shop, and synth"
+0x8c058770,menu_058770,menu_cursor_move_ex,high,steps *val along the D-pad axis in flags (clamped or wrapped to min..max) using pressed/repeat or held input and plays se on change
+0x8c05890c,menu_05890c,menu_cursor_move,high,"calls menu_058770 with pressed/repeat mode, SE 0x80, and step 1; standard 1D cursor helper across menu, shop, saveload, synth, and battle"
+0x8c058942,menu_058942,menu_cursor_move_se,high,"calls menu_058770 with pressed/repeat mode, custom sound effect se, and step 1; called in synth_create.c"
+0x8c058976,menu_058976,menu_cursor_move_step,high,"calls menu_058770 with pressed/repeat mode, SE 0x80, and custom repeat step; called for gene editing in synth_create.c"
+0x8c0589ae,menu_0589ae,menu_cursor_move_held,high,"calls menu_058770 in continuous held-button mode with no sound (se = -1, step = 1); called by debug color editor menu3_0638dc"
+0x8c0589e4,menu_0589e4,menu_scroll_cursor_move,high,moves list index *cur in cmin..cmax and visible row *top in tmin..tmax on repeat (or held with L trigger) with SE 0x80
+0x8c058af0,menu_058af0,menu_reset_cursor_slot,high,"zeroes g_menu_work->cursor[i], scroll[i], and f_B70[i]; called when entering pages or changing category tabs"
+0x8c058b38,menu_058b38,menu_draw_cursor_rect,high,"draws the green cosine-pulsing gradient cursor bar at (x, y + 2) of size w x h and depth z via draw_rect_4color"
+0x8c058c00,menu_058c00,menu_draw_cursor_bar,high,"calls menu_058b38 at default depth z = -25; standard highlight bar across menu, menu2, menu3, shop, and field"
+0x8c058c26,menu_058c26,menu_draw_cursor_bar_z,high,"forwards (x, y, z, w, h) to menu_058b38 for callers needing explicit cursor bar depth (saveload, synth, menu3)"
+0x8c058c4c,menu_058c4c,menu_load_preview_tex,high,starts async tex_slot_load_afs into slot 32 from ITEMGRP (kind 0) or DICGRP (kind 1) when id >= 0 and id != *cur
+0x8c058cb8,menu_058cb8,menu_draw_gauge,high,populates a GaugeDesc from D_8C08B828[idx] with fill color and 0xFF701030 background and calls draw_gauge
+0x8c058d4c,menu_058d4c,menu_draw_vp_gauge,high,"calls menu_058cb8 with green fill 0xFF30A030; used for all VP gauges in menu_status_page, menu_draw_mind_card, menu_05b1a0, and menu_05beb4"
+0x8c058d90,menu_058d90,menu_draw_mp_gauge,high,"calls menu_058cb8 with blue fill 0xFF3030A0; used for all MP gauges in menu_draw_mind_card, menu_05b1a0, and menu_05beb4"
+0x8c058dd4,menu_058dd4,menu_build_mind_list,high,collects owned g_minds (excluding roster when mode & 0x1000) and sorts them by mode 0..7 via util_073b74; called by synth_create.c
+0x8c059176,menu_059176,menu_poll_yesno,high,"reads PAD_A and PAD_B for a 0=YES/1=NO cursor, returning 1 on confirm YES, 2 on NO or B cancel, and 0 otherwise"
+0x8c0591bc,menu_0591bc,menu_item_icon_frame,high,"maps an item's type (util_0740d6) and flags (util_0741fc) to sys_icon sprite frame 12..20; used by menu, shop, and battle"
+0x8c059268,menu_059268,menu_destroy,high,"destroy callback of menu_create: resumes BGM ch 0/1, stops ch 2, frees tex slots 31/32, sets *user_ptr = 1, and kills backdrop fx"
+0x8c0592ec,menu_0592ec,menu_draw_framed_rect,high,draws MRect fill at z = -40 via draw_rect_4color and white inset window frame at z = -30 via draw_window_frame_inset
+0x8c059338,menu_059338,menu_draw_framed_rect_z,high,draws MRect fill at z via draw_rect_4color and white inset window frame at z + 1 via draw_window_frame_inset
+0x8c059384,menu_059384,menu_draw_framed_rect_tint,high,draws MRect fill at z and tinted inset window frame (color frame) at z + 1 via draw_window_frame_inset
+0x8c0593d4,menu_0593d4,menu_draw_framed_box,high,"converts MBox {x, y, w, h} to MRect and draws it via menu_0592ec; called by script_get_string.c"
+0x8c059414,menu_059414,menu_draw_scaled_box_z,high,scales MBox around its center by scale (clamped to >= 16x16) and draws a framed rect at depth z via menu_059338
+0x8c059518,menu_059518,menu_draw_scaled_box,high,"calls menu_059414 at default depth z = -40; used for animated window panels in shop, saveload, synth, and party_menu_create"
+0x8c059540,menu_059540,menu_draw_framed_quad,high,"draws a 4-corner colored rect (x, y, w, h) at z = -40 with white inset window frame at z = -30"
+0x8c0595a8,menu_0595a8,menu_draw_corner_lines_ex,high,draws horizontal and vertical gradient accent lines in menu_b_8C2EDF90 colors for tab[item] corner style 0..3
+0x8c059724,menu_059724,menu_draw_corner_lines,high,calls menu_0595a8 on menu_d_8C08B4E4[item] with g_dennou_slide; draws panel accent lines across menu and menu2
+0x8c059748,menu_059748,menu_draw_playtime_panel,high,"formats g_play_time with format_playtime, draws HH:MM:SS at slid panel item, and adds corner lines via menu_059724"
+0x8c059d4c,menu_059d4c,menu_get_selected_mind,high,returns the Mind slot under the Minds-page cursor: field_minds[cursor[7]] on row 0 or roster[cursor[6] - 1] below
+0x8c059e40,menu_059e40,menu_draw_memory_list,high,"draws the Memory roster box (panel 12) with frame sprite 35, cursor bar, and Mind names colored for active-pair or dead state"
+0x8c05a084,menu_05a084,menu_draw_mind_caption,high,draws the two centered Minds-page caption lines D_8C08B480[23..24] once dennou_05824e reaches 1.0
+0x8c05a150,menu_05a150,menu_draw_field_minds,high,"draws the 2-slot Field Mind pair panel (panel 17) with header D_8C08B480[15], framed slot boxes, and centered Mind names"
+0x8c05aa7c,menu_05aa7c,menu_draw_mind_base_card,high,draws a species MindDef base-stat card (hiding undiscovered Minds behind D_8C08B480[20]); called by menu2 Database and synth
+0x8c05ae08,menu_05ae08,menu_draw_ability_list,high,"draws up to 5 Mind ability names with element color swatches (or EMPTY/UNKNOWN placeholders); called by menu, menu2, menu3, and synth"
+0x8c05b038,menu_05b038,menu_draw_equipped_slots,high,draws panel 2 with the 4 equipped gear slot icons (12..15) and item names from menu_b_8C2EDFB0.equip[0..3]
+0x8c05b1a0,menu_05b1a0,menu_draw_roster_panel,high,"draws top-page Memory roster panel 3 with field-pair outlines, Mind names, and VP/MP gauges and numbers"
+0x8c05b580,menu_05b580,menu_draw_top_commands,high,draws top-page MAIN command panel 0 with cursor bar and the 5 labels D_8C08B480[0..4] (dimming MAP when unavailable)
+0x8c05b6a4,menu_05b6a4,menu_item_has_target,high,"returns 1 if usable item has at least one party member needing its VP, MP, status-cure, or revive effect; called by menu_05d5b0"
+0x8c05b820,menu_05b820,menu_apply_item_effect,high,queues VP/MP heal amounts and step f_BE0 in g_menu_work->use (or immediately cures status / revives mind) and plays SE 170
+0x8c05ba20,menu_05ba20,menu_draw_item_list,high,"draws 12-row scrollable Items panel 4 with category arrows, cursor bar, scroll arrows, item icons, names, and counts"
+0x8c05bda4,menu_05bda4,menu_draw_item_desc,high,draws item Effect panel 5 with wrapped description util_0740ac and target scope text for combat/healing items
+0x8c05beb4,menu_05beb4,menu_draw_item_targets,high,draws party target panel 7 on the Items page with Allure and Memory Mind VP/MP bars plus target highlights when active
+0x8c05c504,menu_05c504,menu_draw_item_picture,high,polls pending preview load f_BCC and draws texture slot 32 across panel 8 via draw_sprite_uv_c when ready
+0x8c05c600,menu_05c600,menu_draw_equip_list,high,"draws 10-row scrollable Equipment panel 9 with category tabs, icons, equipped E badge sprite 19, names, and counts"
+0x8c05c970,menu_05c970,menu_draw_equip_specs,high,draws gear Specs panel 10 with header D_8C08B480[14] and wrapped description util_0740ac for the selected equipment
+0x8c05ca18,menu_05ca18,menu_draw_stat_diff,high,draws old and new stat values (plain or percent) with blue up or red down arrow glyph when changed; used by menu and shop
+0x8c05cb6c,menu_05cb6c,menu_draw_equip_preview,high,computes current vs trial-equipped stats via gamedata_04d232/04d45a and draws Atk/Def/Spd/VP rows in panel 11 with menu_05ca18
+0x8c05cd8c,menu_05cd8c,menu_draw_ability_cards,high,"draws up to 5 stacked Mind ability detail cards (swatch, name, wrapped desc, scope, MP cost) stepping scratch panel item + 1 by 78 px"
+0x8c05d06c,menu_05d06c,menu_draw_slot_ability_cards,high,"calls menu_05cd8c(item, &g_minds[idx]) to draw ability detail cards for owned Mind slot idx"
+0x8c05d094,menu_05d094,menu_draw_release_effect,high,"draws the Release Effect panel with header D_8C08B480[21], divider line, and wrapped text util_074404(id)"
+0x8c05d1a4,menu_05d1a4,menu_draw_mind_name_panel,high,draws Mind species name util_0743ca(mindid) and corner lines in panel item; called by menu_05d210 and synth_create.c
+0x8c05d210,menu_05d210,menu_draw_slot_name_panel,high,"calls menu_05d1a4(item, g_minds[idx].id) to draw the Mind name panel for owned slot idx"
+0x8c05d238,menu_05d238,menu_change_state,high,"stores cur_fn and next_fn in g_menu_work, sets task->update = menu_05d284, and starts panel slide-out via dennou_058230"
+0x8c05d284,menu_05d284,menu_st_transition,high,party menu slide transition state: runs cur_fn while sliding out (-1/6) and next_fn while sliding in (+1/9) until reaching 1.0
+0x8c05d332,menu_05d332,menu_st_close,high,calls task_kill(task); passed as the post-slide-out target state to menu_05d238 when closing the party menu
+0x8c05d35c,menu_05d35c,menu_st_top,high,"party menu top-page state: draws command, status, roster, and playtime panels and dispatches to Items, Equip, Minds, Map, or Data"
+0x8c05d5b0,menu_05d5b0,menu_st_items,high,"Items page list state: filters and sorts items by category tab, previews textures, and enters target state menu_05da10 on A"
+0x8c05d83c,menu_05d83c,menu_build_item_targets,high,"fills g_menu_work->use[0..6] with valid party targets (999 for Allure, Mind slot id for roster) for item and returns target count"
+0x8c05da10,menu_05da10,menu_st_item_target,high,"item target and heal state: selects target on A, animates per-frame VP/MP recovery, consumes item via gamedata_04cc84, and returns"
+0x8c05de0c,menu_05de0c,menu_st_equip,high,"Equipment page state: filters gear by tab, toggles equip via gamedata_04d010 on A, and draws gear list, slots, specs, and preview"
+0x8c05dff0,menu_05dff0,menu_st_minds,high,"Minds page state: navigates Field pair and Memory list, toggles battle-pair assignment on A, and opens detail view menu_05e44c on Y"
+0x8c05e398,menu_05e398,menu_st_database_wait,high,spawns Database task menu2_060750(&task->user_int) and slides back to menu_05d35c once user_int becomes 1
+0x8c05e404,menu_05e404,menu_st_map_wait,high,"waits for map task menu3_062164 to set task->user_int == 1, then slides back to menu_05d35c"
+0x8c05e44c,menu_05e44c,menu_st_mind_detail,high,"Mind detail screen state: draws release effect, ability cards, and name, spawns 3D model when loaded, and returns to menu_05dff0 on B/Y"
+0x8c05ea6c,saveload_05ea6c,saveload_change_state,high,"stores prev and next state in B_8C2EF534, sets task->update = saveload_05eab8, and starts slide-out via dennou_058230"
+0x8c05eab8,saveload_05eab8,saveload_st_transition,high,saveload slide transition state: runs prev while sliding out and next while sliding in before setting task->update = next
+0x8c05eb74,saveload_05eb74,saveload_get_savepoint_event,high,"reads save-point table D_8C079C04[i] into (*event, *entry + 29); called after loading a save in field_set_view_range.c and sc_load_menu"
+0x8c05ebb0,saveload_05ebb0,saveload_validate_record,high,"returns 1 if SlRecord level is in 1..99 and save-point index is in 0..17, else 0; called by saveload and sys_0664b4.c"
+0x8c05ecde,saveload_05ecde,saveload_set_message,high,sets header prompt pointer B_8C2EF534->msg = D_8C08B8B4[msg] for saveload_draw_header
+0x8c05ed04,saveload_05ed04,saveload_get_drive,high,returns selected VMU drive index B_8C2EF534->base + page * 4
+0x8c05ed1a,saveload_05ed1a,saveload_set_grid_cursor,high,sets 2x2 file-grid coordinates col = n % 2 and row = n / 2 in B_8C2EF534
+0x8c05ed9e,saveload_05ed9e,saveload_draw_socket_row,high,prints VMU socket label D_8C08B8EC[drive] in white when sys_066500(drive)->ready == 1 or gray otherwise
+0x8c05ee1c,saveload_05ee1c,saveload_draw_socket_box,high,"draws the scaled VMU socket box via menu_059518, two socket rows via saveload_05ed9e, and pulsing red selection outline"
+0x8c05ef9a,saveload_05ef9a,saveload_draw_file_panel,high,"draws one 240x120 VMU slot panel with staggered scale-in and Unused, In Use, Corrupted, or save-point/Lv/playtime text"
+0x8c05f464,saveload_05f464,saveload_draw_file_grid,high,draws all 4 VMU file panels via saveload_05ef9a and a pulsing red outline around B_8C2EF534->cursor
+0x8c05f97c,saveload_05f97c,saveload_st_pick_socket,medium,VMU port-A socket picker state: selects socket 0/1 and enters scan state on A; purpose of dead store D_8C08B8F4 = 0.1f on B cancel is unknown
+0x8c05fb8c,saveload_05fb8c,saveload_st_save_scan,high,Save-mode header scan state: polls save_load_file and transitions to saveload_06004c at slot master_0481a4 when done
+0x8c05fc24,saveload_05fc24,saveload_st_save_wait,high,"polls buStat(drive) during VMU save write, advancing to saveload_05fdd4 on completion or returning to socket picker on error/timeout"
+0x8c05fdd4,saveload_05fdd4,saveload_st_save_done,high,"counts down the 14-frame header flash after saving, then returns to saveload_05f97c on button press"
+0x8c06004c,saveload_06004c,saveload_st_save_select,high,"Save 2x2 file-slot picker state: moves col/row cursor, rejects corrupt or full slots on A, and enters save_overwrite_prompt"
+0x8c060230,saveload_060230,saveload_max_playtime_slot,high,returns the index (0..3) of the valid save slot with the largest play time rec[i].f_00; called by saveload_0602a2
+0x8c0602a2,saveload_0602a2,saveload_st_load_scan,high,"Load-mode header scan state: polls save_load_file, pre-selects saveload_060230(), and transitions to save_check_file"
+0x8c060368,saveload_060368,saveload_st_load_wait,high,"polls VMU file read, verifies image with buAnalyzeBackupFileImage, restores state via gamedata_04db0c, and enters saveload_0606a4"
+0x8c0606a4,saveload_0606a4,saveload_st_load_done,high,finishes load after flash countdown by setting task->user_int = 2 and killing task (or returns to save_check_file on error)
+0x8c060750,menu2_060750,database_create,high,"creates the Database task (M2Work, update menu2_0615b8, destroy menu2_0607e0) and zeroes *result; called by menu_05e398"
+0x8c0607c4,menu2_0607c4,database_st_close,high,calls task_kill(task); passed as post-slide-out state to menu2_0607fe when exiting the Database
+0x8c0607e0,menu2_0607e0,database_destroy,high,destroy callback of menu2_060750: writes 1 to *task->user_ptr so the parent menu resumes
+0x8c0607fe,menu2_0607fe,database_change_state,high,"stores prev and next in g_menu2_work, sets task->update = menu2_060848, and starts panel slide-out via dennou_058230"
+0x8c060848,menu2_060848,database_st_transition,high,Database slide transition state: runs prev while sliding out (-1/6) and next while sliding in (+1/9) until reaching 1.0
+0x8c060904,menu2_060904,database_draw_top_menu,high,"draws Database top panel 25 with header D_8C08B904[0], cursor bar, and 3 category labels D_8C08B908[0..2]"
+0x8c0609d8,menu2_0609d8,database_draw_entry_list,high,"draws 15-row Characters/Terminology list panel 30 with index counter, scroll arrows, and centered entry names or locked dashes"
+0x8c060cb8,menu2_060cb8,database_draw_entry_text,high,"draws Database article panel 31: renders entry glyphs via text_render_glyphs, pulsing unread prompt, or NO DATA"
+0x8c060f30,menu2_060f30,database_draw_entry_pic,high,loads the unlocked Character entry's DICGRP texture via menu_058c4c and draws a 256x256 quad in panel 32 when ready
+0x8c06111c,menu2_06111c,database_draw_mind_grid,high,"draws the 4x17 MIND List grid with alternating vertical column slide-in, family gradient bars, and 66 discovered/locked names"
+0x8c0614cc,menu2_0614cc,database_draw_mind_name,high,draws Mind species name util_0743ca(g_menu2_work->msg_font) and corner lines in panel 26 during 3D Mind viewing
+0x8c061554,menu2_061554,database_sort_entries,high,populates list[0..n-1] with M2Name sort keys and sorts them via util_073b74; called by menu2_0615b8
+0x8c0615b8,menu2_0615b8,database_st_top,high,"Database top-menu state: initializes dictionary tables, moves 3-row cursor, and enters Characters, Terminology, or MIND List"
+0x8c06185c,menu2_06185c,database_st_entries,high,"Characters/Terminology browser state: handles row and 15-row page scrolling, clears unread flag via gamedata_04dfe0 on A, and draws panels"
+0x8c061b44,menu2_061b44,database_st_mind_grid,high,"MIND List grid state: moves 2D cursor over 66 Minds, loads discovered Mind model via model_slot_load0 on A/Y, and enters menu2_061cf8"
+0x8c061cf8,menu2_061cf8,database_st_mind_viewer,high,"3D Mind viewer state: orbits/zooms camera via movie_072bfc, cycles 5 motions on A, toggles stat overlays on Y, and frees model on B"
+0x8c062164,menu3_062164,map_create,high,"creates the Map task (M3Work), loads current area map from AFS 7 into slot 32, and spawns player marker sprite 19; called by menu_05d35c"
+0x8c062270,menu3_062270,map_destroy,high,"destroy callback of menu3_062164: sets *task->user_ptr = 1, kills marker task B_8C2EF540->cursor, and frees texture slot 32"
+0x8c0622b4,menu3_0622b4,map_draw,high,"draws the 512x384 map quad with interpolated zoom UVs, directional pan arrows at 2x zoom, and edge-faded player marker from script_0674d0"
+0x8c062740,menu3_062740,map_draw_zoom_quad,high,"draws the centered map texture scaled by B_8C2EF540->zoom * (512, 384) during map open and close transitions"
+0x8c062810,menu3_062810,map_st_open,high,"waits for map texture load, scales zoom from 0.0 to 1.0 by 0.125/frame with map_draw_zoom_quad, then switches to menu3_0628dc"
+0x8c062884,menu3_062884,map_st_close,high,shrinks B_8C2EF540->zoom to 0.0 by 0.2/frame with menu3_062740 and kills the map task
+0x8c0628dc,menu3_0628dc,map_st_main,high,"main Map state: draws map via menu3_0622b4, pans UVs on held D-pad at 2x zoom, toggles 1x/2x zoom on A, and closes via menu3_062884 on B"
+0x8c062de0,menu3_062de0,levelup_destroy,high,destroy callback of levelup_create: sets *task->user_ptr = 1 and frees texture slot 32
+0x8c062e10,menu3_062e10,levelup_st_load,high,"waits for Allure level-up portrait load (AFS 8 entry 13 in slot 32), initializes sprite scale and wave parameters, and enters menu3_062ed8"
+0x8c062ed8,menu3_062ed8,levelup_st_fade_in,high,"fades Allure's portrait alpha to 0.4 while ramping wave amplitude and speed, then starts BGM 21 and enters menu3_062fa0"
+0x8c062fa0,menu3_062fa0,levelup_st_apply,high,"rolls stat gains via battle_03a218, increments g_alua_level, applies gains, spawns 4 stat-line tasks via levelup_051594, and enters menu3_063204"
+0x8c06313c,menu3_06313c,levelup_st_fade_out,high,"fades out Allure's level-up portrait while reversing its wave distortion, then kills the task and stops BGM ch 2"
+0x8c063204,menu3_063204,levelup_st_wait,high,"waits for stat lines to finish sliding in, then on A/B loops to menu3_062fa0 for additional levels or fades out via menu3_06313c"
+0x8c0632e0,menu3_0632e0,sysmenu_create,high,"creates the System menu task (PmWork, update menu3_063370, destroy menu3_063384) with dennou_058230(1.0, 0.0); called on Start in field_st_main"
+0x8c063370,menu3_063370,sysmenu_st_init,high,first-frame System menu task callback that sets task->update = menu3_0637dc
+0x8c063384,menu3_063384,sysmenu_destroy,high,destroy callback of menu3_0632e0: frees texture slot 31 and writes 1 to *task->user_ptr
+0x8c0633b4,menu3_0633b4,sysmenu_draw_corner_lines,high,"calls menu_0595a8(item, D_8C08B4E4, 1) to draw corner accent lines for System menu panels"
+0x8c0633d8,menu3_0633d8,sysmenu_draw_options,high,"draws System menu panel 23 with title D_8C08B964[0], 3 option rows D_8C08B980[0..2], ON/OFF states from g_options, and cursor bar"
+0x8c0635c8,menu3_0635c8,sysmenu_draw_help_bar,high,draws a full-width translucent band at y = 352..392 with centered description D_8C08B964[cursor + 1]
+0x8c063698,menu3_063698,sysmenu_draw_debug_colors,medium,"draws panel 24 with 9 labels D_8C08B98C and byte values of menu_b_8C2EDF90; meaning of row 0 (LineColors.mode, unread elsewhere) is unknown"
+0x8c0637dc,menu3_0637dc,sysmenu_st_main,high,"System menu main state: moves 3-row cursor, toggles g_options bits 0/2 or opens reset prompt menu3_063c80 on A, and closes on B/Start"
+0x8c0638dc,menu3_0638dc,sysmenu_st_debug_colors,medium,unreachable debug editor state (cursor == 4) for menu_b_8C2EDF90 light/dark ARGB bytes; effect of mode 0..2 on row 0 is unknown (unread by menu_0595a8)
+0x8c063b00,menu3_063b00,sysmenu_draw_reset_prompt,high,"draws the centered 360x96 Return-to-Title dialog with lines D_8C08B978[0..1], YES/NO text, and cursor bar at f08"
+0x8c063c80,menu3_063c80,sysmenu_st_reset_prompt,high,"Return-to-Title prompt state: draws menu3_063b00, polls menu_059176, and sets g_soft_reset = 1 on YES or returns to menu3_0637dc"
+0x8c063db4,menu3_063db4,party_menu_st_close,high,"resets panorama tint objdraw_04e0f4(-1), kills task, and sets *user_ptr = 1 after sliding out from pad_0645f8"
+0x8c063df4,menu3_063df4,party_menu_change_state,high,"stores prev and next in B_8C2EF54C, sets task->update = menu3_063e3c, and starts slide-out via dennou_058230(1.0, -0.2)"
+0x8c063e3c,menu3_063e3c,party_menu_st_transition,high,recovery-menu slide transition state: runs prev while sliding out (-0.2) and next while sliding in (+0.125) until reaching 1.0
+0x8c063ef4,menu3_063ef4,party_menu_revive_cost,high,computes dead-Mind regeneration cost ((util_074498(id) + 1) * 7500 * g_alua_level / 99) rounded up to 100; called by menu3_063f8c and pad_064a70
+0x8c063f5c,menu3_063f5c,party_menu_heal_cost,high,"computes full-party Mental Heal cost min(g_alua_level * 300, 15000); called by menu3_063f8c, pad_0645f8, and pad_064938"
+0x8c063f8c,menu3_063f8c,party_menu_draw_confirm,high,draws the 280x96 recovery fee confirmation box with Mental Heal or Mind revive price and YES/NO cursor bar

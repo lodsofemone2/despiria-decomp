@@ -1,0 +1,193 @@
+address,old_name,new_name,confidence,evidence
+0x8c051ce8,synth_051ce8,synth_close,high,"sets *task->user_ptr = 1, kills the 14 3D object tasks, frees tex slot 26 and model slots 10..12, and kills the synth task"
+0x8c051da8,synth_051da8,synth_start_transition,high,"saves task->update and next into trans_fn[0..1], switches task->update to synth_051df4, and starts dennou_058230 slide-out"
+0x8c051df4,synth_051df4,synth_transition_update,high,suspends pad input and runs old/new state callbacks across the dennou slide-out and slide-in transition before installing trans_fn[1]
+0x8c051eb0,synth_051eb0,synth_cursor_reset,high,"zeros cursor[n], cursor_target[n], and cursor_aux[n] in g_synth_work"
+0x8c051ef8,synth_051ef8,synth_cursor_set,high,sets both cursor[n] and cursor_target[n] in g_synth_work to v
+0x8c051f24,synth_051f24,synth_genes_clear,high,zeros all 12 entries of genes_edit and genes_orig in g_synth_work
+0x8c051f6e,synth_051f6e,synth_genes_load_from_slot,high,copies all 12 genes from g_minds[slot] into g_synth_work->genes_orig and genes_edit
+0x8c051fca,synth_051fca,synth_genes_sum,high,returns the sum of the 12 gene counts in genes[0..11]
+0x8c052012,synth_052012,synth_mind_model_ready,high,"polls file_load_done on load_handle, spawns mind_model_task via model_create when loaded, and returns 1 when ready"
+0x8c052160,synth_052160,synth_select_result_mind,high,"computes tier rank and family gene totals, breaks ties with D_8C08B3B0, and returns the resulting Mind id for genes"
+0x8c052304,synth_052304,synth_play_result_movie,high,"pauses BGM channels 0..1, starts the synthesis or level-change Sofdec movie via movie_play_afs, and sets movie_flags bit 0"
+0x8c052394,synth_052394,synth_mind_cost,high,returns the synthesis money cost D_8C08B3D0[rank] for Mind id via util_074498
+0x8c0523d8,synth_0523d8,synth_mind_list_update,high,"rebuilds the Bank list, handles Memory/Bank side switching, R-trigger sorting, and row navigation, and returns the selected Mind slot"
+0x8c052624,synth_052624,synth_draw_warning_badge,high,"draws a blinking warning sprite (tex slot 26 sprites 9..14) on panel 35 for duplicate Mind, full capacity, or level change"
+0x8c0526ec,synth_0526ec,synth_draw_money_box,high,draws a framed box showing current player money formatted as $%7d via menu_059414 and draw_ascii_string
+0x8c0527a8,synth_0527a8,synth_draw_header,high,"draws the sub-screen header box at (128, 40) with the active top-menu title from D_8C08B404"
+0x8c052864,synth_052864,synth_draw_gene_ring_3d,high,positions and rotates the 3D terminal and 12 gene orb tasks and draws per-gene particle clouds with njDrawPoint3D
+0x8c052c64,synth_052c64,synth_draw_menu_wheel,high,draws the 4-icon rotating top-menu wheel and selection pointer sprites from tex slot 26 at panel rect
+0x8c052efc,synth_052efc,synth_draw_menu_desc,high,draws the top-menu description panel and cross-fades the two-line help text from D_8C08B428 during wheel rotation
+0x8c053230,synth_053230,synth_draw_gene_editor,high,"draws remaining capacity and 5 scrolling gene columns with counts and remaining cells, rotates the 3D ring, and calls synth_052864"
+0x8c05398c,synth_05398c,synth_draw_mind_genes,high,draws a 4x3 panel of the selected Mind's 12 gene counts (or EMPTY when slot < 0) on the decompose screens
+0x8c053be0,synth_053be0,synth_draw_cell_counts,high,draws a 4x3 panel of owned memory-cell item counts (items 111..122) during Mind decomposition
+0x8c053ef0,synth_053ef0,synth_draw_confirm_dialog,high,draws the centered YES/NO confirmation prompt from D_8C08B448[kind] with optional money cost or special-Mind warning
+0x8c0542b0,synth_0542b0,synth_draw_inherit_desc,high,"draws the ability description, MP cost, and target scope (or finish message on row 0) for ability inheritance"
+0x8c0544d0,synth_0544d0,synth_draw_inherit_list,high,"draws the old Mind's ability list and finish option for inheritance, greying out abilities already on new_slot"
+0x8c054782,synth_054782,synth_st_top_menu,high,"top-menu state handler: rotates the 4-item wheel on Left/Right, enters Enhance/Create/Swap/Decompose on A, and closes on B"
+0x8c054b10,synth_054b10,synth_draw_memory_list,high,"draws the Memory roster panel of up to gd->count Minds with cursor highlight, empty dashes, and red text for broken Minds"
+0x8c054e24,synth_054e24,synth_draw_bank_list,high,draws 6 visible rows of the Bank Mind list and the sort-mode badge from D_8C08B460 while sort_label_frames > 0
+0x8c055274,synth_055274,synth_st_swap,high,state handler for the Memory/Bank swap screen: moves Minds between party roster and Bank on A and opens detail view on Y
+0x8c0557cc,synth_0557cc,synth_st_enhance_pick,high,"state handler to pick a Mind for Enhance: checks broken and capacity limits, loads genes, and transitions to gene editing"
+0x8c055a68,synth_055a68,synth_st_enhance_genes,high,"state handler for Enhance gene editing: adjusts genes within cell/capacity caps, previews level-change result and cost, and confirms on A"
+0x8c055e4c,synth_055e4c,synth_st_level_change_confirm,high,"state handler for level-change YES/NO confirmation: deducts cost, creates the transformed Mind, and starts movie playback or falls back to plain enhance"
+0x8c056076,synth_056076,synth_st_level_change_movie,high,"waits for the level-change movie to finish, marks result_id discovered, consumes edited cells, unpauses BGM, and switches to result display"
+0x8c05616c,synth_05616c,synth_st_enhance_confirm,high,"state handler for plain Enhance YES/NO confirmation: writes edited genes, computes new stats and deltas, and starts the stat sweep animation"
+0x8c056340,synth_056340,synth_st_level_change_result,high,"displays the newly transformed Mind's 3D model, stats, and card after flash fade, then frees the model and enters ability inheritance on A/B"
+0x8c05647c,synth_05647c,synth_st_inherit_select,high,"state handler for ability inheritance: transfers selected abilities from old_slot to new_slot on A, undoes on B, and confirms on row 0"
+0x8c0566a4,synth_0566a4,synth_st_inherit_confirm,high,"confirms ability inheritance: deletes the old Mind, replaces its Memory/Field slot with new_slot, sorts abilities, and returns to top menu"
+0x8c056800,synth_056800,synth_st_enhance_sweep,high,"animates the Enhance sweep bar across the Mind card, applies new ATK/DEF/SPD/HP/MP at step thresholds, consumes cells, and returns to pick screen"
+0x8c056d0c,synth_056d0c,synth_st_decompose_pick,high,"state handler to pick a Mind for decomposition: displays its 12 genes, card, and abilities, rejects broken Minds, and enters confirm on A"
+0x8c056f3c,synth_056f3c,synth_st_decompose_confirm,high,state handler for Mind decomposition YES/NO confirmation: enters gene-drain state on YES or returns to Mind selection on NO
+0x8c05703a,synth_05703a,synth_st_decompose_drain,high,"drains the selected Mind's 12 genes into cell items 111..122 each frame, then deletes the Mind on A/B and returns to list or top menu"
+0x8c057278,synth_057278,synth_st_create_genes,high,"state handler for Create Mind gene editing: adjusts genes, previews candidate Mind from util_b_8C6F4884, warns if owned, and confirms on A"
+0x8c057680,synth_057680,synth_st_create_confirm,high,"confirms Mind creation: deducts cost, rolls special-Mind mutation, creates the Mind record, plays fusion/mutation movie, and enters movie wait"
+0x8c05795c,synth_05795c,synth_st_create_movie,high,"waits for the Mind creation movie to finish, marks result_id discovered, consumes cells, unpauses BGM, and transitions to mind_special_show"
+0x8c057c12,synth_057c12,synth_st_detail_view,high,"displays full Mind detail view with 3D model, stats, and abilities (owned slot or create preview), returning to return_state on B or Y"
+0x8c064224,pad_064224,party_menu_draw_options,high,draws the 2-row recovery terminal menu box from D_8C08B9C0[0..1] with cursor highlight on PtWork.sel[0]
+0x8c06437e,pad_06437e,party_menu_draw_mind_list,high,draws the list of broken roster Minds in PtWork.ent with cursor highlight on PtWork.sel[1]
+0x8c064528,pad_064528,party_menu_draw_money,high,"draws a framed box at (248, 300) showing g_money formatted with D_8C07A1A8"
+0x8c0645f8,pad_0645f8,party_menu_st_top,high,"top-level state handler of party_menu_create: fades dim, selects party heal or broken-Mind revive on A, and closes on B"
+0x8c064800,pad_064800,party_menu_st_revive_pick,high,"lists broken roster Minds (dead == 1), draws the selected Mind card and abilities, and enters revive confirm on A"
+0x8c064938,pad_064938,party_menu_st_heal_confirm,high,"confirms paid party heal: refills player HP, clears status, restores living roster Minds' HP/MP, deducts cost, and plays SE 0xAA"
+0x8c064a70,pad_064a70,party_menu_st_revive_confirm,high,"confirms paid Mind revival: clears dead flag, restores HP/MP to max, deducts tier cost, plays SE 0xAA, and returns to list or top"
+0x8c064c24,pad_064c24,pad_init,high,"initializes both PadState entries in g_pad_work, sets cur to port 0, and sets port_init = -1 to probe Maple ports"
+0x8c064f0c,pad_064f0c,pad_suspend,high,"saves held/pressed/repeat button words of g_pad_work.cur into PadState.saved, sets flags bit 2, and zeroes live button inputs for the frame"
+0x8c065208,pad_065208,file_load_partitions,high,iterates the 24 AfsPartition entries in D_8C07A208 and calls ADXF_LoadPartition for each non-null ptinfo; called from sys_init
+0x8c065260,pad_065260,file_load_init,high,"zeros g_file_ring_head, B_8C2EF624, and all 32 g_file_ring entries, then calls file_065fb0 to reset the GDFS directory"
+0x8c0652c0,pad_0652c0,file_load_stop_all,high,stops and closes any active GDFS read handle and closes all open ADXF handles across g_file_ring[0..31]
+0x8c065726,pad_065726,file_gdfs_error_callback,high,GDFS error callback registered via gdFsEntryErrFuncAll: handles tray-open/unit-attention (-23/-33) by flagging soft reset or calling sbExitSystem and syBtExit
+0x8c065ad8,file_065ad8,file_read_alloc,high,"synchronously opens name with gdFsOpen, allocates sector-aligned buffer with sys_malloc, reads the file via gdFsRead, and returns the buffer"
+0x8c065b90,file_065b90,file_load_set_packed,high,sets g_file_ring[bit].packed = v for the request bitmask req
+0x8c065bc4,file_065bc4,file_load_set_cache_tex,high,sets g_file_ring[bit].f_068 = v so file_load_service copies the loaded texture into cache buffer B_8C360520
+0x8c065c5c,file_065c5c,file_load_get_size,high,returns g_file_ring[bit].size for the request bitmask req (paired with file_load_get_ptr)
+0x8c065c90,file_065c90,file_load_set_param,high,sets g_file_ring[bit].param = v (post-process kind) for the request bitmask req
+0x8c065d5c,file_065d5c,file_load_all_done,high,"returns 1 when every entry in g_file_ring[0..31] is in state 0 (idle) or 3 (done), else 0"
+0x8c065dac,file_065dac,file_change_dir,high,splits path on '/' and calls gdFsChangeDir for each directory component
+0x8c065f88,file_065f88,file_set_dir_noop,medium,"called with afs/dir before GDFS/ADXF opens, but returns immediately before unreachable file_065dac(D_8C07A38C); original per-argument logic was compiled out"
+0x8c065fb0,file_065fb0,file_reset_root_dir,high,zeros B_8C386224 and calls file_065dac(D_8C07A38C) to reset the GDFS working directory; called from file_load_init
+0x8c066000,sys_066000,,,empty function body (24-byte stack frame only); called once from master_st_boot with no remaining clues to its stripped purpose
+0x8c066008,sys_066008,sys_init_data_tables,high,assigns the 12 static data pointers from D_8C0C493C and relocates the 29 offset tables in D_8C0C496C plus B_8C6F4898/9C via reloc_offsets
+0x8c0660c8,sys_0660c8,tex_pvr_next,high,skips the GBIX and PVRT chunk headers and payloads (two 4+len+payload steps) to return the pointer past one PVR texture in a multi-PVR buffer
+0x8c06647a,sys_06647a,sys_init_gdfs_err_cb,high,registers the GDFS error callback (pad_065726) via gdFsEntryErrFuncAll
+0x8c066494,sys_066494,tex_upload_cached,high,"uploads the cached texture buffer B_8C360520 into sprite texture slot via tex_upload_from_file(B_8C360520, 1, slot, 0)"
+0x8c0664b4,sys_0664b4,vmu_init,high,"zeros the 8 VmuDrive records in B_8C386228 and initializes Shinobi backup support via buInit(122, 3, 0, sys_066718)"
+0x8c0664d6,sys_0664d6,vmu_exit,high,polls buExit in a loop until the Shinobi backup library finishes shutting down
+0x8c066500,sys_066500,vmu_get_drive,high,returns a pointer to VmuDrive entry &B_8C386228[drive]
+0x8c06651c,sys_06651c,vmu_load_file,high,"starts an asynchronous VMU file read via buLoadFile(drive, fname, buf, 0)"
+0x8c06654c,sys_06654c,vmu_save_file,high,queries syRtcGetDate and writes fname to VMU drive via buSaveFile with timestamp and copy-protect flag
+0x8c0665dc,sys_0665dc,vmu_mount_drive,high,allocates VmuDrive.work via sys_malloc if needed and mounts the VMU via buMountDisk
+0x8c066644,sys_066644,vmu_reset_progress,high,zeros progress fields count and max on VmuDrive B_8C386228[drive]
+0x8c0666c0,sys_0666c0,vmu_clear_drive,high,"resets ready, formatted, op, progress, work pointer, and BUS_DISKINFO on VmuDrive B_8C386228[drive]"
+0x8c066718,sys_066718,vmu_init_callbacks,high,buInit completion callback that registers sys_066744 and sys_066820 via buSetCompleteCallback and buSetProgressCallback
+0x8c066744,sys_066744,vmu_complete_callback,high,"Shinobi backup completion callback handling connect (mount), mount (buGetDiskInfo), disconnect (free work), and operation status"
+0x8c066820,sys_066820,vmu_progress_callback,high,"Shinobi backup progress callback storing count, max, and op into VmuDrive B_8C386228[drive]"
+0x8c066950,sys_066950,vmu_get_free_blocks,high,returns BUS_DISKINFO.free_blocks for VmuDrive B_8C386228[drive]
+0x8c066974,sys_066974,vmu_update_lcd,high,"every 13 frames when buStat(0) == 0, sends the 48x32 LCD bitmap D_8C08C9F0 to VMU port A1 via pdVmsLcdWrite"
+0x8c066bf8,sys_066bf8,vmu_boot_check_start,high,starts the boot VMU check task (sys_066c78) or skips straight to dennou_create if sys_0707a4 bit 0 is set
+0x8c066c78,sys_066c78,vmu_boot_check_update,high,"polls save_vmu_info on drives 0..1, displays missing-VMU or low-space warnings from D_8C08BB00/0C, and starts dennou_create on OK or Start"
+0x8c0670e8,sys_0670e8,vmu_is_connected,high,returns VmuDrive.connected for drive
+0x8c06710a,sys_06710a,vmu_get_op,high,returns VmuDrive.op (current backup operation) for drive
+0x8c067148,sys_067148,vmu_set_op,high,sets VmuDrive.op = op on B_8C386228[drive]
+0x8c067168,sys_067168,script_set_start_event,high,stores initial event file and entry index into B_8C386538 and B_8C38653C for script_system_create
+0x8c06e542,sound_06e542,battle_ai_score_candidates,high,"computes sort keys list->d for a -1-terminated AiCand list (HP%, MP%, damage_taken, or ability power)"
+0x8c06e638,sound_06e638,battle_ai_unit_status,high,returns BattleUnit.status for AI unit index id via battle_0327ce
+0x8c06e65a,sound_06e65a,battle_ai_own_leader,high,"returns the AI unit index of x's own side leader (13 for enemy side x >= 13, 0 for party side)"
+0x8c06e682,sound_06e682,battle_ai_opp_leader,high,"returns the AI unit index of x's opposing side leader (0 for x >= 13, 13 for party side)"
+0x8c06e6a4,sound_06e6a4,battle_ai_unit_hp_pct,high,returns u->hp * 100 / u->hp_max for AI unit index id
+0x8c06e6e0,sound_06e6e0,battle_ai_unit_mp_pct,high,returns u->mp * 100 / u->mp_max for AI unit index id
+0x8c06e71c,sound_06e71c,battle_ai_unit_damage_taken,high,returns accumulated damage u->f_0E0 for AI unit index id
+0x8c06e740,sound_06e740,battle_ai_unit_mp,high,returns current MP u->mp for AI unit index id
+0x8c06e768,sound_06e768,battle_ai_usable_ability,high,"returns u->abilities[slot] if usable (battle_0399c8 == 1) for AI unit id, else -1"
+0x8c06e7bc,sound_06e7bc,battle_ai_unit_is_alive,medium,returns 1 when AI unit id is present (f_0E8 != 0) and lacks status bits 1 (dead) and 32; exact status label of bit 32 (D_8C078F40) is in the base ROM
+0x8c06e832,sound_06e832,battle_ai_unit_is_dead,high,returns 1 if AI unit id is present (f_0E8 != 0) and has ST_DEAD set (status & 1)
+0x8c06e902,sound_06e902,battle_ai_get_actor,high,"returns battle_b_8C2EB9D8, the AI unit index of the currently acting unit"
+0x8c06e918,sound_06e918,battle_ai_set_action_kind,high,stores the selected AI action kind into B_8C2EB9C4; called from sc_ai_do_action
+0x8c06e92c,sound_06e92c,battle_ai_set_action_target,high,stores the resolved AI target unit index into B_8C2EB9CC; called from sc_ai_do_action
+0x8c06e940,sound_06e940,battle_ai_set_action_args,high,stores AI action slot/argument and extra parameter into battle_b_8C2EB9D0 and B_8C2EB9D4; called from sc_ai_do_action
+0x8c06e960,sound_06e960,se_port_start,high,"sets bank, no, and state = 1 on SePort[port] and clears vol, pan, pitch, and dirty flags; called from se_play_on"
+0x8c06e9c0,sound_06e9c0,se_find_free_port,high,"returns the index of the first idle SePort (state == 0) in sound_b_8C452A40[0..7], or -1 if none; called from se_play"
+0x8c06ea08,sound_06ea08,se_open_ports,high,"calls sdShotResetAllPrm, zeros the 8 SePort entries in sound_b_8C452A40, and opens each port with sdShotOpenPort"
+0x8c06ea6c,sound_06ea6c,se_update,high,"per-frame SE port update over sound_b_8C452A40[0..7]: starts state-1 shots via sdShotPlay, applies dirty vol/pan/pitch, and steps repeats"
+0x8c06ec88,sound_06ec88,se_close_ports,high,closes open sdShot handles across sound_b_8C452A40[0..7] via sdShotClosePort
+0x8c06ed00,sound_06ed00,se_play_pan,high,plays SE no on a free port via se_play and sets SePort.pan[0] = pan
+0x8c06ee1c,sound_06ee1c,se_set_repeat,high,sets repeat = n - 1 and interval/timer on SePort[port]
+0x8c06ee54,sound_06ee54,se_set_random_pan,high,"sets pan_min, pan_max, and random-pan dirty bit 8 on SePort[port]"
+0x8c06ee98,sound_06ee98,se_set_random_pitch,high,"sets pitch_min, pitch_max, and random-pitch dirty bit 16 on SePort[port]"
+0x8c06eedc,sound_06eedc,se_clamp_s8,high,"clamps int v to the signed MIDI parameter range [-128, 127] for se_set_pan and se_set_vol"
+0x8c06ef06,sound_06ef06,se_set_pan,high,"clamps pan to [-128, 127], stores pan[0..1] on SePort[port], and sets dirty bit 2"
+0x8c06ef5c,sound_06ef5c,se_set_vol,high,"clamps vol to [-128, 127], stores vol[0..1] on SePort[port], and sets dirty bit 1"
+0x8c06efb0,sound_06efb0,se_set_pitch,high,stores pitch[0..1] on SePort[port] and sets dirty bit 4 when pitch changes
+0x8c06eff4,sound_06eff4,bgm_create_all,high,initializes all 3 BgmChan entries and creates their ADXT handles via ADXT_Create
+0x8c06f058,sound_06f058,bgm_chan_reset_vol,high,"zeros vol, f0C, and f10 on BgmChan[ch]; called from bgm_chan_init and bgm_load"
+0x8c06f08c,sound_06f08c,bgm_chan_init,high,"clears BgmChan[ch], sets defaults (no = -1, rate = 44100), and assigns its track buffer"
+0x8c06f1fc,sound_06f1fc,bgm_play_reload,high,"resets BgmChan[ch].no = -1 to force track reload from disc and calls bgm_play(no, ch)"
+0x8c06f22c,sound_06f22c,bgm_start_mem,high,"starts playback of BgmChan[ch]'s in-memory track buffer via ADXT_StartMem, applies b->vol, and sets state = 2"
+0x8c06f278,sound_06f278,bgm_pause,high,"pauses or resumes BgmChan[ch] via ADXT_Pause(b->adxt, sw)"
+0x8c06f342,sound_06f342,bgm_get_state,high,returns BgmChan[ch].state
+0x8c06f444,sound_06f444,bgm_update,high,per-frame update of BgmChan[0..2]: starts ADXT_StartMem once file_load_done succeeds and steps volume fades
+0x8c06f558,sound_06f558,bgm_vol_to_db,high,converts linear volume 0..255 to ADXT attenuation (v - 255) / 1.02f - 30.0f
+0x8c06f64c,sound_06f64c,bgm_destroy_all,high,destroys the ADXT handles of all 3 BGM channels via ADXT_Destroy
+0x8c06f694,sound_06f694,bgm_set_out_vol,high,clamps vol <= -280 to -999 and calls ADXT_SetOutVol (lib_8c0c55ee)
+0x8c06f8e8,sound_06f8e8,sound_ports_init,high,opens the 8 SE ports (se_open_ports) and creates the 3 BGM channels (bgm_create_all); called from game_reset_init
+0x8c06f8fc,sound_06f8fc,sound_update,high,per-frame sound tick calling se_update and bgm_update; called from game_frame
+0x8c06f920,sound_06f920,sound_set_stereo,high,stores stereo/mono flag into B_8C2EDF78 and sets driver pan mode via sdSndSetPanMode
+0x8c06fa9c,sound_06fa9c,sb_init_gdfs,high,"retries gdFsInit up to 8 times with gdfswork/gdfscurdir, exits via sbExitSystem + syBtExit on failure, and registers the GDFS error callback"
+0x8c06fb26,sound_06fb26,sb_init_heap,high,initializes the Shinobi heap via syMallocInit from 32-byte-aligned _BSG32_BGN up to end of RAM
+0x8c06fb7c,sound_06fb7c,sbInitSystem,high,"Katana SDK sbinit.c sbInitSystem sequence: initializes hardware, heap, Ninja, Maple peripherals, RTC, and GDFS"
+0x8c06fc00,sound_06fc00,sbExitSystem,high,"Katana SDK sbinit.c sbExitSystem sequence: shuts down GDFS, RTC, peripherals, Ninja, syMalloc, and hardware"
+0x8c06fc50,sound_06fc50,error_clear,high,clears error code B_8C555C70 and message pointer B_8C555C74 (paired with error_report and error_display)
+0x8c06fd04,sound_06fd04,sys_msg_clear,high,clears active pop-up system message id B_8C555C78 to 0
+0x8c06fd1c,sound_06fd1c,sys_msg_size,high,computes max full-width glyph count and line count of up to 3 strings in D_8C07AAC4[id]
+0x8c06fd9c,sound_06fd9c,sys_msg_draw,high,"draws the centered modal message box from D_8C07AAC4[B_8C555C78], dismisses on A/B/Start/X/Y, and suspends pad input"
+0x8c06ff2a,sound_06ff2a,sys_msg_show,high,sets active pop-up system message id B_8C555C78 = id
+0x8c06ff50,sound_06ff50,sys_msg_get_id,high,returns active pop-up system message id B_8C555C78
+0x8c06ff60,sound_06ff60,mem_init,high,initializes the mem_d_8C08C29C doubly-linked heap sentinel and places one free MemBlock of size bytes at 16-byte-aligned heap
+0x8c06ffe0,sound_06ffe0,,,stripped no-op body (zeros three local variables and returns); sits after mem_init and is called per frame in game_frame
+0x8c0700e4,mem_0700e4,mem_split,high,splits free MemBlock blk at size + 32 and links the trailing free block into D_8C08C29C; called from mem_alloc
+0x8c070144,mem_070144,mem_merge_next,high,coalesces MemBlock blk with blk->next when both have used == 0; called from mem_free
+0x8c0702a8,mem_0702a8,sys_vsync_callback,high,"VSync callback registered via njSetVSyncFunction in sys_init: increments B_8C555CE8, calls sdSysServer, and polls gdFsGetDrvStat"
+0x8c07045c,sys_07045c,sys_init_3d,high,"initializes Shinobi heap, Ninja matrix/3D/shape/view/light/camera state, file loader ring, and default color clamp; called in sys_init and soft reset"
+0x8c07054c,sys_07054c,sys_eor_callback,high,end-of-render callback registered via njSetEORCallBackFunction: applies g_flash_color/g_flash_alpha with njExecuteFade and calls gfx_clear_flag
+0x8c070584,sys_070584,sys_set_color_clamp,high,stores min/max color clamp bounds into B_8C555CF8 and B_8C555CF4 for njSetColorClamp in task_run_all
+0x8c070720,sys_070720,sys_shutdown,high,"shuts down Sofdec, Ninja print/textures, sound driver, VMU backup, and sbExitSystem before syBtExit in main"
+0x8c070752,sys_070752,sys_get_reset_flags,high,returns system reset/tray flag word sys_b_8C555CFC checked by main and file_gdfs_error_callback
+0x8c07077c,sys_07077c,sys_set_boot_flags,high,ORs flags into persistent session flag word D_8C08C2A4 (bit 0 marks boot VMU/title sequence seen)
+0x8c0707a4,sys_0707a4,sys_get_boot_flags,high,returns persistent session flag word D_8C08C2A4
+0x8c0707b4,sys_0707b4,sys_draw_boot_banner,medium,"uploads 128x32 texture D_8C07C098 into B_8C6F35B8 and draws it at (440, 400) across three VSyncs in sys_init; pixel art of D_8C07C098 is in the base ROM"
+0x8c070870,sys_070870,sys_free_boot_banner,medium,releases the 128x32 boot texture B_8C6F35B8 via njReleaseTexture at the end of sys_init; pixel art of D_8C07C098 is in the base ROM
+0x8c070880,sys_070880,draw_texture_rect,high,"fills 4 NJS_TEXTURE_VTX vertices for (x, y, w, h) and draws tex with njDrawTexture"
+0x8c0709bc,sys_0709bc,dialog_box_size,high,computes pixel width *pw and height *ph of controller-help dialog D_8C07AEE8[n] for draw_dialog_box
+0x8c070a74,sys_070a74,dialog_box_close,high,clears controller-help dialog active flag B_8C6F35C0 to 0
+0x8c070ea8,sys_070ea8,task_init,high,initializes g_task_list circular sentinel head with priority 12 and f_058 = 0
+0x8c071988,sys_071988,task_count_or_kill_type,high,counts active tasks whose DrawObj.type == type and calls task_kill on each when kill == 1
+0x8c071a00,sys_071a00,task_kill_by_obj_type,high,"kills all tasks in g_task_list whose DrawObj.type == type via sys_071988(type, 1)"
+0x8c071a34,sys_071a34,task_set_obj_color_f,high,"sets float a, r, g, b color channels on Task.obj when t and t->obj are non-null"
+0x8c071a9c,sys_071a9c,task_set_obj_color,high,unpacks packed ARGB u32 color into normalized floats and sets Task.obj color via sys_071a34
+0x8c071b30,sys_071b30,task_get_obj_color,high,"packs Task.obj float a, r, g, b channels (* 255.0f) into a 32-bit ARGB color word"
+0x8c071bac,sys_071bac,task_find_prev,high,walks g_task_list to return the predecessor Task whose next pointer equals t
+0x8c071bdc,sys_071bdc,movie_init_sofdec,high,initializes CRI Sofdec (lib_8c0c9010) and registers error callback movie_0724b4 (lib_8c0ca09e); called from sys_init
+0x8c071c16,sys_071c16,movie_init_players,high,"initializes the 2 Movie player slots in B_8C6F3628 from D_8C07B1E8, allocates work/surface buffers, and calls mwPlyCreateSofdec"
+0x8c071ddc,movie_071ddc,movie_set_quad_count,high,sets surface quad count Movie.nsrf = n on slot B_8C6F3628[idx]
+0x8c071e04,movie_071e04,movie_set_quad,high,"copies a 5-float MvQuad {x, y, w, h, z} into B_8C6F3628[idx].quad[layer]"
+0x8c071e48,movie_071e48,movie_apply_quads,high,binds srf_buf with mwPlySetSrfPntBuf and sets 4 corner positions and UVs per quad via mwPlySetSrfPos and mwPlySetImgPos
+0x8c0724b4,movie_0724b4,movie_error_callback,high,Sofdec error callback registered in sys_071bdc: increments D_8C08C410 and copies the error string into D_8C08C414
+0x8c0724f0,movie_0724f0,movie_is_active,high,"returns 1 when Movie slot B_8C6F3628[idx] state f2c != 0, else 0"
+0x8c072550,movie_072550,movie_get_short_name,high,returns Movie.short_name flag for slot B_8C6F3628[idx]
+0x8c07257e,movie_07257e,movie_set_loop,high,sets Movie.loop and invokes ply->vt->set_loop on slot B_8C6F3628[idx]
+0x8c0725d2,movie_0725d2,movie_skip,high,stops and destroys a playing skippable movie on slot idx (when !(f3c & 1) and short_name != 0) and closes its ADXF handle
+0x8c07267c,movie_07267c,movie_set_volume,high,"sets Movie.f104 (Sofdec output volume attenuation passed to ply->vt->f2c, faded to -300 in field_set_view_range)"
+0x8c0726b4,movie_0726b4,movie_set_no_skip,high,sets Movie.f3c on slot idx (bit 0 blocks movie_skip from stopping playback on Start)
+0x8c0726e8,movie_0726e8,movie_set_destroy_on_end,high,sets Movie.f38 on slot idx (bit 0 makes movie_service stop and destroy ply when playback reaches stat 3 or 4)
+0x8c07271c,movie_07271c,movie_set_video_sw,high,"calls mwPlySetVideoSw(mv->ply, on) on slot B_8C6F3628[idx]"
+0x8c0728e4,movie_0728e4,movie_close_adxf,high,closes open ADXF handle mv->f48 via lib_8c0c6ab8 and clears mv->f48 to 0
+0x8c072ab4,movie_072ab4,movie_cam_init,high,calls movie_072c7c to initialize orbit camera D_8C08C514; called from game_reset_init
+0x8c072bfc,movie_072bfc,movie_cam_set_orbit,high,"sets yaw ry, pitch rx, and distance dist on orbit camera D_8C08C514"
+0x8c072c3c,movie_072c3c,movie_cam_set_target,high,"sets interest point (px, py, pz) on orbit camera D_8C08C514"
+0x8c072c7c,movie_072c7c,movie_cam_reset,high,"resets orbit camera D_8C08C514 angles to (0, 0), distance to 30.0f, and target to (0, 0, 0)"
+0x8c072ca0,movie_072ca0,movie_cam_apply,high,builds the Ninja camera matrix from orbit camera D_8C08C514 and activates movie_b_8C555CA0 via njSetCamera
+0x8c072db8,movie_072db8,reloc_offsets,high,adds table base (int)list to entries <= 0xFFFFFF up to a non-0xFFFFFFFF entry > 0xFFFFFF and returns the entry count
+0x8c072e0e,movie_072e0e,next_set_bit_cyclic,high,steps bit by step modulo 32 to return the next set bit index in mask
+0x8c072e7e,movie_072e7e,rgba_to_bytes,high,"unpacks 0xRRGGBBAA col into Rgba8 {r = col>>24, g = col>>16, b = col>>8, a = col&0xFF} for sc_screen_tint/fade_retarget (corrects argb_to_bytes alias)"
+0x8c072eb4,movie_072eb4,argb_to_floats,high,"unpacks 0xAARRGGBB col into normalized float *r, *g, *b, *a channels (/ 255.0f)"
+0x8c072fa0,movie_072fa0,rgba_pack_argb,high,"packs byte r, g, b, a arguments into *out as 0xAARRGGBB"
