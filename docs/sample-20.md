@@ -75,6 +75,7 @@ Reproduce: `python3 tools/sample20.py`, then `make match` (or `python3 tools/mat
 
 ### Picker output
 
+<!-- rename.py: keep -->
 ```
 # 1272 game functions; pick = sorted index round((k+0.5)*N/K)
 # k idx size address name module word_ratio [SKIP]
@@ -100,3 +101,4 @@ Reproduce: `python3 tools/sample20.py`, then `make match` (or `python3 tools/mat
 18 1176   880 0x8C05C600 menu_05c600 menu 0.14
 19 1240  1764 0x8C011740 text_draw_char gfx 0.09
 ```
+<!-- rename.py: end -->
