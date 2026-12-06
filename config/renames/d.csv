@@ -1,0 +1,46 @@
+address,old_name,new_name,confidence,evidence
+0x8c051ce8,synth_051ce8,synth_close,high,"sets *task->user_ptr = 1, kills the 14 3D object tasks, frees tex slot 26 and model slots 10..12, and kills the synth task"
+0x8c051da8,synth_051da8,synth_start_transition,high,"saves task->update and next into trans_fn[0..1], switches task->update to synth_051df4, and starts dennou_058230 slide-out"
+0x8c051df4,synth_051df4,synth_transition_update,high,suspends pad input and runs old/new state callbacks across the dennou slide-out and slide-in transition before installing trans_fn[1]
+0x8c051eb0,synth_051eb0,synth_cursor_reset,high,"zeros cursor[n], cursor_target[n], and cursor_aux[n] in g_synth_work"
+0x8c051ef8,synth_051ef8,synth_cursor_set,high,sets both cursor[n] and cursor_target[n] in g_synth_work to v
+0x8c051f24,synth_051f24,synth_genes_clear,high,zeros all 12 entries of genes_edit and genes_orig in g_synth_work
+0x8c051f6e,synth_051f6e,synth_genes_load_from_slot,high,copies all 12 genes from g_minds[slot] into g_synth_work->genes_orig and genes_edit
+0x8c051fca,synth_051fca,synth_genes_sum,high,returns the sum of the 12 gene counts in genes[0..11]
+0x8c052012,synth_052012,synth_mind_model_ready,high,"polls file_load_done on load_handle, spawns mind_model_task via model_create when loaded, and returns 1 when ready"
+0x8c052160,synth_052160,synth_select_result_mind,high,"computes tier rank and family gene totals, breaks ties with D_8C08B3B0, and returns the resulting Mind id for genes"
+0x8c052304,synth_052304,synth_play_result_movie,high,"pauses BGM channels 0..1, starts the synthesis or level-change Sofdec movie via movie_play_afs, and sets movie_flags bit 0"
+0x8c052394,synth_052394,synth_mind_cost,high,returns the synthesis money cost D_8C08B3D0[rank] for Mind id via util_074498
+0x8c0523d8,synth_0523d8,synth_mind_list_update,high,"rebuilds the Bank list, handles Memory/Bank side switching, R-trigger sorting, and row navigation, and returns the selected Mind slot"
+0x8c052624,synth_052624,synth_draw_warning_badge,high,"draws a blinking warning sprite (tex slot 26 sprites 9..14) on panel 35 for duplicate Mind, full capacity, or level change"
+0x8c0526ec,synth_0526ec,synth_draw_money_box,high,draws a framed box showing current player money formatted as $%7d via menu_059414 and draw_ascii_string
+0x8c0527a8,synth_0527a8,synth_draw_header,high,"draws the sub-screen header box at (128, 40) with the active top-menu title from D_8C08B404"
+0x8c052864,synth_052864,synth_draw_gene_ring_3d,high,positions and rotates the 3D terminal and 12 gene orb tasks and draws per-gene particle clouds with njDrawPoint3D
+0x8c052c64,synth_052c64,synth_draw_menu_wheel,high,draws the 4-icon rotating top-menu wheel and selection pointer sprites from tex slot 26 at panel rect
+0x8c052efc,synth_052efc,synth_draw_menu_desc,high,draws the top-menu description panel and cross-fades the two-line help text from D_8C08B428 during wheel rotation
+0x8c053230,synth_053230,synth_draw_gene_editor,high,"draws remaining capacity and 5 scrolling gene columns with counts and remaining cells, rotates the 3D ring, and calls synth_052864"
+0x8c05398c,synth_05398c,synth_draw_mind_genes,high,draws a 4x3 panel of the selected Mind's 12 gene counts (or EMPTY when slot < 0) on the decompose screens
+0x8c053be0,synth_053be0,synth_draw_cell_counts,high,draws a 4x3 panel of owned memory-cell item counts (items 111..122) during Mind decomposition
+0x8c053ef0,synth_053ef0,synth_draw_confirm_dialog,high,draws the centered YES/NO confirmation prompt from D_8C08B448[kind] with optional money cost or special-Mind warning
+0x8c0542b0,synth_0542b0,synth_draw_inherit_desc,high,"draws the ability description, MP cost, and target scope (or finish message on row 0) for ability inheritance"
+0x8c0544d0,synth_0544d0,synth_draw_inherit_list,high,"draws the old Mind's ability list and finish option for inheritance, greying out abilities already on new_slot"
+0x8c054782,synth_054782,synth_st_top_menu,high,"top-menu state handler: rotates the 4-item wheel on Left/Right, enters Enhance/Create/Swap/Decompose on A, and closes on B"
+0x8c054b10,synth_054b10,synth_draw_memory_list,high,"draws the Memory roster panel of up to gd->count Minds with cursor highlight, empty dashes, and red text for broken Minds"
+0x8c054e24,synth_054e24,synth_draw_bank_list,high,draws 6 visible rows of the Bank Mind list and the sort-mode badge from D_8C08B460 while sort_label_frames > 0
+0x8c055274,synth_055274,synth_st_swap,high,state handler for the Memory/Bank swap screen: moves Minds between party roster and Bank on A and opens detail view on Y
+0x8c0557cc,synth_0557cc,synth_st_enhance_pick,high,"state handler to pick a Mind for Enhance: checks broken and capacity limits, loads genes, and transitions to gene editing"
+0x8c055a68,synth_055a68,synth_st_enhance_genes,high,"state handler for Enhance gene editing: adjusts genes within cell/capacity caps, previews level-change result and cost, and confirms on A"
+0x8c055e4c,synth_055e4c,synth_st_level_change_confirm,high,"state handler for level-change YES/NO confirmation: deducts cost, creates the transformed Mind, and starts movie playback or falls back to plain enhance"
+0x8c056076,synth_056076,synth_st_level_change_movie,high,"waits for the level-change movie to finish, marks result_id discovered, consumes edited cells, unpauses BGM, and switches to result display"
+0x8c05616c,synth_05616c,synth_st_enhance_confirm,high,"state handler for plain Enhance YES/NO confirmation: writes edited genes, computes new stats and deltas, and starts the stat sweep animation"
+0x8c056340,synth_056340,synth_st_level_change_result,high,"displays the newly transformed Mind's 3D model, stats, and card after flash fade, then frees the model and enters ability inheritance on A/B"
+0x8c05647c,synth_05647c,synth_st_inherit_select,high,"state handler for ability inheritance: transfers selected abilities from old_slot to new_slot on A, undoes on B, and confirms on row 0"
+0x8c0566a4,synth_0566a4,synth_st_inherit_confirm,high,"confirms ability inheritance: deletes the old Mind, replaces its Memory/Field slot with new_slot, sorts abilities, and returns to top menu"
+0x8c056800,synth_056800,synth_st_enhance_sweep,high,"animates the Enhance sweep bar across the Mind card, applies new ATK/DEF/SPD/HP/MP at step thresholds, consumes cells, and returns to pick screen"
+0x8c056d0c,synth_056d0c,synth_st_decompose_pick,high,"state handler to pick a Mind for decomposition: displays its 12 genes, card, and abilities, rejects broken Minds, and enters confirm on A"
+0x8c056f3c,synth_056f3c,synth_st_decompose_confirm,high,state handler for Mind decomposition YES/NO confirmation: enters gene-drain state on YES or returns to Mind selection on NO
+0x8c05703a,synth_05703a,synth_st_decompose_drain,high,"drains the selected Mind's 12 genes into cell items 111..122 each frame, then deletes the Mind on A/B and returns to list or top menu"
+0x8c057278,synth_057278,synth_st_create_genes,high,"state handler for Create Mind gene editing: adjusts genes, previews candidate Mind from util_b_8C6F4884, warns if owned, and confirms on A"
+0x8c057680,synth_057680,synth_st_create_confirm,high,"confirms Mind creation: deducts cost, rolls special-Mind mutation, creates the Mind record, plays fusion/mutation movie, and enters movie wait"
+0x8c05795c,synth_05795c,synth_st_create_movie,high,"waits for the Mind creation movie to finish, marks result_id discovered, consumes cells, unpauses BGM, and transitions to mind_special_show"
+0x8c057c12,synth_057c12,synth_st_detail_view,high,"displays full Mind detail view with 3D model, stats, and abilities (owned slot or create preview), returning to return_state on B or Y"
