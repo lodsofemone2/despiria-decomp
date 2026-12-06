@@ -187,7 +187,7 @@ void popup_text_create(PopupText *text, int x, int y)
     }
 }
 
-/* ---- field effects (formerly popup_text_set_def.c) ---- */
+/* ---- field effects (formerly field_046334.c) ---- */
 
 float njCos(int ang);
 float njSin(int ang);

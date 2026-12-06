@@ -197,7 +197,10 @@ in `tools/*.py` comments are outside the tool and are updated by hand.
   not always visible from the text.
 * A second run with the same tables is a no-op, also after a later table renames a function
   again (A -> B, then B -> C); after merging a branch that still uses old names, re-running the
-  tables rewrites the leftovers to the current name.
+  tables rewrites the leftovers to the current name. Two limits: prose mentions of the 28 old names
+  that are also TU ids are left alone on such a re-run (they are reported per file; fix by hand
+  the ones that meant the function), and a leftover of A is rewritten to B, not C, when the B -> C
+  table is applied in the same run, so run the tables once more afterwards.
 * `tools/split.py` reserves the old names of `config/renamed.csv` for their address before it
   applies SDK and data names, and stops if one cannot become an alias.
 

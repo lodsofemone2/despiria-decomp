@@ -83,7 +83,7 @@ typedef struct MenuPos {
 
 extern MenuPos D_8C08B4E4[];
 
-/* PmWork: 0x10 bytes, task work of sysmenu_create (party menu); pointer at 8C2EF548 */
+/* PmWork: 0x10 bytes, task work of sysmenu_create (the System menu; the Pm prefix is from an earlier "party menu" reading); pointer at 8C2EF548 */
 typedef struct PmWork {
     int cursor;
     int f04;
