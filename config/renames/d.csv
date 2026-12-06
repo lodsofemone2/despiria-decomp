@@ -44,3 +44,49 @@ address,old_name,new_name,confidence,evidence
 0x8c057680,synth_057680,synth_st_create_confirm,high,"confirms Mind creation: deducts cost, rolls special-Mind mutation, creates the Mind record, plays fusion/mutation movie, and enters movie wait"
 0x8c05795c,synth_05795c,synth_st_create_movie,high,"waits for the Mind creation movie to finish, marks result_id discovered, consumes cells, unpauses BGM, and transitions to mind_special_show"
 0x8c057c12,synth_057c12,synth_st_detail_view,high,"displays full Mind detail view with 3D model, stats, and abilities (owned slot or create preview), returning to return_state on B or Y"
+0x8c064224,pad_064224,party_menu_draw_options,high,draws the 2-row recovery terminal menu box from D_8C08B9C0[0..1] with cursor highlight on PtWork.sel[0]
+0x8c06437e,pad_06437e,party_menu_draw_mind_list,high,draws the list of broken roster Minds in PtWork.ent with cursor highlight on PtWork.sel[1]
+0x8c064528,pad_064528,party_menu_draw_money,high,"draws a framed box at (248, 300) showing g_money formatted with D_8C07A1A8"
+0x8c0645f8,pad_0645f8,party_menu_st_top,high,"top-level state handler of party_menu_create: fades dim, selects party heal or broken-Mind revive on A, and closes on B"
+0x8c064800,pad_064800,party_menu_st_revive_pick,high,"lists broken roster Minds (dead == 1), draws the selected Mind card and abilities, and enters revive confirm on A"
+0x8c064938,pad_064938,party_menu_st_heal_confirm,high,"confirms paid party heal: refills player HP, clears status, restores living roster Minds' HP/MP, deducts cost, and plays SE 0xAA"
+0x8c064a70,pad_064a70,party_menu_st_revive_confirm,high,"confirms paid Mind revival: clears dead flag, restores HP/MP to max, deducts tier cost, plays SE 0xAA, and returns to list or top"
+0x8c064c24,pad_064c24,pad_init,high,"initializes both PadState entries in g_pad_work, sets cur to port 0, and sets port_init = -1 to probe Maple ports"
+0x8c064f0c,pad_064f0c,pad_suspend,high,"saves held/pressed/repeat button words of g_pad_work.cur into PadState.saved, sets flags bit 2, and zeroes live button inputs for the frame"
+0x8c065208,pad_065208,file_load_partitions,high,iterates the 24 AfsPartition entries in D_8C07A208 and calls ADXF_LoadPartition for each non-null ptinfo; called from sys_init
+0x8c065260,pad_065260,file_load_init,high,"zeros g_file_ring_head, B_8C2EF624, and all 32 g_file_ring entries, then calls file_065fb0 to reset the GDFS directory"
+0x8c0652c0,pad_0652c0,file_load_stop_all,high,stops and closes any active GDFS read handle and closes all open ADXF handles across g_file_ring[0..31]
+0x8c065726,pad_065726,file_gdfs_error_callback,high,GDFS error callback registered via gdFsEntryErrFuncAll: handles tray-open/unit-attention (-23/-33) by flagging soft reset or calling sbExitSystem and syBtExit
+0x8c065ad8,file_065ad8,file_read_alloc,high,"synchronously opens name with gdFsOpen, allocates sector-aligned buffer with sys_malloc, reads the file via gdFsRead, and returns the buffer"
+0x8c065b90,file_065b90,file_load_set_packed,high,sets g_file_ring[bit].packed = v for the request bitmask req
+0x8c065bc4,file_065bc4,file_load_set_cache_tex,high,sets g_file_ring[bit].f_068 = v so file_load_service copies the loaded texture into cache buffer B_8C360520
+0x8c065c5c,file_065c5c,file_load_get_size,high,returns g_file_ring[bit].size for the request bitmask req (paired with file_load_get_ptr)
+0x8c065c90,file_065c90,file_load_set_param,high,sets g_file_ring[bit].param = v (post-process kind) for the request bitmask req
+0x8c065d5c,file_065d5c,file_load_all_done,high,"returns 1 when every entry in g_file_ring[0..31] is in state 0 (idle) or 3 (done), else 0"
+0x8c065dac,file_065dac,file_change_dir,high,splits path on '/' and calls gdFsChangeDir for each directory component
+0x8c065f88,file_065f88,file_set_dir_noop,high,"early-return no-op before unreachable file_065dac(D_8C07A38C), called before opening GDFS/ADXF files"
+0x8c065fb0,file_065fb0,file_reset_root_dir,high,zeros B_8C386224 and calls file_065dac(D_8C07A38C) to reset the GDFS working directory; called from file_load_init
+0x8c066000,sys_066000,,,empty function body (24-byte stack frame only); called once from master_st_boot with no remaining clues to its stripped purpose
+0x8c066008,sys_066008,sys_init_data_tables,high,assigns the 12 static data pointers from D_8C0C493C and relocates the 29 offset tables in D_8C0C496C plus B_8C6F4898/9C via reloc_offsets
+0x8c0660c8,sys_0660c8,tex_pvr_next,high,skips the GBIX and PVRT chunk headers and payloads (two 4+len+payload steps) to return the pointer past one PVR texture in a multi-PVR buffer
+0x8c06647a,sys_06647a,sys_init_gdfs_err_cb,high,registers the GDFS error callback (pad_065726) via gdFsEntryErrFuncAll
+0x8c066494,sys_066494,tex_upload_cached,high,"uploads the cached texture buffer B_8C360520 into sprite texture slot via tex_upload_from_file(B_8C360520, 1, slot, 0)"
+0x8c0664b4,sys_0664b4,vmu_init,high,"zeros the 8 VmuDrive records in B_8C386228 and initializes Shinobi backup support via buInit(122, 3, 0, sys_066718)"
+0x8c0664d6,sys_0664d6,vmu_exit,high,polls buExit in a loop until the Shinobi backup library finishes shutting down
+0x8c066500,sys_066500,vmu_get_drive,high,returns a pointer to VmuDrive entry &B_8C386228[drive]
+0x8c06651c,sys_06651c,vmu_load_file,high,"starts an asynchronous VMU file read via buLoadFile(drive, fname, buf, 0)"
+0x8c06654c,sys_06654c,vmu_save_file,high,queries syRtcGetDate and writes fname to VMU drive via buSaveFile with timestamp and copy-protect flag
+0x8c0665dc,sys_0665dc,vmu_mount_drive,high,allocates VmuDrive.work via sys_malloc if needed and mounts the VMU via buMountDisk
+0x8c066644,sys_066644,vmu_reset_progress,high,zeros progress fields count and max on VmuDrive B_8C386228[drive]
+0x8c0666c0,sys_0666c0,vmu_clear_drive,high,"resets ready, formatted, op, progress, work pointer, and BUS_DISKINFO on VmuDrive B_8C386228[drive]"
+0x8c066718,sys_066718,vmu_init_callbacks,high,buInit completion callback that registers sys_066744 and sys_066820 via buSetCompleteCallback and buSetProgressCallback
+0x8c066744,sys_066744,vmu_complete_callback,high,"Shinobi backup completion callback handling connect (mount), mount (buGetDiskInfo), disconnect (free work), and operation status"
+0x8c066820,sys_066820,vmu_progress_callback,high,"Shinobi backup progress callback storing count, max, and op into VmuDrive B_8C386228[drive]"
+0x8c066950,sys_066950,vmu_get_free_blocks,high,returns BUS_DISKINFO.free_blocks for VmuDrive B_8C386228[drive]
+0x8c066974,sys_066974,vmu_update_lcd,high,"every 13 frames when buStat(0) == 0, sends the 48x32 LCD bitmap D_8C08C9F0 to VMU port A1 via pdVmsLcdWrite"
+0x8c066bf8,sys_066bf8,vmu_boot_check_start,high,starts the boot VMU check task (sys_066c78) or skips straight to dennou_create if sys_0707a4 bit 0 is set
+0x8c066c78,sys_066c78,vmu_boot_check_update,high,"polls save_vmu_info on drives 0..1, displays missing-VMU or low-space warnings from D_8C08BB00/0C, and starts dennou_create on OK or Start"
+0x8c0670e8,sys_0670e8,vmu_is_connected,high,returns VmuDrive.connected for drive
+0x8c06710a,sys_06710a,vmu_get_op,high,returns VmuDrive.op (current backup operation) for drive
+0x8c067148,sys_067148,vmu_set_op,high,sets VmuDrive.op = op on B_8C386228[drive]
+0x8c067168,sys_067168,script_set_start_event,high,stores initial event file and entry index into B_8C386538 and B_8C38653C for script_system_create
