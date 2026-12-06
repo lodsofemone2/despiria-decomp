@@ -1,0 +1,42 @@
+address,old_name,new_name,confidence,evidence
+0x8c021f78,nop_21f78,,,Not a standalone function; src/battle/battle_lights_setup.c notes nop_21f78 was a far-goto tail inside battle_enemy_update and was dropped from symbols.txt.
+0x8c024b6c,battle_024b6c,battle_effect_movie_update,high,"Task update spawned by battle_effect_spawn for type-1 Sofdec movie effects; configures target quads, calls movie_play_afs on EFF_GRP.AFS, plays delayed SEs, and clears effect slots when done."
+0x8c024fde,nop_24fde,battle_effect_movie_slot,high,Returns constant 1 as the movie player slot stored into w->movie by battle_effect_spawn.
+0x8c02d768,battle_02d768,battle_units_reset,high,"Zeros the first 0x190 bytes of all 6 entries in g_battle_units, g_battle_reserve_party, and g_battle_reserve_enemy; called from battle_start."
+0x8c02d8d2,battle_02d8d2,battle_msgwin_create,high,"Measures text with text_measure, centers MsgWinDef D_8C078E20 horizontally around x=320, and calls msgwin_create; called from battle_enemy_update state 9."
+0x8c02dbd0,battle_02dbd0,battle_swirl_update,high,"Main update of the battle swirl backdrop task; fades alpha during full-screen effects, steps RGB tint toward battle_d_8C08A81C[n] by live enemy Mind count, and oscillates twist fA0."
+0x8c02e028,battle_02e028,battle_swirl_intro,high,Intro update of the swirl backdrop task created by battle_02e2ae; ramps twist fA0 to 1000.0f with (*w->blend)^2 before switching to battle_02dbd0.
+0x8c02e098,battle_02e098,battle_swirl_outro,high,Outro update of the swirl backdrop task set by battle_02e388; unwinds twist fA0 with (1 - t)^2 * 1000.0f and steps RGB tint back toward B_8C2EC784.
+0x8c02e2ae,battle_02e2ae,battle_swirl_create,high,Creates the full-screen battle swirl backdrop task on texture slot 8 at z=-200 with battle_02e028 as initial update; called from battle_st_setup.
+0x8c02e388,battle_02e388,battle_swirl_fadeout,high,"Switches the swirl backdrop task update to battle_02e098 and starts bgm_volume_fade(2, 0, 2000); set from battle_st_end."
+0x8c02e3b4,battle_02e3b4,battle_target_cursor_reset,high,"Zeros target-reticle state flags, cursor index battle_b_8C2EC800, and per-slot frame counters battle_b_8C2EC804[6]; called from battle_start."
+0x8c02e41c,battle_02e41c,battle_target_select_alive,high,"Runs the single-target reticle UI for living present units (hp > 0 && f_0BA == 1), drawing the target name box and writing g_battle_targets[0] on confirm."
+0x8c02eb2a,battle_02eb2a,battle_target_select_present,high,"Runs the single-target reticle UI across any present unit on the side (f_0BA == 1, alive or dead), drawing the target name box and writing g_battle_targets[0] on confirm."
+0x8c02f122,battle_02f122,battle_target_select_group,high,"Runs the multi-target reticle UI, drawing reticles on all living present units matching mode and writing the -1-terminated list into g_battle_targets on confirm."
+0x8c02f8b0,battle_02f8b0,battle_target_select_dead,high,"Runs the single-target reticle UI restricted to dead present units (status & 1), used for revive items and abilities."
+0x8c02ff8e,battle_02ff8e,battle_slot_unit_ptr,high,"Maps screen target slot 0..5 ({4, 3, 5, 1, 0, 2}) to its BattleUnit pointer in g_battle_units."
+0x8c02fff6,battle_02fff6,battle_swap_s16,high,Swaps two s16 values in place; used by Mind swap handlers to exchange mind_model and roster_model entries.
+0x8c030020,battle_030020,battle_init_mind_unit,high,Initializes a Mind BattleUnit from owned g_minds (kind == 0) or MindDef util_b_8C6F4884 plus gene bonuses util_074b42 (kind != 0); called by battle_load_party and battle_load_enemies.
+0x8c030eac,battle_030eac,battle_load_mirror_enemies,high,Populates enemy leader unit 3 from Alua's stats plus EnemyDef[83] and copies active party Minds and reserves into enemy slots; called by battle_load_enemies for enemy 83.
+0x8c032418,battle_032418,battle_cursor_slot_unit,high,"Maps screen target cursor slot 0..5 ({4, 3, 5, 1, 0, 2}) to its g_battle_units index, or -1."
+0x8c032480,battle_032480,battle_ai_id_to_index,high,"Maps an AI unit ID (0..2, 5..10, 13..15, 18..23) to its g_battle_units or reserve array index, or -1."
+0x8c0325b2,battle_0325b2,battle_unit_mind_slot,high,"Maps Mind or enemy-part unit index {1, 2, 4, 5} to its side Mind slot 0..1 (mind_model index), or -1 for leaders."
+0x8c0325fe,battle_0325fe,battle_slot_model_pos_idx,high,"Maps unit pos_slot {0, 2, 3, 5} to index 0..3 in the 3D model position table battle_b_8C2EC6FC, or -1."
+0x8c03264a,battle_03264a,battle_unit_model_slot,high,"Maps Mind or enemy-part unit index {1, 2, 4, 5} to its 3D ModelSlot index {2, 3, 0, 1}, or -1."
+0x8c032700,battle_032700,battle_str_char_count,high,Counts 1-byte (step == 1) or 2-byte Shift-JIS (step == 2) characters before the null terminator in s.
+0x8c032774,battle_032774,battle_ascii_center_x,high,Computes horizontal centering offset (w - (x + strlen(s)) * h) / 2 for single-byte ASCII strings; called by battle_damage_popup_update.
+0x8c0327ce,battle_0327ce,battle_unit_by_ai_id,high,"Maps an AI script unit ID (0..2, 5..10, 13..15, 18..23) to its BattleUnit pointer in g_battle_units, g_battle_reserve_party, or g_battle_reserve_enemy."
+0x8c032944,battle_032944,battle_unit_to_ai_id,high,"Maps active u->index (0..2 -> 0..2, 3..5 -> 13..15) to its AI script unit ID before running battle_ai_06d18c."
+0x8c0329aa,battle_0329aa,battle_int_to_sjis_digits,high,Formats non-negative integer n as fullwidth Shift-JIS digits into out via battle_032ae0 and battle_032a42.
+0x8c032a42,battle_032a42,battle_ascii_to_sjis_digit,high,"Converts an ASCII digit '0'..'9' to its little-endian Shift-JIS fullwidth digit word 0x4F82..0x5882, or -1."
+0x8c032ae0,battle_032ae0,battle_int_to_ascii,high,"Formats non-negative integer n into null-terminated decimal ASCII digits in buf, returning -1 if n < 0."
+0x8c032ba8,battle_032ba8,battle_cursor_step_alive,high,"Steps target cursor cur across screen slots on side to the next living unit (hp > 0), skipping leaders in modes 4 and 7."
+0x8c032f14,battle_032f14,battle_cursor_step_present,high,"Steps target cursor cur across screen slots on side to the next present unit (f_0BA == 1), skipping leaders in modes 4 and 7."
+0x8c033280,battle_033280,battle_cursor_step_dead,high,"Steps target cursor cur across screen slots on side to the next dead unit (status & 1), skipping leaders in modes 4 and 7."
+0x8c033604,battle_033604,battle_action_name_set,high,Clears and copies action name string s into B_8C2EC7B2 for display in the top-right action banner during battle_st_main.
+0x8c033630,battle_033630,battle_action_name_clear,high,Zeros the 64-byte action banner text buffer B_8C2EC7B2.
+0x8c0336ac,battle_0336ac,battle_print_centered,high,"Centers Shift-JIS string s horizontally within width w via text_center_x and draws it at (x + cx, y) with print_text."
+0x8c03372c,battle_03372c,battle_roll_unit_mood,high,"Seeds srand from timer_count, rolls u->mood (1..5, +1 with cheer), and scales effective stats, crit_rate, and resistances by 0.8x..1.2x."
+0x8c033cca,battle_033cca,battle_gauge_text_color,high,"Sets RGB flags (*a, *b, *c) for HUD VP/MP numbers to (1,1,1) above pct% of max or (1,1,0) when 0 < hp <= max * pct / 100."
+0x8c033d36,battle_033d36,battle_set_action_state,high,"Maps AI or command action code 0..9 onto u->state (idle, attack, ability, swap, flee, defend, item, release, withdraw, done)."
+0x8c033dd4,battle_033dd4,battle_store_ai_unit_idx,high,Converts AI unit ID kind via battle_032480 and writes the resulting unit or reserve index to *out.
