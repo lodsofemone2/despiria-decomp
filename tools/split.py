@@ -3,7 +3,8 @@
 
 Inputs : the original binary, config/functions.csv, config/names_all.json,
          config/lib_symbols.csv (SDK names, tools/libid.py), config/data_symbols.csv (game
-         globals, tools/gen_headers.py) -- applied by apply_names()
+         globals, tools/gen_headers.py), config/renamed.csv (old names of functions renamed by
+         tools/rename.py), config/name_aliases.csv -- applied by apply_names()
 Outputs: asm/<module>/<function>.s   one file per function (global symbol + .size)
          asm/lib_text.s, asm/lib_text2.s   library region units that .include the functions in order
          asm/game_functions.tsv            game functions: each one is its own object (section
@@ -537,6 +538,16 @@ def apply_names(root, funcs, data_labels, bss):
                 rep['data_named_' + src] += 1
             else:
                 taken[x] = a; aliases[prim].append(x); rep['data_alias_' + src] += 1
+    # functions renamed by tools/rename.py (config/renamed.csv): the old name stays an alias of the
+    # function's primary name at that address
+    p = os.path.join(root, 'config', 'renamed.csv')
+    prim_of = {s: n for s, e, n, m in out}
+    for r in (csv.DictReader(l for l in open(p) if not l.startswith('#')) if os.path.exists(p) else []):
+        a, old = int(r['address'], 16), r['old_name'].strip()
+        prim = prim_of.get(a)
+        if prim is None or old in taken:
+            rep['renamed_alias_skipped'] += 1; continue
+        taken[old] = a; aliases[prim].append(old); rep['renamed_alias'] += 1
     # descriptive names with evidence (config/name_aliases.csv) as further aliases
     p = os.path.join(root, 'config', 'name_aliases.csv')
     prim_at = {n: s for s, e, n, m in out}

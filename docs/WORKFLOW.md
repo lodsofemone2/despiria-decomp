@@ -147,6 +147,38 @@ in `tools/experiments/f848/` (`python3 tools/experiments/f848/micro.py tools/exp
   the asm hints at the second case (a hint only: as common inside files as at file ends).
 * Keep TU commits scoped to `src/<module>/<tu>.c`.
 
+## Renaming functions
+
+Placeholder names (`battle_03f848` = module + address) are replaced from rename tables
+`config/renames/*.csv` with the header `address,old_name,new_name,confidence,evidence` (an empty
+`new_name` keeps the placeholder):
+
+    python3 tools/rename.py --dry-run config/renames/*.csv   # problems + replacements per file
+    python3 tools/rename.py config/renames/*.csv             # apply, then make split + make tumap
+    make                                                     # must still print build/1ST_READ.BIN: OK
+
+* Validation comes first and is all-or-nothing: `address`/`old_name` must be a game function of
+  `config/functions.csv`; `new_name` must be a C identifier of at most 40 characters, not a
+  keyword, not starting with `_`, not a name or alias of another address anywhere in
+  `symbols.txt` or the `config/` name tables, not an identifier already used in `src/`,
+  `include/` or the SDK headers, and given only once across the tables. Any problem: exit 1,
+  nothing written.
+* What it rewrites: the old name as a whole identifier in `config/` tables, `src/`, `include/`,
+  `tools/experiments/`, `docs/` and `README.md`. Generated files are regenerated instead:
+  `symbols.txt` and `asm/` by `make split`, `config/tu.csv` and `tu_joins.csv` by `make tumap`
+  (the tool runs both; `--no-make` skips them). Other `tools/*.py` are not touched; the dry run
+  lists old names left there.
+* Old names stay findable: each rename is recorded in `config/renamed.csv`, and `tools/split.py`
+  writes the old name as an alias of the new primary name in `symbols.txt`, so C (for example an
+  unmerged branch) may still reference it and `grep` finds it. A new name that already was an
+  alias of the same address (`config/name_aliases.csv`) is promoted and its alias row dropped.
+* TU ids and file names do not change when a TU's head function is renamed: `tools/tu_map.py`
+  keeps the name of a TU whose start address is unchanged, so `src/sys/sys_0664b4.c` (TU
+  `sys_0664b4`) may begin with a function of another name. Paths, `TU <id>`, `translation unit
+  <id>` and the `blocked_by` column of `config/tu_pending.csv` keep the TU id.
+* A second run with the same tables is a no-op; after merging a branch that still uses old
+  names, re-running the tables rewrites the leftovers.
+
 ## How linking works (for reference)
 
 `make` compiles each TU file that has a link directive with `tools/tu.py cc` (SHC 5.1 + elfcnv)

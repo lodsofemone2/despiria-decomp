@@ -73,7 +73,7 @@ def load():
         n, m, s, e, _ = line.rstrip('\n').split('\t')
         funcs.append((n, m, int(s, 16), int(e, 16)))
     cls = open(os.path.join(ROOT, 'asm', 'game_text.cls')).read().strip()
-    rom = open(os.path.join(ROOT, 'baserom', '1ST_READ.BIN'), 'rb').read()
+    rom = open(os.environ.get('BASEROM') or os.path.join(ROOT, 'baserom', '1ST_READ.BIN'), 'rb').read()
     sdkobj = {}
     p = os.path.join(ROOT, 'config', 'lib_symbols.csv')
     if os.path.exists(p):
