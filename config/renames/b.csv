@@ -1,5 +1,5 @@
 address,old_name,new_name,confidence,evidence
-0x8c04e800,shop_04e800,shop_set_message,high,stores the prompt string pointer into g_shop_work->f90c (plus 3 unused ints f910..f918); read by shop_04f50c
+0x8c04e800,shop_04e800,shop_set_message,medium,"stores prompt string a into g_shop_work->f90c (read by shop_04f50c); meaning of extra int args b/c/d -> f910..f918 is unknown (always 0, never read)"
 0x8c04e99a,shop_04e99a,shop_change_state,high,"saves task->update as prev and next state in g_shop_work, sets task->update to shop_04e9e4, and starts slide-out via dennou_058230"
 0x8c04e9e4,shop_04e9e4,shop_st_transition,high,advances dennou_058270 each frame to slide out prev and slide in next before setting task->update = next
 0x8c04eaa0,shop_04eaa0,shop_draw_scaled_box,high,draws shop_d_8C08B2A4[i] as a style-3 framed box scaled by dennou_05824e via menu_059518; called by shop_04ece4
@@ -113,7 +113,7 @@ address,old_name,new_name,confidence,evidence
 0x8c05ee1c,saveload_05ee1c,saveload_draw_socket_box,high,"draws the scaled VMU socket box via menu_059518, two socket rows via saveload_05ed9e, and pulsing red selection outline"
 0x8c05ef9a,saveload_05ef9a,saveload_draw_file_panel,high,"draws one 240x120 VMU slot panel with staggered scale-in and Unused, In Use, Corrupted, or save-point/Lv/playtime text"
 0x8c05f464,saveload_05f464,saveload_draw_file_grid,high,draws all 4 VMU file panels via saveload_05ef9a and a pulsing red outline around B_8C2EF534->cursor
-0x8c05f97c,saveload_05f97c,saveload_st_pick_socket,high,"VMU socket-picker state: selects port A socket 0/1, probes VMU via sys_0670e8 and save_write on A, and enters scan state"
+0x8c05f97c,saveload_05f97c,saveload_st_pick_socket,medium,VMU port-A socket picker state: selects socket 0/1 and enters scan state on A; purpose of dead store D_8C08B8F4 = 0.1f on B cancel is unknown
 0x8c05fb8c,saveload_05fb8c,saveload_st_save_scan,high,Save-mode header scan state: polls save_load_file and transitions to saveload_06004c at slot master_0481a4 when done
 0x8c05fc24,saveload_05fc24,saveload_st_save_wait,high,"polls buStat(drive) during VMU save write, advancing to saveload_05fdd4 on completion or returning to socket picker on error/timeout"
 0x8c05fdd4,saveload_05fdd4,saveload_st_save_done,high,"counts down the 14-frame header flash after saving, then returns to saveload_05f97c on button press"
@@ -138,3 +138,33 @@ address,old_name,new_name,confidence,evidence
 0x8c06185c,menu2_06185c,database_st_entries,high,"Characters/Terminology browser state: handles row and 15-row page scrolling, clears unread flag via gamedata_04dfe0 on A, and draws panels"
 0x8c061b44,menu2_061b44,database_st_mind_grid,high,"MIND List grid state: moves 2D cursor over 66 Minds, loads discovered Mind model via model_slot_load0 on A/Y, and enters menu2_061cf8"
 0x8c061cf8,menu2_061cf8,database_st_mind_viewer,high,"3D Mind viewer state: orbits/zooms camera via movie_072bfc, cycles 5 motions on A, toggles stat overlays on Y, and frees model on B"
+0x8c062164,menu3_062164,map_create,high,"creates the Map task (M3Work), loads current area map from AFS 7 into slot 32, and spawns player marker sprite 19; called by menu_05d35c"
+0x8c062270,menu3_062270,map_destroy,high,"destroy callback of menu3_062164: sets *task->user_ptr = 1, kills marker task B_8C2EF540->cursor, and frees texture slot 32"
+0x8c0622b4,menu3_0622b4,map_draw,high,"draws the 512x384 map quad with interpolated zoom UVs, directional pan arrows at 2x zoom, and edge-faded player marker from script_0674d0"
+0x8c062740,menu3_062740,map_draw_zoom_quad,high,"draws the centered map texture scaled by B_8C2EF540->zoom * (512, 384) during map open and close transitions"
+0x8c062810,menu3_062810,map_st_open,high,"waits for map texture load, scales zoom from 0.0 to 1.0 by 0.125/frame with map_draw_zoom_quad, then switches to menu3_0628dc"
+0x8c062884,menu3_062884,map_st_close,high,shrinks B_8C2EF540->zoom to 0.0 by 0.2/frame with menu3_062740 and kills the map task
+0x8c0628dc,menu3_0628dc,map_st_main,high,"main Map state: draws map via menu3_0622b4, pans UVs on held D-pad at 2x zoom, toggles 1x/2x zoom on A, and closes via menu3_062884 on B"
+0x8c062de0,menu3_062de0,levelup_destroy,high,destroy callback of levelup_create: sets *task->user_ptr = 1 and frees texture slot 32
+0x8c062e10,menu3_062e10,levelup_st_load,high,"waits for Allure level-up portrait load (AFS 8 entry 13 in slot 32), initializes sprite scale and wave parameters, and enters menu3_062ed8"
+0x8c062ed8,menu3_062ed8,levelup_st_fade_in,high,"fades Allure's portrait alpha to 0.4 while ramping wave amplitude and speed, then starts BGM 21 and enters menu3_062fa0"
+0x8c062fa0,menu3_062fa0,levelup_st_apply,high,"rolls stat gains via battle_03a218, increments g_alua_level, applies gains, spawns 4 stat-line tasks via levelup_051594, and enters menu3_063204"
+0x8c06313c,menu3_06313c,levelup_st_fade_out,high,"fades out Allure's level-up portrait while reversing its wave distortion, then kills the task and stops BGM ch 2"
+0x8c063204,menu3_063204,levelup_st_wait,high,"waits for stat lines to finish sliding in, then on A/B loops to menu3_062fa0 for additional levels or fades out via menu3_06313c"
+0x8c0632e0,menu3_0632e0,sysmenu_create,high,"creates the System menu task (PmWork, update menu3_063370, destroy menu3_063384) with dennou_058230(1.0, 0.0); called on Start in field_st_main"
+0x8c063370,menu3_063370,sysmenu_st_init,high,first-frame System menu task callback that sets task->update = menu3_0637dc
+0x8c063384,menu3_063384,sysmenu_destroy,high,destroy callback of menu3_0632e0: frees texture slot 31 and writes 1 to *task->user_ptr
+0x8c0633b4,menu3_0633b4,sysmenu_draw_corner_lines,high,"calls menu_0595a8(item, D_8C08B4E4, 1) to draw corner accent lines for System menu panels"
+0x8c0633d8,menu3_0633d8,sysmenu_draw_options,high,"draws System menu panel 23 with title D_8C08B964[0], 3 option rows D_8C08B980[0..2], ON/OFF states from g_options, and cursor bar"
+0x8c0635c8,menu3_0635c8,sysmenu_draw_help_bar,high,draws a full-width translucent band at y = 352..392 with centered description D_8C08B964[cursor + 1]
+0x8c063698,menu3_063698,sysmenu_draw_debug_colors,medium,"draws panel 24 with 9 labels D_8C08B98C and byte values of menu_b_8C2EDF90; meaning of row 0 (LineColors.mode, unread elsewhere) is unknown"
+0x8c0637dc,menu3_0637dc,sysmenu_st_main,high,"System menu main state: moves 3-row cursor, toggles g_options bits 0/2 or opens reset prompt menu3_063c80 on A, and closes on B/Start"
+0x8c0638dc,menu3_0638dc,sysmenu_st_debug_colors,medium,unreachable debug editor state (cursor == 4) for menu_b_8C2EDF90 light/dark ARGB bytes; effect of mode 0..2 on row 0 is unknown (unread by menu_0595a8)
+0x8c063b00,menu3_063b00,sysmenu_draw_reset_prompt,high,"draws the centered 360x96 Return-to-Title dialog with lines D_8C08B978[0..1], YES/NO text, and cursor bar at f08"
+0x8c063c80,menu3_063c80,sysmenu_st_reset_prompt,high,"Return-to-Title prompt state: draws menu3_063b00, polls menu_059176, and sets g_soft_reset = 1 on YES or returns to menu3_0637dc"
+0x8c063db4,menu3_063db4,party_menu_st_close,high,"resets panorama tint objdraw_04e0f4(-1), kills task, and sets *user_ptr = 1 after sliding out from pad_0645f8"
+0x8c063df4,menu3_063df4,party_menu_change_state,high,"stores prev and next in B_8C2EF54C, sets task->update = menu3_063e3c, and starts slide-out via dennou_058230(1.0, -0.2)"
+0x8c063e3c,menu3_063e3c,party_menu_st_transition,high,recovery-menu slide transition state: runs prev while sliding out (-0.2) and next while sliding in (+0.125) until reaching 1.0
+0x8c063ef4,menu3_063ef4,party_menu_revive_cost,high,computes dead-Mind regeneration cost ((util_074498(id) + 1) * 7500 * g_alua_level / 99) rounded up to 100; called by menu3_063f8c and pad_064a70
+0x8c063f5c,menu3_063f5c,party_menu_heal_cost,high,"computes full-party Mental Heal cost min(g_alua_level * 300, 15000); called by menu3_063f8c, pad_0645f8, and pad_064938"
+0x8c063f8c,menu3_063f8c,party_menu_draw_confirm,high,draws the 280x96 recovery fee confirmation box with Mental Heal or Mind revive price and YES/NO cursor bar
