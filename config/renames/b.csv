@@ -66,3 +66,39 @@ address,old_name,new_name,confidence,evidence
 0x8c0595a8,menu_0595a8,menu_draw_corner_lines_ex,high,draws horizontal and vertical gradient accent lines in menu_b_8C2EDF90 colors for tab[item] corner style 0..3
 0x8c059724,menu_059724,menu_draw_corner_lines,high,calls menu_0595a8 on menu_d_8C08B4E4[item] with g_dennou_slide; draws panel accent lines across menu and menu2
 0x8c059748,menu_059748,menu_draw_playtime_panel,high,"formats g_play_time with format_playtime, draws HH:MM:SS at slid panel item, and adds corner lines via menu_059724"
+0x8c059d4c,menu_059d4c,menu_get_selected_mind,high,returns the Mind slot under the Minds-page cursor: field_minds[cursor[7]] on row 0 or roster[cursor[6] - 1] below
+0x8c059e40,menu_059e40,menu_draw_memory_list,high,"draws the Memory roster box (panel 12) with frame sprite 35, cursor bar, and Mind names colored for active-pair or dead state"
+0x8c05a084,menu_05a084,menu_draw_mind_caption,high,draws the two centered Minds-page caption lines D_8C08B480[23..24] once dennou_05824e reaches 1.0
+0x8c05a150,menu_05a150,menu_draw_field_minds,high,"draws the 2-slot Field Mind pair panel (panel 17) with header D_8C08B480[15], framed slot boxes, and centered Mind names"
+0x8c05aa7c,menu_05aa7c,menu_draw_mind_base_card,high,draws a species MindDef base-stat card (hiding undiscovered Minds behind D_8C08B480[20]); called by menu2 Database and synth
+0x8c05ae08,menu_05ae08,menu_draw_ability_list,high,"draws up to 5 Mind ability names with element color swatches (or EMPTY/UNKNOWN placeholders); called by menu, menu2, menu3, and synth"
+0x8c05b038,menu_05b038,menu_draw_equipped_slots,high,draws panel 2 with the 4 equipped gear slot icons (12..15) and item names from menu_b_8C2EDFB0.equip[0..3]
+0x8c05b1a0,menu_05b1a0,menu_draw_roster_panel,high,"draws top-page Memory roster panel 3 with field-pair outlines, Mind names, and VP/MP gauges and numbers"
+0x8c05b580,menu_05b580,menu_draw_top_commands,high,draws top-page MAIN command panel 0 with cursor bar and the 5 labels D_8C08B480[0..4] (dimming MAP when unavailable)
+0x8c05b6a4,menu_05b6a4,menu_item_has_target,high,"returns 1 if usable item has at least one party member needing its VP, MP, status-cure, or revive effect; called by menu_05d5b0"
+0x8c05b820,menu_05b820,menu_apply_item_effect,high,queues VP/MP heal amounts and step f_BE0 in g_menu_work->use (or immediately cures status / revives mind) and plays SE 170
+0x8c05ba20,menu_05ba20,menu_draw_item_list,high,"draws 12-row scrollable Items panel 4 with category arrows, cursor bar, scroll arrows, item icons, names, and counts"
+0x8c05bda4,menu_05bda4,menu_draw_item_desc,high,draws item Effect panel 5 with wrapped description util_0740ac and target scope text for combat/healing items
+0x8c05beb4,menu_05beb4,menu_draw_item_targets,high,draws party target panel 7 on the Items page with Allure and Memory Mind VP/MP bars plus target highlights when active
+0x8c05c504,menu_05c504,menu_draw_item_picture,high,polls pending preview load f_BCC and draws texture slot 32 across panel 8 via draw_sprite_uv_c when ready
+0x8c05c600,menu_05c600,menu_draw_equip_list,high,"draws 10-row scrollable Equipment panel 9 with category tabs, icons, equipped E badge sprite 19, names, and counts"
+0x8c05c970,menu_05c970,menu_draw_equip_specs,high,draws gear Specs panel 10 with header D_8C08B480[14] and wrapped description util_0740ac for the selected equipment
+0x8c05ca18,menu_05ca18,menu_draw_stat_diff,high,draws old and new stat values (plain or percent) with blue up or red down arrow glyph when changed; used by menu and shop
+0x8c05cb6c,menu_05cb6c,menu_draw_equip_preview,high,computes current vs trial-equipped stats via gamedata_04d232/04d45a and draws Atk/Def/Spd/VP rows in panel 11 with menu_05ca18
+0x8c05cd8c,menu_05cd8c,menu_draw_ability_cards,high,"draws up to 5 stacked Mind ability detail cards (swatch, name, wrapped desc, scope, MP cost) stepping scratch panel item + 1 by 78 px"
+0x8c05d06c,menu_05d06c,menu_draw_slot_ability_cards,high,"calls menu_05cd8c(item, &g_minds[idx]) to draw ability detail cards for owned Mind slot idx"
+0x8c05d094,menu_05d094,menu_draw_release_effect,high,"draws the Release Effect panel with header D_8C08B480[21], divider line, and wrapped text util_074404(id)"
+0x8c05d1a4,menu_05d1a4,menu_draw_mind_name_panel,high,draws Mind species name util_0743ca(mindid) and corner lines in panel item; called by menu_05d210 and synth_create.c
+0x8c05d210,menu_05d210,menu_draw_slot_name_panel,high,"calls menu_05d1a4(item, g_minds[idx].id) to draw the Mind name panel for owned slot idx"
+0x8c05d238,menu_05d238,menu_change_state,high,"stores cur_fn and next_fn in g_menu_work, sets task->update = menu_05d284, and starts panel slide-out via dennou_058230"
+0x8c05d284,menu_05d284,menu_st_transition,high,party menu slide transition state: runs cur_fn while sliding out (-1/6) and next_fn while sliding in (+1/9) until reaching 1.0
+0x8c05d332,menu_05d332,menu_st_close,high,calls task_kill(task); passed as the post-slide-out target state to menu_05d238 when closing the party menu
+0x8c05d35c,menu_05d35c,menu_st_top,high,"party menu top-page state: draws command, status, roster, and playtime panels and dispatches to Items, Equip, Minds, Map, or Data"
+0x8c05d5b0,menu_05d5b0,menu_st_items,high,"Items page list state: filters and sorts items by category tab, previews textures, and enters target state menu_05da10 on A"
+0x8c05d83c,menu_05d83c,menu_build_item_targets,high,"fills g_menu_work->use[0..6] with valid party targets (999 for Allure, Mind slot id for roster) for item and returns target count"
+0x8c05da10,menu_05da10,menu_st_item_target,high,"item target and heal state: selects target on A, animates per-frame VP/MP recovery, consumes item via gamedata_04cc84, and returns"
+0x8c05de0c,menu_05de0c,menu_st_equip,high,"Equipment page state: filters gear by tab, toggles equip via gamedata_04d010 on A, and draws gear list, slots, specs, and preview"
+0x8c05dff0,menu_05dff0,menu_st_minds,high,"Minds page state: navigates Field pair and Memory list, toggles battle-pair assignment on A, and opens detail view menu_05e44c on Y"
+0x8c05e398,menu_05e398,menu_st_database_wait,high,spawns Database task menu2_060750(&task->user_int) and slides back to menu_05d35c once user_int becomes 1
+0x8c05e404,menu_05e404,menu_st_map_wait,high,"waits for map task menu3_062164 to set task->user_int == 1, then slides back to menu_05d35c"
+0x8c05e44c,menu_05e44c,menu_st_mind_detail,high,"Mind detail screen state: draws release effect, ability cards, and name, spawns 3D model when loaded, and returns to menu_05dff0 on B/Y"
