@@ -158,7 +158,9 @@ Placeholder names (`battle_03f848` = module + address) are replaced from rename 
     make                                                     # must still print build/1ST_READ.BIN: OK
 
 * Validation comes first and is all-or-nothing: `address`/`old_name` must be a game function of
-  `config/functions.csv`; `new_name` must be a C identifier of at most 40 characters, not a
+  `config/functions.csv`, or for a function the split found itself (`func_8c......`,
+  `<module>_<hex>`: in `symbols.txt`, not in `functions.csv`) its primary name in `symbols.txt`
+  (split.py takes such a function's new name from `config/renamed.csv`); `new_name` must be a C identifier of at most 40 characters, not a
   keyword, not starting with `_`, not a name or alias of another address anywhere in
   `symbols.txt` or the `config/` name tables, not an identifier already used in `src/`,
   `include/` or the SDK headers, and given only once across the tables. Any problem: exit 1,

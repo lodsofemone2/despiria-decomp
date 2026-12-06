@@ -4,7 +4,8 @@
 Inputs : the original binary, config/functions.csv, config/names_all.json,
          config/lib_symbols.csv (SDK names, tools/libid.py), config/data_symbols.csv (game
          globals, tools/gen_headers.py), config/renamed.csv (old names of functions renamed by
-         tools/rename.py), config/name_aliases.csv -- applied by apply_names()
+         tools/rename.py; also the new names of functions the split finds itself, which have no
+         functions.csv row), config/name_aliases.csv -- applied by apply_names()
 Outputs: asm/<module>/<function>.s   one file per function (global symbol + .size)
          asm/lib_text.s, asm/lib_text2.s   library region units that .include the functions in order
          asm/game_functions.tsv            game functions: each one is its own object (section
@@ -828,6 +829,19 @@ def main():
         funcs = [(s, allf[i + 1][0] if i + 1 < len(allf) and any(rs <= allf[i + 1][0] < re_ and rs <= s < re_
                   for rs, re_, n in code_regions) else next(re_ for rs, re_, n in code_regions if rs <= s < re_), nm, mod)
                  for i, (s, e, nm, mod) in enumerate(allf)]
+    # functions found by the split itself (func_<address>, <module>_<hex>) have no row in
+    # config/functions.csv: their rename (tools/rename.py) is taken from config/renamed.csv
+    p = os.path.join(root, 'config', 'renamed.csv')
+    ren = collections.defaultdict(dict)
+    for r in (csv.DictReader(l for l in open(p) if not l.startswith('#')) if os.path.exists(p) else []):
+        ren[int(r['address'], 16)][r['old_name'].strip()] = r['new_name'].strip()
+    if ren:
+        def renamed(s, nm):
+            seen = set()
+            while nm in ren.get(s, {}) and nm not in seen:
+                seen.add(nm); nm = ren[s][nm]
+            return nm
+        funcs = [(s, e, renamed(s, nm), mod) for s, e, nm, mod in funcs]
     n_extra = len(extra)
     # tails reached by far gotos from the function before them (find_tails): not functions; the
     # classification above is unchanged (they were traced from their own start), only the

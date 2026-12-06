@@ -7,7 +7,9 @@ Table columns: address,old_name,new_name[,confidence,evidence] (`#` lines are co
 empty new_name keeps the placeholder). address = function start as in config/functions.csv.
 
 1. Validation, before anything is written (all problems are printed, then exit 1, nothing changed):
-   address + old_name must be a game function of config/functions.csv (and names_all.json);
+   address + old_name must be a game function of config/functions.csv (and names_all.json), or,
+   for a game function the split found itself (func_<address>, <module>_<hex>: in symbols.txt but
+   not in functions.csv), its primary name in symbols.txt (run `make split` first);
    new_name must be a C identifier of at most 40 characters, not a C keyword, not starting with
    `_` (SHC prefixes C symbols with `_`), not a name of another address in symbols.txt (names and
    aliases), functions.csv, names_all.json, lib_symbols.csv, data_symbols.csv, name_aliases.csv or
@@ -19,7 +21,8 @@ empty new_name keeps the placeholder). address = function start as in config/fun
    include/, tools/experiments/, docs/ and README.md, except the generated config/tu.csv and
    config/tu_joins.csv (rewritten by `make tumap`) and config/renamed.csv. symbols.txt and asm/ are
    rewritten by `make split`. The old name is recorded in config/renamed.csv; tools/split.py
-   writes it as an alias of the new primary name in symbols.txt (C may still reference it).
+   writes it as an alias of the new primary name in symbols.txt (C may still reference it). For a
+   function the split names itself, config/renamed.csv is also where split.py takes the new name.
 3. TU ids stay: a TU (config/tu.csv `tu`, file src/<module>/<tu>.c) keeps its id when its head
    function is renamed (tools/tu_map.py keeps the name of a TU whose start is unchanged). Where an
    old name is also a TU id, path-like uses (`/<tu>`, `<tu>.c|.o|.s|.json|...`), `TU <tu>`,
@@ -50,6 +53,7 @@ RENAMED = 'config/renamed.csv'
 RENAMED_HEADER = ('# Functions renamed by tools/rename.py: tools/split.py keeps old_name as an alias of the\n'
                   '# primary name at address in symbols.txt (C may still reference it).\n'
                   'address,old_name,new_name\n')
+GAME_TEXT = (0x8C010000, 0x8C078468)
 TU_EXT = (b'c', b'o', b's', b'd', b'h', b'json', b'islands', b'target', b'base')
 
 
@@ -81,11 +85,15 @@ class Names:
         for a, n in self.names_all.items():
             self.add(n, a)
         self.sym = {}                         # name/alias -> address (symbols.txt)
+        self.split_funcs = {}                 # address -> primary name: game functions symbols.txt
+                                              # lists that functions.csv lacks (named by split.py)
         for line in open(P('symbols.txt')):
             if line.startswith('#') or not line.strip():
                 continue
             f = line.split()
             a = int(f[0], 16)
+            if f[2] == 'func' and GAME_TEXT[0] <= a < GAME_TEXT[1] and a not in self.funcs and f[3] != 'crt':
+                self.split_funcs[a] = f[1]
             for n in [f[1]] + (f[4].split(',') if len(f) > 4 else []):
                 self.sym[n] = a; self.add(n, a)
         for r in rows('config/lib_symbols.csv'):
@@ -172,14 +180,17 @@ def validate(table_rows, N, files):
             problems.append('%s: new_name %s also given at %s' % (where, new, seen_new[new])); continue
         seen_new[new] = where
         f = N.funcs.get(a)
+        if f is None and a in N.split_funcs:      # found by split.py: no functions.csv row
+            f = {'name': N.split_funcs[a], 'kind': 'game'}
         if f is None:
-            problems.append('%s: 0x%08x is not a function of config/functions.csv' % (where, a)); continue
+            problems.append('%s: 0x%08x is not a game function of config/functions.csv or symbols.txt' % (where, a)); continue
         if f['kind'] != 'game':
             problems.append('%s: %s is a %s function, only game functions are renamed' % (where, f['name'], f['kind'])); continue
         if f['name'] == new and applied.get((a, old)) == new:
             done.append((a, old, new)); continue
         if f['name'] != old:
-            problems.append('%s: old_name %s does not match config/functions.csv (%s at 0x%08x)' % (where, old, f['name'], a)); continue
+            problems.append('%s: old_name %s does not match %s (%s at 0x%08x)' % (
+                where, old, 'config/functions.csv' if a in N.funcs else 'symbols.txt', f['name'], a)); continue
         if N.names_all.get(a, old) != old:
             problems.append('%s: config/names_all.json names 0x%08x %s, not %s' % (where, a, N.names_all[a], old)); continue
         if not IDENT.match(new):
