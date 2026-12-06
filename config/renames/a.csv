@@ -80,3 +80,43 @@ address,old_name,new_name,confidence,evidence
 0x8c03a39c,battle_03a39c,battle_build_enemy_targets,high,"Builds g_battle_targets and battle_b_8C2EC790 for enemy attack act, handling group target order, confusion re-targeting, and battle_039ce6 cover."
 0x8c03a6e4,battle_03a6e4,battle_resolve_enemy_atk,high,"Resolves EnemyAct act across battle_b_8C2EC790 (effect 999 Mind removal, effect 57 Mind Block, or split physical damage plus stat/ailment riders)."
 0x8c03aec2,battle_03aec2,battle_ailment_to_status,high,"Maps EnemyAct.ailment code (1, 2, 4, 8, 16, 32) to its BattleUnit.status bitmask (0x8000, 0x200, 4, 2, 8, 0x10), or 0."
+0x8c03af3c,battle_03af3c,battle_draw_plate_rules,high,Draws the red gradient vertical and horizontal HUD plate rule bars from battle_d_8C08AA7C / battle_b_8C2EBA70 for unit who (0..3).
+0x8c03b29c,battle_03b29c,battle_draw_menu_rules,high,Draws the red gradient crosshair frame-rule bars around battle menu window kind (0..6) using battle_d_8C08AA7C and battle_d_8C08A85C.
+0x8c03b6f4,battle_03b6f4,battle_draw_reward_panel,high,Draws a framed 352x34 reward panel with centered white text s and returns its text X coordinate for placing item or element icons.
+0x8c03b7f8,battle_03b7f8,battle_draw_reward_money,high,Draws the money reward panel with colored yen prefix (D_8C08AC38[0]) followed by white amount s centered in width w; called by battle_st_rewards_items.
+0x8c03b93c,battle_03b93c,battle_draw_reward_exp,high,Draws the EXP reward panel with white amount s followed by colored suffix (D_8C08AC38[1]) centered in width w; called by battle_st_rewards_items.
+0x8c03baa0,battle_03baa0,battle_ability_tab_color,high,Packs opaque ARGB color from D_8C08AC40[g_abidata[id].category] for ability category tabs in the Swap and Mind ability menus.
+0x8c03bb14,battle_03bb14,battle_draw_target_elem,high,Draws the 'EL' label and target unit who's element name in the target window when Alua's element-sight flag f_11E is non-zero.
+0x8c03bbd0,battle_03bbd0,battle_scale_mind_block,high,"Divides ability damage, heals, and stat deltas by 10 (and zeroes cures, stat resets, and kind 24) when target t->f_162 (Mind Block) is set."
+0x8c03bed8,battle_03bed8,battle_effect_se0,high,Returns primary sound effect ID f_12 (+0x12) from effect table entry battle_b_8C6F488C[id].
+0x8c03bf00,battle_03bf00,battle_effect_se1,high,Returns secondary sound effect ID f_14 (+0x14) from effect table entry battle_b_8C6F488C[id].
+0x8c03bf24,battle_03bf24,battle_effect_se0_delay,high,Returns primary sound effect delay f_16 (+0x16) from effect table entry battle_b_8C6F488C[id].
+0x8c03bf4e,battle_03bf4e,battle_effect_hit_delay,high,Returns hit and secondary SE frame delay (+0x18) from effect table entry battle_b_8C6F488C[id].
+0x8c03bf78,battle_03bf78,battle_draw_ascii_text,high,"Draws half-width ASCII string s via draw_color_quad_f at (x, y), optionally preceded by a black shadow at (x + 2, y + 2)."
+0x8c03c00c,battle_03c00c,battle_calc_reserve_regen,high,Returns 25% of u->hp_max (which == 0) or u->mp_max (which != 0) for reserve Mind regeneration; called by battle_043e98.
+0x8c03c0fe,battle_03c0fe,battle_action_target_grp,high,Returns target-group row grp from battle_b_8C6F4888[id] (who == 0) or g_abidata[id] (who != 0) to index battle_d_8C08AC08.
+0x8c03c15a,battle_03c15a,battle_effect_stagger,high,Returns multi-target effect start delay D_8C08AC4A[a][b] in frames; called by battle_effect_spawn.
+0x8c03c1bc,battle_03c1bc,battle_rand_alive_unit,high,Picks a random living present unit index from g_battle_units[0..5] (with 0/3 fallback) for confused target re-selection.
+0x8c03c292,battle_03c292,battle_mind_tint_apply,high,Copies 3D model ambient tint RGB D_8C08AC7C[cls] into u->tint[0..2] for Mind and enemy-part units.
+0x8c03c2ec,battle_03c2ec,battle_mind_set_tint_cls,high,Sets u->tint_class = cls on 3D Mind and enemy-part units during hit and element reactions.
+0x8c03c302,battle_03c302,battle_enemy_tint_apply,high,Copies 2D leader sprite RGB tint D_8C08ACDC[cls] into u->tint[0..2]; called by battle_enemy_update and battle_enemy_create.
+0x8c03c35c,battle_03c35c,battle_enemy_set_tint_cls,high,Sets u->tint_class = cls on enemy leader unit 3 during attack and ability damage calculations.
+0x8c03c370,battle_03c370,battle_elem_to_tint_cls,high,"Maps unit element 12..15 to base tint class 0..3, returning 4 for non-elemental units."
+0x8c03c3a2,battle_03c3a2,battle_reaction_active,high,"Returns 1 if any of the 4 per-turn reaction flags B_8C2EC7F2..B_8C2EC7F8 (rage, power-down, morale, cover) is set."
+0x8c03c3f4,battle_03c3f4,battle_reaction_set,high,"Sets per-turn reaction flag k (0 rage, 1 power-down, 2 morale, 3 cover) in B_8C2EC7F2..B_8C2EC7F8."
+0x8c03c452,battle_03c452,battle_reactions_reset,high,Zeros all 4 per-turn reaction flags B_8C2EC7F2..B_8C2EC7F8 at battle start and at the start of each unit's turn.
+0x8c03c480,battle_03c480,battle_turn_alua,high,"Drives Alua's turn from battle_st_main: waits on busy effects, ticks status, runs battle_faint_check and battle_03ca76 with the unit pointer sprite, and advances battle_b_8C2EC664."
+0x8c03ca76,battle_03ca76,battle_menu_main,high,"Runs Alua's 6-item main command menu (Attack, Swap, Release, Items, Defend, Flee), dispatching sub-menus and drawing via battle_044614."
+0x8c03ce58,battle_03ce58,battle_menu_attack,high,"Runs Attack command sub-state (case 0 of battle_03ca76), invoking enemy target selector battle_02e41c(2, 0)."
+0x8c03dc10,battle_03dc10,battle_menu_swap_space,high,"Runs the party Mind destination-space reticle picker (slots 3 and 5) for Swap, handling stun/empty refusal and confused random swap."
+0x8c03e066,battle_03e066,battle_menu_items,high,"Runs Items command sub-state (case 3 of battle_03ca76), stepping from battle_menu_recover to item target selector battle_044138."
+0x8c03f790,battle_03f790,battle_menu_release_target,high,"Runs the all-enemy reticle confirmation battle_02f122(2, 0) after selecting a reserve Mind in battle_menu_select_mind."
+0x8c03f848,battle_03f848,battle_alua_flee,high,"Runs Alua's flee sequence from battle_alua_update: prints timed flee text and dots, rolls escape chance from SPD difference, and sets battle_0419b2 on success."
+0x8c03fbbc,battle_03fbbc,battle_turn_mind,high,"Drives party Mind idx's turn from battle_st_main: waits on busy effects, ticks stun/confusion, runs battle_menu_abilities with the unit pointer, and advances battle_b_8C2EC664."
+0x8c0402d6,battle_0402d6,battle_check_mind_abils,high,"Populates usability flags battle_b_8C2EDB68[0..4] for party Mind idx's abilities (revive, cure, and sealed_ability checks) and returns ability count."
+0x8c0419b2,battle_0419b2,battle_st_party_escape,high,"Battle task state after party flee succeeds: waits for fleeing Minds and enemy fade, kills battle tasks, writes party state back, and sets battle_st_end."
+0x8c0436e8,battle_0436e8,battle_gameover_letter_out,high,"Fade-out task update for a Game Over 'THE END' letter sprite, decrementing alpha by 1/20 per frame via battle_0451de and killing the task at state 2."
+0x8c0437c0,battle_0437c0,battle_gameover_letter_in,high,"Fade-in task update for a Game Over 'THE END' letter sprite, waiting w->delay frames, ramping alpha by 1/50 via battle_0451de, and switching to battle_0436e8 at state 1."
+0x8c0438b0,battle_0438b0,battle_gameover_letter_spawn,high,"Creates one of the 6 Game Over 'THE END' letter tasks (sprites 48..53) at (x, y) with initial delay and update battle_0437c0; called by battle_st_gameover."
+0x8c043960,battle_043960,battle_turn_enemy,high,"Drives enemy unit idx's turn (3..5) from battle_st_main: waits on busy effects, ticks stun/seal, enters AI state 9, and advances battle_b_8C2EC664 when done."
+0x8c043e40,battle_043e40,battle_regen_reserves,high,"Iterates non-empty roster_model slots on side (0 party, 3 enemy) and calls battle_043e98 to regenerate each reserve Mind."
