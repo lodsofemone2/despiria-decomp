@@ -409,7 +409,7 @@ void menu_destroy(Task *task);
 void menu_st_transition(Task *task);
 void menu_st_top(Task *task);
 
-/* from src/menu/menu_draw_top_commands.c */
+/* from src/menu/menu_05b580.c */
 
 
 extern char *D_8C08B480[];
@@ -419,7 +419,7 @@ void menu_get_panel_pos(int item, int *x, int *y);
 void print_text_desc(char *text, TextDesc *desc);
 void menu_draw_cursor_bar(int x, int y, int w, int h);
 int gd_has_area_map(void);
-/* from src/menu/menu_draw_equip_list.c */
+/* from src/menu/menu_05c600.c */
 
 
 

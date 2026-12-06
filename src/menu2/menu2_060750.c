@@ -7,7 +7,7 @@
 #include "task.h"
 #include <ninja.h>
 
-/* from src/menu2/database_draw_mind_name.c */
+/* from src/menu2/menu2_0614cc.c */
 typedef struct MenuPos {
     short x, y;
     int pad[3];

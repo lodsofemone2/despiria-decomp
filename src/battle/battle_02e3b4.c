@@ -11,7 +11,7 @@
 #include "battle.h"
 
 
-/* from src/battle/battle_unit_model_slot.c */
+/* from src/battle/battle_03264a.c */
 
 Task *task_create(int prio, int work_size, TaskFunc update, TaskFunc destroy, int layer, int f, int g, int h);
 

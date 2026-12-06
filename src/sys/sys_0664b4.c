@@ -167,7 +167,7 @@ Sint32 vmu_progress_callback(Sint32 drive, Sint32 op, Sint32 count, Uint32 max);
 void file_gdfs_error_callback(int port, int code);
 
 
-/* from src/pad/file_gdfs_error_callback.c */
+/* from src/pad/pad_065726.c */
 extern int B_8C555CFC;
 extern int B_8C555CE0;
 

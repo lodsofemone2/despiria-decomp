@@ -10,9 +10,9 @@
 #include "pad.h"
 #include <ninja.h>
 
-/* from src/shop/shop_draw_sell_yesno.c */
+/* from src/shop/shop_04fa8c.c */
 void shop_draw_yesno(int arg);
-/* from src/shop/shop_draw_equip_preview.c */
+/* from src/shop/shop_04faa0.c */
 typedef struct ShopItem {
     int id;
     int price;
