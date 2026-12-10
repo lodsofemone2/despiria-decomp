@@ -1,4 +1,5 @@
-This is a byte matching decompilation of DeSpiria for use in your own projects. Don't even feel the need to give credit if you use this, I'm purely putting this out here so it exists.
+This is a byte matching decompilation of DeSpiria for use in your own projects. Don't feel the need to give credit if you use this, I'm purely putting this out here so it exists.
+This *DOES NOT* come with an accompanying rebuild. I am (or rather was) working on one privately, but it *WILL NOT BE MADE PUBLIC* until it meets my standards. do not hold your breath. 
 
 # deSPIRIA decomp
 
